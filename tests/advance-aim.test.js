@@ -75,7 +75,7 @@ test('the first visible body wins, including a soldier that becomes available du
 })
 
 test('activation checks the strict execute threshold and the boss multiplier separately',()=>{
-  for(const [boss,hp,expected] of [[false,1499,'Execute'],[false,1500,'−320 HP'],[true,1400,'−400 HP']]){
+  for(const [boss,hp,expected] of [[false,1499,'Execute'],[false,1500,'−320 HP'],[true,1400,'−296 HP']]){
     const s=scene()
     const target=boss?s.g.bosses[0]:s.add(2)
     s.u.bonus={attack:0}

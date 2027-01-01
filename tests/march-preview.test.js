@@ -93,7 +93,7 @@ test('the forecast stops on a visible moving deployment and identifies the troop
 test('fog cannot disclose a future interception, even when the path will enter sight',()=>{
   const {g,d,forecast}=scene()
   const initial=forecast()
-  const end=initial.points.at(-1),p={x:end.x+1,y:end.y-1}
+  const end=initial.points.at(-1),p={x:end.x+.4,y:end.y-.4}
   const foe=g.add(1,'minion',p,3000,300,7)
   Object.assign(foe,{lane:1,step:4,stun:g.time+3})
   const hero=g.heroes[5]

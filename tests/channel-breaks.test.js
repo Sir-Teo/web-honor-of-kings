@@ -12,16 +12,35 @@ function duel(id){
 }
 
 test('a stun ends Blazing Brilliance only after its shield breaks',()=>{
-  for(const broken of [false,true]){
+  for(const broken of [false,true])for(const tick of [0,1,5,9,31,1801]){
     const {g,u,v,run}=duel(142)
+    g.time=tick/30
     assert.ok(g.cast(u,2,{x:1,y:0}));run(.6)
     if(broken)g.hurt(v,u,u.shield+50,false,true)
-    Object.assign(v,{common:'stun',commonReady:0});g.useCommon(v)
+    Object.assign(v,{x:u.x+4,common:'stun',commonReady:0});assert.ok(g.useCommon(v))
     assert.equal(u.stun>g.time,broken)
     run(.1)
     const hp=v.hp;run(.5)
     assert.equal(u.beam>g.time,!broken)
     assert.equal(v.hp<hp,!broken)
+  }
+})
+
+test('Blazing Brilliance releases control immunity on shield break at every cast tick',()=>{
+  for(let tick=0;tick<300;tick++){
+    const {g,u,v}=duel(142)
+    g.time=tick/30
+    const until=tick%3===1?g.time+1:0
+    u.indomitable=until
+    assert.ok(g.cast(u,2,{x:1,y:0}))
+    assert.equal(u.beam,(tick+99)/30)
+    assert.equal(u.shieldUntil,u.beam)
+    assert.equal(u.indomitable,u.beam)
+    if(tick%3===2)u.purifyUntil=g.time+1.5
+    g.hurt(v,u,u.shield,false,true)
+    assert.equal(u.shield,0)
+    assert.equal(u.indomitable,u.purifyUntil||until)
+    assert.ok(u.beam>g.time)
   }
 })
 

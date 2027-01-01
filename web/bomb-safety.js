@@ -1,3 +1,7 @@
+import {bombHit} from './sun-bin.js'
+import {minionMagicDamage} from './strikes.js'
+import {bossMultiplier} from './river-rewards.js'
+import {projectSpellSequence} from './team-aid.js'
 import {blastMotion,pulseRoute} from './river-motion.js'
 import {halberdPoint,halberdPosition} from './lu-bu.js'
 import {insideBlast,steering,steeringPath} from './ground-steering.js'
@@ -7,6 +11,20 @@ import {travel} from './nav.js'
 import {crossesRing} from './ground-route.js'
 import {covered} from './structures.js'
 import {visibleWarning} from './vision.js'
+
+// Time Bomb detonates at the contact position when the direct hit
+// kills its carrier. Use only a visible interceptor. Reuse the combat
+// forecast for shields, healing, Shroud and lethal damage protection.
+export function instantBomb(g,u,e,at,point,shot,viewer=u.team){
+  if(!e.hp||e.invulnerable>at||e.shroud>at||e.teleportGuards||g.practice?.guard.has(e))return false
+  const rank=shot?.rank??u.ranks[0]-1
+  if(rank<0)return false
+  const power=bombHit(rank,shot?.magic??u.magic??0)
+  if(!e.hero)return minionMagicDamage(g,u,e,power*bossMultiplier(u,e,at),at,e.hp,point)>=e.hp
+  const hit={u,at,slot:0,power,magic:true,spell:true}
+  const {events}=projectSpellSequence(g,e,[hit],viewer)
+  return events[0]?.hp===0&&!events[0].blocked
+}
 
 // The countdown belongs to the carrier. It remains visible when the
 // caster leaves sight, and a neutral monster can carry either team's bomb.

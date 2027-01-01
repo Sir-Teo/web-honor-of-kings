@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -29,6 +30,24 @@ function lane(id=166){
   }
   return {g,u,h,d,cover,m,hints,hit}
 }
+
+test('a defender right on the attack circle still warns of tower fire',()=>{
+  const {g,u,h,d,cover,m,hit}=lane()
+  u.x=10
+  h.x=12.8
+  h.y=u.y
+  d.x=16
+  cover.x=14
+  m.hp=0
+  assert.ok(h.x-u.x>u.range) // subtraction rounds up at this map position
+  assert.ok(g.canTapAttack(h))
+  assert.equal(directAttackRisk(g,h),'tower')
+  assert.ok(losesCover(g,u,h)===d)
+  h.x+=.001
+  assert.equal(directAttackRisk(g,h),undefined)
+  h.x=12.8
+  assert.ok(hit('basic'))
+})
 
 test('the helmet and Attack warn independently and a manual attack can still provoke the defense',()=>{
   for(const mode of ['basic','minion'])for(const safe of [true,false]){
@@ -468,16 +487,16 @@ test('Attack and Last Hit on the same minion can land on opposite sides of tower
 
 // Put the defender on the far side of a covered tower. At the time
 // of the press, positive headings are inside and negative are outside.
-function crossing(id,heading,margin,ticks=1,distance=5.5){
+function crossing(id,heading,margin,ticks=1,distance=5.5,speed=4.5){
   const state=lane(id),{g,u,h,d,cover}=state
   const dt=1/30,x=u.x+distance
   g.settings.leadAim=true
   g.defend=()=>{}
   u.y=h.y=d.y=48
-  h.x=x-heading*.45
+  h.x=x-heading*speed/10
   d.x=x-d.range+heading*margin
   Object.assign(cover,{x:d.x,y:d.y,speed:0})
-  g.walkSpeed=()=>4.5
+  g.walkSpeed=()=>speed
   g.bot=e=>{if(e===h)g.walk(h,{x:heading,y:0},dt)}
   for(let i=0;i<3;i++)g.tick(dt)
   assert.ok(h.observed.speed)
@@ -493,7 +512,7 @@ function crossing(id,heading,margin,ticks=1,distance=5.5){
 
 test('a moving defender can enter or leave tower range during a homing shot, even on an immediate tap',()=>{
   for(const id of [106,109,112,118,142,152,169,174,184])for(const heading of [1,-1])for(const ticks of [1,5]){
-    const {g,u,h,fire}=crossing(id,heading,.4,ticks)
+    const {g,u,h,fire}=crossing(id,heading,.4,ticks,id===109?5.25:5.5)
     if(id===174)u.nextBolt=3
     const before=[g.seed,h.x,h.y,{...h.observed},u.nextBolt,u.hits]
     g.settings.leadAim=false
@@ -518,8 +537,8 @@ test('the impact check follows both sides of the perimeter up to the exported co
 })
 
 test('a reservation lost before windup and a melee miss at contact cannot draw fire',()=>{
-  for(const [id,distance,started] of [[169,7.9,false],[166,2.35,true]]){
-    const {g,u,h,d,cover,fire}=crossing(id,1,5,5,distance)
+  for(const [id,distance,started] of [[169,7.9,false],[166,1.73,true]]){
+    const {g,u,h,d,cover,fire}=crossing(id,1,5,5,distance,id===166?7:4.5)
     d.x=cover.x=u.x+4
     assert.ok(g.canTapAttack(h))
     assert.equal(directAttackRisk(g,h),undefined)
@@ -632,7 +651,7 @@ test('Last Hit and direct taps check a Nimbus crossing on the actual piercing or
   ]){
     const {g,u,h,m,hints,fire}=bystander(id,edge,y,n)
     h.recall=6
-    assert.ok(rideNimbus(h,-elapsed))
+    linearFlight(h,.65-elapsed)
     g.settings.leadAim=lead
     const expected=drew?'tower':undefined
     const state=()=>structuredClone([h.x,h.y,h.nimbus,h.hp,u.barrage,u.next,g.seed,g.input.lock,g.queue.length])
@@ -666,7 +685,7 @@ test('an idle Sunpool shot samples the same Nimbus step as a manual preview betw
   for(const lead of [false,true])for(const y of [52,56])for(const elapsed of [.35,.65]){
     const {g,u,h,m}=bystander(109,55,y)
     h.recall=6
-    assert.ok(rideNimbus(h,-elapsed))
+    linearFlight(h,.65-elapsed)
     g.settings.leadAim=lead
     g.settings.autoAttack=true
     assert.ok(g.lockTarget(m))
@@ -690,7 +709,8 @@ test('Frostscar and Spark check nearby defenders when the weapon actually trigge
     assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
     if(item===1135)assert.equal(u.sparks,2)
     else assert.equal(u.master.until,5)
-    assert.deepEqual(fire(),{at:drew?14:undefined,drew})
+    // The arrow hits on tick 14. Only Spark has a four-tick trip to the runner.
+    assert.deepEqual(fire(),{at:drew?(item===1135?18:14):undefined,drew})
   }
 })
 
@@ -702,7 +722,7 @@ test('a rider crossing Spark range can provoke a tower even with walking lead di
   assert.equal(hints()?.minion,'tower')
   assert.equal(directAttackRisks(g,[m],new Set([h])),undefined)
   assert.ok(!g.canAutoAttack(u,m))
-  assert.deepEqual(fire(),{at:14,drew:true})
+  assert.deepEqual(fire(),{at:19,drew:true})
 })
 
 test('Spark can reach a moving defender on a second hop through a soldier',()=>{
@@ -717,17 +737,18 @@ test('Spark can reach a moving defender on a second hop through a soldier',()=>{
   g.settings.leadAim=true
   assert.equal(hints()?.minion,'tower')
   assert.equal(directAttackRisk(g,m),'tower')
-  assert.deepEqual(fire(),{at:14,drew:true})
+  // Four units to the soldier, then four more ticks to reach the runner.
+  assert.deepEqual(fire(),{at:22,drew:true})
 })
 
-test('Volley locks at windup but follows a separate flight path for each copy',()=>{
+test('Volley checks the sector at release and follows a separate flight path for each copy',()=>{
   for(const lead of [false,true])for(const [n,elapsed,picked,at] of [
     [1,0,true,14],[1,.35,true,undefined],[5,.65,false,undefined]
   ]){
     const {g,u,h,m,hints,fire}=bystander(169,55,n===5?48:54,n)
     Object.assign(u,{multi:5,chastise:3,chastiseUntil:5})
     h.recall=6
-    assert.ok(rideNimbus(h,-elapsed))
+    linearFlight(h,.65-elapsed)
     g.settings.leadAim=lead
     assert.equal(!!bowPreview(g,u,m)?.targets.includes(h),picked)
     assert.equal(!!hints()?.minion,!!at)
@@ -802,14 +823,14 @@ test('a retreating soldier can cancel the entire melee arc before it draws tower
   g.defend=()=>{}
   g.settings.leadAim=true
   m.x=u.x+u.range-.05
-  g.projectileTracks=new WeakMap([[m,{x:m.x,y:m.y,life:m.life,at:0,dx:1,dy:0,speed:5}]])
+  g.projectileTracks=new WeakMap([[m,{x:m.x,y:m.y,life:m.life,at:0,dx:1,dy:0,speed:7}]])
   assert.equal(directAttackRisk(g,m),undefined)
   g.settings.leadAim=false
   assert.equal(directAttackRisk(g,m),'tower')
   m.speed=0
   g.attack(u,m)
   for(let n=0;n<8;n++){
-    m.x+=5/30
+    m.x+=7/30
     g.tick(1/30)
   }
   assert.ok(d.focus!==u)
@@ -823,16 +844,16 @@ test('staff and sword dashes check tower fire from the landing on a minion tap',
     g.walkSpeed=()=>5
     Object.assign(u,{empowered:4,nextShop:Infinity})
     u.ranks=[1,1,1]
-    Object.assign(m,{x:56,hp:1500,max:1500,stun:5})
+    Object.assign(m,{x:54,hp:1500,max:1500,stun:5})
     const dy=entering?-1:1
-    Object.assign(h,{x:56,y:51.5-dy,nextShop:Infinity})
+    Object.assign(h,{x:54,y:51.5-dy,nextShop:Infinity})
     h.observed={x:h.x,y:h.y,life:h.life,at:0,dx:0,dy,speed:5}
     g.bot=e=>{if(e===h)g.walk(h,{x:0,y:dy},1/30)}
     assert.equal(directAttackRisk(g,m),entering?'tower':undefined)
     assert.equal(directAttackRisks(g,[m],new Set([h]))?.[0],undefined)
     assert.equal(hit('minion'),entering)
     assert.equal(d.focus===u,entering)
-    assert.ok(u.x>53)
+    assert.equal(u.x,id===167?53.4:53)
   }
 })
 
@@ -902,5 +923,23 @@ test('Attack and Last Hit warn on the first tap that can draw tower fire after a
     assert.equal(g.canTapAttack(h),delay===1)
     assert.equal(hints()?.[mode],delay===1?'tower':undefined)
     assert.equal(hit(mode),delay===1)
+  }
+})
+
+test('Reign can redirect a tower after a lethal last hit, including a second jump via another soldier',()=>{
+  for(const mode of ['direct','relay','out','spent','ending','invulnerable','magic']){
+    const {g,u,h,d,m,hints,hit}=lane(169)
+    Object.assign(u,{reign:mode==='ending'?.2:10,boltReady:mode==='spent'?2:0})
+    Object.assign(h,{x:m.x+(mode==='relay'?7:mode==='out'?4.01:4),y:m.y})
+    if(mode==='relay')g.add(1,'minion',{x:m.x+3,y:m.y},1000,0,0)
+    if(mode==='invulnerable')h.invulnerable=2
+    if(mode==='magic')h.immune=2
+    const expected=['direct','relay','magic'].includes(mode)
+    assert.equal(hints()?.minion,expected?'tower':undefined,mode)
+    assert.equal(!!directAttackRisk(g,m),expected,mode)
+    assert.equal(losesCover(g,u,m)===d,expected,mode)
+    assert.equal(hit('minion'),expected,mode)
+    assert.equal(m.hp,0)
+    assert.equal(h.hp<h.max,expected,mode)
   }
 })

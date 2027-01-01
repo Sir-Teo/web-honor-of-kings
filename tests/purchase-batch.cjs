@@ -19,13 +19,13 @@ async function run(){
             g.wave=Infinity
             g.settings.autoBuy=g.settings.autoAttack=false
             g.time=29.8
-            Object.assign(p,{x:48,y:50,roamClock:g.time,preorder:1411,xp:139.95,ranks:[0,1,0]})
+            Object.assign(p,{x:48,y:50,roamClock:g.time,preorder:1411,xp:159.95,ranks:[0,1,0]})
             g.order({x:55,y:50})
             window.advance=n=>{frame(last+n*1000/tickRate);window.at=0}
           }`)
         await route.fulfill({response,body})
       })
-      await page.goto('http://127.0.0.1:4180/')
+      await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
       const press=s=>touch?page.tap(s):page.click(s)
       await press('#play')
       await press('.confirm button')

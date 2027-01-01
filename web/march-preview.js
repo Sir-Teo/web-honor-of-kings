@@ -1,11 +1,11 @@
 import {homingStep} from './ranged.js'
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
-import {laneRadius,vanguardSpeed,marchSpeed,beginLaneMoves,moveMinion,finishLaneMoves,releaseShot} from './waves.js'
+import {laneRadius,maxMarchSpeed,marchSpeed,beginLaneMoves,moveMinion,finishLaneMoves,releaseShot} from './waves.js'
 import {flightSpeed,projectFlight} from './shadow.js'
 import {flee} from './ground-motion.js'
 import {brush} from './vision.js'
-import {insideFountain} from './fountain.js'
+import {inSpringRange} from './fountain.js'
 
 const dt=1/tickRate
 
@@ -39,7 +39,7 @@ export function followShot(s,body,source=s.u){
 function hiddenAlly(g,h,team){
   if(h.team!==team||!h.hero||h.revealed>g.time)return false
   if(!(h.hiddenUntil>g.time||h.traceUntil>g.time||brush(h)&&!(h.exposed>g.time)))return false
-  return !insideFountain(h,1-team)&&!g.defenses.some(d=>d.team!==team&&d.hp&&dist(d,h)<=d.range)
+  return !inSpringRange(h,1-team)&&!g.defenses.some(d=>d.team!==team&&d.hp&&dist(d,h)<=d.range)
 }
 
 // Choose moves before walking so every troop in a wave encounters
@@ -55,8 +55,8 @@ export function marchPreview(g,subjects,team,ticks,walker,group=false){
   for(const actor of g.units){
     if(!actor.hp||actor.buff||actor.team>1)continue
     const troop=actor.kind==='minion'
-    const reach=laneRadius+(troop?(actor.flight?flightSpeed:vanguardSpeed)*seconds:0)
-    if(!subjects.some(m=>dist(m,actor)<=reach+(m.flight?flightSpeed:vanguardSpeed)*seconds))continue
+    const reach=laneRadius+(troop?(actor.flight?flightSpeed:maxMarchSpeed)*seconds:0)
+    if(!subjects.some(m=>dist(m,actor)<=reach+(m.flight?flightSpeed:maxMarchSpeed)*seconds))continue
     if(actor.team!==team&&g.concealed(actor,team))continue
     if(!troop&&!actor.hero&&g.locked(actor))continue
     if(hiddenAlly(g,actor,team))continue
@@ -85,12 +85,13 @@ export function marchPreview(g,subjects,team,ticks,walker,group=false){
     beginLaneMoves(scene)
     for(const m of moving){
       m.opponent=null
+      if(!m.hp)continue
       if(m.windup){
         releaseShot(scene,m.windup)
         if(m.windup){m.opponent=originals.get(m.windup.v);continue}
       }
       if(m.flight){projectFlight(m,g.defenses,dt);continue}
-      if(m.squad)m.speed=marchSpeed(m.lane,scene.time)
+      if(m.squad)m.speed=marchSpeed(m.lane,scene.time,m.marchBase)
       if(m.fearUntil>scene.time)flee(scene,m,dt)
       if(m.stun>scene.time)continue
       moveMinion(scene,m,dt)

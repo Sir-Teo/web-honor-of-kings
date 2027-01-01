@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {stormForecast,firstStorm} from './storm-forecast.js'
 import {barrageReady,barrageRounds} from './luban.js'
 import {attackHits,canSpread} from './counter-contacts.js'
 import {targetable} from './targeting.js'
@@ -6,7 +8,7 @@ import {basicDeadline} from './attack-speed.js'
 import {structure} from './melee-area.js'
 import {trackedSwing} from './swing-preview.js'
 import {swingInReach} from './melee.js'
-import {impactTime} from './match-clock.js'
+import {impactTime,tickRate} from './match-clock.js'
 import {defensePath,movingContacts,positionAtHit} from './attack-forecast.js'
 
 export function covered(g,d){
@@ -19,6 +21,17 @@ export function drawsFire(d,from,v,position=v){
   return d.hp>0&&d.team===v.team&&!d.focus?.hero&&dist(d,position)<=d.range&&dist(d,from)<=d.range
 }
 
+// Automatic lightning transfers focus before the final walk. A visible
+// soldier or camp can spend the pulse before a defender enters the ring.
+export function stormLock(g,u,d,ticks){
+  if(!(u.stormUntil>g.time)||d.focus?.hero||!targetable(u,g.time)&&u.untargetableUntil>g.time+ticks/tickRate)return
+  const storm=stormForecast(g,u,ticks)
+  if(!storm)return
+  return firstStorm(g,storm,ticks,u.team,(v,from,p,at)=>
+    v.hero&&targetable(u,at)&&!(v.invulnerable>at||v.teleportGuards||g.practice?.guard.has(v))&&
+    drawsFire(d,from,v,p))
+}
+
 // Manual taps can follow the marked hero through windup and flight.
 // Preserve victim identity for guards, splash effects and visibility.
 export function provokesDefense(g,u,v,d,path){
@@ -28,7 +41,7 @@ export function provokesDefense(g,u,v,d,path){
   if(g.concealed(v,u.team))return
   const aim=point?point(v,t):v
   const gap=dist(u,aim)
-  if(gap>g.attackReach(u))return
+  if(gap>attackBoundary(g.attackReach(u)))return
   const nearby=h=>h.hp&&h.team===d.team&&(point||dist(d,h)<=d.range)&&!g.concealed(h,u.team)
   if(!g.heroes.some(nearby))return
   const forecast=path&&movingContacts(g,u,v,aim,path)

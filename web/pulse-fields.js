@@ -21,31 +21,34 @@ export function scheduleField(g,u,center,spec,strike,onScan){
   g.pulseFields.push(field)
   for(let i=0;i<times.length;i++){
     const visit=()=>{
+      if(u.retired)return
       field.next=i+1
       onScan?.(i,stride)
       for(const e of g.enemies(u,radius,center)){
         if(e.kind==='tower'||e.kind==='base')continue
         const last=field.visits.get(e)
         if(last&&last.life===e.life&&i<last.next)continue
-        field.visits.set(e,{life:e.life,next:i+stride})
+        field.visits.set(e,{life:e.life,next:i+stride,count:last&&last.life===e.life?last.count+1:1})
         strike(e,i)
       }
     }
     // Read the registered scan order without firing a queued callback.
     visit.pulseField=field
     visit.scan=i
-    g.later(u,first+i*scan,visit)
+    g.later(field.detached?null:u,first+i*scan,visit)
   }
 }
 
 export function activeField(f){
-  return f.next<f.times.length&&f.u.life===f.life&&f.u.hp&&!f.u.retired
+  return f.next<f.times.length&&!f.u.retired&&(f.detached||f.u.life===f.life&&f.u.hp)
 }
 
 // The ground ring remains visible after the caster disappears into
 // brush. Only the ring is needed for movement, never the hidden hero.
 export function visibleField(g,h,f){
   if(f.u.team===h.team||g.time+1e-8<f.show||!activeField(f))return false
+  if(f.item&&nextScan(h,f)===f.times.length)return false
+  if(f.kind==='shock'&&!f.next&&!inSight(g,f.position(g.time),h.team,h))return false
   if(f.kind==='cudgel'){
     if(f.seen.has(h))return false
     if(!f.center&&(f.u.stun>f.release||g.concealed(f.u,h.team,undefined,h)))return false
@@ -60,8 +63,8 @@ export function nextScan(h,f){
   const same=last&&last.life===h.life
   if(same&&last.count>=f.limit)return f.times.length
   let i=same?Math.max(f.next,last.next):f.next
-  // Arthur skips invulnerable bodies without spending a visit.
-  while(i<f.times.length&&(h.untargetableUntil>f.times[i]||f.kind==='seal'&&h.invulnerable>f.times[i]))i++
+  // Seal and Phantom skip invulnerable bodies without spending a visit.
+  while(i<f.times.length&&(h.untargetableUntil>f.times[i]||(f.kind==='seal'||f.kind==='phantom')&&h.invulnerable>f.times[i]))i++
   return i
 }
 
@@ -74,6 +77,10 @@ export function scanEnd(h,f,first){
 // Winter and Arrows of Gold stay at the placement point. Moving
 // auras and one-shot strikes have separate collision rules.
 export const groundPulse=f=>f.times!=null&&!f.kind&&(f.slot===0||f.slot===2)
+
+// A detached equipment burst is stationary like a ground spell. It
+// bypasses spell shields and does not own a hero skill slot.
+export const fixedField=f=>groundPulse(f)||!!f.item
 
 // Use the same inclusive radius as the strike, including a grazing walk.
 export function insidePulse(f,p){
@@ -150,13 +157,16 @@ export function fieldContact(h,f,recall=h.recall,position,until=Infinity){
   for(let i=nextScan(h,f),end=scanEnd(h,f,i);i<end;){
     const at=f.times[i]
     if(at>until+1e-8||recall&&recall<at-1e-8)return
-    if(h.halberd&&groundPulse(f)){
+    if(h.halberd&&fixedField(f)){
       const p=halberdPoint(h,at)
       if(!p||!insidePulse(f,p)){i++;continue}
-    }else if(position&&!insidePulse(f,position(at))){i++;continue}
+    }else if(position){
+      const p=position(at)
+      if(!p||!insidePulse(f,p)){i++;continue}
+    }
     i+=f.stride
     if(h.invulnerable>at)continue
-    if(recall&&shroud>at&&f.kind!=='phantom'){shroud=0;continue}
+    if(recall&&shroud>at&&f.kind!=='phantom'&&!f.item){shroud=0;continue}
     return at
   }
 }

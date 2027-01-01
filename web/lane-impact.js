@@ -1,3 +1,6 @@
+import {attackBoundary} from './attack-limits.js'
+import {burnTick,crimsonHit} from './crimson.js'
+import {attackScene} from './attack-landing.js'
 import {pendingTremor} from './tremor-farm.js'
 import {activeMagma} from './magma-farm.js'
 import {jungleShareEnd,jungleDamageEnd} from './farming.js'
@@ -17,7 +20,7 @@ import {pendingBlades,bladeContacts} from './kaizer-farm.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {followContact} from './kaizer-motion.js'
 import {chargeContact} from './arthur-timing.js'
-import {directShot,hasLaneItems,queuedItem,releasedItems,releasedWeapon,waveFlight} from './lane-projectiles.js'
+import {releasedSlows,directShot,hasLaneItems,queuedItem,releasedItems,releasedWeapon,waveFlight} from './lane-projectiles.js'
 import {attackBuffer,attackTapWindow,attackRate,basicDeadline,basicReady} from './attack-speed.js'
 import {rangedTiming,rangedImpact,icicles,yuImpact} from './ranged.js'
 import {structure} from './melee-area.js'
@@ -49,12 +52,12 @@ export function impactDelay(u,m,t,d){
   if(id===166&&u.charge>t)return chargeContact
   if(id===167&&u.empowered>t)return staffWindup
   if(u.empowered>t||id===112&&barrageReady(u,t)||
-    id===152&&iciclesReady(u)||id===174&&u.nextBolt>t&&!structure(m))return
+    id===152&&iciclesReady(u,t)||id===174&&u.nextBolt>t&&!structure(m))return
   if(id===114&&u.slam>t)return slamContact
   const rate=attackRate(u,t)
   if(id===537)return thunderImpact(u,m,t,rate,d).delay
   if(id===538&&spearCount(u,t))return spearCount(u,t)===3?fireDelay(rate,d):undefined
-  if(u.hero.range<=4)return (u.hammer>t&&!structure(m)?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
+  if(!u.hero.ranged)return (u.hammer>t&&!structure(m)?meleeTiming.hammer:meleeTiming[id]).contact/(1000*rate)
   if(id===174)return yuImpact('basic',rangedTiming[174].recovery/(1000*rate),d)
   if(id===110)return featherImpact(rate,d)
   return rangedImpact(id,rate,d)
@@ -79,7 +82,7 @@ export function laneContacts(g,u,m,d,t=g.time){
     const rate=attackRate(u,t)
     return {early:true,at:Array.from({length:barrageRounds(g,u)},(_,i)=>ticks(strafeImpact(rate,i,d)))}
   }
-  if(id===152&&iciclesReady(u)){
+  if(id===152&&iciclesReady(u,t)){
     const rate=attackRate(u,t)
     return {early:false,at:icicles.map(at=>ticks(rangedImpact(id,rate,d,at)))}
   }
@@ -96,8 +99,8 @@ export function laneContacts(g,u,m,d,t=g.time){
 }
 
 // Match.tick resolves each list in this order. Older shots win ties.
-const motion=0,mech=.5,hammer=.75,halberd=.875,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15
-const spellOrder={star:-2,sling:-1,strike:motion,excalibur:motion,ram:motion,advance:motion,blaze:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1}
+const motion=0,mech=.5,hammer=.75,halberd=.875,queue=1,fan=2,wave=3,judgment=4,feather=5,fire=6,daji=7,note=8,timeShot=9,strafe=10,rocket=11,ordnance=12,oak=13,sunArrow=14,homing=15,crimson=homing+2.5
+const spellOrder={star:-2,sling:-1,strike:motion,excalibur:motion,ram:motion,advance:motion,blaze:motion,mech,hammer,halberd,tail:queue,split:queue,echo:queue,wind:queue,fuse:queue,sun:queue,pulse:queue,beam:queue,fan,wave,judgment,feather,volley:feather,burst:feather,fire,daji,note,timeShot,strafe,rocket,ordnance,oak,sunArrow,homing,cleave:homing+1,cape:homing+2,storm:homing+3}
 function phase(u,contacts){
   if(!contacts.early)return homing
   switch(u.hero.id){
@@ -113,7 +116,7 @@ function phase(u,contacts){
 // need the same contact order when another unit can spend an item.
 function sharedStrike(u,t){
   return u.hero.id===538&&spearCount(u,t)||piercing(u,t)&&
-    (hasWeaponEffects(u)||u.defenseItems?.has(1534)||u.magicItems?.has(1234))
+    (u.reign>t||hasWeaponEffects(u)||u.defenseItems?.has(1534)||u.magicItems?.has(1234))
 }
 
 function laneDamage(g,u,m,hp,options){
@@ -150,15 +153,22 @@ function project(g,u,m,at,shots,delay,windup=g,hits){
   const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
   let index=0,spent
   const ownItems=shots.some(s=>s.pool&&s.a===u)?{}:undefined
-  function incoming(i,hp){
+  function incoming(i,hp,boltAt){
     let total=0
-    while(index<shots.length&&shots[index].tick<=at[i]+delay){
+    while(index<shots.length){
+      // Reign fires in the next queue pass. A committed melee or spell
+      // can beat it there, while a homing shot on that tick comes later.
+      const next=shots[index]
+      if(boltAt!=null?next.time>boltAt||next.time===boltAt&&next.order>queue:next.tick>at[i]+delay)break
       const {a,power,scale,tempest,magic,time,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire}=shots[index++]
       if(pool&&a===u){
         if(ownItems[pool])continue
         ownItems[pool]=true
       }
-      if(pure){total+=power;continue}
+      if(pure){
+        total+=power+(next.order===crimson?frozenBonus(a,defender,time):0)
+        continue
+      }
       // Check the live 15% threshold after earlier allied fire and any
       // previous hits in our own burst. Executions bypass armor.
       if(advance){
@@ -206,6 +216,31 @@ function timedFlight(u,m,t){
     near(u.blowReady)||near(u.frostbiteReady)||near(m.captivated)||near(m.frozen)
 }
 
+// A basic can replace the owner on the pulse tick itself. Reuse the
+// live refresh rule and consume only the detached timer. A burn already
+// attached to a soldier needs no new lock, even after its source dies.
+function burnContacts(g,m,team,refreshes,record){
+  if(m.teleportGuards||g.practice?.guard.has(m))return
+  const body=Object.create(m)
+  body.burn=m.burn?.owner.team===team?{...m.burn}:null
+  const scene={time:g.time,hurt(a,v,power){
+    if(!a.retired)record(a,Math.round((scene.time-g.time)*tickRate),crimson,power,{pure:true})
+  }}
+  function through(limit){
+    while(body.burn){
+      const n=Math.max(0,Math.ceil((body.burn.next-g.time)*tickRate-1e-8))
+      if(n>limit)return
+      scene.time=advanceTime(g.time,n/tickRate)
+      burnTick(scene,body)
+    }
+  }
+  if(refreshes)for(const {a,n} of refreshes.sort((x,y)=>x.n-y.n||x.order-y.order||x.seq-y.seq)){
+    through(n-1)
+    crimsonHit(a,body,advanceTime(g.time,n/tickRate))
+  }
+  through(Infinity)
+}
+
 const waitTicks=6
 // Bots decide during the current tick. The HUD predicts a press sampled
 // on the next tick, after any incoming shots and the remaining cooldown.
@@ -216,7 +251,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     windup.time=advanceTime(g.time,start/tickRate)
     windup.tickStart=windup.time-1/tickRate
   }
-  let contacts,shots,sword,flight,triggers
+  let contacts,shots,sword,flight,triggers,refreshes
   const spear=lead!=null&&start<=tickRate&&u===g.player&&u.hero.id===538&&spearCount(u,windup.time)
   if(spear&&m.lane!=null&&(m.speed>0||m.squad||m.vanguard||g.input.move.x||g.input.move.y||lead&&g.input.flick)){
     const prediction=spearFarm(g,u,m,start,lead)
@@ -249,19 +284,20 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     return hit
   }
-  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire,seq=0}={}){
+  function record(a,n,order,power,{magic=false,secondary=false,tempest,spell,point,advance,pure,freezeEnd,mark,rocketRank,roll,pool,wildfire,basic,seq=0}={}){
     contacts??=laneContacts(windup,u,m,d)
     if(!contacts)return
     // Dashes and punches resolve in hero order, as do the Mechs.
     // A slam precedes the same hero's spin pulse on a tied tick.
     const own=phase(u,contacts)
     const samePass=order===own&&(order===mech||order===motion&&(a.excalibur||a.lightningDash||a.sweepDash&&(a.hero?.id===105||a.hero?.id===167)))
-    const laterHero=samePass&&g.heroes.indexOf(a)>=g.heroes.indexOf(u)
+    const laterHero=samePass&&g.heroes.indexOf(a)>=g.heroes.indexOf(u===g.player?g.livePlayer??u:u)
     const tick=n+Number(order>own||laterHero)-start
-    if(tick>contacts.at.at(-1)+(start?0:waitTicks))return
+    if(tick>contacts.at.at(-1)+(start?0:waitTicks)+(u.reign>windup.time?1:0))return
     const at=advanceTime(g.time,n/tickRate)
     // A dagger already attached to this life needs no new target lock.
-    if(m.invulnerable>at||!mark&&m.untargetableUntil>at||rocketRank==null&&!magic&&!advance&&!pure&&m.immune>at)return
+    if(m.invulnerable>at||!mark&&order!==crimson&&m.untargetableUntil>at||rocketRank==null&&!magic&&!advance&&!pure&&m.immune>at)return
+    if(basic&&!secondary&&a.crimson>at&&power>0)(refreshes??=[]).push({a,n,order,seq})
     // Daji may change magic resistance between contacts.
     let scale=1
     if(rocketRank!=null&&m.immune>at)scale=0
@@ -273,7 +309,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   }
   function swing(s,seq){
     laneSwing(g,m,s,hit=>record(s.u,ticks(hit.at-g.time),homing,hit.power,{
-      seq,point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
+      seq,basic:true,point:hit.attackPoint,pure:hit.pure,secondary:hit.secondary
     }),previews)
   }
   if(lead!=null&&start<=tickRate&&u===g.player&&m.lane!=null&&
@@ -294,7 +330,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     }
     if(s.v!==m||s.thunder)continue
     directShot(g,s,(n,power,options)=>{
-      if(record(a,n,homing,power,{...options,seq})&&!options.secondary&&a.hero&&hasLaneItems(a))
+      if(record(a,n,homing,power,{...options,seq,basic:a.hero})&&!options.secondary&&a.hero&&hasLaneItems(a))
         (triggers??=[]).push({a,n,seq})
     },flight?.arrival)
   }
@@ -317,7 +353,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
   if(pendingLaneSpells(g,u.team,m)){
     contacts??=laneContacts(windup,u,m,d)
     if(contacts){
-      const limit=start+contacts.at.at(-1)+(start?0:waitTicks)
+      const limit=start+contacts.at.at(-1)+(start?0:waitTicks)+(u.reign>windup.time?1:0)
       const hits=laneSpellContacts(g,u.team,limit,previews).get(m)
       if(hits)for(const hit of hits)
         record(hit.a,hit.tick,spellOrder[hit.kind],hit.power,hit)
@@ -328,7 +364,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       if(!movingCast(a,u.team)||!a.hp||a.retired||g.concealed(m,u.team))continue
       // Devara punches before queued fields and released missiles.
       if(a.thunderWindup?.melee){
-        lanePunch(g,m,a,hit=>record(a,ticks(hit.at-g.time),motion,hit.power,hit),previews)
+        lanePunch(g,m,a,hit=>record(a,ticks(hit.at-g.time),motion,hit.power,{...hit,basic:!hit.magic}),previews)
         continue
       }
       // Blade Tempest appends its committed follow-up to the shot list
@@ -372,6 +408,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
       contacts.hits=targets.get(m)??[]
     }
   }
+  if(m.burn||refreshes)burnContacts(g,m,u.team,refreshes,record)
   if(!shots){
     // Buffs, defenses and the early jungle penalties can all expire
     // between windup and a contact, even with no other shots in play.
@@ -435,9 +472,11 @@ export function minionReach(g,m,lead,start,previews){
   }
   const scene=marchPreview(g,[m],u.team,end-lead),body=scene.copies.get(m)
   if(!body)return
+  const slow=releasedSlows(g,m,body,u.team)
   function move(i){
     if(i>=lead)scene.step(i)
     if(pushes)for(const hit of pushes)if(hit.tick===i+1)Object.assign(body,hit.landing)
+    slow?.(advanceTime(g.time,(i+1)/tickRate))
   }
   if(lead)move(0)
   const path=lead?[{x:body.x,y:body.y}]:[]
@@ -446,10 +485,11 @@ export function minionReach(g,m,lead,start,previews){
     path.push({x:body.x,y:body.y})
   }
   const origin=tapPosition(g,m,at,lead,path)
-  const inside=path.every(v=>dist(u,v)<=u.range)
+  const reach=g.attackReach(u,at)
+  const inside=path.every(v=>dist(u,v)<=attackBoundary(reach))
   if(!origin&&!inside)return {escape:{x:body.x,y:body.y}}
   for(let i=start;i<end;i++)move(i)
-  const swing={reach:u.range}
+  const swing={reach}
   if(origin){
     // Ying keeps walking during her ordinary thrust. Count held input
     // after the windup step, never repeat a released flick.
@@ -463,6 +503,7 @@ export function minionReach(g,m,lead,start,previews){
 // A queued staff or sword dash locks its endpoint when the attack
 // starts. Keep the arrow and the Last Hit warning on the same march.
 export function laneDashGuide(g,guide){
+  if(g.player.tempestDash?.cast||g.player.sweepDash?.attackPose)g=attackScene(g)
   const {player:u,time:t}=g
   if(guide?.target?.kind!=='minion'||!basicReady(u,t+attackTapWindow))return guide
   const start=ticks(basicDeadline(u)-t)
@@ -482,9 +523,9 @@ function tapForecast(g,m,lead,previews){
   const recovery=!basicReady(u,press+attackBuffer)
   if(u.stun>press||recovery&&(lead!==1||deadline>g.time+1))return
   const d=dist(u,m)
-  if(d>g.attackReach())return
+  if(d>attackBoundary(g.attackReach()))return
   const start=deadline<=g.time+1e-8?lead:ticks(deadline-g.time)
-  if(d>g.attackReach(u,g.time+start/tickRate))return {hp:m.hp,damage:0}
+  if(d>attackBoundary(g.attackReach(u,g.time+start/tickRate)))return {hp:m.hp,damage:0}
   const hit=laneForecast(g,u,m,d,start,previews,lead)
   if(recovery)hit.recovery=true
   if(!hit.reach&&hit.hp>0&&hit.hp<=hit.damage)hit.reach=minionReach(g,m,lead,start,previews)
@@ -522,7 +563,7 @@ export function survivingLastHit(g,chosen,r,lead,previews){
   const u=g.player
   const shared=u.hero.id===193||sharedStrike(u,g.time)
   if(!chosen.teleportGuards){
-    if(!shared&&!checkReach(u,chosen)&&
+    if(!shared&&!chosen.burn&&!checkReach(u,chosen)&&
        !g.shots.some(s=>(s.v===chosen||trackedSwing(s))&&s.u.team===u.team&&!s.done)&&
        !g.queue.some(job=>job.u?.team===u.team&&(job.fn.meteor?.target===chosen||job.fn.laneItem?.target===chosen))&&
        !g.heroes.some(a=>movingCast(a,u.team))&&

@@ -482,6 +482,60 @@ test('a lethal defense bolt removes allied cover except when the current life su
   }
 })
 
+test('attached Crimson damage can remove tower cover with or without an incoming bolt',()=>{
+  for(const mode of ['alone','bolt','shield','destiny','immune','invulnerable','late']){
+    const {g,d,u,ally,step,warn}=allyVolley()
+    const enemy=g.heroes.find(h=>h.team!==u.team)
+    enemy.hiddenUntil=70
+    const shot=g.shots.find(s=>s.u===d)
+    if(mode!=='bolt')g.shots.length=0
+    ally.hp=mode==='bolt'?shot.damage+5:5
+    const burn=ally.burn={owner:enemy,next:mode==='late'?d.next+dt:d.next,left:1}
+    if(mode==='shield')Object.assign(ally,{shield:1000,shieldUntil:70})
+    if(mode==='destiny')ally.weapons=new Set([1127])
+    if(mode==='immune')ally.immune=70
+    if(mode==='invulnerable')ally.invulnerable=70
+    const exposed=['alone','bolt','immune'].includes(mode)
+    const alert=warn()
+    assert.equal(!!alert?.switching,exposed,mode)
+    if(exposed)assert.equal(alert.at,d.next)
+    assert.equal(burn.left,1)
+    assert.ok(!ally.curtainReady)
+    step(30)
+    assert.equal(d.focus===u,exposed,mode)
+    assert.equal(ally.hp===0,exposed,mode)
+  }
+})
+
+test('Crimson damage after an ally returns cannot restore tower cover',()=>{
+  for(const delay of [-dt,0,dt]){
+    const {g,d,u,ally,step,warn}=allyVolley()
+    g.shots.length=0
+    ally.recall=advanceTime(g.time,.5)
+    ally.burn={owner:g.heroes.find(h=>h.team!==u.team),next:advanceTime(ally.recall,delay),left:1}
+    const alert=warn()
+    step(30)
+    assert.equal(d.focus===u,delay>0)
+    assert.equal(!!alert?.switching,d.focus===u)
+  }
+})
+
+test('an attached burn can cancel Recall on the last tick of the tower forecast',()=>{
+  for(const mode of ['shield','immune','invulnerable','late']){
+    const {g,d,u,warn,step}=setup()
+    Object.assign(d,{focus:u,next:1})
+    u.recall=1
+    u.burn={owner:g.heroes.find(h=>h.team!==u.team),next:mode==='late'?1+dt:1,left:1}
+    if(mode==='shield')Object.assign(u,{shield:1000,shieldUntil:2})
+    if(mode==='immune')u.immune=2
+    if(mode==='invulnerable')u.invulnerable=2
+    const exposed=mode==='shield'||mode==='immune'
+    assert.equal(!!warn()?.locked,exposed,mode)
+    step(30)
+    assert.equal(d.focus===u,exposed,mode)
+  }
+})
+
 test('tower lock sees Recall after the bolt, including a shield or immunity on the same tick',()=>{
   for(const mode of ['before','tie','shield','immune','silence']){
     const {d,u,ally,at,step,warn}=allyVolley()
@@ -548,7 +602,7 @@ test('overlapping tower and crystal ranges prioritize the earliest shot and chec
 test('a crystal fires at the predicted tick and its bolt still lands after escape',()=>{
   const {g,u,warn,step}=setup()
   const base=g.bases[1]
-  Object.assign(u,{x:base.x-10.5,y:base.y})
+  Object.assign(u,{x:base.x-base.range+.5,y:base.y})
   for(const d of g.defenses)if(d.team&&d.kind==='tower')d.hp=0
   step(1)
   assert.equal(warn().d,base)
@@ -557,7 +611,7 @@ test('a crystal fires at the predicted tick and its bolt still lands after escap
   step(6)
   assert.equal(warn(),undefined)
   assert.equal(incomingDefense(g.shots,u),'Crystal shot incoming')
-  step(10)
+  step(36)
   assert.ok(u.hp<u.max)
 })
 
@@ -656,8 +710,8 @@ test('a stopped allied Nimbus cannot take a shot that would target the player',(
 })
 
 test('a tower acquires Nimbus after the firing step, including an entry after cooldown',()=>{
-  for(const [gap,ticks] of [[-8.4,0],[-7.6,1],[9.4,1],[10.4,2],[12.2,4]]){
-    const {g,d,u,warn,step}=flyBy(gap)
+  for(const [gap,ticks] of [[-8.8,0],[-7.6,1],[9.4,3],[10.4,7],[12.2,14]]){
+    const {g,d,u,warn,step}=flyBy(gap,0)
     const state=()=>[g.time,g.seed,d.focus,d.next,u.x,u.y,u.nimbus.safe.x,u.nimbus.safe.y]
     const before=state(),risk=warn()
     assert.deepEqual(state(),before)
@@ -676,17 +730,21 @@ test('a tower acquires Nimbus after the firing step, including an entry after co
     assert.equal(d.attackAt,risk.at)
     assert.ok(d.focus===u)
     assert.deepEqual(risk.route,{x:u.x,y:u.y})
-    assert.equal(warn(),undefined)
+    if(gap>0){
+      const follow=warn()
+      assert.ok(follow.locked&&follow.d===d)
+      assert.equal(follow.at,advanceTime(risk.at,1))
+    }else assert.equal(warn(),undefined)
     assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
   }
 })
 
-test('Nimbus respects a disabled tower, launch delay, vision, and a Flash away from an approaching ring',()=>{
+test('Nimbus respects a disabled tower, acceleration, vision, and a Flash away from an approaching ring',()=>{
   const {g,u,d,step,warn}=flyBy(10.4,0)
   const away=flashLanding(u,{x:1,y:-1})
   assert.deepEqual(warn(away),{flash:{clear:true,label:'Avoids tower lock'}})
   assert.equal(warn(flashLanding(u,{x:-1,y:1})).flash.clear,false)
-  assert.equal(warn().at,21/30)
+  assert.equal(warn().at,7/30)
   d.stun=.8
   const risk=warn()
   assert.equal(risk.at,.8)
@@ -774,7 +832,7 @@ test('the next power and firing timer use the same tick across a growth boundary
     Object.assign(d,{focus:u,chain:1,next:g.time,[key]:deadline})
     const expected=nextShotPower(d,g.time)
     const at=warn().at
-    assert.equal(expected,Math.round((at===60?512:510)*1.6))
+    assert.equal(expected,Math.round((at===60?513:510)*1.6))
     step(Math.round((at-g.time)*30))
     assert.equal(d.attackAt,at)
     assert.equal(Math.round(g.shots.find(s=>s.u===d).damage),expected)
@@ -802,11 +860,11 @@ function startTempest(g,u,v,follow){
 }
 
 test('the range countdown follows both Blade Tempest steps and the empowered attack into sight',()=>{
-  for(const crystal of [false,true])for(const [x,ticks,follow] of [[49,5],[47,14],[49,3,true]]){
+  for(const crystal of [false,true])for(const [x,ticks,follow] of [[49,5],[crystal?46.6:47,crystal?16:14],[49,3,true]]){
     const {g,d,u,step,warn}=tempestRing(x,crystal)
     startTempest(g,u,{x:1,y:0},follow)
-    // At three units beyond crystal range the defense is still in fog.
-    if(crystal&&x===47){
+    // At 3.4 units beyond crystal range the defense is still in fog.
+    if(crystal&&x<47){
       assert.equal(warn(),undefined)
       step(6)
     }
@@ -1090,4 +1148,50 @@ test('a triple arrow reads remaining HP per shaft and respects an active Telepor
   step(4)
   assert.equal(m.hp,0)
   assert.equal(d.focus,g.player)
+})
+
+test('automatic Storm lightning can take a live tower lock from a healthy wave before the firing tick',()=>{
+  for(const mode of ['ready','due','cooldown','gone','shields','hidden','guard','untargetable','immune','invulnerable']){
+    const {g,u,d,step,warn,cover}=setup()
+    const m=cover(5000),v=g.heroes.find(h=>h.team===d.team)
+    d.focus=m
+    d.next=6*dt
+    Object.assign(v,{x:u.x+1,y:u.y-1,revealed:1})
+    Object.assign(u,{stormUntil:mode==='gone'?d.next:90,stormBolt:mode==='ready'?0:mode==='cooldown'?7*dt:d.next})
+    if(mode==='hidden')Object.assign(v,{revealed:0,hiddenUntil:1})
+    if(mode==='guard')g.practice.guard.add(v)
+    if(mode==='shields')Object.assign(v,{shield:5000,shieldUntil:9})
+    if(mode==='untargetable')v.untargetableUntil=1
+    if(mode==='immune')v.immune=1
+    if(mode==='invulnerable')v.invulnerable=1
+    const expected=['ready','due','shields','immune'].includes(mode)
+    const state=()=>[u.stormBolt,u.stormUntil,v.hp,v.shield,m.hp,d.focus===m,g.fx.length,g.seed]
+    const before=state(),risk=warn()
+    assert.deepEqual(state(),before,mode)
+    assert.equal(!!risk,expected,mode)
+    if(expected){
+      assert.equal(risk.stormAt,mode==='ready'?dt:d.next,mode)
+      assert.equal(risk.at,d.next)
+    }
+    step(6)
+    assert.equal(d.focus===u,expected,mode)
+    assert.ok(g.shots.some(s=>s.u===d&&s.v===(expected?u:m)),mode)
+  }
+})
+
+test('an earlier Storm discharge spent on a soldier cannot pull tower focus a second time',()=>{
+  for(const soldier of [true,false]){
+    const {g,u,d,step,warn,cover}=setup()
+    const m=cover(5000),v=g.heroes.find(h=>h.team===d.team)
+    Object.assign(v,{x:u.x+1,y:u.y-1,revealed:1,untargetableUntil:4*dt})
+    Object.assign(u,{stormUntil:90,stormBolt:0})
+    d.focus=m
+    d.next=6*dt
+    if(soldier)g.add(d.team,'minion',v,5000,0,0)
+    const risk=warn()
+    assert.equal(!!risk,!soldier)
+    if(risk)assert.equal(risk.stormAt,4*dt)
+    step(6)
+    assert.equal(d.focus===u,!soldier)
+  }
 })

@@ -98,7 +98,8 @@ async function run(){
           step(1)
           await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))
           const friend=barBoxes.find(b=>b.u===ally),self=barBoxes.find(b=>b.u===game.player)
-          return {left:friend.left,right:self.right,queued:!!game.input.bufferedSkill}
+          const clear=friend.left>self.right||friend.right<self.left||friend.top>self.bottom||friend.bottom<self.top
+          return {left:friend.left,right:self.right,queued:!!game.input.bufferedSkill,clear}
         })
         for(let tick=1;tick<=4;tick++){
           const {left,right,queued}=await next()
@@ -114,7 +115,10 @@ async function run(){
             (m.x+m.width/2<=rect.left||m.x-m.width/2>=rect.right||m.y+9<=rect.top||m.y-9>=rect.bottom)
         }),'Cancel leaves the healing target and the +80 estimate visible')
         assert.equal(await p.getAttribute(portrait,'data-coverage'),'Hymn')
-        await p.evaluate(()=>step(2))
+        for(let tick=5;tick<=6;tick++){
+          const {queued,clear}=await next()
+          assert.ok(!queued&&clear,'ally and caster clear one another on release and first pulse, tick '+tick)
+        }
         await p.waitForFunction(()=>!marks.length)
         assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
         await p.waitForFunction(()=>pulses.length===1)
@@ -132,14 +136,16 @@ async function run(){
         await p.close()
         continue
       }
-      for(const [slot,text] of [[0,'+40'],[2,'+68']]){
+      for(const [slot,text] of [[0,'+8'],[2,'+14']]){
         const {down,up}=await skillGesture(p,p.locator('.spell.s'+slot),hasTouch)
         await down()
-        await p.waitForFunction(text=>window.marks?.some(m=>m.text===text),text)
+        const field=gain=>slot?gain+' HP · +230 DEF':gain
+        const description=gain=>gain+' HP'+(slot?' · +230 both defenses':'')+' on first pulse'
+        await p.waitForFunction(text=>window.marks?.some(m=>m.text===text),field(text))
         const portrait='#allies .teammate:first-child'
         assert.equal(await p.getAttribute(portrait,'data-coverage'),slot?'Tune':'Hymn')
         assert.equal(await p.textContent(portrait+' .allyGain'),text)
-        assert.match(await p.getAttribute(portrait,'aria-description'),/HP on first pulse/)
+        assert.ok((await p.getAttribute(portrait,'aria-description')).includes(description(text)))
         const mark=await p.evaluate(()=>marks[0])
         assert.ok(mark.x>mark.width/2&&mark.x<width-mark.width/2&&mark.y>9&&mark.y<height-9)
         if(process.env.CAPTURE)await p.screenshot({path:'.work/song-'+slot+'-'+width+'.jpg'})
@@ -150,25 +156,26 @@ async function run(){
           ally.wounded=game.time+.1
         })
         const whole=slot?'+135':'+80'
-        await p.waitForFunction(value=>marks.some(m=>m.text===value),whole)
+        await p.waitForFunction(value=>marks.some(m=>m.text===value),field(whole))
         assert.equal(await p.textContent(portrait+' .allyGain'),whole)
-        assert.ok((await p.getAttribute(portrait,'aria-description')).includes(whole+' HP on first pulse'))
+        assert.ok((await p.getAttribute(portrait,'aria-description')).includes(description(whole)))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/song-queue-'+slot+'-'+width+'.png'})
         await p.evaluate(()=>{
           game.player.silence=0
           ally.wounded=94
           ally.x=56
         })
-        await p.waitForFunction(()=>!marks.length)
+        // At full health Tune still grants defense to the caster.
+        await p.waitForFunction(tune=>tune?marks.length===1&&marks[0].text==='+230 DEF':!marks.length,slot)
         assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
         assert.equal(await p.getAttribute(portrait,'aria-description'),null)
         await p.evaluate(()=>ally.x=53)
-        await p.waitForFunction(()=>marks.length===1)
+        await p.waitForFunction(value=>marks.length===1&&marks[0].text===value,field(text))
         await up()
         await p.evaluate(()=>step(1))
         await p.waitForFunction(()=>!marks.length)
         assert.equal(await p.getAttribute(portrait,'data-coverage'),null)
-        assert.equal(await p.evaluate(()=>game.player.healing),slot?107.5:40)
+        assert.equal(await p.evaluate(()=>game.player.healing),slot?21.5:8)
         await p.waitForFunction(s=>parseFloat(document.querySelector(s).style.getPropertyValue('--ally-heal-fill'))>0,portrait)
       }
       // Play the receiving side in a fresh match. Draft Cai Yan in
@@ -212,7 +219,8 @@ async function run(){
       await p.evaluate(()=>{
         ally.x=53
         const other=game.heroes.find(h=>h.team===ally.team&&h!==ally&&h!==game.player)
-        Object.assign(other,{x:50,y:51,max:game.player.max,hp:game.player.hp-50})
+        // Keep Arthur's own recovery outside the ten remaining pulses.
+        Object.assign(other,{x:50,y:51,max:game.player.max,hp:game.player.hp-50,vanguardAt:95})
       })
       await p.waitForFunction(s=>document.querySelector(s)?.dataset.timer==='×9',badge)
       assert.match(await p.getAttribute(badge,'aria-label'),/Hymn ×5.*Tune ×4/)

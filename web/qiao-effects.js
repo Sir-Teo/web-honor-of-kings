@@ -94,7 +94,7 @@ export async function qiaoEffects(scene,game){
       }else blooms?.(u,null)
     }
     for(const shot of flight.shots){
-      if(shot.u.hero?.id!==106)continue
+      if(shot.spark||shot.u.hero?.id!==106)continue
       // The collider starts at the caster. Draw from the animated hand,
       // converging on the target as the front edge reaches it.
       const obscured=hidden.has(shot.v)

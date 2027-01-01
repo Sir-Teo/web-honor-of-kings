@@ -6,7 +6,7 @@ const webgl=process.env.WEBGL==='1'
 const relay=process.env.RELAY==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
-async function check(browser,width,height,block){
+async function check(browser,width,height,block,takeHit=false){
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
@@ -87,6 +87,21 @@ async function check(browser,width,height,block){
   }
   assert.deepEqual(await step(1),['Vortex Brand · 0.23s'])
   await capture('flight')
+  if(takeHit){
+    const slow=p.locator('[data-effect="brandSlow"]')
+    await step(7)
+    await slow.waitFor()
+    assert.match(await slow.getAttribute('aria-label'),/Vortex Brand · Slow −90% · 1.0s/)
+    await step(27)
+    assert.equal(await slow.getAttribute('data-timer'),'0.1s')
+    await capture('slow')
+    await step(3)
+    assert.equal(await slow.count(),0)
+    assert.deepEqual(errors,[])
+    console.log(width,height,'direct slow and expiry')
+    await p.close()
+    return
+  }
   if(block){
     await p.waitForSelector('.spell.s0[data-block]')
     assert.match(await p.locator('.spell.s0').getAttribute('aria-description'),/Block Vortex Brand in 0.23s/)
@@ -115,7 +130,7 @@ async function check(browser,width,height,block){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,false]]:relay?[[390,844,false]]:[[390,844,false],[320,568,true],[1280,720,false]]
+    const screens=webgl?[[844,390,false]]:relay?[[390,844,false]]:[[390,844,false],[320,568,true],[844,390,false,true],[1280,720,false]]
     for(const args of screens)await check(browser,...args)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

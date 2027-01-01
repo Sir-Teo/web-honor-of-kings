@@ -1,3 +1,4 @@
+import {lateFlight,linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {indexOf,refreshGear} from '../web/equipment.js'
@@ -8,10 +9,10 @@ import {towerDanger} from '../web/tower-danger.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape} from '../web/aim.js'
+import {inPosition} from '../web/bot-combat.js'
 import {leapPlan} from '../web/leap-plan.js'
 import {leapForecast} from '../web/leap-forecast.js'
 import {requestSkill} from '../web/skill-buffer.js'
-import {rideNimbus} from '../web/wukong.js'
 import {travel} from '../web/nav.js'
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0,distance:6},south={x:0,y:1}
@@ -43,9 +44,33 @@ function duel(id,speed=0,direction=south,enemy=167){
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
 for(const id of [166,129]){
   const sword=id===166,name=hero(id).name
+  test(name+' requires a target within six units for tap, drag, portrait and bot casts',()=>{
+    const {g,u,v,cast,preview}=duel(id)
+    const mana=u.mana
+    assert.equal(shape(u.hero,2).reach,6)
+    v.x+=.001
+    assert.equal(inPosition(u,v,dist(u,v),2),false)
+    assert.equal(g.resolveCast(u,2,null,v).error,'Out of range')
+    assert.equal(g.cast(u,2),false)
+    assert.equal(g.cast(u,2,east),false)
+    assert.equal(cast(),false)
+    assert.equal(u.mana,mana)
+    assert.equal(u.cd[2],0)
+    v.x=50
+    assert.ok(inPosition(u,v,dist(u,v),2))
+    for(const args of [[],[east],[null,v]])assert.equal(g.resolveCast(u,2,...args).target,v)
+    const {plan}=preview()
+    close(dist(u,plan.end),sword?5:5.5)
+    assert.ok(cast())
+    assert.ok(u.cd[2]>g.time)
+    if(sword)assert.equal(u.excalibur.target,v)
+    else assert.deepEqual(u.dianMotion.end,plan.end)
+  })
+
   test(name+' shares landing, contact and damage with the actual moving cast across queue delays',()=>{
     for(const speed of [0,1,4])for(const wait of [0,6,12]){
       const {g,u,v,preview,cast,step}=duel(id,speed)
+      u.x=45
       if(wait)u.shotReady=g.time+wait/30
       const {plan,hint,splash}=preview()
       const mark=splash.get(v),hit=sword||speed<2
@@ -73,8 +98,9 @@ for(const id of [166,129]){
       const {g,u,v,preview,cast,step}=duel(id)
       g.settings.leadAim=lead
       v.recall=g.time+5
-      rideNimbus(v,g.time-age)
+      lateFlight(v,g.time+.65-age)
       const before=structuredClone(v.nimbus)
+      u.x=45
       if(wait)u.shotReady=g.time+wait/30
       const {plan,hint,splash,trails}=preview()
       const path=skillPath(g)
@@ -114,7 +140,7 @@ for(const id of [166,129]){
       g.heroes.push(w)
       g.units.push(w)
       const crossingAge=sword?.5:.2
-      rideNimbus(w,g.time-(inside?crossingAge:.65))
+      linearFlight(w,g.time+.65-(inside?crossingAge:.65))
       hidden.add(w)
       assert.ok(!preview().splash.has(w)&&!preview().trails.length)
       hidden.clear()
@@ -342,6 +368,7 @@ for(const id of [166,129]){
   test(name+' matches feet, landing and damage through both dash steps in either hero order',()=>{
     for(const lead of [false,true])for(const reverse of [false,true])for(const wait of sword?[0,3,4]:[0,3,12]){
       const {g,u,v,preview,cast,step,hidden}=tempestDuel(id,reverse,lead)
+      u.x=49
       assert.ok(g.cast(v,1,south))
       if(wait===12)for(let i=0;i<3;i++)step()
       if(wait)u.shotReady=g.time+wait/30
@@ -391,6 +418,7 @@ for(const id of [166,129]){
 test('a Tempest launch interrupts Arthur before landing unless he resists or the dash is canceled',()=>{
   for(const guard of ['none','indomitable','stun']){
     const {g,u,v,preview,cast,step}=tempestDuel(166,false,true)
+    u.x=47
     assert.ok(g.cast(v,1,south))
     for(let n=0;n<3;n++)step()
     if(guard==='indomitable')u.indomitable=g.time+1
@@ -415,7 +443,7 @@ test('Excalibur accounts for steering while silenced, including retreat beyond t
     const {g,u,v,preview,cast,step}=duel(166)
     g.settings.leadAim=false
     Object.assign(u,{x:46,y:44,silence:g.time+.3})
-    Object.assign(v,{x:54.8,y:44})
+    Object.assign(v,{x:51.8,y:44})
     g.input.move.x=dir
     const {plan,hint}=preview()
     assert.equal(!!plan.out,dir<0)
@@ -439,6 +467,7 @@ test('Excalibur accounts for steering while silenced, including retreat beyond t
 test('turning into a Tempest launch before Excalibur releases stops Arthur at the contact step',()=>{
   for(const dir of [-1,1]){
     const {g,u,v,preview,cast,step}=tempestDuel(166,false,false)
+    u.x=47
     v.y=46.5
     assert.ok(g.cast(v,1,{x:-1,y:0}))
     step()
@@ -466,7 +495,7 @@ for(const id of [166,129]){
   test(hero(id).name+' follows staff, charge and Thunderblaze across a held and queued leap',()=>{
     for(const enemy of [167,166,537])for(const reverse of [true,false])for(const wait of [0,4,8]){
       const {g,u,v,preview,cast,step,hidden}=tempestDuel(id,reverse,wait===4,enemy)
-      v.x=51
+      u.x=48;v.x=51
       if(enemy===537)assert.ok(g.cast(v,0,south))
       else{
         const m=g.add(0,'minion',{x:v.x,y:v.y+5.5},5000,1,1)

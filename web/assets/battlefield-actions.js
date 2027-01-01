@@ -2,7 +2,21 @@
 export const battlefieldActions={
   "tower": {
     "charge": 300,
-    "speed": 15000
+    "speed": 15000,
+    "flight": 4650,
+    "stages": [
+      1,
+      3,
+      5
+    ]
+  },
+  "defenseBolt": {
+    "speed": 12000,
+    "flight": 4950,
+    "heights": {
+      "large": 3000,
+      "small": 2500
+    }
   },
   "warrior": {
     "duration": 1000,
@@ -22,6 +36,15 @@ export const battlefieldActions={
     "link": 1250,
     "timeout": 5000
   },
+  "super": {
+    "duration": 1500,
+    "release": [
+      330,
+      330
+    ],
+    "link": 330,
+    "timeout": 10000
+  },
   "archer": {
     "duration": 1300,
     "release": [
@@ -35,9 +58,9 @@ export const battlefieldActions={
     ]
   },
   "cannon": {
-    "duration": 1000,
+    "duration": 1060,
     "release": [
-      205
+      200
     ]
   },
   "vanguard": {
@@ -56,11 +79,17 @@ export const battlefieldActions={
     "duration": 2000,
     "release": [
       1400
-    ]
+    ],
+    "arc": 700,
+    "height": 1500,
+    "lift": 2000,
+    "endOffset": 3000
   },
   "fireball": {
     "speed": 15000,
-    "depth": 2000
+    "height": 2000,
+    "duration": 2000,
+    "depth": 0
   },
   "ballistaBolt": {
     "speed": 15000,
@@ -77,7 +106,9 @@ export const battlefieldActions={
   },
   "shell": {
     "speed": 15000,
-    "depth": 2000
+    "depth": 2000,
+    "height": 700,
+    "forward": 300
   },
   "sources": {
     "tower": [
@@ -96,6 +127,42 @@ export const battlefieldActions={
       {
         "key": "71bd3f24031ebe39",
         "sha256": "27122f16ce47741aa59cef8e1dba198d96489a3a4b995426fd377042038079da"
+      }
+    ],
+    "defense": [
+      {
+        "key": "eb8443a959dcc1e7",
+        "sha256": "2af3675ee80bea6b819904f8c6492e0567109f8d063e8bea2d550f389fbe2e55"
+      },
+      {
+        "key": "07357b837575385d",
+        "sha256": "54f4795f28c3e860e284487423fb2bf0b6d55c8a4fe342c6a180d738d18f6e35"
+      },
+      {
+        "key": "a6e2aafbb4eab3b5",
+        "sha256": "f919a1eaadcde037bca5081f517888ce6d2dd18bf39688cc7bc1fc1478ea8789"
+      },
+      {
+        "key": "0a2dc697d814b8cc",
+        "sha256": "619c6677107b53009be717758631cc0cc1b66744d0b3ecb331fcc7ca498b5b56"
+      }
+    ],
+    "defenseBolt": [
+      {
+        "key": "d8f48a132adf10d6",
+        "sha256": "1da4b809f5f39c9f071469856e64b5f5572b4d2ec6b9eca1bf53307266036339"
+      },
+      {
+        "key": "74307d2e4635ac1d",
+        "sha256": "8b39562a0f2d3d27ce709528354e6ae52a40a237ba0710af81ed725b81fc70f3"
+      },
+      {
+        "key": "ff7958e54df04d10",
+        "sha256": "8042449124f18a51ebbf83f00b700a9ae780362f910f5fc35cec3512335c8245"
+      },
+      {
+        "key": "13444e4b611354eb",
+        "sha256": "beef9fa4d2575619437e7764a363f47e617ba0d6e7932441c217cd77a3073494"
       }
     ],
     "warrior": [
@@ -122,6 +189,24 @@ export const battlefieldActions={
         "sha256": "cb2f12f0ff784ef1b77fc932c585c71758bcf5e5da68691fca9f4e8959cdd161"
       }
     ],
+    "super": [
+      {
+        "key": "5173633b2345e6cc",
+        "sha256": "54bb0d2fb517164d6d7cc231ac889b58384749a83913277975c9a22875f69ca8"
+      },
+      {
+        "key": "4fe1577bbd1a659a",
+        "sha256": "4505785dfb873c533576ff55f7451e9ff06cfbbd7aa618e0e34fa4d35b2e21d7"
+      },
+      {
+        "key": "52f5c261e00a740d",
+        "sha256": "89194b687c35fa765383933f94f09db4b79efed0c461f83f0425cda86399d563"
+      },
+      {
+        "key": "2c3345ed7ed1c738",
+        "sha256": "e3ce343eb6b9984b5349eb07976f5d9cd06e7b5b9fb4267f9aaebf0dc6bbf7b0"
+      }
+    ],
     "archer": [
       {
         "key": "fe1b324acc5bdf43",
@@ -140,12 +225,8 @@ export const battlefieldActions={
     ],
     "cannon": [
       {
-        "key": "a2244417f0749b3a",
-        "sha256": "2a14720c82ccf9ff4810037f4223e9e8b77de156fbf6d8565298aa6826e0a582"
-      },
-      {
-        "key": "dcac7e2c6e00d215",
-        "sha256": "2a14720c82ccf9ff4810037f4223e9e8b77de156fbf6d8565298aa6826e0a582"
+        "key": "1e52b294ec861676",
+        "sha256": "63bbb3feccdd3dea9c607f00796b8dd527f3a6cd2e675d700813eb9fd573b5b8"
       }
     ],
     "vanguard": [
@@ -176,12 +257,24 @@ export const battlefieldActions={
       {
         "key": "315865e98336e4b3",
         "sha256": "5728d4902c6f22839213b1b060c2294ed64ac223f969fbb0a0335850c7ebb5e5"
+      },
+      {
+        "key": "6c52a3a65e558091",
+        "sha256": "7433fca0e0286fa97a4a0af12f985eb9cd9445ea87b691d6c6fc7ead5678c4c0"
+      },
+      {
+        "key": "79849e004b1b78f2",
+        "sha256": "7433fca0e0286fa97a4a0af12f985eb9cd9445ea87b691d6c6fc7ead5678c4c0"
       }
     ],
     "fireball": [
       {
-        "key": "7946583ecb1f9063",
-        "sha256": "320c9886f72d9936132748e26b593f7fa2b36080b0c8a5caff0254cc53a32aac"
+        "key": "9ae49c1f28f35499",
+        "sha256": "fb223d3391861cf285969bd68f0a915147cce27b02ee6b56f89abb0d562d79af"
+      },
+      {
+        "key": "4f5bccff7ddcaf16",
+        "sha256": "8a8188eba1db232137872755963832fd481a773bad022379783897d12f11161a"
       }
     ],
     "ballistaBolt": [
@@ -224,12 +317,8 @@ export const battlefieldActions={
     ],
     "shell": [
       {
-        "key": "2c9804e1befeb24f",
-        "sha256": "d1cd59140730aaf7f6162669aa8e56d75b62297aaed5388b6d30c20cb6bab275"
-      },
-      {
-        "key": "892102b0fb52d110",
-        "sha256": "7062eefaa4b78810c12081b4907c6e2dcbf2722f43605ec12f02410556468e49"
+        "key": "88895ea35ab16db0",
+        "sha256": "b2794169be1c4848df665d80cc5ca95d273fa5cbc9b2b2713cf86bbcfe8aa241"
       }
     ]
   }

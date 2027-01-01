@@ -348,3 +348,16 @@ test('the recap identifies individual skill shields and uses a shared label for 
     assert.ok(breakdown(g.lastRecap,g.combatLog.at(-1)).includes(expected+' <strong>300'),expected)
   }
 })
+
+test('saved hit labels retain their equipment icons without a live inventory',()=>{
+  const {g,p,e}=setup()
+  const hits=[['Frost Shock',1336],['Frostscar',13310],['Conflagration',1331],['Blood Fury',1350],
+    ['Spark',1135],['Chain lightning',1135],['Torment',1235],['Daybreak',1156],['Echo',1233]]
+  for(const [name] of hits)g.hurt(e,p,10,false,true,false,name)
+  g.hurt(e,p,1e6,false,true,false,'Weapon damage')
+  g.winner=1
+  const event=restoreReport(JSON.parse(JSON.stringify(snapshot(g)))).combatLog[0]
+  const html=breakdown(event.recap,event)
+  for(const [name,id] of hits)assert.ok(html.includes('src="assets/items/'+id+'.png" alt=""><span>'+name+'<'),name)
+  assert.equal(html.match(/src="assets\/items\//g).length,hits.length)
+})

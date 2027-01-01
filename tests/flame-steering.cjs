@@ -10,7 +10,7 @@ async function check(browser,width,height){
     const c=CanvasRenderingContext2D.prototype,paint=c.fillText
     window.badges=[]
     c.fillText=function(text,x,y,...args){
-      if(/^(Stun · )?\d+ hits? · −\d+ HP$/.test(text))
+      if(/^(Stun · )?\d+ hits? · (−\d+ HP|KO)$/.test(text))
         badges.push({text,x,y,half:Math.ceil(this.measureText(text).width/2)+5})
       return paint.call(this,text,x,y,...args)
     }
@@ -19,6 +19,13 @@ async function check(browser,width,height){
     const response=await route.fetch()
     const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
       '$&;window.drawn=flat.actors.drawn').replace('if(flame){','window.held=flame;$&')
+    await route.fulfill({response,body})
+  })
+  await page.route('**/health.js',async route=>{
+    const response=await route.fetch()
+    const body=(await response.text())
+      .replace('const y=b.compact?.y??b.y','$&;if(u.hero)(window.plates??=new Map()).set(u,b)')
+      .replace('if(w<=0)return',"$&;if(key==='Battle_redHp_v44')window.redWidths?.push(w)")
     await route.fulfill({response,body})
   })
   await page.route('**/game.js',async route=>{
@@ -167,6 +174,73 @@ async function check(browser,width,height){
     assert.ok(crossing.text.includes('−'+damage+' HP'),crossing.text+' vs '+damage)
     console.log(width,height,'Angela vs Blade Tempest passed',crossing.text)
   }
+  // A tap during the orb draw should display the actual remaining
+  // delay, then fire on release even with walk prediction disabled.
+  await page.evaluate(()=>{
+    const p=game.player
+    p.cd.fill(0)
+    p.mana=p.maxMana
+    Object.assign(foe,{x:p.x+6,y:p.y,hp:5000,max:5000})
+    game.settings.leadAim=false
+    step()
+  })
+  await page.tap('.spell.s1')
+  await page.evaluate(()=>step(2))
+  await page.tap('.spell.s0')
+  const cue=await page.evaluate(()=>{
+    step()
+    const q=document.querySelector('.spell.s0')
+    return [game.input.bufferedSkill?.i,q.hasAttribute('data-queued'),q.dataset.queueHint,
+      held?.slot,held?.plan.lanes?.length,Math.round((held?.plan.lanes?.[0].release-game.time)*30)]
+  })
+  assert.deepEqual(cue,[0,true,'Queued · Recovering · 0.2s remaining',0,5,10])
+  if(width===320)assert.ok(await page.locator('#cancelCast.leftMark.overEnemy').count())
+  if(process.env.CAPTURE)await page.screenshot({path:'.work/flame-chain-'+width+'.png'})
+  await page.evaluate(()=>step(3))
+  assert.ok(await page.evaluate(()=>game.fireballs.length===1&&game.fireballs[0].drawing))
+  await page.evaluate(()=>step(1))
+  assert.ok(await page.evaluate(()=>!document.querySelector('.spell.s0').hasAttribute('data-queued')&&
+    game.fireballs.length===6&&game.fireballs[0].launched&&game.fireballs.slice(1).every(p=>!p.launched)))
+  console.log(width,height,'Cinders into queued Barrage passed')
+  await page.evaluate(()=>{
+    for(let i=0;i<20;i++)step(6)
+    const p=game.player
+    p.cd.fill(0)
+    p.mana=p.maxMana
+    game.settings.groupAim=false
+    game.settings.tapHealthBars=true
+    Object.assign(foe,{x:p.x+9,y:p.y,hp:5000,max:5000})
+    Object.assign(game.heroes[5],{x:p.x+3.5,y:p.y,hp:1,revealed:50})
+    step()
+  })
+  const press=await center('.spell.s0',1)
+  await send('touchStart',press)
+  await send('touchMove',{...press,x:press.x+80})
+  await page.waitForFunction(()=>!document.querySelector('#cancelCast').hidden)
+  const labels=await page.evaluate(()=>{badges=[];window.redWidths=[];step();return badges})
+  assert.ok(await page.evaluate(()=>redWidths.includes(1)))
+  if(process.env.CAPTURE)await page.screenshot({path:'.work/flame-split-'+width+'.png'})
+  assert.equal(labels.length,2,JSON.stringify(labels))
+  assert.ok(labels.some(b=>b.text==='1 hit · KO'))
+  assert.ok(labels.some(b=>/^4 hits · −/.test(b.text)))
+  const [a,b]=labels
+  assert.ok(Math.abs(a.y-b.y)>=18||Math.abs(a.x-b.x)>=a.half+b.half)
+  await send('touchCancel')
+  const middle=()=>page.evaluate(()=>{
+    step()
+    const front=plates.get(game.heroes[5])
+    for(const hero of [game.player,foe]){
+      if(front.bounds.bottom>plates.get(hero).bounds.top)throw Error('Covered HP row')
+    }
+    return [front.x,front.compact.y+3]
+  })
+  const spot=await middle()
+  for(const locked of [true,false]){
+    await page.touchscreen.tap(...spot)
+    assert.deepEqual(await middle(),spot)
+    assert.equal(await page.evaluate(()=>game.lockedHero()===game.heroes[5]),locked)
+  }
+  console.log(width,height,'Barrage split passed',labels.map(b=>b.text))
   assert.deepEqual(errors,[])
   await page.close()
 }

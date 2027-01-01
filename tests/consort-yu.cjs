@@ -53,7 +53,7 @@ async function main(){
       await press('#resume')
       await press('#portraits button:visible')
       await cast(2)
-      await p.waitForFunction(()=>g.player.vaultSpeed>g.time)
+      await p.waitForFunction(()=>!g.player.vault&&g.player.vaultSpeed>g.time)
       assert.ok(await p.evaluate(()=>observed.shots===2&&g.player.x===50&&g.player.y===50))
       if(hasTouch){
         const session=await p.context().newCDPSession(p)

@@ -1,5 +1,5 @@
 import {dist} from './kits.js'
-import {canUseRoam,linkTarget,mirrorRange,roamAllies} from './roaming.js'
+import {canUseRoam,linkTarget,mirrorRange,mirrorTarget,roamAllies} from './roaming.js'
 import {shadowThreat,warningReach} from './shadow-warning.js'
 import {insideFountain} from './fountain.js'
 import {startLink} from './starburst.js'
@@ -37,7 +37,7 @@ function radiance(g,u,allies){
   }
   let count=0,pressured
   for(const e of g.heroes){
-    if(e.team===u.team||g.concealed(e,u.team)||!targetable(e,t)||e.invulnerable>t||dist(u,e)>mirrorRange)continue
+    if(g.concealed(e,u.team)||!mirrorTarget(u,e,t))continue
     count++
     for(const h of allies){
       if(!(h.heroCombat>t-1.5)||dist(h,e)>Math.max(6,e.range+1))continue

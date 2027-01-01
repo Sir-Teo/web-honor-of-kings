@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {statusList} from '../web/status-list.js'
+import {skillDetails} from '../web/skill-details.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 
@@ -199,6 +201,46 @@ test('Angela gains no stacks on a blocked cast and expired stacks reset',()=>{
   assert.equal(e.burning,5)
 })
 
+test('Angela’s full-hit totals match each skill from an unmarked target through the Burning cap',()=>{
+  for(const i of [0,1,2])for(const level of [4,15]){
+    const {g,p,e}=duel(142)
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    Object.assign(p,{level,magic:123,ranks:level===15?[6,6,3]:[2,1,1]})
+    const hits=[]
+    g.hurt=(u,v,damage)=>{if(u===p&&v===e)hits.push(damage)}
+    const details=skillDetails(p,i,g.time)
+    assert.ok(g.cast(p,i,{x:1,y:0,distance:6}))
+    for(let n=0;n<102;n++)g.tick(1/30)
+    assert.equal(hits.length,[5,6,12][i])
+    assert.equal(e.burning,Math.min(10,hits.length))
+    assert.equal(details.at(-1),Math.round(hits.reduce((n,d)=>n+d,0))+' total for '+hits.length+' hits from 0 stacks')
+  }
+})
+
+test('Angela’s shield timer follows damage, early Stop, shield break and the original expiry tick',()=>{
+  for(const broken of [false,true]){
+    const {g,p,e}=duel(142)
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    g.time=1/30
+    const guard=()=>statusList(g).find(s=>s.key==='shieldUntil')
+    assert.ok(g.cast(p,2,{x:1,y:0}))
+    assert.equal(guard().timer,'3.3s')
+    assert.equal(guard().end,100/30)
+    g.tick(.5)
+    g.hurt(e,p,600,true)
+    assert.ok(g.cast(p,2))
+    assert.deepEqual(guard().label,['Control immunity · 2.8s','250 shield'])
+    if(broken)g.hurt(e,p,250,true)
+    for(let n=0;n<83;n++)g.tick(1/30)
+    assert.equal(guard()?.timer,broken?undefined:'0.1s')
+    assert.equal(p.indomitable>g.time,!broken)
+    g.tick(1/30)
+    assert.equal(guard(),undefined)
+    assert.equal(p.shield,0)
+    assert.ok(!(p.indomitable>g.time))
+  }
+})
+
 test('Angela steers without walking, then cancels the beam without paying twice',()=>{
   const {g,p}=duel(142)
   assert.ok(g.cast(p,2,{x:1,y:0}))
@@ -231,6 +273,29 @@ test('mouse steering follows the cursor and breaking the beam shield ends immuni
   g.hurt(e,p,1000,true)
   assert.equal(p.indomitable,0)
   assert.ok(p.beam>g.time)
+})
+
+test('Cinders shows actual slow strength and resistance time, and Purify clears both debuffs',()=>{
+  for(const boots of [0,1422]){
+    const hero=id=>heroes.find(h=>h.id===id)
+    const g=new Match(hero(166),{autoAttack:false},null,heroes,null,'Standard',null,hero(142))
+    const [p,a]=g.heroes
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    Object.assign(p,{x:50,y:50,boots,common:'cleanse',commonReady:0,nextShop:100})
+    Object.assign(a,{x:44,y:50,ranks:[1,6,1]})
+    const slow=()=>statusList(g).find(s=>s.key==='cinderSlow')
+    assert.ok(g.cast(a,1,{x:1,y:0}))
+    for(let i=0;i<30&&!slow();i++)g.tick(1/30)
+    assert.equal(slow().timer,boots?'1.2s':'1.5s')
+    assert.equal(slow().detail,'Chaos Cinders reduces your movement speed by 60%.')
+    assert.ok(slow().negative)
+    assert.ok(statusList(g).some(s=>s.key==='burning'))
+    assert.ok(g.useCommon(p))
+    assert.equal(slow(),undefined)
+    assert.ok(!statusList(g).some(s=>s.key==='burning'))
+    for(let i=0;i<15;i++)g.tick(1/30)
+    assert.equal(slow(),undefined)
+  }
 })
 
 test('Chaos Cinders stops at the first minion and hits enemies entering the vortex',()=>{
@@ -301,8 +366,11 @@ test('Angela bots lead with Chaos Cinders and turn a channel only toward visible
   g.bot(p,.03)
   assert.equal(g.fireballs.length,1)
   assert.ok(g.fireballs[0].slow)
-  assert.ok(g.cast(p,2,{x:1,y:0}))
+  assert.equal(g.cast(p,2,{x:1,y:0}),false)
   g.bot=()=>{}
+  g.tick(.2)
+  assert.ok(g.fireballs[0].launched)
+  assert.ok(g.cast(p,2,{x:1,y:0}))
   e.y=55
   g.tick(.1)
   assert.equal(p.face.y,0)
@@ -324,7 +392,7 @@ test('Strike a Pose follows cursor distance or drag strength, keeping quick tap 
     [{x:1,y:0,fraction:.95},true,false]
   ]){
     const {g,p,e}=duel(109),other=g.heroes[6]
-    Object.assign(other,{x:58,y:50,revealed:10})
+    Object.assign(other,{x:57.5,y:50,revealed:10})
     g.add(1,'minion',{x:50.1,y:50},1000,0,1)
     if(lock)assert.ok(g.lockHero(e))
     assert.ok(g.cast(p,1,aim))

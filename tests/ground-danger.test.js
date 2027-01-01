@@ -1005,7 +1005,7 @@ function judgmentCrossing(id,gap,side){
   let target
   if(id===537)assert.ok(g.cast(u,0,dir))
   else{
-    target=g.add(a.team,'minion',{x:u.x,y:u.y+4*dir.y},5000,0,1)
+    target=g.add(a.team,'minion',{x:u.x,y:u.y+(id===167?3.1:4)*dir.y},5000,0,1)
     if(id===166)u.charge=g.time+4
     else u.empowered=g.time+4
     g.attack(u,target)

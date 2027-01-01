@@ -158,6 +158,31 @@ test('a late Cudgel entry uses the detached center and can only be spent once',(
   assert.equal(forecast().hp,m.hp)
 })
 
+test('staff last-hit hints omit a mark expiring on the landing tick, including buffered attacks',()=>{
+  for(const start of [0,3]){
+    const {g,u,m,forecast,step}=scene(4,167)
+    u.empowered=5
+    m.hp=2000
+    const bare=forecast(start).damage
+    m.mark={owner:u,damage:300,until:(start+9)/tickRate,left:3}
+    assert.equal(forecast(start).damage,bare)
+    m.mark.until+=2/tickRate
+    const boosted=forecast(start).damage
+    assert.ok(boosted>bare)
+    m.hp=(bare+boosted)/2
+    step(start)
+    g.input.hover=m
+    assert.equal(lastHitGuide(g)?.unit,m)
+    m.mark.until=(start+9)/tickRate
+    assert.ok(lastHitGuide(g)?.unit!==m)
+    g.attack(u,m)
+    const hp=m.hp
+    step(9)
+    assert.ok(Math.abs(m.hp-(hp-bare))<1e-6)
+    assert.equal(m.mark.left,3)
+  }
+})
+
 test('a staff swing uses its landing box, locked target and local critical order for bystanders',()=>{
   for(const lost of [true,false]){
     const s=scene(),{g,a,m,step,forecast,minion}=s

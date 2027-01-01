@@ -12,6 +12,17 @@ function scene(id){
   return {g,u,e}
 }
 
+test('the extra bolt scales with total physical attack and locks its power on attack',()=>{
+  for(const attack of [170,350,620]){
+    const {g,u,e}=scene(174)
+    Object.assign(u,{level:1,atk:attack,nextBolt:5})
+    g.attack(u,e)
+    const bolt=g.shots.find(s=>s.dryad)
+    u.atk+=100
+    assert.equal(bolt.damage,90+.12*attack)
+  }
+})
+
 test('Protecting Winds clears slows and guarantees the next extra bolt even on a missed roll',()=>{
   const {g,u,e}=scene(174)
   u.dryadSlow=u.slamSlow=u.chill=u.featherSlow=3
@@ -51,11 +62,11 @@ test('Dryad slow stacks at most twice, expires and respects physical immunity',(
   u.level=15
   for(let i=0;i<3;i++){
     g.attack(u,e);g.tick(u.next-g.time)
-    assert.equal(e.dryadRate,i?.4:.2)
+    assert.equal(e.dryadRate,i?.4016:.2008)
   }
   g.tick(2.1)
   g.attack(u,e);g.tick(u.next-g.time)
-  assert.equal(e.dryadRate,.2)
+  assert.equal(e.dryadRate,.2008)
   const end=e.dryadSlow
   e.immune=g.time+2
   g.attack(u,e);g.tick(.8)

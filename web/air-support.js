@@ -33,7 +33,7 @@ export function supportScan(place,x,z,yaw,r,age,fade,enemy=false,reduced=false){
   }
   if(reduced)return
   // The paired ground strips point along local -X.
-  const phase=age%1
+  const phase=age%airSupport.interval/airSupport.interval
   const length=r*.84
   const scan=place('scan',x-Math.sin(yaw)*length/2,.14,z-Math.cos(yaw)*length/2,1,.68*fade,-Math.PI/2,yaw+Math.PI/2)
   scan.scale.set(length/.7,r*.33/.48,1)

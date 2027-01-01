@@ -3,6 +3,7 @@ import {effectPool} from './effect-pool.js'
 import {ribbons} from './trail-ribbon.js'
 import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
+import {stationArt} from './assets/station-bolts.js'
 import {defenseCore,defenseBolt} from './defense-origin.js'
 
 // A committed attack owns its charge, even if the tower retargets.
@@ -57,18 +58,75 @@ const blend={blending:T.AdditiveBlending}
 const quad={position:[-.5,-.5,0,.5,-.5,0,-.5,.5,0,.5,.5,0],
   uv:[0,0,1,0,0,1,1,1],index:[0,1,2,2,1,3]}
 
+// The red spring cycles faster than one flight. Resolve its two live
+// particles from release time, including seeks across a burst boundary.
+export function springFrames(layer,age){
+  const frames=[]
+  for(const at of layer.bursts){
+    const elapsed=age-at
+    if(elapsed<0)continue
+    const f=particleFrame(layer,elapsed-layer.period*Math.floor(elapsed/layer.period))
+    if(f)frames.push(f)
+  }
+  return frames
+}
+
+function stationEffects(scene,art,mask,trail,eco){
+  const {name,core,glow,tip}=art
+  const head=effectPool(scene,{...quad,name},mask,blend)
+  const tails=[]
+  for(const key of ['trail','tip']){
+    if(!art[key]||eco&&key!==art.eco)continue
+    const layer={name:key==='trail'?name:name+'_tip',trail:art[key]}
+    tails.push({life:layer.trail.life,pool:ribbons(scene,layer,trail??mask)})
+  }
+  return {
+    draw(s,now,reduced,origin,point,camera,facing,seen,points,scratch){
+      if(!reduced)for(const {life,pool} of tails){
+        pool.draw(visibleTrail(s,now,life,seen,origin,points,scratch),now,facing)
+      }
+      const age=Math.max(0,now-s.flyAt)
+      function sprite(f){
+        if(!f)return
+        const m=head.take(f.alpha)
+        m.position.set(point.x,point.height,point.y)
+        m.quaternion.copy(camera.quaternion)
+        m.scale.set(f.width,f.height,1)
+        m.material.color.setRGB(...f.rgb.map(n=>n/255),T.SRGBColorSpace)
+      }
+      if(core)sprite(particleFrame(core,0))
+      if(glow&&(!core||!eco&&!reduced)){
+        if(glow.bursts&&!reduced){
+          for(const f of springFrames(glow,age))sprite(f)
+        }else sprite(particleFrame(glow,0))
+      }
+      // S_01 is made entirely of trails. Keep the leading point visible
+      // on release and when motion is reduced.
+      if(tip&&(reduced||!s.towerPath.length))sprite(particleFrame(tip,0))
+    },
+    finish(){
+      head.finish()
+      for(const {pool} of tails)pool.finish()
+    }
+  }
+}
+
 export async function towerShots(scene,game,camera){
   const loader=new T.TextureLoader()
   const texture=name=>loader.loadAsync('assets/'+name+'.png')
-  const [data,trail]=await Promise.all([
+  const eco=game.settings.quality==='eco'
+  const [data,trail,mask]=await Promise.all([
     fetch('assets/tower-shot.json').then(r=>r.json()),
-    game.settings.quality==='eco'?null:texture('tower-shot-trail').catch(()=>null)
+    eco?null:texture('tower-shot-trail').catch(()=>null),
+    texture('meteor-cast').catch(()=>null)
   ])
   const teams=await Promise.all(['blue','red'].map(async key=>{
     const {shots,charge}=data[key]
     const [map,glow]=await Promise.all([texture('defense-'+key),texture('defense-charge-'+key)])
     const pool=(layer,image)=>effectPool(scene,{...quad,name:layer.name},image,blend)
-    return {charge,light:pool(charge,glow),stages:shots.map(layer=>({
+    const station=variant=>stationEffects(scene,stationArt[variant],mask??glow,trail,eco)
+    return {charge,light:pool(charge,glow),base:station(key==='blue'?'L_01':'L_02'),
+      fountain:station(key==='blue'?'S_01':'M_02'),stages:shots.map(layer=>({
       layer,head:pool(layer,map),tail:trail&&ribbons(scene,layer,trail)
     }))}
   }))
@@ -97,10 +155,16 @@ export async function towerShots(scene,game,camera){
       m.material.color.setRGB(...c,T.SRGBColorSpace).multiplyScalar(charge.tint[0])
     }
     for(const s of flight.shots){
-      if(s.towerAt==null||now+1e-8<s.flyAt||!visible(s))continue
-      const {layer,head,tail}=teams[Number(s.u.team!==game.player.team)].stages[s.towerStage]
-      const core=defenseCore(s.u)
-      defenseBolt(core,s.x,s.y,s.height,point)
+      if(s.towerAt==null&&!s.stationBolt||now+1e-8<s.flyAt||!visible(s))continue
+      const team=teams[Number(s.u.team!==game.player.team)]
+      const core=s.u.kind==='fountain'?null:defenseCore(s.u)
+      if(core)defenseBolt(core,s.x,s.y,s.height,point)
+      else{point.x=s.x;point.y=s.y;point.height=s.height}
+      if(s.stationBolt){
+        team[s.u.kind].draw(s,now,reduced,core,point,camera,facing,seen,trailPoints,sample)
+        continue
+      }
+      const {layer,head,tail}=team.stages[s.towerStage]
       if(tail&&!reduced)tail.draw(visibleTrail(s,now,layer.trail.life,seen,core,trailPoints,sample),now,facing)
       const age=Math.max(0,now-(s.flyAt??s.towerAt))
       const frames=reduced?[particleFrame(layer,0)]:boltFrames(layer,age)
@@ -126,8 +190,10 @@ export async function towerShots(scene,game,camera){
         m.material.color.setRGB(...f.rgb.map(n=>n/255),T.SRGBColorSpace)
       }
     }
-    for(const {light,stages} of teams){
+    for(const {light,stages,base,fountain} of teams){
       light.finish()
+      base.finish()
+      fountain.finish()
       for(const {head,tail} of stages){
         head.finish()
         tail?.finish()

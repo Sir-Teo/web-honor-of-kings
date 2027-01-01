@@ -396,7 +396,7 @@ async function run(){
       await expect('65% of normal')
       await p.evaluate(()=>Object.assign(hero,{imperilItem:12211,wounded:201}))
       await expect('Venomous Staff')
-      await expect('50% of normal')
+      await expect('10% of normal')
       assert.match(await panel.locator('img').getAttribute('src'),/12211\.png/)
       await capture('imperil')
       await p.evaluate(()=>game.time=202)

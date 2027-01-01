@@ -5,7 +5,7 @@ const watchAreas=require('./watch-cast-areas.cjs')
 async function run(){
   const browser=await launch()
   try{
-    for(const [width,height,hero,slot,reach,canvas] of [[844,390,'Daji',1,8,false],[320,568,'Consort Yu',2,12,true]]){
+    for(const [width,height,hero,slot,reach,canvas] of [[844,390,'Daji',1,7.5,false],[320,568,'Consort Yu',2,7.5,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true})
       p.setDefaultTimeout(14000)
       const errors=[]

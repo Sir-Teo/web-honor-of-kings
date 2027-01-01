@@ -4,7 +4,7 @@ import {pulseRoute} from './river-motion.js'
 import {mechSlow} from './liu-shan.js'
 import {controlDuration} from './boots.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks,slowingPulse} from './mech-timing.js'
+import {clawArea,clawContact,slamContact,slamRadius,mechPulseAt,spinRadius,spinTicks,slowingPulse,spinSlowDuration,clawStun,slamLaunch} from './mech-timing.js'
 import {coversStrike} from './strike-shapes.js'
 import {shroudGuardEnd} from './wukong.js'
 import {hammerDuration,hammerLanding,hammerPoint,hammerPulseAt,hammerPowerAt,hurricaneHammer,spinPulses} from './wuyan.js'
@@ -72,7 +72,7 @@ export function spinFrames(g,u,horizon=Infinity,aim,h=g.player,groundAt){
 }
 
 export function spinPower(frame,p){
-  if(frame.warrior||frame.whirl)return dist(frame.center,p)<=frame.radius?frame.power:0
+  if(frame.warrior||frame.whirl||frame.cape)return dist(frame.center,p)<=frame.radius?frame.power:0
   const dx=frame.center.x-p.x,dy=frame.center.y-p.y
   if(dx*dx+dy*dy>frame.radius**2)return 0
   return frame.hammer?hammerPowerAt(frame.spin,Math.hypot(dx,dy)):frame.spin.damage
@@ -206,10 +206,10 @@ export function spinRoute(g,h,frames,groundAt,includeGuarded=false){
     from=f.at
     const duration=controlDuration(h,f.at)
     if(f.smash){
-      stun=advanceTime(f.at,duration)
+      stun=advanceTime(f.at,(f.claw?clawStun:slamLaunch)*duration)
       route.stopDash(f.at,p)
     }else{
-      slow=advanceTime(f.at,.5*duration)
+      slow=advanceTime(f.at,spinSlowDuration*duration)
       rate=f.slow
     }
   }

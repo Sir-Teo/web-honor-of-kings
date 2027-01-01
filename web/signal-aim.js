@@ -28,7 +28,7 @@ export function signalAim(g,type,point,previous,width){
 
 // Paint on the expanded copy only, never on the shared minimap or replay.
 export function paintSignalAim(ctx,aim,call){
-  const point=call?.heroTarget||call?.waveTarget||(call?.objective?.hp&&call.objective)||aim.point
+  const point=call?.heroTarget||call?.waveTarget||call?.site||(call?.objective?.hp&&call.objective)||aim.point
   const scale=ctx.canvas.width/100
   const color=!call||call.locked?'#ff9c8d':call.type==='attack'?'#ffb371':
     call.type==='caution'||call.type==='retreat'?'#ffe586':'#83ffed'

@@ -1,12 +1,14 @@
 const assert=require('node:assert/strict')
-const {launchChrome}=require('./launch-browser.cjs')
+const launch=require('./launch-browser.cjs')
 const sendTouch=require('./send-touch.cjs')
+const {observeBars}=require('./bar-anchors.cjs')
 
 async function run(){
-  const browser=await launchChrome({canvas:true})
+  const browser=await (process.env.WEBKIT==='1'?launch():launch.launchChrome({canvas:true}))
   try{
     for(const [width,height,touch] of [[320,568,true],[740,320,true],[1280,720,false]]){
       const p=await browser.newPage({viewport:{width,height},isMobile:touch,hasTouch:touch})
+      await observeBars(p)
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
       p.setDefaultTimeout(18000)
@@ -35,6 +37,25 @@ async function run(){
         const el=p.locator('#status>span[data-recall='+state+']')
         const box=await el.boundingBox()
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=width&&box.y+box.height<=height,JSON.stringify(box))
+        const bar=await el.evaluate(e=>{
+          const frame=getComputedStyle(e,'::before'),fill=getComputedStyle(e,'::after')
+          return {art:fill.backgroundImage,clip:fill.clipPath,tint:fill.filter,
+            w:parseFloat(fill.width),h:parseFloat(fill.height),frame:frame.borderImageSource,
+            sizing:frame.boxSizing,outer:parseFloat(frame.width)}
+        })
+        if(state==='broken')assert.equal(bar.art,'none')
+        else{
+          assert.ok(bar.art.includes('return-fill.png')&&bar.frame.includes('return-frame.png'))
+          assert.equal(bar.sizing,'border-box')
+          assert.ok(bar.w>0&&Math.abs(bar.outer-bar.w*338/340)<1,JSON.stringify(bar))
+          assert.ok(Math.abs(bar.h-bar.w*16/340)<1,JSON.stringify(bar))
+          assert.ok(bar.clip.includes('50%'),bar.clip)
+          assert.equal(bar.tint!=='none',state==='danger')
+          if(!touch){
+            assert.ok(Math.abs(box.y+box.height-height*505.75/640)<1,JSON.stringify(box))
+            assert.ok(Math.abs(bar.w-height*340/640)<1)
+          }
+        }
         if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-'+state+'-'+width+'.png'})
       }
       // The warning must be visible before a one-second hold can finish.
@@ -120,8 +141,75 @@ async function run(){
       else await p.mouse.up()
       assert.equal(await p.evaluate(()=>game.player.recall),0,'late Cancel started Recall at base')
       assert.ok(await p.evaluate(()=>game.player.returnedAt===game.time))
+      // The Falcon shoves without dealing damage. Recovery stays safe
+      // even though the same gust will stop a seven-second channel.
+      await p.evaluate(()=>{
+        const g=game,f=g.falcon
+        Object.assign(g.player,{x:f.x-1,y:f.y,hp:g.player.max-500})
+        g.settings.tapHealthBars=true
+        f.aggro=g.player
+        f.nextGust=g.time+.5
+        step(1)
+      })
+      await p.waitForSelector('#recall[data-interrupt]')
+      assert.match(await p.getAttribute('#recall','aria-description'),/Fire Falcon gust/)
+      assert.equal(await p.getAttribute('#recovery','data-interrupt'),null)
+      await p.waitForFunction(()=>bars.has(game.falcon))
+      const falcon=await p.evaluate(()=>bars.get(game.falcon))
+      const hero=await p.evaluate(()=>bars.get(game.player))
+      assert.ok(hero.y-falcon.y>16,'Falcon bar touches player HP')
+      if(touch){
+        await p.touchscreen.tap(falcon.x,falcon.y)
+        assert.ok(await p.evaluate(()=>game.lockedTarget()===game.falcon),'Falcon bar tap')
+        await p.evaluate(()=>game.input.lock=null)
+      }
+      await recall()
+      await wait('Recalling · 7.0s · Gust in 0.5s')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-gust-'+width+'.png'})
+      await p.evaluate(()=>step(15))
+      await wait('Recall interrupted · Stunned')
+      await p.evaluate(()=>{step(12);game.player.hp=game.player.max})
+      // The bear aims at an ally. Once the box is placed the player
+      // inside it gets the same warning and takes the same swipe.
+      await p.evaluate(()=>{
+        const g=game,m=window.bear=g.camps.find(c=>c.buff==='bear'),ally=g.heroes[1]
+        Object.assign(ally,{x:m.x+2,y:m.y})
+        Object.assign(g.player,{x:m.x+1.5,y:m.y+1,shield:1200,shieldUntil:g.time+5})
+        m.aggro=ally
+        g.golem(m,0)
+      })
+      await recall()
+      await p.evaluate(()=>step(5))
+      await wait('Recalling · 6.9s · Hit in 0.1s')
+      await p.evaluate(()=>step(1))
+      await wait('Recalling · 6.8s · Hit in 0.1s')
+      assert.ok(await p.evaluate(()=>{
+        const a=bars.get(game.player),b=bars.get(bear)
+        return Math.abs(a.y-b.y)>17||Math.abs(a.x-b.x)>(a.width+b.width)/2
+      }),'monster HP hidden by the player')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-swipe-'+width+'.png'})
+      await p.evaluate(()=>step(2))
+      await wait('Recall interrupted · Hit')
+      assert.ok(await p.evaluate(()=>game.player.shield<1200&&game.player.hp===game.player.max))
+      if(touch){
+        // Only large neutral monsters accept bar taps. Use a golem
+        // to check the moved strip and its actual touch target.
+        await p.evaluate(()=>{
+          const g=game,m=window.golem=g.camps[0]
+          g.settings.tapHealthBars=true
+          Object.assign(g.player,{x:m.x+1.5,y:m.y+1})
+          Object.assign(g.heroes[1],{x:m.x+2,y:m.y})
+          m.aggro=g.player
+          g.golem(m,0)
+          bars.clear()
+        })
+        await p.waitForFunction(()=>bars.has(golem)&&bars.has(game.player))
+        const bar=await p.evaluate(()=>bars.get(golem))
+        await p.touchscreen.tap(bar.x,bar.y)
+        assert.ok(await p.evaluate(()=>game.lockedTarget()===golem),'golem bar tap')
+      }
       assert.deepEqual(errors,[])
-      console.log(width,height,'timer, forecast, settings, shielded hit, retry, cancel and arrival passed')
+      console.log(width,height,'timer, forecast, settings, shielded hit, retry, cancel, arrival, Falcon gust and camp swipe passed')
       await p.close()
     }
   }finally{await browser.close()}

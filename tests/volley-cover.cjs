@@ -106,6 +106,7 @@ async function run(browser,width,height,mode='volley'){
       }`)
     await route.fulfill({response,body})
   })
+  await require('./flight-fixture.js').serveFlightFixture(p)
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await press(walking?'#play':'#solo')
   await press('.roster button:has-text("'+(riding?'Wukong':'Arthur')+'")')
@@ -119,8 +120,8 @@ async function run(browser,width,height,mode='volley'){
   await p.waitForLoadState('networkidle')
   if(sprint)await p.evaluate(()=>testArrow.decode())
   if(riding)await p.evaluate(async()=>{
-    const {rideNimbus}=await import('./wukong.js')
-    if(!rideNimbus(game.player,game.time-.65))throw Error('Nimbus')
+    const {linearFlight}=await import('./flight-fixture.js')
+    linearFlight(game.player,game.time)
   })
 
   const step=n=>p.evaluate(async n=>{

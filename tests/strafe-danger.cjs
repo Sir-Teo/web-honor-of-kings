@@ -58,6 +58,7 @@ async function check(browser,width,height,watch){
       }`)
     await route.fulfill({response,body})
   })
+  await require('./flight-fixture.js').serveFlightFixture(p)
   await p.goto(url)
   await press('#solo')
   await press('.roster button:has-text("'+(tempest?'Kaizer':thunder?'Devara':riding?'Wukong':'Arthur')+'")')
@@ -78,8 +79,8 @@ async function check(browser,width,height,watch){
     await p.waitForFunction(()=>!!window.draw)
     await p.waitForLoadState('networkidle')
     await p.evaluate(async()=>{
-      const {rideNimbus}=await import('./wukong.js')
-      if(!rideNimbus(game.player,game.time-.65))throw Error('Nimbus')
+      const {linearFlight}=await import('./flight-fixture.js')
+      linearFlight(game.player,game.time)
     })
     const advance=n=>p.evaluate(async n=>{
       await new Promise(requestAnimationFrame)

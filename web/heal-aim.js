@@ -2,7 +2,7 @@ import {shape} from './aim.js'
 import {healAmount,healTargets} from './common.js'
 import {restorePreview} from './kits.js'
 import {songAim} from './cai-yan.js'
-import {fluxCovers} from './sun-bin.js'
+import {fluxCovers,fluxDuration} from './sun-bin.js'
 import {previewWait,queuedSkill} from './skill-buffer.js'
 import {advanceTime,tickRate,impactCountdown} from './match-clock.js'
 import {steering,steerBefore} from './ground-steering.js'
@@ -36,7 +36,7 @@ export function healAim(g,spec){
     const delay=previewWait(g,1),start=advanceTime(g.time,delay)
     const origin=delay&&steering(g,p)?{team:p.team,...steerBefore(g,p,start)}:p
     const steps=delay&&[{n:Math.round(delay*tickRate),at:start}]
-    const when=delay?impactCountdown(advanceTime(start,2),g.time):'2s'
+    const when=delay?impactCountdown(advanceTime(start,fluxDuration),g.time):fluxDuration+'s'
     const targets=[]
     for(const target of g.heroes){
       if(!target.hp||target.team!==p.team)continue

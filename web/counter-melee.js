@@ -7,7 +7,7 @@ import {spearSweep} from './spear-preview.js'
 import {swingContact} from './swing-contact.js'
 import {movingSwing,swingTargets,thunderHits} from './swing-preview.js'
 import {cleaveHits} from './cleave-preview.js'
-import {enhancedDamage} from './devara.js'
+import {enhancedDamage,waveDamage,wavePhysical,echoDamage} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
@@ -35,8 +35,9 @@ export function meleeHits(g,u,v,d,plan,forecast){
   if(kind==='thunder'){
     if(thunderInterrupt(forecast?.clock??g,u,plan))return []
     const main=forecast?forecast.main:at
+    const power=basePower(u,t)
     const extra=thunderHits(g,u,v,plan,undefined,forecast,false).map(hit=>({...hit,secondary:true,
-      power:hit.magic ? .75*enhancedDamage(u) : .5*basePower(u,t)}))
+      bonus:hit.magic?waveDamage(u):0,magic:false,power:hit.magic?wavePhysical(power):echoDamage(power)}))
     return main==null||main>=takeoffTick(v,g.time)?extra:[{target:v,at:[main]},...extra]
   }
   const swing=kind==='arc'||kind==='hammer'

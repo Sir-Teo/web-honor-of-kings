@@ -1,8 +1,8 @@
-const {launchChrome}=require('./launch-browser.cjs')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[360,780,true],[740,320,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -25,7 +25,8 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)',`
           window.bodyFor=u=>models.get(u)
-          window.slash=()=>scene.children.some(m=>m.visible&&m.name==='daoguang_wjf_lanlingwang_01')
+          window.finishVisible=()=>skillScene.children.some(m=>m.visible&&m.name.startsWith('Furious Advance finish '))
+          window.shadowMesh=()=>scene.children.find(m=>m.visible&&m.name==='lanlinwang_van_01')
           renderer.render(scene,camera)`)
         await route.fulfill({response,body})
       })
@@ -34,9 +35,7 @@ async function run(){
       await press('#play')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
-        const {advanceSweep}=await import('./dash-sweep.js')
         const {splitSelect}=await import('./gao-motion.js')
-        const {splitContact}=await import('./double-motion.js')
         const tick=Match.prototype.tick
         Match.prototype.tick=function(){
           if(window.game)return
@@ -57,8 +56,8 @@ async function run(){
             if(id===167){
               // At Gao's contact frame, Wukong has crossed the gap
               // after his approach delay. Stop with both doubles visible.
-              this.time+=splitContact
-              advanceSweep(this,u)
+              const gao=this.heroes.find(h=>h.hero.id===153)
+              tick.call(this,gao.double.contact)
             }
             if(!u.double)throw Error('Missing double '+id)
             u.x=70
@@ -69,38 +68,44 @@ async function run(){
       await press('.confirm button')
       await p.waitForFunction(()=>window.bodyFor&&window.casters?.length===2)
       const check=async(caster,double)=>p.waitForFunction(([caster,double])=>
-        casters.every(h=>bodyFor(h)?.visible===caster&&bodyFor(h).double.visible===double)&&slash()===double,
+        casters.every(h=>bodyFor(h)?.visible===caster&&
+          (h.hero.id===153?!!shadowMesh():bodyFor(h).double.visible)===double),
         [caster,double])
       await check(false,true)
       await p.waitForFunction(()=>{
-        const model=bodyFor(casters.find(h=>h.hero.id===153))
-        const {tracks,rows}=model.clips.Atk5
-        let i=0
-        return tracks.every(([key,prop])=>{
-          const value=model.double.bones[key][prop]
-          const expected=value.clone().fromArray(rows[7],i)
-          i+=value.toArray().length
-          return prop==='quaternion'?value.angleTo(expected.normalize())<.001:value.distanceTo(expected)<.001
-        })
+        const mesh=shadowMesh(),d=casters.find(h=>h.hero.id===153).double
+        return mesh.geometry.attributes.position.count===434&&mesh.userData.dissolve&&
+          Math.hypot(mesh.position.x-d.x,mesh.position.z-d.y)<.81
       })
+      // Both versions of the double share sight rules, even when
+      // the owner is outside the revealed area.
+      await p.evaluate(()=>{
+        const d=casters.find(h=>h.hero.id===167).double
+        d.execute=true
+        d.start=game.time-.135
+      })
+      await p.waitForFunction(()=>finishVisible())
       await p.evaluate(()=>{
         Object.assign(game.player,{x:10,y:90})
         for(const h of casters)Object.assign(h,{x:50,revealed:2})
       })
       await check(true,false)
+      assert.equal(await p.evaluate(()=>finishVisible()),false)
       await p.evaluate(()=>game.scout(game.player,{x:50,y:50},3,.2))
       await check(true,true)
+      assert.ok(await p.evaluate(()=>finishVisible()))
       await p.evaluate(()=>game.time+=.21)
       await check(true,false)
+      assert.equal(await p.evaluate(()=>finishVisible()),false)
       await p.evaluate(()=>{
         Object.assign(game.player,{x:50,y:50})
-        game.time=Math.max(...casters.map(u=>u.double.start))+.5
+        game.time=Math.max(...casters.map(u=>u.double.start))+.57
         for(const h of casters)Object.assign(h,{x:70,revealed:0})
       })
       await check(false,false)
       assert.deepEqual(errors,[])
       await p.close()
-      console.log(width,height,'Wukong, Gao and Split slash follow team sight')
+      console.log(width,height,'Wukong and the Split shadow follow team sight')
     }
   }finally{await browser.close()}
 }

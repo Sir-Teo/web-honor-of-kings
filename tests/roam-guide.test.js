@@ -73,18 +73,18 @@ test('Starburst previews use HP percentage, current levels, mana caps and separa
   Object.assign(a,{wounded:21.5})
   const plan=roamAim(g)
   assert.equal(plan.ally===a,true)
-  assert.deepEqual(plan.targets.map(r=>[r.amount,r.mana]),[[1380,27],[1350,250]])
+  assert.deepEqual(plan.targets.map(r=>[r.amount,r.mana]),[[1380,29],[1230,250]])
   assert.equal(p.link,undefined)
   assert.equal(p.stars,undefined)
   cast()
   assert.equal(p.link.ally===a,true)
   near(row(p).hp,1380)
-  near(row(a).hp,1350)
+  near(row(a).hp,1230)
   near(row(a).mana,250)
   // The first two pulses spend the space left after 29 passive ticks.
   // Record actual grants separately from the natural recovery at 25s.
   const mp=row(p).mana
-  near(mp,35-29*8/30)
+  near(mp,35-29*(15.5+15)/150)
   const actual=[0,0,0,0]
   for(let i=1;i<=10;i++){
     step(15)
@@ -94,7 +94,7 @@ test('Starburst previews use HP percentage, current levels, mana caps and separa
       actual[j*2+1]+=h.starPulse.mana
     }
   }
-  for(const [i,n] of [1380,mp,1350,250].entries())near(actual[i],n)
+  for(const [i,n] of [1380,mp,1230,250].entries())near(actual[i],n)
   near(p.mana,1000)
   assert.equal(row(a),undefined)
 })
@@ -192,4 +192,20 @@ test('a replay restores link endpoints, moving pulse clocks and HP estimates in 
     seek(20,0)
     assert.ok(!game.player.link)
   }
+})
+
+test('the Mirror Domain guide and cast agree about protection, slow immunity and the outer edge',()=>{
+  const {g,p,e,cast}=setup(1737)
+  Object.assign(e,{x:p.x+12,y:p.y,revealed:25})
+  for(const key of ['untargetableUntil','invulnerable']){
+    e[key]=21
+    assert.equal(roamAim(g).targets.length,0)
+    e[key]=0
+  }
+  assert.equal(roamAim(g).targets[0].caption,'Slow 25%')
+  e.indomitable=21
+  assert.equal(roamAim(g).targets[0].caption,'Reveal')
+  cast()
+  assert.equal(e.mirrorRevealedUntil,22)
+  assert.ok(!e.mirrorUntil)
 })

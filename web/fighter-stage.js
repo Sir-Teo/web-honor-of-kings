@@ -1,6 +1,6 @@
 import {splitSelect,slingDistance,strikeLaunch,strikeReach,strikeRetreat,strikeTravel} from './gao-motion.js'
 import {excaliburContact,whirl} from './arthur-timing.js'
-import {doubleDuration,splitElapsed,splitSlash} from './double-motion.js'
+import {doubleEnd,shadowDelay,shadowLaunch,shadowArrival} from './double-motion.js'
 import {arthurPreview} from './arthur-effects.js'
 import {kaizerPools} from './kaizer-effects.js'
 import {brandRelease,tempestSlash,tempestLaunch} from './kaizer-motion.js'
@@ -9,7 +9,6 @@ import {slingOrigin} from './assets/shot-origins.js'
 import {daggerSpeed} from './projectiles.js'
 import {slingRelease} from './gao.js'
 import {vortexBlade} from './fan.js'
-import {motion,animate,fadeBody} from './models.js'
 
 export const fighterPools={166:arthurPreview,193:kaizerPools,153:gaoPools}
 const ramp=x=>Math.max(0,Math.min(1,x))
@@ -82,22 +81,18 @@ export async function fighterStage(body,id,place,pools){
       }
     }
   }
-  const double=body.makeDouble(),attack=await motion(id,'Atk5')
-  double.name='Split double'
-  double.visible=false
-  double.position.set(-.49,.06,-.34)
-  double.scale.setScalar(.72)
-  double.traverse(m=>{if(m.isMesh)m.material.color.set(0x78caff)})
-  body.add(double)
+  // Stage a target three units ahead. Compress the approach to fit
+  // the stage, retaining the exact hit tick of the default action.
+  const launch=shadowLaunch({x:0,y:0},{x:0,y:1},splitSelect)
+  const contact=shadowArrival(0,launch,{x:0,y:3})-splitSelect
   return (slot,t,remaining,aspect,reduced)=>{
-    if(slot===0&&t>=0&&t<.35)place('split',0,1,0,1.8,fade(t,.35),-Math.PI/2,t*5)
-    const shadowAge=t-splitSelect
-    double.visible=slot===0&&shadowAge>=0&&shadowAge<doubleDuration
-    if(double.visible){
-      animate(double,attack,splitElapsed(attack,shadowAge),false,true)
-      fadeBody(double,.55*fade(shadowAge,doubleDuration))
-      const opacity=splitSlash(shadowAge)
-      if(opacity)place('double',-.49,1,-.34,2.28,opacity,-Math.PI/2,t*7)
+    if(slot===0){
+      if(t>=0&&t<.5)pools.split.open(t,{x:0,y:0},0,reduced)
+      const age=t-splitSelect
+      if(age>=shadowDelay&&age<doubleEnd(contact)){
+        const travel=reduced?0:1-ramp(age/contact)
+        pools.split.shadow(age,contact,{x:-.49-.27*travel,y:.22-.108*travel},0,reduced)
+      }
     }
     if(slot===1&&t>=slingRelease){
       const age=t-slingRelease,hit=slingDistance/daggerSpeed,progress=Math.min(1,age/hit)

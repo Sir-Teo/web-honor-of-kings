@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {dashRelease,dashGuide,queuedHeading,tapTempest} from './dash.js'
 import {shape} from './aim.js'
 import {tempestPlan} from './tempest-contacts.js'
@@ -71,7 +72,7 @@ export function tempestCast(g,hidden){
   const q=!i.preview&&i.bufferedSkill?.i===1&&i.bufferedSkill
   if(u.hero.id!==193||!q&&(!i.preview||i.shape!==shape(u.hero,1)||!i.dashPath)||i.cancel||i.castError||
     !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
-    !u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
+    !u.ranks[1]||u.mana<skillCost(u,1)||u.cd[1]>t)return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)

@@ -2,7 +2,7 @@ import {impactTime} from './match-clock.js'
 
 // These two on-hit controls happen before the incoming damage is spent.
 // Forecasts check eligibility only. The combat resolver owns the random roll.
-export const canPetrify=(u,v,t)=>u.hero?.id===117&&v.kind!=='tower'&&v.kind!=='base'&&
+export const canPetrify=(u,v,t)=>u.hero?.id===117&&!!v.hero&&
   !(v.stoneUntil>t||v.indomitable>t)
 
 export const slingBurst=(mark,max,hp)=>mark.base+mark.rate*(max-hp)

@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Match} from '../web/game.js'
@@ -11,7 +12,6 @@ import {flashLanding} from '../web/common.js'
 import {evadeSpell} from '../web/bot-combat.js'
 import {incomingHits} from '../web/team-aid.js'
 import {tickRate} from '../web/match-clock.js'
-import {rideNimbus} from '../web/wukong.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},west={x:-1,y:0}
@@ -231,7 +231,7 @@ for(const [slot,name,first,last,power] of [
       const {x,y}=g.warnings[0]
       const d=entering?32*5/tickRate:0,r=Math.hypot(x-u.spawn.x,y-u.spawn.y)
       Object.assign(u,{x:x+(x-u.spawn.x)*d/r,y:y+(y-u.spawn.y)*d/r,recall:5})
-      assert.ok(rideNimbus(u,(last-6)/tickRate-.65))
+      lateFlight(u,(last-6)/tickRate)
       step(6)
       const state=()=>[u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,g.seed]
       const before=state(),warning=groundWarning(g)

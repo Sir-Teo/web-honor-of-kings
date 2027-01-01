@@ -8,16 +8,17 @@ def read_trail(raw, expected_keys=(5,4)):
     # The 12.1.1.10 mobile TrailRenderer has a custom renderer header, then
     # an unweighted width curve and independent RGB and alpha key clocks.
     life, scale, count = unpack_from('<2fI', raw, 180)
-    assert len(raw)==467 and count==2
+    assert count in (1,2) and len(raw)==411+count*28
+    gradient=192+count*28+12
     width=[]
     for i in range(count):
         time,value,left,right,weighted=unpack_from('<4fI', raw, 192+i*28)
         assert not weighted
         width.append([time,value*scale,left*scale,right*scale])
-    times=unpack_from('<16H',raw,388)
-    colors,alphas=unpack_from('<2B',raw,422)
+    times=unpack_from('<16H',raw,gradient+128)
+    colors,alphas=unpack_from('<2B',raw,gradient+162)
     assert (colors,alphas)==expected_keys
-    rgba=[unpack_from('<4f',raw,260+16*i) for i in range(max(colors,alphas))]
+    rgba=[unpack_from('<4f',raw,gradient+16*i) for i in range(max(colors,alphas))]
     return dict(life=round(life,5),width=width,
                 color=[[times[i]/65535,*rgba[i][:3]] for i in range(colors)],
                 opacity=[[times[8+i]/65535,rgba[i][3]] for i in range(alphas)])

@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -9,6 +10,8 @@ import {blastGuide,blastPreview} from '../web/blast-aim.js'
 import {lubanActions} from '../web/assets/luban-actions.js'
 import {airBomb,airSupport,blowfish,supportPosition} from '../web/projectiles.js'
 import {tickRate} from '../web/match-clock.js'
+import {skillDetails} from '../web/skill-details.js'
+import {statusList} from '../web/status-list.js'
 import {rideNimbus} from '../web/wukong.js'
 
 const east={x:1,y:0}
@@ -41,24 +44,30 @@ test('Triangle coverage follows the real random draw pool without choosing a bom
   const state=()=>[g.seed,g.time,u.mana,u.x,u.y,g.airships.length,g.bombs.length,draws.length]
   hold()
   const before=state(),opening=view()
-  assert.equal(opening.description,'Scan 1/14 · 1 in range · Arthur')
+  assert.equal(opening.description,'Scan 1/19 · 1 eligible · Arthur')
   assert.deepEqual(state(),before)
   hold({x:-1,y:1})
   assert.equal(view().pool.length,0)
   hold()
   release()
   const ship=g.airships[0]
-  for(const tick of [1,30,60]){
+  let previous
+  for(const tick of [1,23,45]){
     const snapshot=[ship.x,ship.y,ship.next,g.seed,draws.length]
     const shown=view()
     assert.deepEqual([ship.x,ship.y,ship.next,g.seed,draws.length],snapshot)
     if(tick===1)assert.equal(shown.description,opening.description)
-    else assert.match(shown.description,/3 in range · Arthur · Hou Yi · Angela/)
+    else{
+      assert.ok(!shown.pool.includes(previous))
+      assert.equal(shown.pool.length,2)
+    }
     assert.equal(shown.at,tick/tickRate)
     step(tick-Math.round(g.time*tickRate))
     assert.deepEqual(shown.center,{x:ship.x,y:ship.y})
     assert.equal(draws.length,snapshot[4]+1)
     assert.deepEqual(draws.at(-1),shown.pool)
+    previous=shown.pool.find(e=>e.x===g.bombs[0].center.x&&e.y===g.bombs[0].center.y)
+    assert.ok(previous)
   }
 })
 
@@ -74,7 +83,7 @@ test('Only visible candidates appear in the count, names and paths, including at
   g.add(u.team,'minion',center,100,1,1)
   const hidden=new Set([v,monster])
   assert.deepEqual(view(hidden).pool,[soldier])
-  assert.equal(view(hidden).description,'Scan 1/14 · 1 in range')
+  assert.equal(view(hidden).description,'Scan 1/19 · 1 eligible')
   assert.deepEqual(view(hidden).trails,[])
   assert.deepEqual(view(new Set()).pool,[v,soldier,monster])
   v.y+=.001
@@ -168,21 +177,31 @@ test('Lead ranks approaching and retreating enemies at release before choosing a
   assert.ok(Math.hypot(route.dir.x-ship.dx,route.dir.y-ship.dy)<1e-8)
 })
 
+// Mark a neighboring minion so the hero can take splash and remain
+// eligible for the next search. Only the selected unit spends its mark.
+function splashTarget(g,v){
+  const m=g.add(1,'minion',v,2500,0,0)
+  Object.assign(m,{speed:0,lane:v.lane})
+  const pick=g.sample.bind(g)
+  g.sample=list=>list.includes(m)?m:pick(list)
+}
+
 test('The next scan accounts for earlier lethal bombs and still sees a hero on an impact tie',()=>{
   for(const scenario of ['ko','tie','shroud','guard']){
     const {g,u,v,step,view,release}=practice()
     Object.assign(v,{x:u.x+4,y:u.y,hp:20})
     if(scenario==='shroud')v.shroud=2
     if(scenario==='guard')g.practice.guard.add(v)
+    splashTarget(g,v)
     release(east)
     step(1)
     const [bomb]=g.bombs
-    if(scenario==='tie')bomb.at=1
+    if(scenario==='tie')bomb.at=23/tickRate
     const before=[v.shroud,v.hp,g.seed,bomb.at]
     const forecast=view()
     assert.equal(forecast.pool.includes(v),scenario!=='ko',scenario)
     assert.deepEqual([v.shroud,v.hp,g.seed,bomb.at],before)
-    step(29)
+    step(22)
     assert.equal(g.bombs.some(b=>b.kind==='air'&&b.at>1),scenario!=='ko',scenario)
   }
 })
@@ -190,13 +209,14 @@ test('The next scan accounts for earlier lethal bombs and still sees a hero on a
 test('The next scan excludes a completed Recall through physical immunity but not an absorb shield',()=>{
   for(const immune of [true,false]){
     const {g,u,v,step,view,release}=practice()
-    Object.assign(v,{x:u.x+4,y:u.y,recall:.9,immune:immune?1:0,shield:800,shieldUntil:2})
+    Object.assign(v,{x:u.x+4,y:u.y,recall:22/tickRate,immune:immune?1:0,shield:800,shieldUntil:2})
+    splashTarget(g,v)
     release(east)
     step(1)
     assert.ok(g.bombs[0].at<v.recall)
     assert.equal(view().pool.includes(v),!immune)
-    assert.equal(v.recall,.9)
-    step(29)
+    assert.equal(v.recall,22/tickRate)
+    step(22)
     assert.equal(g.bombs.some(b=>b.kind==='air'&&b.at>1),!immune)
   }
 })
@@ -231,7 +251,8 @@ test('A committed slow can keep a runner inside scan two without changing the re
     ['expiry',{grenadeSlow:24/tickRate,grenadeRate:.45,indomitable:2},true]
   ]){
     const {g,u,v,step,view,release}=practice()
-    Object.assign(v,{x:u.x+3,y:u.y-3.75,revealed:5},patch)
+    Object.assign(v,{x:u.x+2.65,y:u.y-(name==='sprint'?4.37:4.5),revealed:5},patch)
+    splashTarget(g,v)
     if(name==='guard')g.practice.guard.add(v)
     g.settings.leadAim=g.practice.ai=true
     g.bot=(e,dt)=>{if(e===v&&g.time>.6)g.walk(e,{x:0,y:-1},dt)}
@@ -240,17 +261,18 @@ test('A committed slow can keep a runner inside scan two without changing the re
     const state=()=>[v.x,v.y,v.hp,v.shroud,v.shield,v.lastFight,v.bombSlow,v.bombRate,v.grenadeSlow,g.seed]
     const before=state(),shown=view(),path=shown.trails.find(p=>p.target===v)
     assert.equal(shown.pool.includes(v),inside,name)
+    assert.ok(path,name)
     assert.equal(path.inside,inside,name)
     assert.deepEqual(state(),before,name)
     assert.deepEqual(view(new Set([v])).trails,[])
-    step(8)
+    step(1)
     assert.ok(Math.hypot(path.p.x-v.x,path.p.y-v.y)<1e-7,name)
     step(1)
     assert.equal(g.bombs.some(b=>b.kind==='air'),inside,name)
   }
 })
 
-test('Cancel, another skill, a stale reservation, replay and the final vision-only second clear the scan',()=>{
+test('Cancel, another skill, a stale reservation, replay and the final vision-only half second clear the scan',()=>{
   const {g,u,i,step,hold,view,release}=practice()
   hold()
   for(const [obj,key,value] of [[i,'cancel',true],[i,'shape',{}],[g,'replay',true],[u,'mana',0],[g,'botPlayer',true]]){
@@ -264,24 +286,48 @@ test('Cancel, another skill, a stale reservation, replay and the final vision-on
   i.bufferedSkill.life--
   assert.equal(view(),undefined)
   i.bufferedSkill.life++
-  step(3+389)
-  assert.match(view().hint,/Scan 14\/14/)
+  step(3+404)
+  assert.match(view().hint,/Scan 19\/19/)
   step(1)
   assert.equal(view(),undefined)
   assert.equal(g.airships.length,1)
 })
 
 const bombTicks=Math.ceil(lubanActions.air.delay*tickRate/1000)
-function marked(patch={}){
+function marked(patch={},splash=false){
   const scene=practice()
   const {g,u,v,step,release}=scene
   const guide=(hidden=new Set())=>blastGuide(g,hidden,blastPreview(g))
   Object.assign(v,{x:u.x+4,y:u.y},patch)
+  if(splash)splashTarget(g,v)
   release(east)
   assert.equal(guide(),undefined)
   step(1)
   return {...scene,guide,bomb:g.bombs[0]}
 }
+
+test('each Air Support rank retains its own slow through upgrade, mark and impact',()=>{
+  for(const [rank,rate,power] of [[1,.25,520],[2,.375,780],[3,.5,1040]]){
+    const {g,u,v,step,release}=practice()
+    Object.assign(v,{x:u.x+4,y:u.y,boots:1422})
+    u.ranks[2]=rank
+    const label=rate*100+'% slow'
+    assert.deepEqual(skillDetails(u,2,0),[power+' per bomb',label+' for 1s'])
+    release(east)
+    u.ranks[2]=rank%3+1
+    step(1)
+    const info=statusList(g).find(s=>s.key==='airSupport')
+    assert.ok(info.detail.includes('slow enemies by '+rate*100+'% for 1s'))
+    const hit=blastGuide(g,new Set()).contacts.get(v)
+    assert.equal(hit.slow,rate)
+    assert.ok(hit.label.endsWith(label))
+    assert.ok(!v.bombSlow)
+    step(bombTicks)
+    assert.equal(v.hp,hit.remaining)
+    assert.equal(v.bombRate,rate)
+    assert.ok(Math.abs(v.bombSlow-g.time-.75)<1e-8)
+  }
+})
 
 test('A marked shell keeps its site, rank and damage until impact without steering the next scan',()=>{
   const {g,u,v,step,view,guide,bomb}=marked()
@@ -306,7 +352,7 @@ test('A marked shell keeps its site, rank and damage until impact without steeri
     assert.equal(plan.at,(1+bombTicks)/tickRate)
     assert.equal(contacts.get(v).remaining,hp-520)
     assert.equal(contacts.get(v).slow,.25)
-    assert.match(view().hint,/Scan 2\/14/)
+    assert.match(view().hint,/Scan 2\/19/)
     assert.deepEqual([g.seed,u.mana,v.hp,v.bombSlow,g.bombs.length,g.airships[0].next],state)
     step(1)
   }
@@ -336,8 +382,8 @@ test('Air Support distinguishes damage protection, control immunity, spell block
   }
 })
 
-test('An escaping runner can miss the bomb and still be in range of the next scan',()=>{
-  const {g,v,step,guide,view}=marked()
+test('An escaping runner can miss a nearby bomb and remain eligible for the next scan',()=>{
+  const {g,v,step,guide,view}=marked({},true)
   g.practice.ai=true
   g.bot=(e,dt)=>{if(e===v)g.walk(e,{x:0,y:-1},dt)}
   g.settings.leadAim=true
@@ -350,7 +396,7 @@ test('An escaping runner can miss the bomb and still be in range of the next sca
   assert.ok(guide().contacts.has(v))
   g.settings.leadAim=true
   const hidden=guide(new Set([v]))
-  assert.equal(hidden.contacts.size,0)
+  assert.ok(!hidden.contacts.has(v))
   assert.deepEqual(hidden.trails,[])
   assert.doesNotMatch(hidden.description,/Arthur/)
   step(bombTicks-4)
@@ -412,7 +458,7 @@ test('A shell at a monster spawn shows damage and respects the Tyrant’s contro
     step(1)
     const shown=blastGuide(g,new Set()),hit=shown.contacts.get(m)
     const name=boss?'Tyrant':'Azure Golem'
-    assert.ok(shown.description.includes(name+' · −520 HP'))
+    assert.ok(shown.description.includes(name+' · −'+(boss?385:520)+' HP'))
     assert.ok(!blastGuide(g,new Set([m])).description.includes(name))
     assert.equal(hit.slow,boss?0:.25)
     step(bombTicks)
@@ -424,10 +470,11 @@ test('A shell at a monster spawn shows damage and respects the Tyrant’s contro
 if(process.env.SUPPORT_SWEEP)test('Final Air Support forecasts match damage and slow application across moving formations',()=>{
   let hits=0,misses=0
   for(const motion of ['still','strafe','advance'])for(const formation of ['solo','triangle','pair','line','arc']){
-    for(const offset of [0,7,15,29]){
+    for(const rank of [1,2,3])for(const offset of [0,7,15,29]){
       const {g,u,step,release}=practice()
       g.settings.leadAim=true
       placeTargets(g,formation,motion)
+      u.ranks[2]=rank
       step(offset)
       release()
       for(let frame=0;frame<airSupport.duration*tickRate;frame++){
@@ -439,9 +486,10 @@ if(process.env.SUPPORT_SWEEP)test('Final Air Support forecasts match damage and 
           .map(e=>({e,hit:contacts.get(e),hp:e.hp,slow:e.bombSlow}))
         step(1)
         for(const {e,hit,hp,slow} of checks){
-          const context=[formation,motion,offset,g.time,e.hero.name].join(' ')
+          const context=[rank,formation,motion,offset,g.time,e.hero.name].join(' ')
           assert.equal(e.hp,hit?.remaining??hp,context)
           assert.equal(e.bombSlow>g.time&&e.bombSlow!==slow,!!hit?.slow,context)
+          if(hit?.slow)assert.equal(e.bombRate,hit.slow,context)
           if(hit)hits++
           else misses++
         }
@@ -454,7 +502,7 @@ if(process.env.SUPPORT_SWEEP)test('Final Air Support forecasts match damage and 
 function startFlight(g,v){
   v.hero=hero(167)
   v.recall=g.time+5
-  assert.ok(rideNimbus(v,g.time-.65))
+  lateFlight(v,g.time,10)
 }
 
 test('a visible Nimbus can cross into scan two from outside ordinary walking reach',()=>{
@@ -462,7 +510,8 @@ test('a visible Nimbus can cross into scan two from outside ordinary walking rea
     const {g,u,v,step,view,release}=practice()
     g.settings.leadAim=lead
     release(east)
-    step(19)
+    v.x=80
+    step(12)
     const {center}=view()
     const d=32*10/tickRate,r=Math.hypot(center.x-v.spawn.x,center.y-v.spawn.y)
     Object.assign(v,{x:center.x+(center.x-v.spawn.x)*d/r,y:center.y+(center.y-v.spawn.y)*d/r,revealed:4})
@@ -499,13 +548,16 @@ test('the marked shell stays put when Nimbus leaves the blast and the next scan'
 
 test('a shell can stop the cloud before scan two unless the rider blocks it',()=>{
   for(const effect of ['damage','shield','shroud','immunity']){
-    const {g,v,step,view,guide}=marked()
+    const {g,v,step,view,guide}=marked({x:54.25},true)
     v.hero=hero(167)
     v.recall=5
     if(effect==='shield')Object.assign(v,{shield:900,shieldUntil:2})
     if(effect==='shroud')v.shroud=2
     if(effect==='immunity')v.immune=2
-    assert.ok(rideNimbus(v,g.time))
+    // One more tick of flight takes the rider over the search boundary.
+    v.spawn={x:v.x+40,y:v.y}
+    v.x+=.5
+    lateFlight(v,g.time+.65)
     const stop=effect==='damage'||effect==='shield'
     const state=()=>[v.shroud,v.shield,v.hp,v.recall,v.nimbus.safe.x,v.nimbus.safe.y,g.seed]
     const before=state(),hit=guide().contacts.get(v),scan=view()
@@ -515,7 +567,7 @@ test('a shell can stop the cloud before scan two unless the rider blocks it',()=
     step(bombTicks)
     assert.equal(v.hp,hit.remaining)
     assert.equal(!!v.nimbus,!stop)
-    step(29-bombTicks)
+    step(22-bombTicks)
     assert.equal(g.bombs.length,stop?1:0,effect)
   }
 })
@@ -541,4 +593,46 @@ test('grenade aim and the released warning catch a cloud entering the marked cir
     assert.equal(v.hp,hit.remaining)
     assert.ok(!v.nimbus&&v.revealed>g.time)
   }
+})
+
+test('the repeat interval is local to one flight and one target life, even in unlimited Practice',()=>{
+  const {g,u,v,step,view,release}=practice()
+  Object.assign(v,{x:u.x+4,y:u.y})
+  release(east)
+  step(1)
+  const seed=g.seed
+  assert.deepEqual(view().pool,[])
+  assert.deepEqual(view().trails,[])
+  assert.equal(g.seed,seed)
+  v.life++
+  assert.deepEqual(view().pool,[v])
+  v.life--
+  u.cd[2]=0
+  step(6)
+  release(east)
+  assert.equal(g.airships.length,2)
+  assert.deepEqual(view().pool,[v])
+  step(1)
+  assert.equal(g.bombs.length,2)
+  assert.deepEqual(view().pool,[])
+})
+
+test('a final mark survives scouting expiry and keeps the impact warning without a new scan',()=>{
+  const {g,u,v,step,view,release}=practice()
+  Object.assign(v,{x:u.x,y:u.y-12})
+  release(east)
+  step(404)
+  Object.assign(v,{x:view().center.x,y:view().center.y,revealed:20})
+  assert.deepEqual(view().pool,[v])
+  step(16)
+  assert.equal(g.scouts.length,0)
+  assert.equal(g.airships.length,0)
+  assert.equal(view(),undefined)
+  const preview=blastGuide(g,new Set())
+  assert.equal(preview.plan.at,426/tickRate)
+  const damage=preview.contacts.get(v)
+  assert.ok(damage.remaining<v.hp)
+  step(6)
+  assert.equal(v.hp,damage.remaining)
+  assert.equal(g.bombs.length,0)
 })

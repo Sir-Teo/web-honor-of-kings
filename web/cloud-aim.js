@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {skillDelay} from './skill-buffer.js'
 import {queuedHeading,yingOrigin} from './dash.js'
 import {sweepGuide} from './sweep-aim.js'
@@ -46,7 +47,7 @@ export function cloudPlan(g){
   if(!showCloud(g))return
   const held=i.preview&&i.shape?.trail&&i.dashPath
   const q=!i.preview&&i.bufferedSkill?.i===1&&i.bufferedSkill
-  if(!held&&!q||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  if(!held&&!q||!u.ranks[1]||u.cd[1]>t||u.mana<skillCost(u,1))return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=delay?.ticks??0,start=advanceTime(t,wait/tickRate)

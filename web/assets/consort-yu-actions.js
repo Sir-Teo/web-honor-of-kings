@@ -2,6 +2,53 @@
 export const consortYuActions={
   "attackRelease": 100,
   "passiveStart": 0,
+  "buff": {
+    "duration": 30,
+    "slot": 1
+  },
+  "stats": {
+    "reach": 7500,
+    "vault": {
+      "base": 340,
+      "growth": 170,
+      "bonus": 10000
+    },
+    "vaultSpeed": {
+      "base": 2000,
+      "growth": 1000,
+      "duration": 4000
+    },
+    "vaultSlow": {
+      "base": 9000,
+      "growth": 0,
+      "duration": 2000
+    },
+    "oak": {
+      "base": 740,
+      "growth": 148,
+      "bonus": 23000
+    },
+    "winds": {
+      "base": 2000,
+      "growth": 400,
+      "duration": 2000
+    },
+    "windSpeed": {
+      "base": 1250,
+      "growth": 250,
+      "duration": 2000
+    },
+    "nextBolt": 5000,
+    "dryadBolt": {
+      "base": 90,
+      "attack": 1200
+    },
+    "dryadSlow": {
+      "base": 1000,
+      "growth": 72,
+      "duration": 2000
+    }
+  },
   "arrows": {
     "basic": {
       "spawn": 0,
@@ -46,6 +93,7 @@ export const consortYuActions={
     "contact": 300,
     "retreat": 400,
     "landing": 800,
+    "haste": 650,
     "volleys": [
       [
         {
@@ -250,6 +298,14 @@ export const consortYuActions={
       "key": "fb46ccdd49e4fe04",
       "sha256": "d5a2f506abddef020d1948bf9d61eba5867ba9f9993daad2f90988ba1a15a902"
     },
+    "winds": {
+      "key": "6b7773a3d99fa700",
+      "sha256": "487747fc08c2374ace2d9c81622ccf9fad9dfffe8a20cdb3352958ff00692b23"
+    },
+    "shield": {
+      "key": "f8573b470a8b44d5",
+      "sha256": "aec9f10c5fe127daa3fe868cd13e864f5e63d2a88713be8df101a90571270a59"
+    },
     "vault": {
       "key": "ae43e09f5cb29603",
       "sha256": "c2ff63f8473da00f419c7401d8343a773578fa00f8ac269b7e6100430fcd74da"
@@ -309,6 +365,14 @@ export const consortYuActions={
         "key": "8a45c18398f0b6fe",
         "sha256": "1068b1af69440e9db83bf9dc57b563ca1a2fdbe3631954b68c129f93f10e1081"
       }
+    },
+    "effects": {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    "skills": {
+      "key": "d98d347e2b0c0ac5",
+      "sha256": "33d9b6482adb0784100f551e7119769b6853bae4557cdc07e27b74891ed6ac63"
     }
   }
 }

@@ -37,11 +37,12 @@ export async function divineEffects(scene,game){
     game.heroes.some(u=>u.hero.id===110)&&model('ring','feather-ring')
   ])
   const up=new T.Vector3(0,1,0),dir=new T.Vector3()
-  return (visible,now=game.time)=>{
+  return (visible,now=game.time,wish=false)=>{
     if(fist)fist.visible=false
     if(ring)ring.visible=false
     for(const f of game.fx){
       if(f.kind!=='fist'&&f.kind!=='featherRelease')continue
+      if(wish&&f.waveForm!=null)continue
       const point=f.kind==='fist'?thunderFist(f,now):f.p
       if(!point||!visible(point)||!inSight(game,point,game.player.team))continue
       const a=(game.time-f.start)/f.duration

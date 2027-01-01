@@ -102,7 +102,7 @@ test('queued Ram tap uses the release pose even with Lead off',()=>{
 })
 
 test('Slam and Tremor hit entrants in the band occupied at contact',()=>{
-  for(const [slot,x,band,damage] of [[1,2,/Middle/,712.5],[2,8,/Edge/,250]]){
+  for(const [slot,x,band,damage] of [[1,2,/Middle/,711.5],[2,8,/Edge/,250]]){
     const {v,hold,release,step}=setup(slot,x,-4)
     const hit=hold().contacts[0]
     assert.match(hit.label,band)
@@ -134,7 +134,7 @@ test('queued Slam and Tremor respect a Ram launch and a blocked Ram before relea
     const hp=v.hp
     step(1)
     assert.equal(v.y,hit.position.y)
-    assert.equal(hp-v.hp,slot===2?hit.loss:950-(blocked?staffShield(v):0))
+    assert.equal(hp-v.hp,slot===2?hit.loss:948-(blocked?staffShield(v):0))
   }
 })
 
@@ -156,13 +156,19 @@ test('an automatic Tremor tap skips a target protected at release by a triggered
   const {g,u,v,hold,release,step}=setup(2,5,-3)
   v.shroud=g.time+3
   assert.ok(g.cast(u,0,east))
-  const held=hold(g.resolveCast(u,2).v)
+  const cast=g.resolveCast(u,2)
+  assert.ok(!cast.target)
+  const held=hold(cast.v)
   const queued=release(null)
   assert.deepEqual(queued.center,held.center)
-  assert.equal(queued.contacts.length,0)
+  // A straight leap still grazes the shield once Shroud expires.
+  assert.equal(queued.contacts.length,1)
+  assert.equal(queued.contacts[0].label,'Edge · Shielded')
   step(ticks[0])
   assert.deepEqual(u.tremor.goal,queued.center)
+  const shield=v.shield
   step(ticks[2])
+  assert.ok(v.shield<shield)
   assert.equal(v.hp,v.max)
 })
 
@@ -197,7 +203,8 @@ test('a queued smart tap can pick another visible hero when Lu Bu takes off',()=
   const held=hold(cast.aim??{...cast.v,distance:cast.range})
   const queued=release(null)
   assert.ok(dist(queued.center,held.center)<1e-8)
-  assert.ok(dist(queued.center,ally)<1e-8)
+  assert.ok(Math.abs(dist(queued.center,u)-5)<1e-8)
+  assert.ok(Math.abs(dist(queued.center,ally)-(dist(u,ally)-5))<1e-8)
   step(6)
   assert.ok(dist(u.tremor.goal,queued.center)<1e-8)
 })

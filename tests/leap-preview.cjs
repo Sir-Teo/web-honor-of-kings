@@ -1,7 +1,8 @@
 // Play a real Practice drill with the public Step control so this check
 // also runs against the bundled build.
 const assert=require('node:assert/strict')
-const {launchChrome}=require('./launch-browser.cjs')
+const launch=require('./launch-browser.cjs')
+const webkit=process.env.WEBKIT==='1'
 const skillGesture=require('./skill-gesture.cjs')
 const webgl=process.env.WEBGL==='1'
 
@@ -17,6 +18,12 @@ async function run(browser,width,height,hero,moving){
     const button=document.querySelector('#practiceStep')
     while(n-->0)button.click()
   },n)
+  if(webkit&&!webgl)await p.addInitScript(()=>{
+    const proto=HTMLCanvasElement.prototype,get=proto.getContext
+    proto.getContext=function(type,...args){
+      return type.startsWith('webgl')?null:get.call(this,type,...args)
+    }
+  })
   await p.addInitScript(()=>{
     localStorage.setItem('hok.preferences',JSON.stringify({leadAim:true,holdSkillInfo:false,autoAttack:false,followSkills:true}))
     const ctx=CanvasRenderingContext2D.prototype,stroke=ctx.stroke
@@ -81,7 +88,7 @@ async function run(browser,width,height,hero,moving){
 }
 
 ;(async()=>{
-  const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
+  const browser=webkit?await launch():await launch.launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
     for(const args of webgl?[[844,390,'Arthur',true],[812,375,'Dian Wei',false]]:[[320,568,'Arthur',true],[1280,720,'Dian Wei',true],[1024,680,'Dian Wei',false]])await run(browser,...args)
   }finally{await browser.close()}

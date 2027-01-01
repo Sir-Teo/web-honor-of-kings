@@ -16,7 +16,7 @@ for(const hero of heroes)test(hero.name+' actions, cooldowns and animation data'
     assert.ok(g.cast(p,i))
     assert.equal(g.cast(p,i),false)
     if(p.shotReady){
-      const ticks=({109:[11,8],112:[3,6],118:[8,,8],152:[9,9,6],153:[,3],169:[,8,9],184:[,6],537:[,15]})[hero.id]?.[i]??9
+      const ticks=({109:[11,8],112:[3,6],118:[8,,8],142:[,6],152:[9,9,6],153:[,3],169:[,8,9],184:[,6],537:[,15]})[hero.id]?.[i]??9
       g.bot=()=>{};g.wave=Infinity
       for(let j=0;j<ticks-1;j++)g.tick(1/30)
       assert.ok(p.shotReady>g.time)
@@ -58,13 +58,15 @@ test('purchase and death preserve equipment and respawn',()=>{
   assert.ok(g.buy(p,1));assert.ok(!g.buy(p,0))
   g.hurt(g.heroes[5],p,10000)
   assert.equal(p.hp,0)
-  for(let i=0;i<240;i++)g.tick(1/30)
+  for(let i=0;i<242;i++)g.tick(1/30)
+  assert.equal(p.hp,0)
+  g.tick(1/30)
   assert.ok(p.hp>0)
   assert.deepEqual(p.bag,[1])
 })
 test('waves complete an unattended match',()=>{
   const g=new Match(heroes[0])
-  for(let i=0;i<27000&&g.winner===null;i++)g.tick(1/30)
+  for(let i=0;i<16*60*30&&g.winner===null;i++)g.tick(1/30)
   assert.notEqual(g.winner,null)
   assert.equal(g.bases[1-g.winner].hp,0)
   const saved=restoreReport(JSON.parse(JSON.stringify(snapshot(g))))

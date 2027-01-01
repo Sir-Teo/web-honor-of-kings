@@ -1,10 +1,11 @@
+import {weaponReach} from './attack-limits.js'
 import {ahead,slamForward,slamRadius} from './mech-timing.js'
 import {tempestLanding,tempestPoint} from './kaizer.js'
 import {staffLanding,staffPoint} from './wukong.js'
 import {cleaveMotion,cleaveCenter,leapFacing} from './dian-wei.js'
 import {dianPoint,cleaveRadius} from './dian-motion.js'
 import {chargeLanding,chargePoint,chargeTrack} from './arthur.js'
-import {shotSchedule,advanceLaneShots} from './lane-projectiles.js'
+import {releasedSlows,shotSchedule,advanceLaneShots} from './lane-projectiles.js'
 import {marchPreview} from './march-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {swingInReach} from './melee.js'
@@ -30,11 +31,11 @@ function strikePath(u,from,target,start){
     const dash={from,to,start}
     point=t=>staffPoint(dash,t)
   }else if(u.hero.id===193){
-    if(!(u.empowered>start))return {point:()=>from,connects:m=>swingInReach({reach:u.range},from,m)}
-    // Tempest checks strict sword range before creating the melee shot.
+    const reach=weaponReach(u,start)
+    if(!(u.empowered>start))return {point:()=>from,connects:m=>swingInReach({reach},from,m)}
     to=tempestLanding(from,target,null,u.armorUntil>start)
     const dash={from,to,start,end:advanceTime(start,followContact)}
-    return {landing:to,point:t=>tempestPoint(dash,t),connects:m=>dist(to,m)<=u.range}
+    return {landing:to,point:t=>tempestPoint(dash,t),connects:m=>swingInReach({reach},to,m)}
   }else{
     to=chargeLanding(from,target)
     const dash=to&&chargeTrack(u,from,to,start)
@@ -53,6 +54,7 @@ export function strikeReach(g,m,lead,start,at,end,pushes,steer){
   // Already airborne shots resolve before a newly queued sword hit,
   // even on the same tick. The primary has its own HP timeline.
   const shots=group&&(g.shots.length||g.queue.length)&&shotSchedule(g,u.team,scene.copies,null,m)
+  const slow=releasedSlows(g,m,body,u.team)
   const path=[]
   function step(i,p){
     if(walker&&p){walker.x=p.x;walker.y=p.y}
@@ -61,6 +63,7 @@ export function strikeReach(g,m,lead,start,at,end,pushes,steer){
       const copy=scene.copies.get(hit.target)
       if(copy)Object.assign(copy,hit.landing)
     }
+    slow?.(advanceTime(g.time,(i+1)/tickRate))
     if(shots)advanceLaneShots(g,shots,i+1,advanceTime(g.time,(i+1)/tickRate))
   }
   for(let i=0;i<start;i++){

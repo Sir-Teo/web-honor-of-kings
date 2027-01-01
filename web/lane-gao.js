@@ -1,6 +1,8 @@
+import {seekShadow} from './double-motion.js'
 import {impactTime} from './match-clock.js'
 import {coversStrike} from './strike-shapes.js'
 import {splitRadius,strikeFrames} from './gao-motion.js'
+import {slingStun} from './gao.js'
 import {slingMark} from './contact-control.js'
 import {targetable} from './targeting.js'
 
@@ -41,14 +43,14 @@ export function laneGao(g,team,seconds,zones,hidden){
       continue
     }
     if(f.target){
-      if(!targetable(f.target,at,f.life)||hidden?.has(f.target)||g.concealed(f.target,team))continue
+      if(f.target.life!==f.life||!f.target.hp||hidden?.has(f.target)||g.concealed(f.target,team))continue
       zones.push({center:f.target,radius:0})
-      last=Math.max(last,at)
+      last=Math.max(last,Math.min(g.time+seconds,f.flight.end))
     }else{
       zones.push({center:f.center,radius:splitRadius})
       last=Math.max(last,f.until)
     }
-    fields.push({f,at,seq,u:job.u,seen:f.seen&&new Set(f.seen)})
+    fields.push({f,at,seq,u:job.u,flight:f.flight&&{...f.flight},seen:f.seen&&new Set(f.seen)})
   }
   if(!fields.length&&!sweeps.length)return
   function advance(frame,hit,bodies,tick){
@@ -56,7 +58,7 @@ export function laneGao(g,team,seconds,zones,hidden){
     function strike(u,b,power,seq,kind='split',point=u){
       if(b.immune>t)return
       const mark=slingMark(u,b,t)
-      if(hit(u,b,power,kind,{magic:false,stun:mark?1:0,seq,point})&&mark)b.dagger={...mark,triggered:true}
+      if(hit(u,b,power,kind,{magic:false,stun:mark?slingStun:0,seq,point})&&mark)b.dagger={...mark,triggered:true}
     }
     for(const {dash,frames,seq,seen} of sweeps){
       const area=frames[tick-frames[0].n]
@@ -68,11 +70,15 @@ export function laneGao(g,team,seconds,zones,hidden){
         strike(dash.u,b,dash.power,seq,kind,area.point)
       }
     }
-    for(const {f,at,seq,u,seen} of fields){
+    for(const {f,at,seq,u,seen,flight} of fields){
       if(t+1e-8<at)continue
       if(f.target){
         const b=bodies.get(f.target)
-        if(Math.abs(t-at)<1e-8&&b&&targetable(b,t,f.life))strike(u,b,f.field.power,seq)
+        if(!b||flight.done)continue
+        if(seekShadow(flight,b,t)){
+          flight.done=true
+          if(targetable(b,t,f.life))strike(u,b,f.field.power,seq)
+        }else if(t>=flight.end)flight.done=true
       }else if(t+1e-8<f.until){
         for(const b of frame.enemies(u,splitRadius+1e-8,f.center)){
           if(b.kind!=='minion'||seen.has(b.original))continue

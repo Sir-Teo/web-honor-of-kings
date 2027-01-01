@@ -56,14 +56,14 @@ test('Tranquility snapshots the level-scaled spell cooldown at cast',()=>{
 test('Arcane pierce scales with levels and mana regeneration stops on sale',()=>{
   const {g,p}=setup(1424)
   p.mana=0;g.tick(.1)
-  near(p.mana,p.maxMana*.0005+.2)
+  near(p.mana,(16+10)*.1/5)
   near(p.bonus.magicPierce,60)
   p.level=15;refreshGear(p)
   near(p.bonus.magicPierce,120)
   sell(p,0)
   assert.ok(!p.bonus.magicPierce)
   p.mana=0;g.tick(.1)
-  near(p.mana,p.maxMana*.0005)
+  near(p.mana,32.0006*.1/5)
 })
 test('Dexterity recovers once per attack across multiple hits',()=>{
   for(const [hero,amount] of [[166,20],[174,30]]){

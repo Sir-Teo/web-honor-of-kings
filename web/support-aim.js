@@ -1,16 +1,17 @@
-import {airSupport,scansLeft,supportPosition} from './projectiles.js'
+import {skillCost} from './skill-mana.js'
+import {airSupport,scansLeft,supportPosition,canMark} from './projectiles.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {lineRelease} from './line-release.js'
 import {maxStrideSpeed} from './stride.js'
 import {enemyDistance} from './targeting.js'
-import {strikeDash} from './strike-motion.js'
+import {committedMove} from './strike-motion.js'
 import {ordnancePath} from './ordnance-path.js'
 
 // The ordnance pass precedes queued casts and walking. A new ship
 // therefore gets its first search one tick after release, even on tap.
 function opening(g,hidden){
   const {player:u,time:t}=g
-  if(u.teleport||u.cd[2]>t||u.mana<u.hero.cost[2])return
+  if(u.teleport||u.cd[2]>t||u.mana<skillCost(u,2))return
   const release=lineRelease(g,hidden,2,airSupport)
   if(!release)return
   const {origin:start,dir,at}=release
@@ -37,9 +38,9 @@ export function supportAim(g,hidden){
   const reach=radius+(lead?maxStrideSpeed*(at-t):0)
   const pool=[],trails=[],names=[]
   for(const e of g.units){
-    if(e.team===u.team||hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base')continue
+    if(e.team===u.team||hidden.has(e)||e.retired||e.kind==='tower'||e.kind==='base'||!canMark(plan,e))continue
     // Committed flights can cross the circle faster than the walking limit.
-    const flying=e.nimbus||e.halberd||strikeDash(e)
+    const dash=committedMove(e,t),flying=e.nimbus||e.halberd||dash
     if(!flying&&enemyDistance(u,e,center,reach,at)<0)continue
     const p=point(e)
     if(!p)continue
@@ -48,10 +49,10 @@ export function supportAim(g,hidden){
       pool.push(e)
       if(e.hero)names.push(e.hero.name)
     }
-    if((lead||strikeDash(e))&&e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
+    if((lead||dash)&&e.hero&&p!==e&&(inside||enemyDistance(u,e,center,radius,t)>=0))trails.push({target:e,p,inside})
   }
   const index=airSupport.scans-scansLeft(plan)+1
-  const hint='Scan '+index+'/'+airSupport.scans+' · '+pool.length+' in range'
+  const hint='Scan '+index+'/'+airSupport.scans+' · '+pool.length+' eligible'
   // A live flight already draws its remaining route from the ship.
   const route=live?undefined:{origin:{x:plan.start.x,y:plan.start.y},dir:{x:plan.dx,y:plan.dy}}
   return {at,center,radius,pool,trails,held,route,hint,description:[hint,...names].join(' · ')}

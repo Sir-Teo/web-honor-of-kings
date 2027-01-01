@@ -64,7 +64,8 @@ async function main(){
       await p.evaluate(()=>advanceTower(14))
       if(missing)await p.waitForFunction(()=>window.fallback)
       else{
-        const name=flat?'jianta_fly_B_03':'jianta_fly_A_03'
+        const prefix=flat?'jianta_fly_B_0':'jianta_fly_A_0'
+        const name=prefix+'2'
         await p.waitForFunction(key=>nodes().some(m=>m.name===key),name)
         const mesh=await p.evaluate(()=>nodes().map(m=>({
           name:m.name,valid:m.geometry.attributes.position.array.every(Number.isFinite)&&m.position.toArray().every(Number.isFinite)
@@ -75,6 +76,41 @@ async function main(){
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+'tower-flight'+width+'.jpg'})
         await p.emulateMedia({reducedMotion:'reduce'})
         await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,name)
+        for(const [count,stage] of [[1,1],[2,1],[4,2],[5,3],[6,3]]){
+          await p.evaluate(n=>{
+            game.shots=[]
+            Object.assign(tower,{chain:n-1,busy:0,next:0})
+            game.attack(tower,tower.focus)
+            advanceTower(16)
+          },count)
+          await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,prefix+stage)
+        }
+        for(const kind of ['base','fountain']){
+          const variant=kind==='base'?(flat?'L_01':'L_02'):(flat?'S_01':'M_02')
+          const key='jianta_fly_'+variant
+          await p.evaluate(async kind=>{
+            const {defendFountain}=await import('./fountain.js')
+            const {fountains}=await import('./assets/terrain/fountain.js')
+            const v=tower.focus,team=tower.team,d=game.bases[team]
+            game.shots=[]
+            if(kind==='base'){
+              Object.assign(v,{x:d.x+(team?-7:7),y:d.y})
+              game.attack(d,v)
+            }else{
+              Object.assign(v,fountains[team])
+              defendFountain(game,game.springs[team])
+            }
+            if(team===0)Object.assign(game.player,{x:v.x+2,y:v.y})
+            advanceTower(8)
+          },kind)
+          await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,key)
+          await p.emulateMedia({reducedMotion:'no-preference'})
+          if(quality!=='eco')await p.waitForFunction(key=>nodes().some(m=>m.name===key+'_trail'),key)
+          assert.ok(await p.evaluate(()=>nodes().every(m=>m.geometry.attributes.position.array.every(Number.isFinite))))
+          if(process.env.CAPTURE)await p.screenshot({path:'.work/'+kind+'-bolt'+width+'.jpg'})
+          await p.emulateMedia({reducedMotion:'reduce'})
+          await p.waitForFunction(key=>nodes().length===1&&nodes()[0].name===key,key)
+        }
         await p.emulateMedia({reducedMotion:'no-preference'})
         await p.evaluate(()=>{game.shots=[]})
         await p.waitForFunction(()=>nodes().length===0)

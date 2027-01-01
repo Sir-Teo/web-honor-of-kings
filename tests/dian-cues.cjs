@@ -95,7 +95,7 @@ async function run(){
           Object.assign(u,{x:50,y:50,level:4,ranks:[2,1,1]})
           Object.assign(target,{x:52,y:50,hp:10000,max:10000})
           window.advance=(slot,dt)=>{
-            if(slot===2)target.x=57
+            if(slot===2)target.x=56
             if(slot===0){
               u.outburst=0
               if(!this.cast(u,0,{x:1,y:0}))throw Error('Rush unavailable')

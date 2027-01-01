@@ -15,6 +15,8 @@ import {drillRange} from '../web/practice-cast.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const east={x:1,y:0},west={x:-1,y:0}
+// The two inner tracks each add 162 + 32 per rank, including at the edge.
+const damage=(rank,scale)=>scale?325+65*rank+(scale-1)*2*(162+32*rank):0
 const ticks=lianPoActions.magma.contact*30/1000
 const [rim,middle,center]=lianPoActions.magma.radii.map(r=>r/1000)
 function scene(d=3,id=166){
@@ -31,7 +33,7 @@ function scene(d=3,id=166){
 test('each exported ring includes its boundary and resolves as one physical spell on the advertised tick',()=>{
   for(const [distance,scale] of [[center,2],[center+.001,1.5],[middle,1.5],[middle+.001,1],[rim,1],[rim+.001,0]]){
     const {g,u,a,step}=scene(distance)
-    const base=325+65*a.magma.rank
+    const power=damage(a.magma.rank,scale)
     const hp=u.hp
     step(ticks-1)
     assert.equal(u.hp,hp)
@@ -42,14 +44,14 @@ test('each exported ring includes its boundary and resolves as one physical spel
       assert.equal(hits.length,1)
       assert.equal(hits[0].source,danger.zone.strike)
       assert.equal(hits[0].magic,false)
-      assert.equal(hits[0].power,base*scale)
-      assert.equal(projectIncoming(g,u,hits)[0].hp,hp-base*scale)
+      assert.equal(hits[0].power,power)
+      assert.equal(projectIncoming(g,u,hits)[0].hp,hp-power)
     }else{
       assert.equal(danger,undefined)
       assert.ok(!hits?.length)
     }
     step()
-    assert.equal(hp-u.hp,base*scale)
+    assert.equal(hp-u.hp,power)
     assert.equal(groundWarning(g),undefined)
     assert.equal(g.warnings.length,0)
   }
@@ -66,24 +68,24 @@ test('walking on the first frame includes the pending slow and selects the lowes
     assert.equal(u.slamSlow,slow)
     assert.equal(g.seed,seed)
     assert.equal(zone.seen.size,0)
-    const base=325+65*a.magma.rank
+    const power=damage(a.magma.rank,scale)
     g.input.move=exit
     step(ticks-1)
     const gap=dist(u,zone)
     assert.equal(gap>rim?0:gap>middle?1:gap>center?1.5:2,scale)
     step()
-    assert.equal(u.taken,base*scale)
+    assert.equal(u.taken,power)
   }
 })
 
 test('Flash compares the reachable landing with the current ring, including entry and an exact rim hit',()=>{
   for(const [d,v,state,label,scale] of [
-    [1,east,'partial','Magma 1×',1],[1,west,'partial','Magma 1.5×',1.5],
-    [1.1,east,'clear','Clears Magma Slam',0],[2,west,'danger','Magma 1.5×',1.5],
-    [3,west,'danger','Magma 2×',2],[6,west,'danger','Magma 1.5× · 0.03s',1.5]
+    [1,east,'partial','Magma 1×',1],[1,west,'partial','Magma ≈1.5×',1.5],
+    [1.1,east,'clear','Clears Magma Slam',0],[2,west,'danger','Magma ≈1.5×',1.5],
+    [3,west,'danger','Magma ≈2×',2],[6,west,'danger','Magma ≈1.5× · 0.03s',1.5]
   ]){
     const {g,u,a,step}=scene(d)
-    const base=325+65*a.magma.rank
+    const power=damage(a.magma.rank,scale)
     step(ticks-1)
     const point=flashLanding(u,v)
     const warning=groundWarning(g,point)
@@ -94,7 +96,7 @@ test('Flash compares the reachable landing with the current ring, including entr
     assert.deepEqual(landing.labels,[label])
     assert.ok(g.useCommon(u,v))
     step()
-    assert.equal(u.taken,base*scale)
+    assert.equal(u.taken,power)
   }
 })
 
@@ -115,7 +117,7 @@ test('the countdown stays on the cast point after Burst Ram and ends with the ca
       assert.ok(!incomingHits(g,u)?.length)
     }
     step(15)
-    assert.equal(u.taken,cancel?0:585)
+    assert.equal(u.taken,cancel?0:584)
   }
 })
 
@@ -172,7 +174,7 @@ test('visibility, practice guard, recall and warning preferences gate advice',()
 })
 
 test('bots react after first sight, take the best available ring and hold it through the blast',()=>{
-  for(const [d,damage] of [[0,585],[1,390],[3,0]]){
+  for(const [d,damage] of [[0,584],[1,390],[3,0]]){
     const {g,u,step}=scene(d)
     for(let i=0;i<ticks;i++){
       assert.equal(evadeSpell(g,u,1/30),i>=5)

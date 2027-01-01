@@ -211,7 +211,7 @@ test('a stopped dash cancels both warnings and an unspent second cut can still h
 })
 
 test('a released blade can restore isolation before Kaizer’s own swing lands',()=>{
-  const {g,u,m,other,minion,step,forecast}=scene(3.4,193)
+  const {g,u,m,other,minion,step,forecast}=scene(2.75,193)
   other.x=30
   m.hp=450
   minion(50.1,50,1)

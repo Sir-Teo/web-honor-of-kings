@@ -1,3 +1,8 @@
+import {wildfireFactor} from './ying-stats.js'
+import {nearbyEnemies} from './chain-target.js'
+import {reignChain,reignContact} from './reign.js'
+import {reignDamage} from './river-rewards.js'
+import {homingStep} from './ranged.js'
 import {barrageReady,barrageRounds} from './luban.js'
 import {steerBefore} from './ground-danger.js'
 import {canSweep,swingPlan} from './swing-preview.js'
@@ -7,7 +12,7 @@ import {meleeHits} from './counter-melee.js'
 import {attackContacts,piercing,weaponContact} from './attack-contacts.js'
 import {counterWitnessed} from './countersiege.js'
 import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
-import {canVolley,volleyFan} from './hou-yi.js'
+import {canVolley,volleyFan,volleyAim,volleyRelease} from './hou-yi.js'
 import {gainTempest,tempestStacks} from './item-effects.js'
 import {attackRate} from './attack-speed.js'
 import {maxStrideSpeed} from './stride.js'
@@ -16,11 +21,12 @@ import {rangedTimes} from './ranged-preview.js'
 import {recallTick} from './wukong.js'
 import {volleyImpact} from './ranged.js'
 import {attackParts,basicBlocked,strike,basePower,adjustedDamage} from './strikes.js'
+import {slingMark} from './contact-control.js'
 import {projectSequence} from './team-aid.js'
 import {defenseMultiplier} from './mitigation.js'
 import {bossMultiplier} from './river-rewards.js'
 import {frozenBonus} from './common.js'
-import {frostscarRadius,nextSpark,weaponDamage,weaponNeighbors} from './weapons.js'
+import {frostscarRadius,sparkDeadline,sparkHop,weaponDamage} from './weapons.js'
 import {chargeLanding} from './arthur.js'
 import {dianPoint} from './dian-motion.js'
 import {cleaveMotion} from './dian-wei.js'
@@ -35,7 +41,7 @@ export function contactOrigin(g,u,v,impact){
 
 // Skip geometry and damage work for ordinary single-target attacks.
 export const spreadsWithoutContact=(u,t)=>canSweep(u)||piercing(u,t)||canVolley(u,t)
-export const spreadsOnHit=(u,t)=>sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
+export const spreadsOnHit=(u,t)=>u.reign>t||sunpoolActive(u,t)||u.master?.scar&&u.master.until>t||
   u.sparks===2&&u.weapons?.has(1135)
 export const canSpread=(u,t)=>spreadsWithoutContact(u,t)||spreadsOnHit(u,t)
 
@@ -46,18 +52,26 @@ function splashes(g,u,contact,tempest,add,include,forecast){
     if(target&&include(target)&&!g.concealed(target,u.team))
       add(target,{u,at,power,secondary:true,magic,tempest,source})
   }
-  if(scar)for(const e of weaponNeighbors(g,u,v,frostscarRadius,at,forecast))if(e!==v)extra(e,scar,'Frostscar')
+  if(scar)for(const e of nearbyEnemies(g,u,v,frostscarRadius,at,forecast))if(e!==v)extra(e,scar,'Frostscar')
   if(sunpoolActive(u,at)){
     const margin=forecast?.point?maxStrideSpeed*(at-forecast.observedAt):0
     extra(sunpoolTarget(g,u,v,at,undefined,forecast?.point,margin),sunpoolPower(u),'Sunpool')
   }
   if(chain){
-    const seen=new Set([v])
-    for(let from=v;seen.size<4;){
-      from=nextSpark(g,u,from,seen,at,forecast)
-      if(!from)break
+    const seen=new Set([v]),end=sparkDeadline(at)
+    let from=v,time=at
+    for(;;){
+      const hop=sparkHop(g,u,from,seen,time,forecast)
+      if(!hop)break
+      from=hop.v
       seen.add(from)
-      extra(from,chain,'Spark',true)
+      // The lock survives leaving the search circle. Pursue the new
+      // position before choosing another victim or testing reflection.
+      do{
+        time=advanceTime(time,1/tickRate)
+        if(time>end||from.untargetableUntil>time)return
+      }while(!homingStep(hop,forecast?.point?.(from,time)??from,time))
+      if(include(from))add(from,{u,at:time,power:chain,secondary:true,magic:true,tempest,source:'Spark'})
     }
   }
 }
@@ -66,7 +80,7 @@ function farmDamage(g,v,hit,hp){
   const {u,at,magic,secondary,tempest}=hit
   if(v.invulnerable>at||!magic&&v.immune>at)return 0
   const scene={time:at,paths:g.paths,defenses:g.defenses,heroes:g.heroes}
-  const power=hit.power*bossMultiplier(u,v,at)*(hit.wildfire?2-hp/v.max:1)
+  const power=hit.power*bossMultiplier(u,v,at)*(hit.wildfire?wildfireFactor(hp,v.max):1)
   return hit.pure?power:(adjustedDamage(scene,u,v,power,hp,tempest)+frozenBonus(u,v,at))*
     defenseMultiplier(u,v,at,magic,secondary)
 }
@@ -107,6 +121,10 @@ export function spearChills(g,u,v,plan,contacts,target,at){
 function resolveHits(g,u,v,plan,contacts,include,forecast){
   const t=g.time,targets=new Map()
   const roll=weaponContact(g,u,contacts)
+  // The cooldown may finish between two hits of the same attack. Keep
+  // the first eligible primary across all victims, including lethal hits.
+  let trigger
+  const reign=u.reign>t&&u.reignQueued!==u.life
   const add=(target,hit)=>{
     if(target.teleportGuards||g.practice?.guard.has(target))return
     if(!targets.has(target))targets.set(target,[])
@@ -144,7 +162,16 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
     attackParts(g,u,target,target.hp,(power,magic,secondary,pure,part,queuedAt)=>{
       if(!power)return
       if(part&&u.hero.id===123)pure=u.enchant>at
-      const hit={at:queuedAt??at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&u.hero.range<=4}
+      const hit={at:queuedAt??at,u,power,magic,secondary,pure,part,tempest,source,melee:part==='basic'&&!u.hero.ranged}
+      if(hit.melee&&target.dagger&&!secondary){
+        // A tap forecast can move a temporary copy of the attacker.
+        // Check the original owner, without spending the live mark.
+        const owner=target.dagger.owner
+        if(owner&&(owner===u||owner.isPrototypeOf(u))&&slingMark(owner,target,hit.at)){
+          hit.stun=true
+          hit.slingHeal=target.dagger.heal
+        }
+      }
       if(contact.position)hit.position=contact.position
       if(contact.attackPoint)hit.attackPoint=contact.attackPoint
       if(part&&plan){
@@ -153,6 +180,9 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
         if(contact.n===3)hit.wildfire=true
         if(contact.slam)hit.stun=true
       }
+      if(reign&&!secondary&&(!trigger||at<trigger.at)&&reignContact(u,at)&&
+         !g.practice?.guard.has(target)&&!target.teleportGuards&&!(target.invulnerable>at)&&
+         (magic||pure||!(target.immune>at)))trigger={at,target,tempest}
       add(target,hit)
       if(spent&&!target.hero){
         const hp=spear?.remaining.get(target)??target.hp
@@ -170,13 +200,13 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
   }
   if(canVolley(u,t)){
     const {arrows}=strike(g,u,v,basePower(u,t))
-    // Copies lock at windup, then home independently from the primary
-    // facing. A missed primary does not cancel the other arrows.
+    // The swing aims at windup. Each copy starts homing from that
+    // facing after the sector picks its targets on the release tick.
     const point=forecast?.point
-    const position=point&&t>forecast.observedAt?e=>point(e,t):undefined
-    const margin=position?maxStrideSpeed*(t-forecast.observedAt):0
-    const aim=position?position(v):v
-    for(const target of volleyFan(g,u,v,undefined,t,position,margin)){
+    const aim=point&&t>forecast.observedAt?point(v,t):v
+    const release=volleyRelease(t,attackRate(u,t))
+    const margin=point?maxStrideSpeed*(release-forecast.observedAt):0
+    for(const target of volleyFan(g,u,volleyAim(u,v,t,aim),undefined,release,point,margin)){
       if(!target.hero||!include(target))continue
       const at=point?rangedTimes(g,u,target,t,aim,target.nimbus?recallTick(target,t):t+2,point,true)[0]:
         impactTime(t,volleyImpact(u,v,target,attackRate(u,t)))
@@ -184,6 +214,13 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
       const stacksAtHit=at<(contacts[0]?.at[0]??Infinity)?tempestStacks(u,t):tempest
       for(const arrow of arrows)add(target,{u,at,power:arrow.damage/2,secondary:true,source:'Volley',tempest:stacksAtHit})
     }
+  }
+  if(trigger){
+    const at=advanceTime(trigger.at,1/tickRate)
+    reignChain(g,u,trigger.target,at,(from,target)=>{
+      if(targets.has(target)||include(target))add(target,{u,at,magic:true,secondary:true,
+        power:reignDamage(u,target.hero),tempest:trigger.tempest,source:'Reign'})
+    },forecast,true)
   }
   return {targets,plan}
 }

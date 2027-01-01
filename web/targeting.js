@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {attackScene} from './attack-landing.js'
 import {wheelControls} from './assets/wheel-controls.js'
 
 export const lockRange=16
@@ -75,17 +77,28 @@ export function reservationLock(buffer,lock){
   return lock===buffer.lock||!lock&&auxiliaryMode(buffer.mode)&&buffer.lock?.target!==buffer.target
 }
 
+// A self buff can be held with a second finger during a reserved shot.
+// Normal skill aim still takes priority over a previous attack tap.
+export const aimingSkill=input=>(input.aiming||input.preview)&&!input.shape?.instant
+
+// An instant self buff may be waiting on the same cast as an attack.
+// Both can execute on the unlock tick, with the buff applied first.
+export const queuedCastBlocksAttack=input=>!!input.bufferedSkill&&!input.bufferedSkill.instant
+
 // Drawing cannot drop a stale lock or consume a pending command.
 export function queuedAttack(g,hidden){
   const {input,player:u,time:t}=g,buffer=input.bufferedAttack
-  if(!buffer||!(buffer.until>=t)||!u.hp||u.recall||input.order||input.preview||input.aiming||
+  if(!buffer||!(buffer.until>=t)||!u.hp||u.recall||input.order||aimingSkill(input)||
      input.precision&&!auxiliaryMode(input.attack?input.attackMode:buffer.mode)||!allowsSwing(input,buffer.mode))return
+  if(buffer.beam>t+1e-8&&(g.livePlayer??u).beam!==buffer.beam)return
   let lock=input.lock
   if(lock&&(lock.life!==lock.target.life||!g.canLock(lock.target,lock.source,hidden)))lock=null
   if(!reservationLock(buffer,lock))return
   if(buffer.dash)return u.empowered>t?buffer:undefined
+  if(buffer.spear)return u.willUntil>t&&u.stacks===buffer.spear?buffer:undefined
   const v=buffer.target
-  if(v&&buffer.life===v.life&&g.canFocus(v,hidden)&&Math.hypot(v.x-u.x,v.y-u.y)<=g.attackReach())return buffer
+  const scene=attackScene(g),origin=scene.player
+  if(v&&buffer.life===v.life&&g.canFocus(v,hidden)&&Math.hypot(v.x-origin.x,v.y-origin.y)<=attackBoundary(scene.attackReach()))return buffer
 }
 
 // A directional preview follows the next committed swing, including a
@@ -100,7 +113,7 @@ export function directionalAttack(g,reach,hidden){
   if(input.lock)scene.input=Object.create(input)
   const target=order?.attackMove?scene.attackMoveScan().target:order?.target||scene.attackTarget(reach)
   if(!target)return order?.attackMove?undefined:{}
-  if(g.canFocus(target,hidden)&&Math.hypot(target.x-u.x,target.y-u.y)<=reach)return {target}
+  if(g.canFocus(target,hidden)&&Math.hypot(target.x-u.x,target.y-u.y)<=attackBoundary(reach))return {target}
 }
 
 // Reject distant candidates on either axis before checking status and

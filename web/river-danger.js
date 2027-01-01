@@ -1,4 +1,4 @@
-import {dangerGap,dangerSources,riverBeat,riverMoves} from './river-attacks.js'
+import {dangerGap,dangerZones,riverBeat,riverMoves,halfSweep} from './river-attacks.js'
 import {combatSpeed,homingMotion} from './homing-arrival.js'
 import {advancing,riverMotion,aimedRiverMotion,riverPath} from './river-motion.js'
 import {ridePath} from './wukong.js'
@@ -13,28 +13,30 @@ import {dist} from './kits.js'
 
 const dt=1/tickRate
 
+const protectedAt=(g,u,z,at)=>!z.pure&&u.immune>at||u.invulnerable>at||u.teleportGuards||g.practice?.guard.has(u)
+
 // Count only beats that can affect the player. A boss can leave in
 // mid-roar and an immunity can expire between two contacts.
 function contacts(g,u,b,z,recall=u.recall){
   const gust=z.kind==='gust'
-  if(gust&&b.stun>g.time)return []
+  if(gust&&b.stun>g.time||z.seen?.has(u))return []
   const end=b.training||gust?Infinity:phaseOf(b).until??Infinity
   const times=[]
-  for(let i=z.index;i<(z.count??1);i++){
+  for(let i=z.index;i<(z.scans??z.count??1);i++){
     const due=i===z.index?z.at:riverBeat(z,i)
     const at=impactTime(g.time,due-g.time)
     if(at>=end||recall&&recall<=at)break
     if(gust?u.untargetableUntil>at||protectedFromGust(u,at):
-      u.immune>at||u.invulnerable>at||u.teleportGuards||g.practice?.guard.has(u))continue
+      !z.seen&&protectedAt(g,u,z,at))continue
     times.push(at)
   }
   return times
 }
 
-// A sweep can also be escaped across its straight back edge.
+// Legacy half-circle warnings have a straight back edge.
 function clearance(u,v,z){
   const rim=distanceOut(u,v,z)
-  if(z.kind!=='sweep')return rim
+  if(!halfSweep(z))return rim
   const back=-(v.x*z.face.x+v.y*z.face.y)
   if(back<=0)return rim
   const depth=(u.x-z.x)*z.face.x+(u.y-z.y)*z.face.y
@@ -60,7 +62,7 @@ function exitRoute(g,u,b,z,times){
   if(common&&common.at(-1)<=-dangerGap(u,z)+1e-8)return
   const away=u.x===z.x&&u.y===z.y?Math.atan2(u.spawn.y-u.y,u.spawn.x-u.x):Math.atan2(u.y-z.y,u.x-z.x)
   let best=Infinity,exit
-  for(let i=0;i<(z.kind==='sweep'?25:24);i++){
+  for(let i=0;i<(halfSweep(z)?25:24);i++){
     const angle=away+i*Math.PI/12
     const v=i===24?{x:-z.face.x,y:-z.face.y}:{x:Math.cos(angle),y:Math.sin(angle)}
     const budgets=common??reach(v)
@@ -93,6 +95,7 @@ function routeEntry(g,u,b,z,times,motion){
     const sample=walkFirst?advanceTime(at,dt):at
     const point=ride?ride.before(sample):walk(at)
     if(!point||dangerGap(point,z)>1e-8)continue
+    if(z.seen&&protectedAt(g,u,z,at))return
     if(!entry){
       entry={at,route:{x:point.x,y:point.y},count:0}
       // Even a shield hit grounds Nimbus at the last safe point.
@@ -100,7 +103,7 @@ function routeEntry(g,u,b,z,times,motion){
       if(ride)ride.ground(sample)
       else if(z.kind==='pulse'&&combatSpeed(u,g.time))walk=path(sample)
     }
-    entry.count++
+    if(++entry.count===z.count)break
   }
   return entry
 }
@@ -109,9 +112,8 @@ function scan(g,landing,aim){
   const u=g.player
   if(g.replay||g.winner!=null||!u.hp||g.settings.shotWarnings===false)return
   let warning,entry,motion=aim
-  for(const b of dangerSources(g)){
-    const z=b.impact
-    if(!b.hp||!z||z.hit||!inSight(g,z,u.team,u))continue
+  for(const [b,z] of dangerZones(g)){
+    if(z.hit||!inSight(g,z,u.team,u))continue
     const inside=dangerGap(u,z)<=1e-8
     const enters=landing&&dangerGap(landing,z)<=1e-8
     if(landing&&!inside&&!enters)continue
@@ -123,6 +125,10 @@ function scan(g,landing,aim){
       const route=routeEntry(g,u,b,z,times,motion)
       if(route&&(!warning||warning.at>route.at))warning={zone:z,name,inside,entering:!inside,...route}
       continue
+    }
+    if(z.seen){
+      if(protectedAt(g,u,z,times[0]))continue
+      times.length=1
     }
     const threat={zone:z,at:times[0],count:times.length,name,inside}
     if(enters&&(!entry||entry.at>threat.at))entry=threat
@@ -147,7 +153,7 @@ export function riverWarning(g,landing){
 // route answers what happens if the player releases the skill now.
 export function riverAim(g,current,guide){
   if(!g.input.preview||g.botPlayer||g.replay||!g.player.hp||g.winner!=null||
-    g.settings.shotWarnings===false||!dangerSources(g).some(b=>b.hp&&b.impact&&!b.impact.hit))return
+    g.settings.shotWarnings===false||!dangerZones(g).some(([,z])=>!z.hit))return
   const aim=aimedRiverMotion(g,guide)
   if(!aim)return
   const hit=scan(g,null,aim)

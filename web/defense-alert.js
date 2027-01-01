@@ -120,7 +120,7 @@ export function remoteThreat(flight,tower,t,pit){
       badge:pit.entering?'Entering':'In range',color:'#ffab94'}
   }
   if(tower?.d)return {detail:defenseName(tower.d.kind)+' fires in '+impactCountdown(tower.at,t),
-    badge:tower.cover?'Last minion':null,cover:tower.cover,color:'#ffd18e'}
+    badge:tower.stormAt?'Storm':tower.cover?'Last minion':null,cover:tower.stormAt?true:tower.cover,color:'#ffd18e'}
 }
 
 export function drawRemoteFire(ctx,px,py,safe,controls,occupied,flight,tower,t,pit){

@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {secondsLeft} from './match-clock.js'
 import {skillForm,reportTitle,nextRecast,resolveTiming} from './skill-form.js'
 import {skillImage} from './heroes.js'
@@ -32,7 +33,7 @@ export function skillReport(g,key){
     if(!u.ranks[slot])state='Locked'
     else if(form?.mode==='free')state=resolveTiming(g,slot)?.hint??'Free cast'
     else if(form?.mode||nextRecast(u,slot,t))state='Active'
-    else if(!(end>t)&&u.mana<u.hero.cost[slot])state='Low MP'
+    else if(!(end>t)&&u.mana<skillCost(u,slot))state='Low MP'
   }else if(key==='g'){
     const spell=equippedSpell(u)
     if(!spell)return

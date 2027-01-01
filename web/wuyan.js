@@ -1,15 +1,23 @@
+import {advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
 import {meleeArea} from './melee-area.js'
 import {wuyanActions} from './assets/wuyan-actions.js'
 import {travel} from './nav.js'
+import {effectDamage,effectRate,healthValue} from './effect-values.js'
 
-const health=u=>u.bonus?.health||0
-const bonus=u=>u.bonus?.attack||0
-export const earthShield=u=>Math.round(300+300*(u.level-1)/14)+.08*health(u)
-export const spinShield=u=>80+40*(u.ranks[2]-1)+.03*health(u)
-export const hammerSlow=u=>.25+.05*(u.ranks[0]-1)
+const {dash,spinDash,slam,spin,passive}=wuyanActions
+const attacks=[dash,slam,spin]
+export const stoneDuration=passive.petrify/1000,stoneLockout=passive.lockout/1000
+export const earthInterval=passive.interval/1000
+// The level component doubles the base at level 15. Bonus health is
+// added separately so that only the level gain rounds to whole points.
+export const earthShield=u=>healthValue(passive.shield,0,u)+Math.round(passive.shield.base*(u.level-1)/14)
+export const earthLeft=u=>Math.max(0,Math.ceil(u.shield-(u.spinBarrier||0)))
+export const spinShield=u=>healthValue(spin.shield,u.ranks[2]-1,u)
+export const hammerSlow=u=>effectRate(dash.slow,u.ranks[0]-1)
 export const spinSpeed=u=>u.hurricane?.speed||0
-const {dash,spinDash,slam,spin}=wuyanActions
+export const spinStacks=spin.stacks
+export const spinCount=u=>Math.min(u.hurricane?.count||0,spinStacks)
 // Both damage circles spawn at the same forward offset. The release
 // starts a second action whose windup ends at the actual damage event.
 export const shockAndAwe={kind:'area',fixed:true,reach:slam.forward/1000,
@@ -24,7 +32,7 @@ export function slamPose(age,clip){
 // The AGE action gives one circle. The boundary of its bonus band
 // remains an estimate shared by combat, aiming and the bot.
 export const hurricaneHammer={kind:'self',reach:spin.radius/1000,inner:3}
-export const hammerBonus=1.5
+export const hammerBonus=1+slam.bonus.base/slam.damage.base
 export const slamScale=(center,p)=>Math.hypot(center.x-p.x,center.y-p.y)<=shockAndAwe.inner?hammerBonus:1
 export const spinPulses=spin.duration/spin.interval
 export const spinInterval=spin.interval/1000
@@ -32,7 +40,7 @@ export const spinDuration=spin.duration/1000
 export const hammerPulseAt=(cast,index)=>cast.start+(index+1)*spinInterval
 export const hammerScale=d=>d>hurricaneHammer.inner?hammerBonus:1
 export const hammerPowerAt=(cast,d)=>cast.power*hammerScale(d)
-export const initialSpinSpeed=u=>.1+.05*(u.ranks[2]-1)
+export const initialSpinSpeed=u=>effectRate(spin.speed,u.ranks[2]-1)
 export const spinAngle=age=>age*(2*Math.PI/spinInterval)
 export const hammerReach=dash.distance/1000
 export const hammerDuration=spinning=>(spinning?spinDash:dash).travel/1000
@@ -65,8 +73,7 @@ export function clearQuake(g,u){
 }
 
 export function hammerDamage(u,i){
-  const rank=u.ranks[i]-1,attack=bonus(u)
-  return [250+50*rank+.5*attack,700+140*rank+2*attack,300+150*rank+attack][i]
+  return effectDamage(attacks[i].damage,u.ranks[i]-1,u.bonus?.attack||0)
 }
 
 export function castHammer(g,u,i,{center,v,area,hit}){
@@ -88,7 +95,7 @@ export function castHammer(g,u,i,{center,v,area,hit}){
     u.busy=t+slam.recovery/1000
     return
   }
-  u.hurricane={start:t,face:u.face,count:0,area,hit,power,speed:initialSpinSpeed(u)}
+  u.hurricane={start:t,end:advanceTime(t,spinDuration),face:u.face,count:0,area,hit,power,speed:initialSpinSpeed(u)}
 }
 
 // Track the part of the combined shield that expires with Hurricane Hammer.
@@ -100,14 +107,14 @@ export function updateEarth(u,t){
   }
   if(!(u.earth>t)){
     u.shield=earthShield(u)+(u.spinBarrier||0)
-    u.shieldUntil=u.earth=t+3
+    u.shieldUntil=u.earth=advanceTime(t,earthInterval)
   }
 }
 
 export function gainSpinStack(spin){
   spin.count++
-  if(spin.count>wuyanActions.spin.stacks)return false
-  spin.speed+=.05
+  if(spin.count>spinStacks)return false
+  spin.speed+=wuyanActions.spin.boost/10000
   return true
 }
 
@@ -143,7 +150,7 @@ export function advanceHammer(g,u,dt){
       spin.hit(e,1,0,0,false,hammerPowerAt(spin,Math.hypot(u.x-e.x,u.y-e.y)))
     }
     if(spin.count===spinPulses){
-      u.spinEnd=spin.start+spinDuration
+      u.spinEnd=spin.end
       u.hurricane=null
     }
   }
@@ -157,7 +164,7 @@ export function hammerImpact(g,shot){
   for(const e of targets){
     if(e.immune>g.time||e.invulnerable>g.time)continue
     if(!(e.indomitable>g.time)){
-      e.hammerSlow=g.time+2*controlDuration(e,g.time)
+      e.hammerSlow=advanceTime(g.time,dash.slow.duration/1000*controlDuration(e,g.time))
       e.hammerRate=hammer.slow
     }
     if(e!==v)g.hurt(u,e,hammer.damage,false,false,true,u.hero.skills[0][0])

@@ -38,10 +38,8 @@ for(const kind of ['tower','base'])test(kind+' flashes on contact only if a shot
     const hits=()=>g.fx.filter(f=>f.kind==='defenseImpact')
     g.tick(.05)
     assert.equal(hits().length,0)
-    if(kind==='tower'){
-      g.tick(.44)
-      assert.equal(hits().length,0)
-    }
+    g.tick(kind==='tower'?.44:.19)
+    assert.equal(hits().length,0)
     g.tick(.07)
     assert.equal(hits().length,blocked?0:1)
     if(!blocked){

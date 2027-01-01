@@ -141,7 +141,7 @@ function meleeScene(id,d=2){
 }
 
 test('Flash checks the live contact of each melee attacker on either side of its lock',()=>{
-  for(const pick of heroes.filter(a=>a.range<=4||a.id===537))for(const speed of [0,200]){
+  for(const pick of heroes.filter(a=>!a.ranged||a.id===537))for(const speed of [0,200]){
     for(const clear of [true,false]){
       const {g,h,u,step}=meleeScene(pick.id)
       u.bonus.speed=speed
@@ -357,6 +357,25 @@ test('Flash checks both sides of the visible lightning wave and preserves its hi
   }
 })
 
+test('Flash warns on entry into the stopped Wish wave only while a contact tick remains',()=>{
+  for(const ticks of [17,22]){
+    const {g,h,step}=thunderScene(54,true,false)
+    for(let i=0;i<ticks;i++)step()
+    const wave=g.thunderWaves[0],before=h.hp,point=flashLanding(h,north)
+    assert.ok(wave.age>266&&wave.age<566)
+    const cue=flashThreat(g,point)
+    if(ticks===17){
+      assert.equal(cue.label,'In lightning wave')
+      assert.equal(cue.at,18/30)
+    }else assert.equal(cue,undefined)
+    assert.ok(!wave.seen.has(h))
+    assert.ok(g.useCommon(h,north))
+    step()
+    assert.equal(h.hp<before,ticks===17)
+    assert.equal(wave.seen.has(h),ticks===17)
+  }
+})
+
 test('escaping the wave still warns about a later physical Legacy bounce',()=>{
   const {g,h,step}=thunderScene(50,true,true)
   for(let i=0;i<8;i++)step()
@@ -376,20 +395,20 @@ test('escaping the wave still warns about a later physical Legacy bounce',()=>{
 
 test('Flash reevaluates queued Echo links after the main bolt and never revisits a struck hero',()=>{
   for(const clear of [false,true]){
-    const {g,h,u,step}=thunderScene(clear?52:56,false,true,true)
+    const {g,h,u,step}=thunderScene(clear?55:58,false,true,true)
     const dir=clear?south:north,point=flashLanding(h,dir)
-    for(let i=0;i<14;i++)step()
+    for(let i=0;i<7;i++)step()
     const before=flashThreat(g,point)
     step()
     assert.equal(g.shots.some(s=>s.thunder),false)
     const job=g.queue.find(j=>j.fn.echo),seen=job.fn.echo.seen
     assert.equal(seen.size,2)
-    h.untargetableUntil=19/30
+    h.untargetableUntil=10/30
     const cue=flashThreat(g,point)
     assert.deepEqual(cue,before)
-    assert.deepEqual(cue,{label:clear?'Clears Echo':'In Echo chain',at:19/30,clear})
+    assert.deepEqual(cue,{label:clear?'Clears Echo':'In Echo chain',at:10/30,clear})
     assert.equal(seen.size,2)
-    h.untargetableUntil=20/30
+    h.untargetableUntil=11/30
     assert.equal(flashThreat(g,point),undefined)
     h.untargetableUntil=0
     u.life++
@@ -409,7 +428,7 @@ test('Flash reevaluates queued Echo links after the main bolt and never revisits
 test('a released Devara bolt follows Flash and keeps its primary out of the wave and Echo',()=>{
   for(const enhanced of [false,true]){
     const {g,u,h,step}=meleeScene(537,7)
-    Object.assign(u,{baseSpeed:0,legacyUntil:3,thunderHit:enhanced?3:0})
+    Object.assign(u,{baseSpeed:0,legacyUntil:enhanced?3:0,thunderHit:enhanced?3:0})
     g.attack(u,h)
     for(let i=0;i<9;i++)step()
     const point=flashLanding(h,south)
@@ -432,9 +451,9 @@ test('a released Devara bolt follows Flash and keeps its primary out of the wave
 
 test('lightning landing checks honor team vision, warning settings and Recall cancellation',()=>{
   const {g,h,u,step}=thunderScene(56,false,true)
-  for(let i=0;i<9;i++)step()
+  for(let i=0;i<6;i++)step()
   const point=flashLanding(h,north)
-  h.recall=g.time+.05
+  h.recall=g.time+.025
   assert.equal(flashThreat(g,point).label,'In Echo chain')
   g.settings.shotWarnings=false
   assert.equal(flashThreat(g,point),undefined)

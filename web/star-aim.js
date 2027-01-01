@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {starRoute,starScans,starLaunch,starburn} from './starburn.js'
 import {starShape} from './ying-timing.js'
 import {activeCloud,cloudHit,slowPath,followStride} from './cloud-aim.js'
@@ -20,7 +21,7 @@ function starPlan(g){
   const held=i.preview&&i.shape===starShape&&i.dashPath
   const q=!i.preview&&i.bufferedSkill?.i===2&&i.bufferedSkill
   if(!u.star&&(held||q)){
-    if(!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2])return
+    if(!u.ranks[2]||u.cd[2]>t||u.mana<skillCost(u,2))return
     const delay=skillDelay(g,2)
     if(delay&&(!delay.queue||!delay.ticks))return
     const wait=(delay?.ticks??0)/tickRate,start=advanceTime(t,wait)

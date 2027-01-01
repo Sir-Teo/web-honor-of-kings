@@ -241,7 +241,7 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     hint.toggleAttribute('data-loss',!!loss)
     hint.toggleAttribute('data-estimate',!!estimate)
     hint.toggleAttribute('data-fog',!!estimate&&plan.fog)
-    labelText(hint,loss?'Lethal hit in '+impactCountdown(plan.lostAt,g.time):instruction||(estimate?text:
+    labelText(hint,loss?(plan.lethalBurn?'Lethal burn in ':'Lethal hit in ')+impactCountdown(plan.lostAt,g.time):instruction||(estimate?text:
       spell?'Choose an allied tower, ruin, crystal or minion':'Select an allied tower or minion'))
     if(!available){
       labelText(line,selected?lane(selected):'Destination')
@@ -275,9 +275,9 @@ export function portalPicker(g,picker,mini,canStart,onStart,channelHint,bindComm
     }
     bar.style.width=100*remaining/v.max+'%'
     damage.style.width=100*(v.hp-remaining)/v.max+'%'
-    labelText(state,info.state)
+    labelText(state,showLoss?'Under attack':info.state)
     labelText(risk,info.risk)
-    card.toggleAttribute('data-danger',info.danger)
+    card.toggleAttribute('data-danger',info.danger||showLoss)
     const x=v.x*4.8,y=v.y*4.8
     pen.save()
     pen.translate(x,y)

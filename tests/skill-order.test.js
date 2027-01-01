@@ -192,9 +192,9 @@ test('manual skill access uses legal rank thresholds and the next unspent point'
   }
   const u={level:1,points:0,xp:39.75}
   assert.equal(learnLevel(u,0),2)
-  assert.equal(learnHint(u,0),'Learn at Lv. 2 · 101 XP left')
-  assert.equal(learnHint(u,2),'Learn at Lv. 4 · 671 XP left')
-  Object.assign(u,{level:3,xp:399.5,points:1})
+  assert.equal(learnHint(u,0),'Learn at Lv. 2 · 121 XP left')
+  assert.equal(learnHint(u,2),'Learn at Lv. 4 · 865 XP left')
+  Object.assign(u,{level:3,xp:445.5,points:1})
   assert.equal(learnHint(u,2),'Learn at Lv. 4 · 1 XP left')
   Object.assign(u,{level:4,xp:0})
   assert.equal(learnHint(u,2),'Available')

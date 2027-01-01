@@ -1,10 +1,12 @@
 import {piercingTargets} from './strike-shapes.js'
 import {targetable} from './targeting.js'
 import {controlDuration} from './boots.js'
+import {dajiActions} from './assets/daji-actions.js'
+import {magicDamage} from './effect-values.js'
 import {shape} from './aim.js'
 import {stepHeart} from './daji-contacts.js'
 import {advanceTime} from './match-clock.js'
-import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartCount,heartSpeed} from './daji-timing.js'
+import {dajiRecovery,dajiRelease,soulActive,soulProgress,soulFront,heartCount,heartSpeed,heartRadius} from './daji-timing.js'
 import {dajiOrigins} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
@@ -15,8 +17,10 @@ export function dajiPoint(s,time,level){
   return launchPoint(s,dajiOrigins[s.i][s.order??0],level,travel)
 }
 
-export const charmDuration=1.5
-export const repeatHeart=.5
+const {soul,charm,hearts,captivate:passive}=dajiActions
+const powers=[soul.damage,charm.damage,hearts.damage]
+export const charmDuration=charm.stun/1000
+export const repeatHeart=1-hearts.repeatReduction/10000
 
 export function soulPosition(s,age){
   const distance=s.reach*soulProgress(age)
@@ -28,7 +32,7 @@ export function soulPosition(s,age){
 
 // Captivate lowers resistance only after the spell deals damage.
 export function captivate(v,t,reduction){
-  v.stacksMagic=v.captivated>t?Math.min(3,v.stacksMagic+1):1
+  v.stacksMagic=v.captivated>t?Math.min(passive.stacks,v.stacksMagic+1):1
   v.resistPerStack=reduction
   v.captivated=advanceTime(t,3)
 }
@@ -37,13 +41,14 @@ export function captivatePenalty(v,t){
   return v.captivated>t?v.stacksMagic*v.resistPerStack:0
 }
 
-export const reductionPerStack=u=>Math.round(36+36*(u.level-1)/14)
+export const reductionPerStack=u=>Math.round(passive.base*(1+(u.level-1)/14))
 export function dajiDamage(u,i){
   const rank=u.ranks[i]-1,magic=u.magic||0
-  return [570+65*rank+1.2*magic,285+35*rank+.66*magic,325+80*rank+.75*magic][i]
+  const row=powers[i]
+  return magicDamage(row,rank,magic)
 }
 
-export function heartTargets(g,u,i,reach=shape(u.hero,i).reach){
+export function heartTargets(g,u,i,reach=i===2?heartRadius:shape(u.hero,i).reach){
   return g.enemies(u,reach).filter(e=>
     e.kind!=='base'&&e.kind!=='tower'&&!(e.invulnerable>g.time)&&!g.concealed(e,u.team))
 }

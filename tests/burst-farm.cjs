@@ -44,8 +44,9 @@ async function run(){
         }
         const p=game.player,tower=game.defenses.find(d=>d.kind==='tower'&&d.team===p.team)
         Object.assign(p,{next:game.time+.18},p.hero.id===167?{empowered:game.time+5}:{barrage:true})
+        // Combat is frozen above. Keep the forecast targets stationary too.
         const m=game.add(1,'minion',{x:54,y:50},2000,10,2)
-        Object.assign(m,{skin:'warrior1',lane:2,reward:{gold:42,xp:65}})
+        Object.assign(m,{skin:'warrior1',lane:2,speed:0,reward:{gold:42,xp:65}})
         const total=lastHitDamage(game,m)
         window.placeShot=(tick,hp,damage)=>{
           window.bar=null
@@ -77,7 +78,7 @@ async function run(){
         const shot=game.shots[0]
         window.survivor=shot.v
         const m=game.add(1,'minion',{x:50,y:54},40,10,2)
-        Object.assign(m,{skin:'archer1',lane:2,reward:{gold:49,xp:40}})
+        Object.assign(m,{skin:'archer1',lane:2,speed:0,reward:{gold:49,xp:40}})
         game.shots.push({...shot,x:m.x-6.75,y:m.y,v:m,life:m.life,damage:100})
         advance(0)
         return document.querySelector('#lastHit').classList.contains('empowered')

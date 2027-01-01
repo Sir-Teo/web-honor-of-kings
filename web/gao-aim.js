@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {skillDelay} from './skill-buffer.js'
 import {shape} from './aim.js'
 import {gaoOrigin,queuedHeading} from './dash.js'
@@ -21,7 +22,7 @@ export function strikePlan(g,hidden){
   const spec=shape(u.hero,2)
   const held=i.preview&&i.shape===spec&&i.dashPath
   const q=!i.preview&&i.bufferedSkill?.i===2&&i.bufferedSkill
-  if(!held&&!q||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2])return
+  if(!held&&!q||!u.ranks[2]||u.cd[2]>t||u.mana<skillCost(u,2))return
   const delay=skillDelay(g,2)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=delay?.ticks??0,at=advanceTime(t,wait/tickRate)

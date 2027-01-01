@@ -132,9 +132,9 @@ export async function garudaEffects(scene,game,camera){
         const yaw=Math.atan2(volley.direction.x,volley.direction.y)
         judgment(drawAt(displayPoint(hero),yaw),flight.time-volley.start,false,2.14,reduced)
       }
-      if(!shown||!(hero.wingSpeed>t&&hero.shield>0))continue
+      if(!shown||!hero.wingSpeed||!(hero.shield>0))continue
       const {x,y}=displayPoint(hero)
-      layers.formation.shield(x,y,3-(hero.wingSpeed-t))
+      layers.formation.shield(x,y)
     }
     layers.pinwheel.finish()
     layers.scatter.finish()

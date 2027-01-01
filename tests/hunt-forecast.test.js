@@ -1,4 +1,4 @@
-import {rideNimbus} from '../web/wukong.js'
+import {lateFlight,linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {advanceTime} from '../web/match-clock.js'
@@ -14,6 +14,7 @@ import {invading} from '../web/jungle-guard.js'
 import {startHunt} from '../web/hunting.js'
 import {crimsonHit} from '../web/crimson.js'
 import {secureObjective} from '../web/bot-common.js'
+import {inPosition} from '../web/bot-combat.js'
 import {opening} from '../web/river-clock.js'
 import {interruptBarrage} from '../web/luban.js'
 import {lastHitHint} from '../web/lane-impact.js'
@@ -254,10 +255,11 @@ test('a landed Crimson burn opens Smite on the second Hunter tick, after the buf
   const {g,u,v,preview,cue,step,aim}=scene(167,1511,'overlord')
   u.x++
   u.crimson=g.time+.4
-  v.hp=1953
+  v.hp=1880
   g.attack(u,v)
   step(6)
-  assert.equal(v.hp,1780)
+  const afterHit=1880-173*600/810
+  assert.equal(v.hp,afterHit)
   const next=cue(),hunt=v.hunters.get(u)
   assert.equal(next.text,'Crimson → Smite · 1.0s')
   assert.deepEqual(cue(),next)
@@ -268,7 +270,7 @@ test('a landed Crimson burn opens Smite on the second Hunter tick, after the buf
   assert.equal(cue().at,next.at)
   step()
   assert.equal(g.time,next.at)
-  assert.equal(v.hp,1580)
+  assert.equal(v.hp,afterHit-2*56-60)
   assert.ok(preview().lethal&&g.useCommon(u,aim))
   assert.equal(v.hp,0)
 })
@@ -299,7 +301,7 @@ test('a same-tick Crimson KO wins over the opening Hunter would have left',()=>{
 })
 
 test('the Smite button and idle bar follow a melee swing through contact and the next Hunter tick',()=>{
-  for(const [buff,id,extra,ticks] of [['overlord',167,50,6],['azure',193,50,6],['overlord',167,200,21]]){
+  for(const [buff,id,extra,ticks] of [['overlord',167,50,6],['azure',193,50,6],['overlord',167,165,21]]){
     const {g,u,v,aim,preview,cue,step}=scene(id,1511,buff)
     u.x+=1
     v.hp=preview().damage+extra
@@ -414,7 +416,7 @@ test('a friendly Blade Tempest follow-up predicts direct and splash damage from 
     step()
     assert.equal(g.time,hint.at)
     assert.equal(v.hp,hint.remaining)
-    assert.equal(v.hp,direct?1188:1342)
+    assert.ok(Math.abs(v.hp-(1650-(direct?462:308)*600/810))<1e-8)
     assert.ok(preview().lethal)
   }
 })
@@ -424,6 +426,7 @@ test('Ying can steer out of melee contact without leaving Smite range',()=>{
   delete g.playerActions
   Object.assign(v,{x:50,y:50,hp:1650})
   Object.assign(u,{x:v.x+u.range,y:v.y})
+  g.walkSpeed=()=>8
   g.attack(u,v)
   assert.equal(cue().reason,'Swing → Smite')
   g.input.move.x=1
@@ -454,7 +457,7 @@ test('an interruptible swing can warn of a KO without reserving a bot’s Smite'
 
 test('allied melee countdowns clear on interruption and do not count enemy swings',()=>{
   const {g,u,v,cue,step}=scene(169,1511,'overlord')
-  const a=g.heroes.find(h=>h!==u&&h.team===u.team&&h.hero.range<=4)
+  const a=g.heroes.find(h=>h!==u&&h.team===u.team&&!h.hero.ranged)
   Object.assign(a,v.spawn,{x:v.x+1})
   v.hp=100
   g.attack(a,v)
@@ -473,7 +476,7 @@ test('a visible released arrow predicts the exact first winning Smite tick and i
   for(const after of [false,true]){
     const {g,u,v,cue,step,preview,aim}=scene(169,1511,'overlord')
     u.x+=5
-    v.hp=preview().damage+(after?180:18)
+    v.hp=preview().damage+(after?140:18)
     g.attack(u,v)
     assert.equal(cue().at,undefined,'an unreleased bow can be interrupted')
     step(6)
@@ -752,7 +755,7 @@ test('Air Support updates on the next random mark without revealing the selectio
   step()
   assert.equal(g.bombs.length,1)
   assert.equal(cue().reason,undefined)
-  step(28)
+  step(43)
   assert.ok(v.hp>1600)
   assert.equal(g.bombs.length,0)
   assert.equal(cue().reason,undefined)
@@ -838,7 +841,7 @@ for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[
     const state=scene(id),{g,u,v,step,cue}=state
     u.camp=v
     v.hp=50
-    pierce(state,id,3.5,false)
+    pierce(state,id,3,false)
     step(release-1)
     assert.ok(!campFinishes(g,u,v))
     step()
@@ -883,18 +886,39 @@ for(const [id,name,release,travel] of [[110,'Feathers',6,4],[112,'Strafe',3,2],[
   })
 }
 
+test('a recovering boar stays planted when piercing the piglet changes its target',()=>{
+  const state=scene(167,1511,'boar'),{g,v,cue,step}=state
+  v.next=g.time
+  g.golem(v,0)
+  step(15)
+  assert.ok(!v.monsterStrike&&v.busy>g.time)
+  const {a,flying}=pierce(state,110,8.6)
+  v.hp=1650
+  step(6)
+  const next=cue(),p=flying(),x=v.x
+  assert.equal(next.text,'Feathers → Smite · 0.3s')
+  step(5)
+  assert.ok(p.seen.has(v.wild.pack[1])&&!p.seen.has(v))
+  assert.equal(v.aggro,a)
+  assert.equal(cue().at,next.at)
+  step(3)
+  assert.equal(g.time,next.at)
+  assert.equal(v.hp,next.remaining)
+  assert.equal(v.x,x)
+})
+
 test('piercing the piglet pulls its partner into the feather one tick early without moving the live pack',()=>{
   const state=scene(167,1511,'boar'),{g,v,cue,step}=state
-  const {a,flying}=pierce(state,110,7)
+  const {a,flying}=pierce(state,110,8.6)
   v.hp=1650
   step(6)
   const p=flying(),mate=v.wild.pack[1],x=v.x
   const next=cue()
-  assert.equal(next.text,'Feathers → Smite · 0.17s')
+  assert.equal(next.text,'Feathers → Smite · 0.23s')
   assert.deepEqual(cue(),next)
   assert.equal(v.x,x)
   assert.ok(!v.moving&&!p.seen.size)
-  step(3)
+  step(5)
   assert.ok(v.moving&&v.x<x&&p.seen.has(mate)&&!p.seen.has(v))
   assert.equal(v.aggro,a)
   assert.equal(cue().text,'Feathers → Smite · 0.07s')
@@ -976,11 +1000,11 @@ test('a shared weapon roll is tied to the released feather and a later swing can
 
 test('a boar that walks past the leading edge stays inside the feather until the following tick',()=>{
   const state=scene(167,1511,'boar'),{g,v,cue,step}=state
-  const {flying}=pierce(state,110,5.5)
+  const {flying}=pierce(state,110,8.74)
   v.hp=1650
   step(6)
   const next=cue(),p=flying()
-  step(3)
+  step(7)
   assert.ok(p.x>v.x&&p.seen.has(v.wild.pack[1])&&!p.seen.has(v))
   assert.equal(cue().text,'Feathers → Smite · 0.03s')
   step()
@@ -1028,14 +1052,14 @@ test('Sling counts a target that becomes vulnerable behind the blade before the 
 
 test('Sling follows a pulled boar and leaves its current route and the live dagger alone',()=>{
   const state=scene(167,1511,'boar'),{g,v,step,cue}=state
-  const {flying}=pierce(state,153,7)
+  const {flying}=pierce(state,153,8.5)
   v.hp=1650
   step(3)
   const p=flying(),x=v.x,next=cue()
   assert.equal(next.reason,'Sling → Smite')
   assert.deepEqual(cue(),next)
   assert.ok(!p.seen.size&&v.x===x)
-  for(let i=0;i<10&&!v.dagger;i++){
+  for(let i=0;i<14&&!v.dagger;i++){
     assert.equal(cue().at,next.at)
     step()
   }
@@ -1123,6 +1147,8 @@ test('a reset at home clears Sling and Hunter, but handing aggro to another atta
     step(3)
     assert.ok(v.dagger&&v.hunters&&v.daggerSlow>g.time)
     u.x+=14
+    step()
+    assert.ok(handoff||v.search&&v.dagger&&v.hunters)
     step()
     assert.equal(!!v.dagger,handoff)
     assert.equal(!!v.hunters,handoff)
@@ -1321,6 +1347,8 @@ test('a full camp reset clears charm and Captivate while a threat handoff keeps 
     assert.ok(v.captivator===a&&v.charmEnd>g.time)
     a.x+=15
     step()
+    assert.ok(handoff||v.search&&v.captivator===a)
+    step()
     assert.equal(v.captivated>g.time,handoff)
     assert.equal(v.stun>g.time,handoff)
     assert.equal(v.charmEnd>g.time,handoff)
@@ -1432,7 +1460,7 @@ test('Wish opens Smite after the primary lock is lost, without consuming the wav
   const wave=g.thunderWaves[0],end=v.shroud
   const first=cue()
   assert.equal(first.text,'Wish → Smite · 0.17s')
-  assert.equal(first.remaining,1579)
+  assert.equal(first.remaining,1630-64*.8-172*.75*20/27)
   while(g.time<first.at){
     const age=wave.age
     assert.equal(cue().at,first.at)
@@ -1474,6 +1502,45 @@ test('Legacy opens the outer strip only at the wider sweep and never counts a sp
   }
 })
 
+test('Smite sees a monster enter the final Wish box after the wave stops moving',()=>{
+  for(const legacy of [false,true]){
+    const {g,v,a,primary,step,cue,launch}=wish({legacy,d:7.75,offset:3})
+    launch()
+    primary.life++
+    step(10)
+    const wave=g.thunderWaves[0]
+    assert.ok(wave.age>266)
+    assert.equal(cue().text,'30 HP to Smite')
+    v.y=a.y-(legacy?2.5:1.4)
+    const forecast=cue()
+    assert.equal(forecast.reason,'Wish → Smite')
+    assert.equal(wave.seen.size,1)
+    step()
+    assert.equal(g.time,forecast.at)
+    assert.equal(v.hp,forecast.remaining)
+    assert.ok(v.hp<=1600&&wave.seen.has(v))
+  }
+})
+
+test('Smite tracks an ordinary camp bolt in flight and a direct Legacy strike during windup',()=>{
+  for(const legacy of [false,true]){
+    const {g,v,a,launch,step,cue}=wish({enhanced:false,lock:true,legacy})
+    if(!legacy)launch()
+    assert.equal(!!a.thunderWindup,legacy)
+    assert.equal(g.shots.some(s=>s.thunder),!legacy)
+    const first=cue()
+    assert.equal(first.reason,'Shot → Smite')
+    while(g.time<first.at){
+      assert.equal(cue().at,first.at)
+      assert.equal(v.hp,1630)
+      step()
+    }
+    assert.equal(v.hp,first.remaining)
+    assert.ok(v.hp<=1600)
+    assert.ok(!a.thunderWindup&&!g.shots.some(s=>s.thunder))
+  }
+})
+
 test('a primary drawn by a boar pack is only hit by the bolt and takes both damage parts exactly once',()=>{
   for(const angle of [0,Math.PI*.75,Math.PI]){
     const {g,v,launch,step,cue}=wish({buff:'boar',lock:true,angle})
@@ -1508,7 +1575,16 @@ test('Smite follows a released Legacy bolt as its target dashes into or out of j
     g.attack(a,e)
     for(let i=0;i<20&&a.thunderWindup;i++)step()
     const bolt=g.shots.find(s=>s.thunder)
-    assert.ok(bolt&&g.cast(e,1,{x:0,y:toward?-1:1}))
+    assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
+    if(!enhanced){
+      assert.ok(!bolt&&g.fx.some(f=>f.legacyLink))
+      const hp=v.hp
+      assert.ok(hp<1600)
+      assert.equal(cue().text,'Smite now')
+      step(10)
+      assert.equal(v.hp,hp)
+      continue
+    }
     const snapshot=()=>[e.x,e.y,e.hp,bolt.x,bolt.y,g.seed,g.queue.length]
     const before=snapshot(),hint=cue()
     assert.equal(hint.text,toward?'Echo → Smite · 0.23s':'30 HP to Smite')
@@ -1530,15 +1606,15 @@ test('Smite follows a released Legacy bolt as its target dashes into or out of j
 })
 
 test('the wave can pull a monster before an immediate Legacy arc opens Smite',()=>{
-  const {g,v,cue,step,launch}=wish({legacy:true,offset:1,hp:1690})
+  const {g,v,cue,step,launch}=wish({legacy:true,offset:1,hp:1790})
   launch()
   const next=cue()
   assert.equal(next.text,'Echo → Smite · 0.23s')
   v.hp=50
   assert.equal(cue().text,'Wish KO · 0.13s')
-  v.hp=1690
+  v.hp=1790
   step(4)
-  assert.equal(v.hp,1639)
+  assert.equal(v.hp,1790-64*.8-172*.75*20/27)
   assert.equal(cue().at,next.at)
   assert.equal(cue().remaining,next.remaining)
   step(3)
@@ -1548,15 +1624,14 @@ test('the wave can pull a monster before an immediate Legacy arc opens Smite',()
 })
 
 test('a queued Echo follows a defeated relay but cannot reveal a hidden relay or survive a canceled job',()=>{
-  const {g,v,cue,step,launch,middle,a}=wish({legacy:true,offset:6,enhanced:false,relay:true})
+  const {g,v,cue,step,launch,middle,a}=wish({legacy:true,offset:7,enhanced:false,relay:true})
   launch()
   const next=cue()
-  assert.equal(next.text,'Echo → Smite · 0.4s')
+  assert.equal(next.text,'Echo → Smite · 0.07s')
   const concealed=g.concealed
   g.concealed=(e,team)=>e===middle||concealed.call(g,e,team)
   assert.equal(cue().text,'30 HP to Smite')
   g.concealed=concealed
-  step(7)
   const job=g.queue.find(j=>j.fn.echo)
   middle.hp=0
   a.life++
@@ -1567,7 +1642,10 @@ test('a queued Echo follows a defeated relay but cannot reveal a hidden relay or
   v.immune=0
   assert.equal(cue().at,next.at)
   assert.ok(!job.fn.echo.seen.has(v))
-  step(4)
+  step()
+  assert.equal(v.hp,1630)
+  step()
+  assert.equal(g.time,next.at)
   assert.ok(job.fn.echo.seen.has(v))
   assert.equal(v.hp,next.remaining)
 })
@@ -1590,7 +1668,6 @@ test('a queued Echo and a ground hit on the same tick name the actual finisher i
   for(const early of [false,true]){
     const {g,u,v,cue,step,launch}=wish({legacy:true,offset:6,enhanced:false,relay:true})
     launch()
-    step(7)
     const link=g.queue.find(j=>j.fn.echo)
     const strike={u,power:()=>200}
     const blast=()=>g.hurt(u,v,strike.power(),true)
@@ -1601,7 +1678,7 @@ test('a queued Echo and a ground hit on the same tick name the actual finisher i
     v.hp=40
     const next=cue()
     assert.equal(next.reason,early?'Afterglow KO':'Echo KO')
-    step(3)
+    step()
     assert.equal(v.hp,40)
     step()
     assert.equal(g.time,next.at)
@@ -1675,9 +1752,14 @@ test('Cinders keeps the same opening through impact, stun, drift and the cub ret
       assert.ok(v.hp>1600)
       step()
     }
-    if(buff==='cheetah')assert.ok(v.wild.pack.some(m=>m!==v&&m.returning))
     assert.equal(v.hp,remaining)
     assert.equal(cue().text,'Smite now')
+    if(buff==='cheetah'){
+      const cub=v.wild.pack[1]
+      assert.ok(cub.moving&&!cub.returning)
+      step(10)
+      assert.ok(cub.returning)
+    }
   }
 })
 
@@ -1938,7 +2020,7 @@ test('a replacement bomb cancels the first countdown only once its shot has laun
   assert.notEqual(v.bomb,original)
   assert.equal(v.hp,1780)
   assert.equal(cue().text,'180 HP to Smite')
-  step(51)
+  step(50)
   const hint=cue()
   assert.equal(hint.text,'Bomb burst → Smite · 0.5s')
   assert.equal(hint.remaining,1320)
@@ -2147,14 +2229,16 @@ test('an Earworm return keeps its quarter damage and disappears if the relay is 
 })
 
 test('no Earworm window when a chasing cheetah crosses the leash on the return tick',()=>{
-  const {g,v,step,cue}=noteCast({buff:'cheetah',angle:7*Math.PI/4,distance:8.5,side:1.375,hp:1850})
+  const {g,u,a,v,step,cue}=noteCast({buff:'cheetah',angle:7*Math.PI/4,distance:8.5,side:1.375,hp:1850})
+  // Start nearer the sector boundary so the return and reset still coincide.
+  for(const actor of [u,v,a]){actor.x-=.425;actor.y+=.425}
   step(6)
-  for(let i=6;i<63;i++){
+  for(let i=6;i<65;i++){
     assert.equal(cue()?.at,undefined)
     step()
   }
   assert.equal(g.notes.length,0)
-  assert.ok(v.returning&&v.hp>1600)
+  assert.ok(v.returning&&v.hp>1600&&v.hp<1850)
 })
 
 test('a lethal Earworm warns the player but a bot will not depend on a possible interception',()=>{
@@ -2225,6 +2309,32 @@ test('Judgment loses a replaced caster life, respects a locked blast and exclude
   step(4)
   assert.equal(v.hp,1750)
   assert.equal(m.hp,600)
+})
+
+test('Judgment from outside venom range can reset an idle Lizard inside its sector',()=>{
+  for(const distance of [4,6]){
+    const {a,v,step,cue}=judgmentCast({buff:'lizard',distance,angle:Math.PI*.6})
+    v.aggro=null
+    const close=distance===4
+    assert.equal(inPosition(a,v,distance,1),close)
+    step()
+    assert.equal(cue().reason,close?'Judgment → Smite':undefined)
+    v.hp=70
+    assert.equal(cue().reason,'Judgment KO')
+    v.hp=1750
+    assert.ok(!v.returning&&!v.aggro&&v.x===v.spawn.x&&v.y===v.spawn.y)
+    step(close?8:14)
+    assert.equal(v.returning,!close)
+    if(close){
+      assert.equal(v.hp,1558)
+      assert.equal(cue().text,'Smite now')
+    }else{
+      for(let i=0;i<15&&v.action!=='Burrow';i++)step()
+      assert.equal(v.action,'Burrow')
+      step(48)
+      assert.ok(!v.returning&&v.hp===v.max&&v.action==='Idle')
+    }
+  }
 })
 
 test('Judgment warns about a knockback beyond Smite reach but keeps lethal hits and resets distinct',()=>{
@@ -2318,6 +2428,8 @@ test('a Beam beyond the leash cannot promise Smite unless another live attacker 
     assert.deepEqual(v.threat,threat)
     assert.ok(!v.threat?.has(a))
     step(9)
+    assert.equal(v.hp,1560)
+    if(!hold)step()
     assert.equal(v.hp,hold?1560:v.max)
     if(hold)assert.equal(v.aggro,u)
   }
@@ -2403,17 +2515,28 @@ for(const burst of [false,true]){
   })
 
   test(name+' warns of a KO without making a bot rely on an interceptible arrow',()=>{
-    const {g,u,v,cue,step}=castVolley({own:true,burst,distance:3,hp:20})
+    const {g,u,v,cue,step}=castVolley({own:true,burst,distance:burst?6:3,hp:20})
     step()
     assert.equal(cue().reason,name+' KO')
     assert.equal(campFinishes(g,u,v),false)
     v.invulnerable=g.time+1
     assert.notEqual(cue()?.reason,name+' KO')
     v.invulnerable=0
-    step(burst?2:3)
+    step(burst?5:3)
     assert.equal(v.hp,0)
   })
 }
+
+test('Burst can finish a nearby camp before any radial arrow leaves Garuda',()=>{
+  const {g,u,v,cue,step}=castVolley({own:true,burst:true,distance:3,hp:20})
+  const hint=cue()
+  assert.equal(hint.reason,'Dread KO')
+  assert.equal(hint.at,advanceTime(g.time,1/30))
+  assert.equal(campFinishes(g,u,v),false)
+  assert.equal(v.hp,20)
+  step()
+  assert.equal(v.hp,0)
+})
 
 test('a visible blocker can absorb Volley before the camp, even under protection',()=>{
   const {g,u,v,a,step,cue}=castVolley()
@@ -2444,6 +2567,8 @@ test('a distant Volley can kill but cannot promise Smite through a camp reset',(
     assert.equal(cue().reason,'Volley KO')
     v.hp=1630
     step(12)
+    assert.equal(v.hp,1586.8)
+    if(!hold)step()
     assert.equal(v.hp,hold?1586.8:v.max)
   }
 })
@@ -2591,6 +2716,7 @@ for(const [id,name,ticks] of [[112,'Shark Cannon',5],[169,'Sun Arrow',8]]){
       else assert.equal(cue().text,'30 HP to Smite')
       assert.deepEqual(v.threat,threat)
       step(Math.round((ko.at-g.time)*30))
+      if(!hold){assert.ok(v.search&&v.hp<v.max);step()}
       assert.equal(v.hp===v.max,!hold)
     }
   })
@@ -2642,7 +2768,7 @@ test('a real shadow follows its camp, while resets, immunity and stale lives cle
   const job=g.queue.find(j=>j.fn.field?.kind==='shadow')
   const hit=cue()
   v.moving=true
-  u.x=v.x+4
+  u.x=v.x+4.5
   assert.equal(hits().filter(h=>h.shadow).length,1)
   for(const [obj,key,value] of [[u,'life',u.life+1],[v,'life',v.life+1],[v,'immune',261],[u,'retired',true],[u,'fury',261],[job.fn.field,'target',g.heroes[5]]]){
     const old=obj[key]
@@ -2653,10 +2779,19 @@ test('a real shadow follows its camp, while resets, immunity and stale lives cle
   v.returning=true
   assert.equal(smiteWindow(g,{target:v}),undefined)
   v.returning=false
-  assert.equal(cue().at,hit.at)
+  // Following the pull around the bank adds one tick to the chase.
+  const arrival=advanceTime(hit.at,1/30)
+  const before=[v.x,v.y,v.route?.slice(),{...job.fn.field.flight}]
+  assert.equal(cue().at,arrival)
+  assert.deepEqual([v.x,v.y,v.route,job.fn.field.flight],before)
   v.hp=50
-  assert.equal(cue().text,'Shadow KO · 0.17s')
-  step(5)
+  assert.equal(cue().text,'Shadow KO · 0.20s')
+  for(let i=0;i<6;i++){
+    assert.equal(cue().at,arrival)
+    assert.equal(v.hp,50)
+    step()
+  }
+  assert.equal(g.time,arrival)
   assert.equal(v.hp,0)
 })
 
@@ -2723,7 +2858,7 @@ test('only a guaranteed personal Split finish can save Smite at a safe ordinary 
 if(process.env.SPLIT_SWEEP==='1')test('Gao’s Smite predictions match both golems and both river bosses at the promised tick',()=>{
   let checks=0,count=0
   for(const buff of ['azure','crimson','tyrant','overlord'])for(const ally of [false,true])for(const rank of [1,3,6]){
-    for(const offset of [-40,50,150,275,370,480,600])for(const mode of ['plain','late','block']){
+    for(const offset of [-40,50,80,150,180,275,320,370,480,600])for(const mode of ['plain','late','block']){
       const {g,u,v,step,cue,preview}=scene(153,1511,buff)
       const a=ally?Object.assign(g.heroes[1],g.makeHero(u.hero,u.team,1)):u
       Object.assign(a,{...v.spawn,ranks:[rank,1,1],nextShop:999})
@@ -2746,7 +2881,7 @@ if(process.env.SPLIT_SWEEP==='1')test('Gao’s Smite predictions match both gole
       count++
     }
   }
-  assert.equal(count,504)
+  assert.equal(count,720)
   assert.ok(checks>1500)
 })
 
@@ -3404,8 +3539,8 @@ function starCamp(x,y=0){
 test('Starburn follows a pulled golem through the stabs and the return, even on a shortened dash',()=>{
   for(const x of [-6,-4,-3]){
     const {g,u,a,v,cue,step}=starCamp(x),star=a.star
-    const expected=x===-3?[15,21,24,26,33]:[15,21,24,26,28,33]
-    const tick=expected[4],name=x===-3?'Starburn return':'Starburn stab'
+    const expected=[15,21,24,26,28,33]
+    const tick=expected[4],name='Starburn stab'
     if(x===-4)assert.ok(star.length<6)
     const before=()=>[a.x,a.y,star.stabs,star.seen.size,v.hp,v.x,v.y,v.stun,v.aggro,v.threat?.size,g.fx.length]
     const state=before()
@@ -3536,7 +3671,7 @@ function wildfireCamp(distance=10,weapons){
 }
 
 test('Smite tracks a released Wildfire through stun and a preceding Hunter tick',()=>{
-  for(const [distance,n] of [[7,2],[10,6],[12,9]]){
+  for(const [distance,n] of [[7,2],[10,6],[11.5,8]]){
     const {g,u,v,a,step,cue,fire}=wildfireCamp(distance)
     a.stun=g.time+2
     if(distance===10){
@@ -3614,7 +3749,7 @@ test('Invincible Warrior predicts Smite after the armor blast or a later 500 ms 
     assert.equal(hint.at,advanceTime(g.time,n/30))
     const label=blast?'Armor blast':'Armor burn'
     assert.equal(hint.reason,label+' → Smite')
-    assert.deepEqual(huntContacts(g,u,v,g.time+2).map(h=>h.name),blast?['Armor blast']:['Armor blast','Armor burn','Armor burn'])
+    assert.deepEqual(huntContacts(g,u,v,g.time+2).map(h=>h.name),['Armor blast','Armor burn','Armor burn'])
     step(n-1)
     assert.equal(cue().text,label+' → Smite · 0.03s')
     step()
@@ -3758,6 +3893,7 @@ test('Wuyan opens Smite with Shock and Awe, an edge hit or two interior Hurrican
     assert.equal(cue().text,name+' → Smite · 0.03s')
     step()
     assert.equal(v.hp,hint.remaining)
+    assert.ok(!v.stoneUntil&&!v.petrifiedUntil)
     assert.equal(cue().text,'Smite now')
   }
 })
@@ -4313,15 +4449,15 @@ function millenniumCamp(gap=1){
 }
 
 test('Millennium Echo predicts Smite through competing camps and the moving golem’s landing contact',()=>{
-  for(const [gap,ticks,opening] of [[1,[1,9,18,27,36,45],9],[4,[1,18,27,36,45],18],
-    [7,[9,27,36,45],27],[8,[9,45],45],[8.001,[],0]]){
+  for(const [gap,ticks,opening] of [[1,[1,8,15,23,30,45],8],[4,[1,15,23,30,45],15],
+    [7,[8,45],45],[8,[8,45],45],[8.001,[],0]]){
     const {g,v,a,step,cue,hits,cast}=millenniumCamp(gap)
     const state=()=>[cast.fired,cast.struck.size,g.queue.length,g.seed,a.resolve,a.shield,v.hp,v.aggro,v.x]
     const before=state(),hint=cue()
     assert.deepEqual(hits().map(h=>[Math.round((h.at-g.time)*30),h.magic,h.conditional,h.power]),
       ticks.map(t=>[t,true,true,t===45?cast.blast:cast.bolt]))
     const name=opening===45?'Echo landing':'Echo bolt'
-    assert.equal(hint.text,opening?name+' → Smite · '+(opening/30).toFixed(1)+'s':'150 HP to Smite')
+    assert.equal(hint.text,opening?name+' → Smite · '+(Math.ceil(opening/3)/10).toFixed(1)+'s':'150 HP to Smite')
     assert.deepEqual(state(),before)
     const live=[]
     for(let n=1;n<=45;n++){
@@ -4360,12 +4496,12 @@ test('Millennium Echo removes a defeated neighboring camp from later bolt choice
   const {g,v,cue,hits,step}=millenniumCamp(8)
   const lizard=g.camps.find(e=>e.buff==='lizard'&&Math.hypot(e.x-v.x,e.y-v.y)<13)
   lizard.hp=1
-  assert.deepEqual(hits().map(h=>Math.round((h.at-g.time)*30)),[9,18,27,36,45])
-  assert.equal(cue().text,'Echo bolt → Smite · 0.6s')
+  assert.deepEqual(hits().map(h=>Math.round((h.at-g.time)*30)),[8,15,23,30,45])
+  assert.equal(cue().text,'Echo bolt → Smite · 0.5s')
   assert.equal(lizard.hp,1)
   step()
   assert.equal(lizard.hp,0)
-  step(16)
+  step(13)
   assert.equal(cue().text,'Echo bolt → Smite · 0.03s')
   step()
   assert.equal(cue().text,'Smite now')
@@ -4452,7 +4588,7 @@ function cudgelCamp(gap=3){
 }
 
 test('Golden Cudgel opens Smite only after release, through the inclusive radius and final entry scan',()=>{
-  for(const [gap,chasing,tick] of [[4,false,3],[4.001,false,0],[4.2,true,3],[4.4,true,5],[4.55,true,6],[4.8,true,0]]){
+  for(const [gap,chasing,tick] of [[4,false,3],[4.001,false,0],[4.2,true,3],[4.4,true,5],[4.5,true,6],[4.8,true,0]]){
     const {g,u,v,field,hits,cue,step}=cudgelCamp(gap)
     step()
     assert.equal(cue().text,'150 HP to Smite')
@@ -4517,13 +4653,13 @@ function arthurCamp(seal,gap=3,airborne=false){
 }
 
 for(const seal of [false,true])test((seal?'Seal':'Whirl')+' opens Smite at the inclusive radius or on the golem’s first approaching scan',()=>{
-  for(const [gap,chasing,tick] of [[3.5,false,3],[3.501,false,0],[3.7,true,3],[4.1,true,6]]){
+  for(const [gap,chasing,tick] of [[3.5,false,3],[3.501,false,0],[3.7,true,3],[4.1,true,9]]){
     const {g,u,v,a,field,hits,cue,step}=arthurCamp(seal,gap)
     if(chasing){u.x=v.x-5;v.aggro=u}
     const before=v.hp,name=seal?'Seal':'Whirl'
     const state=()=>[field.next,field.visits.get(v),a.x,v.hp,v.x,v.stun,v.aggro,g.seed]
     const original=state(),hint=cue()
-    assert.equal(hint.text,tick?name+' → Smite · '+(tick/30).toFixed(2)+'s':(before-1600)+' HP to Smite')
+    assert.equal(hint.text,tick?name+' → Smite · '+(tick/30).toFixed(tick<8?2:1)+'s':(before-1600)+' HP to Smite')
     const [first]=hits()
     if(tick)assert.deepEqual([first.magic,first.launch,first.conditional],[seal,seal ? .5 : 0,true])
     assert.deepEqual(state(),original)
@@ -4597,7 +4733,7 @@ function tempestCamp(distance=3,armored=false){
 
 test('Blade Tempest forecasts each golem cut once and the launch only on the second',()=>{
   for(const [distance,hp,n,launch,chase=false] of [
-    [3,1750,6,false],[4,1750,7,false],[5,1920,15,true],[6,1750,16,true],[8,1750,17,true,true]
+    [3,1750,6,false],[4,1750,7,false],[5,1920,15,true],[6,1750,16,true],[8,1750,18,true,true]
   ]){
     const {g,a,v,step,cue,contacts}=tempestCamp(distance)
     v.hp=hp
@@ -4765,7 +4901,7 @@ test('Blade Tempest Smite recomputes isolation when a staff dash crosses the cam
       x:v.x,y:v.y+offset,ranks:[1,1,1],empowered:g.time+4,revealed:300
     })
     g.units.push(e);g.heroes.push(e)
-    g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+(offset?-5.5:5.5)},5000,1,1))
+    g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+(offset?-4.6:4.6)},5000,1,1))
     assert.ok(e.staffDash)
     const hint=cue()
     assert.deepEqual(contacts().map(h=>h.power),[160,offset?160:240])
@@ -4794,7 +4930,7 @@ test('Smite follows first contact, partial fireball spreads and delayed Cinders 
     else{
       if(id===167)e.empowered=g.time+4
       else e.charge=g.time+4
-      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1))
+      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+(id===167?4.6:5.5)*y},5000,1,1))
       assert.ok(e.staffDash||e.chargeDash)
     }
     const snapshot=()=>[g.seed,v.hp,v.aggro,v.burning,e.x,e.y,e.hp,e.stun,g.cinders.length]
@@ -4836,8 +4972,8 @@ test('Smite counts the remaining Barrage lanes after a defeated hero without ban
 
 test('Earworm Smite follows crossing heroes and the terrain-clipped end of Valiant Charge',()=>{
   for(const [id,offset,immune,ticks] of [
-    [167,0,false,[9]],[537,0,false,[9]],[166,.75,false,[9]],
-    [537,2.5,false,[19,46]],[167,1.5,false,[19,46]],[166,2.5,true,[21,50]]
+    [167,0,false,[9]],[537,0,false,[9,50]],[166,.75,false,[9]],
+    [537,2.5,false,[19,47]],[167,1.5,false,[19,47]],[166,2.5,true,[21,50]]
   ]){
     const {g,u,v,a,step,cue}=noteCast()
     step(6)
@@ -4851,7 +4987,7 @@ test('Earworm Smite follows crossing heroes and the terrain-clipped end of Valia
     else{
       if(id===167)e.empowered=g.time+4
       else e.charge=g.time+4
-      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1))
+      g.attack(e,g.add(0,'minion',{x:e.x,y:e.y+(id===167?4.6:5.5)*y},5000,1,1))
       assert.ok(e.staffDash||e.chargeDash)
     }
     const start=g.time,goal=e.chargeDash?.to
@@ -5079,8 +5215,11 @@ test('Smite catches a fuse mid-Excalibur, including a lost lock and early interr
     const bomb=e.bomb
     step(Math.round((bomb.until-g.time)*30)-8)
     assert.equal(cue().text,'Smite now')
-    const distance=Math.hypot(gap,3.5)
-    assert.ok(g.cast(e,2,{x:gap/distance,y:3.5/distance,distance}))
+    // Take off within six units, then follow the victim out to the far edge.
+    const dx=Math.min(gap,4.8),distance=Math.hypot(dx,3.5)
+    u.x=v.x-gap+dx
+    assert.ok(g.cast(e,2,{x:dx/distance,y:3.5/distance,distance}))
+    u.x=v.x
     const leap=e.excalibur
     assert.equal(leap.target,u)
     if(mode==='stun')e.stun=g.time+1
@@ -5111,7 +5250,7 @@ test('Smite tracks launched and departing Nimbus riders through each Barrage lan
     e.spawn={x:e.x,y:e.y+(offset?-45:45)}
     g.heroes.push(e)
     g.units.push(e)
-    assert.ok(rideNimbus(e,g.time-age))
+    linearFlight(e,g.time+.65-age)
     const n=e.nimbus,before={...n.safe},hint=cue()
     assert.equal(huntContacts(g,u,v,advanceTime(g.time,12/30)).length,count)
     assert.equal(e.nimbus,n)
@@ -5145,7 +5284,7 @@ test('a fuse on Nimbus bursts before the carrier moves, on entry and exit',()=>{
     assert.equal(cue().text,'Smite now')
     e.spawn={x:e.x+45,y:e.y}
     e.recall=g.time+5
-    assert.ok(rideNimbus(e,g.time-.65))
+    lateFlight(e,g.time)
     const safe={...e.nimbus.safe}
     assert.equal(cue().at,burst?bomb.until:undefined)
     assert.equal(e.bomb,bomb)

@@ -1,7 +1,7 @@
 import {defenseMotion} from './homing-arrival.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {sweepMotion} from './strafe-danger.js'
-import {homeFan} from './xiao-qiao.js'
+import {homeFan,breezeEnd} from './xiao-qiao.js'
 import {combatRunner,steeringPath} from './ground-steering.js'
 import {advanceNimbus,copyNimbus,endRecall} from './wukong.js'
 import {windBonus} from './boots.js'
@@ -35,7 +35,7 @@ export function fanMotion(g,u,legs,hidden,bot=false){
 // Return steps turn toward the player before that tick's walk. Keep the
 // shared fraction of the turn tick and stop at the actual catch.
 export function fanCurve(g,u,back,first){
-  const boosted=first&&Object.assign(combatRunner(u,first),{breeze:Math.max(u.breeze||0,advanceTime(first,2))})
+  const boosted=first&&Object.assign(combatRunner(u,first),{breeze:breezeEnd(u,first)})
   const from=walkPending(g,u)?advanceTime(g.time,-1/tickRate):g.time
   const receiver=steeringPath(g,u,null,boosted?((actor,t)=>t>=first?boosted:actor):undefined,from)
   const f={x:back.x,y:back.y}

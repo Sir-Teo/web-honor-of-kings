@@ -23,7 +23,7 @@ async function run(){
         window.calls=[]
         const fill=proto.fillText
         proto.fillText=function(label,...args){
-          if(this.canvas.dataset.layer==='overlay'&&['Hidden','Visible','Ally Smite · 1500','Ally Smite · 600'].includes(label))calls.push(label)
+          if(this.canvas.dataset.layer==='overlay'&&['Hidden','Visible','Near reset · 3500','Ally Smite · 1500','Ally Smite · 600'].includes(label))calls.push(label)
           return fill.call(this,label,...args)
         }
         proto.drawImage=function(image,...args){
@@ -82,6 +82,12 @@ async function run(){
           }
           if(i===210)ally.primalUntil=97
           if(i===240)ally.commonReady=38
+          if(i===246){
+            const b=g.bosses[0]
+            b.aggro=p
+            p.x=b.x-10.5
+          }
+          if(i===261)g.bosses[0].aggro=null
           captureFrame(g)
         }
         g.winner=0
@@ -121,6 +127,12 @@ async function run(){
       }
       if(process.env.BOW_CAPTURE)
         await p.screenshot({path:process.env.BOW_CAPTURE+'smite-replay'+Number(flat)+'.jpg'})
+      for(const t of [8.4,8.8,8.1,8.5]){
+        const labels=await seek(t)
+        assert.equal(labels.includes('Near reset · 3500'),t>=8.2&&t<8.7,'reset warning at '+t)
+      }
+      if(process.env.BOW_CAPTURE)
+        await p.screenshot({path:process.env.BOW_CAPTURE+'reset-replay'+Number(flat)+'.jpg'})
       assert.deepEqual(errors,[])
       await p.close()
     }

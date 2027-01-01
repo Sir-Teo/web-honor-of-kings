@@ -1,3 +1,8 @@
+import {spearStride,spearShield,spearShieldTime,spearHeal,spearPower,thrustSlow,thrustTime,cloudSlow,cloudTime} from './ying-stats.js'
+import {yingActions} from './assets/ying-actions.js'
+import {effectDamage} from './effect-values.js'
+import {heroSkillStats} from './assets/hero-skill-stats.js'
+import {skillCost} from './skill-mana.js'
 import {coversStrike} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {sampleCharge} from './charge-path.js'
@@ -11,8 +16,8 @@ import {markLaunch} from './control.js'
 import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {moonslash,chargeLevel,chase,cloudProgress,cloudSplit,cloudStrips,sweep,spin,sweepArea,inStrip,wildfireSweep,peaceTiming,thrustTiming,fireTiming} from './ying-timing.js'
 
-export const spearDamage=(rank,bonus)=>180+36*rank+.6*bonus
-export const starDamage=(rank,bonus)=>180+90*rank+.6*bonus
+export const spearDamage=(rank,bonus)=>effectDamage(yingActions.stats.basic,rank,bonus)
+export const starDamage=(rank,bonus)=>effectDamage(yingActions.stats.star,rank,bonus)
 
 function spear(g,style,start,end,duration,radius){
   return Object.assign(g.effect('spear',start,end,'#ff9842',duration,radius),{style})
@@ -20,18 +25,21 @@ function spear(g,style,start,end,duration,radius){
 const ahead=(p,v,d)=>({x:p.x+v.x*d,y:p.y+v.y*d})
 
 export const spearCount=(u,t)=>u.willUntil>t?u.stacks:0
+// A4's aiming distance exceeds its close spinning box. Only include
+// enemies that the spin can actually reach when acquiring a target.
+const [spinAim,thrustAim,fireAim]=heroSkillStats.attacks[538].forms.map(f=>f.aim/1000)
 export const spearForms=[
   null,
-  {name:'Peacemaker',reach:peaceTiming.hi,...peaceTiming,action:'Spell4_Run',clip:'Spell4_Idle'},
-  {name:'Devastation',reach:thrustTiming.hi,...thrustTiming,action:'Spell5',clip:'Spell5',exit:'Spell5_Idle01'},
-  {name:'Wildfire',reach:12,...fireTiming,action:'Spell6',clip:'Spell6',exit:'Spell6_1'}
+  {name:'Peacemaker',reach:Math.min(spinAim,peaceTiming.hi),...peaceTiming,action:'Spell4_Run',clip:'Spell4_Idle'},
+  {name:'Devastation',reach:Math.min(thrustAim,thrustTiming.hi),...thrustTiming,action:'Spell5',clip:'Spell5',exit:'Spell5_Idle01'},
+  {name:'Wildfire',reach:fireAim,...fireTiming,action:'Spell6',clip:'Spell6',exit:'Spell6_1'}
 ]
 export const spearContact=(n,j)=>spearForms[n].hits[j]
 export {chargeLevel}
 export const cloudReach=(u,t)=>chase.distance+(chase.full-chase.distance)*chargeLevel(u,t)
 export function beginCharge(g,u,start=null){
   const t=g.time
-  if(!u.hp||u.sweepDash||u.moonUntil>t||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+  if(!u.hp||u.sweepDash||u.moonUntil>t||u.stun>t||u.silence>t||u.star?.returnAt>t||!u.ranks[1]||u.cd[1]>t||u.mana<skillCost(u,1))return
   u.chargingAt=start??t
   if(start==null||!u.cloudStep){
     const running=!!u.moving
@@ -46,13 +54,8 @@ export function gainWill(u,t){
   u.willUntil=advanceTime(t,5)
 }
 
-export const spearShield=u=>120*(1+(u.level-1)/14)+.5*u.atk
-export const spearHeal=u=>35*(1+(u.level-1)/14)+.12*u.atk
+export {spearShield,spearHeal,spearPower}
 export const spearHits=spearForms.map(form=>form?.hits.length??0)
-export function spearPower(u,e,n,j,hp){
-  const level=1+(u.level-1)/14
-  return n===3?(150*level+.9*u.atk)*(2-(hp??e.hp)/e.max):(50*level+.35*u.atk)*(n===2&&j===2?2:1)
-}
 
 // Each spear pass has its own contact window. Share the live set of
 // bodies already struck so the defense preview cannot count one twice.
@@ -70,14 +73,15 @@ export function spearAttack(g,u,target,speed){
   u.busy=t+form.duration/speed
   u.action=form.action
   g.cue(u,'538-spear'+n)
+  spearStride(u,n,t)
   if(n===1){
     u.shield=Math.max(u.shield,spearShield(u))
-    u.shieldUntil=Math.max(u.shieldUntil,t+1.5)
+    u.shieldUntil=Math.max(u.shieldUntil,advanceTime(t,spearShieldTime))
   }
   const roll=u.weaponRoll
   const uninterrupted=()=>u.hp&&!(u.stun>g.time)&&u.attackAt===t&&u.action===form.action
   const windows=[]
-  if(n<3)flurries.set(u,{life:u.life,v,n,form,uninterrupted,windows,
+  if(n<3)flurries.set(u,{life:u.life,v,n,form,uninterrupted,windows,free:!target,
     end:t+(form.hits.at(-1)+form.active.at(-1))/speed})
   for(const [j,at] of form.hits.entries()){
     let healed=false
@@ -89,10 +93,12 @@ export function spearAttack(g,u,target,speed){
       const dealt=basicHit(g,u,e,roll,damage,false,false,false,'Basic attack',critical)
       if(e.hp<hp||shieldTotal(e,g.time)<shield){
         if(critical&&u.ripper&&u.hp)u.stormStrike=g.time+3.5
+        if(n===2&&j===2&&e.hp&&!building(e)&&!(e.indomitable>g.time))
+          e.thrustUntil=advanceTime(g.time,thrustTime*controlDuration(e,g.time))
         if(n>1)contact(g,e,'538-spear'+n+'-hit')
       }
       if(n===2&&!healed&&dealt>0&&e.kind!=='tower'&&e.kind!=='base'){
-        restore(g,u,spearHeal(u))
+        restore(g,u,spearHeal(u,j))
         healed=true
       }
     }
@@ -118,7 +124,7 @@ const building=e=>e.kind==='base'||e.kind==='tower'
 // Keep one source on the queued job through windup and flight. After
 // launch, movement and interruption cannot move or cancel the wave.
 function queueWildfire(g,u,v,form,delay,target,strike,uninterrupted){
-  const fire={v,form,roll:u.weaponRoll,launch:g.time+delay,uninterrupted,seen:new Set(),previous:0}
+  const fire={v,form,free:!target,roll:u.weaponRoll,launch:g.time+delay,uninterrupted,seen:new Set(),previous:0}
   function advance(){
     if(!fire.origin){
       if(!uninterrupted())return
@@ -194,7 +200,7 @@ export function cloudSweep(start,to,v,damage,strength,rank){
   const length=Math.hypot(to.x-start.x,to.y-start.y)
   const dir=length?{x:(to.x-start.x)/length,y:(to.y-start.y)/length}:v
   return {length,v:dir,split:cloudSplit(length),previous:0,progress:cloudProgress,
-    power:damage*(1+strength),slow:.15+.03*rank}
+    power:damage*(1+strength),slow:cloudSlow(rank)}
 }
 
 // A queued follow-up can start while the final slash is still live.
@@ -235,7 +241,7 @@ function cloudchaser(g,u,start,v,hit,damage,rank){
     if(seen.has(e)||building(e))return
     seen.add(e)
     if(hit(e,0,0,0,false,dash.power)&&!(e.indomitable>g.time)){
-      e.featherSlow=g.time+controlDuration(e,g.time)
+      e.featherSlow=advanceTime(g.time,cloudTime*controlDuration(e,g.time))
       e.featherRate=dash.slow
     }
   }

@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import {directAttackRisk} from '../web/attack-hints.js'
 import {chargeStrikeGuide,chargeStrikeTimer} from '../web/charge-aim.js'
 import test from 'node:test'
@@ -8,9 +9,10 @@ import {purchase,indexOf} from '../web/equipment.js'
 import {targetMarker} from '../web/target-rings.js'
 import {incomingHits} from '../web/team-aid.js'
 import {thunderHits} from '../web/thunder-preview.js'
-import {swingGuide} from '../web/swing-preview.js'
+import {heroDashGuide,swingGuide} from '../web/swing-preview.js'
 import {advanceFeathers} from '../web/garuda.js'
-import {rideNimbus} from '../web/wukong.js'
+import {rideNimbus,staffGuide} from '../web/wukong.js'
+import {tempestGuide} from '../web/kaizer.js'
 import {observeMovement} from '../web/bot-combat.js'
 import {travel} from '../web/nav.js'
 import {counterRisk,counterWarning,unsafeCounter} from '../web/counter-risk.js'
@@ -34,6 +36,43 @@ function setup(id){
   g.input.hover=v
   return {g,u,v,a,b}
 }
+
+test('queued staff and sword arrows follow a runner until windup and disappear on escape',()=>{
+  for(const [id,guide,reach] of [[167,staffGuide,5],[193,tempestGuide,4]]){
+    for(const escape of [false,true]){
+      const {g,u,v}=setup(id)
+      g.time=1
+      g.settings.leadAim=true
+      Object.assign(u,{empowered:5,next:1+4/30})
+      v.x=u.x+reach-(escape ? .15 : .8)
+      v.observed={at:g.time,life:v.life,x:v.x,y:v.y,dx:1,dy:0,speed:3}
+      g.bot=e=>{if(e===v)v.x+=.1}
+      g.lockTarget(v)
+      const initial=guide(g)
+      assert.equal(initial.target,v)
+      const arrow=hidden=>heroDashGuide(g,initial,hidden)
+      assert.equal(arrow(new Set([v])),undefined)
+      const predicted=arrow()
+      g.settings.leadAim=false
+      assert.deepEqual(arrow().landing,initial.landing)
+      g.settings.leadAim=true
+      Object.assign(g.input,{attack:true,attackPressed:true,attackMode:'basic'})
+      g.tick(1/30)
+      assert.equal(g.input.bufferedAttack?.target,v)
+      g.input.attack=false
+      for(let i=1;i<4;i++)g.tick(1/30)
+      const dash=u.staffDash??u.tempestDash
+      if(escape){
+        assert.equal(predicted,undefined)
+        assert.ok(!dash)
+      }else{
+        assert.ok(predicted.landing.x>initial.landing.x)
+        assert.ok(Math.abs(predicted.landing.x-dash.to.x)<1e-8)
+        assert.equal(predicted.landing.y,dash.to.y)
+      }
+    }
+  }
+})
 
 // Count only actual HP returned by the item. Level-ups, regeneration,
 // life steal and passive shields all run in the live match.
@@ -59,7 +98,7 @@ function fire(g,u,v,tap=false){
 const marked=(g,e,hidden)=>!!targetMarker(g,null,null,hidden)?.sweep?.targets.includes(e)
 const guide=g=>swingGuide(g,targetMarker(g),v=>v)?.[0]
 
-for(const {id,name} of heroes.filter(h=>h.range<=4||h.id===537)){
+for(const {id,name} of heroes.filter(h=>!h.ranged||h.id===537)){
   test(name+' sweep predicts live returns across critical steps, item hits and charged attacks',()=>{
     for(let i=0;i<48;i++){
       const {g,u,v,a,b}=setup(id)
@@ -156,7 +195,7 @@ test('the guide follows a projected leap, boosted axe length and circular Overch
     if(id===129)u.range+=1
     else Object.assign(u,enhanced[id])
     const dash=id===167||id===193
-    if(dash)v.x=56
+    if(dash)v.x=u.x+g.attackReach()
     a.x=v.x
     g.input.movePreview={target:v}
     const area=guide(g)
@@ -164,8 +203,8 @@ test('the guide follows a projected leap, boosted axe length and circular Overch
     assert.equal(area.name,id===114?'zone':'line')
     if(id===129)assert.equal(area.depth,3)
     if(dash){
-      assert.ok(area.point.x>54)
-      a.x=52
+      assert.ok(area.point.x>53)
+      a.x=51
       assert.ok(!marked(g,a))
     }
   }
@@ -185,11 +224,28 @@ test('a lethal shared swing respects the weakest lifesteal target and a direct p
   assert.equal(u.hp,0)
 })
 
+test('a credited assist can delay a level-up past the return hit without consuming assist history',()=>{
+  const {g,u,v,a,b}=setup(114)
+  b.hp=0
+  Object.assign(u,{hp:15,drain:.5,xp:112})
+  g.hurt(g.heroes[1],v,5,false,true)
+  v.hp=5
+  startCountersiege(g,a)
+  const risk=counterRisk(g,u,v)
+  assert.equal(risk.lethal,true)
+  assert.equal(g.canAutoAttack(u,v),false)
+  assert.equal(v.attackers.get(g.heroes[1]).length,1)
+  assert.ok(Math.abs(fire(g,u,v)-risk.loss)<1e-6)
+  assert.equal(u.level,1)
+  assert.equal(u.xp,146)
+  assert.equal(u.hp,0)
+})
+
 test('a last hit can level the attacker before reflected damage lands',()=>{
   for(const kind of ['hero','minion','revive']){
     const {g,u,v,a,b}=setup(114)
     b.hp=0
-    Object.assign(u,{hp:15,drain:.5})
+    Object.assign(u,{hp:15,drain:.5,xp:112})
     v.hp=5
     let target=v
     if(kind==='minion'){
@@ -243,7 +299,7 @@ test('a bot under friendly cover aims at the tower if an empowered slam would pr
 
 test('a defender beside a moving minion stays marked only while the committed splash can draw tower fire',()=>{
   const attacks=[
-    [117,{hammer:5},4.1],[537,{},3.6],[537,{thunderHit:5},4.6],[193,{empowered:5},3.5]
+    [117,{hammer:5},5.2],[537,{},3.6],[537,{thunderHit:5},4.6],[193,{empowered:5},4]
   ]
   for(const [id,buff,reach] of attacks)for(const inside of [false,true]){
     const {g,u,v,a,b}=setup(id)
@@ -426,6 +482,21 @@ function lightningHits({g,u,v,a,b}){
   return hits
 }
 
+test('the Wish guide includes a runner reaching the stationary end but skips a crossing after expiry',()=>{
+  const scene=lightning(),{g,u,v,a,b}=scene
+  u.legacyUntil=0
+  Object.assign(a,{x:57,y:53.9})
+  Object.assign(b,{x:57,y:54.6})
+  runAcross(a,4)
+  runAcross(b,4)
+  g.attack(u,v)
+  const {targets,trails}=targetMarker(g).sweep
+  assert.deepEqual(targets.map(e=>e===a?'a':'other'),['a'])
+  const hits=lightningHits(scene)
+  assert.deepEqual(hits.map(h=>h.slice(0,3)),[['a','Wave',20],['a','Wave',20]])
+  assert.equal(trails[0].p.y,hits[0][3])
+})
+
 test('a moving wave target can also take the first Legacy bounce',()=>{
   const scene=lightning(),{g,u,v,a,b}=scene
   runAcross(a,4)
@@ -440,9 +511,9 @@ test('a moving wave target can also take the first Legacy bounce',()=>{
   assert.equal(u.thunderWindup,before)
   assert.equal(g.queue.length,0)
   const hits=lightningHits(scene)
-  assert.deepEqual(hits.map(h=>h.slice(0,3)),[['a','Wave',10],['a','Echo',14],['b','Echo',18]])
+  assert.deepEqual(hits.map(h=>h.slice(0,3)),[['a','Wave',10],['a','Wave',10],['a','Echo',14],['b','Echo',16]])
   assert.equal(trails.find(t=>t.target===a).p.y,hits[0][3])
-  assert.equal(trails.find(t=>t.target===b).p.y,hits[2][3])
+  assert.equal(trails.find(t=>t.target===b).p.y,hits[3][3])
 })
 
 test('Legacy waits for the steering bolt and measures distance from the moving primary',()=>{
@@ -456,7 +527,7 @@ test('Legacy waits for the steering bolt and measures distance from the moving p
   g.settings.leadAim=false
   assert.equal(targetMarker(g).sweep.chain[1].target,a)
   const echoes=lightningHits(scene).filter(h=>h[1]==='Echo')
-  assert.deepEqual(echoes.map(h=>[h[0],h[2]]),[['b',13],['a',17]])
+  assert.deepEqual(echoes.map(h=>[h[0],h[2]]),[['b',13],['a',15]])
 })
 
 test('hidden and stale runners cannot redirect the projected Legacy chain',()=>{
@@ -521,7 +592,7 @@ function piercingRide(id,d,y,elapsed,leadAim){
   g.attack(u,v)
   step(3)
   Object.assign(v,{y,recall:g.time+6})
-  assert.ok(rideNimbus(v,g.time-elapsed))
+  linearFlight(v,g.time+.65-elapsed)
   return {g,u,v,step}
 }
 
@@ -572,7 +643,7 @@ test('Strafe includes a visible bystander flying in from beyond the lane search 
   g.attack(u,v)
   for(let n=0;n<3;n++)g.tick(1/30)
   a.recall=g.time+6
-  assert.ok(rideNimbus(a,g.time-.5))
+  linearFlight(a,g.time+.15)
   const snapshot=structuredClone(a.nimbus)
   const lane=targetMarker(g).sweep
   assert.ok(lane.targets.includes(a))
@@ -621,7 +692,7 @@ function crossingSwing(id,kind,offset,speed=0,steer=0){
   Object.assign(runner,{x:runner===v?u.x+u.range-.05:kind==='ride'?50.6:52,y:50+offset})
   if(kind==='ride'){
     Object.assign(runner,{hero:hero(167),recall:7})
-    assert.ok(rideNimbus(runner,g.time-(id===117?(speed?.49:.32):.58)))
+    linearFlight(runner,g.time+.65-(id===117?(speed?.49:.32):.58))
   }else{
     const dir=runner===v?{x:1,y:0}:{x:0,y:-1}
     runner.observed={x:runner.x,y:runner.y,life:runner.life,at:g.time,dx:dir.x,dy:dir.y,speed:5}
@@ -812,7 +883,8 @@ test('Staff and Blade Tempest check the moving lock and bystanders from the comm
   for(const id of [167,193])for(const kind of ['walk','ride','out','arrive','escape','mark','primary']){
     if(kind==='mark'&&id!==167)continue
     const landing=['arrive','escape','mark','primary'].includes(kind)
-    const distances=full?(landing?[1.3,5,6.9]:[2,6.9]):[2,6.9]
+    const edge=id===167?4.9:3.9
+    const distances=full&&landing?[1.3,3,edge]:[2,edge]
     const offsets=full?Array.from({length:landing?6:13},(_,i)=>i):[2,4]
     for(const gap of distances)for(const steer of full?[-1,0,1]:[1])for(const i of offsets){
       const mode=kind==='ride'||kind==='escape'?kind:'walk'
@@ -867,10 +939,10 @@ test('the committed dash keeps its landing and timing through the final approach
   for(const id of [167,193]){
     const {g,u,v,a}=crossingSwing(id,'walk',2.5)
     u.empowered=4
-    v.x=a.x=a.observed.x=56
+    v.x=a.x=a.observed.x=u.x+g.attackReach()
     const sweep=()=>targetMarker(g).sweep
     const {origin}=sweep().plan
-    assert.ok(origin.x>53)
+    assert.ok(origin.x>=53)
     g.attack(u,v)
     assert.equal(sweep().at,1.3)
     assert.ok(marked(g,a))
@@ -879,7 +951,7 @@ test('the committed dash keeps its landing and timing through the final approach
     assert.ok(!marked(g,a))
     g.settings.leadAim=true
     for(let i=0;i<8;i++)g.tick(1/30)
-    assert.ok(u.x>53)
+    assert.ok(u.x>52.8)
     assert.deepEqual(sweep().plan.origin,origin)
     assert.ok(marked(g,a))
     assert.equal(a.hp,a.max)
@@ -924,6 +996,7 @@ test('Ying can steer the swing into a stationary enemy during windup without cha
 test('Ying stepping out of reach of a stationary lock cancels collateral damage',()=>{
   const {g,u,v,a}=crossingSwing(538,'walk',.4)
   g.bot=()=>{}
+  g.walkSpeed=()=>8
   a.observed=null
   v.x=u.x+u.range-.02
   g.input.move.x=-1
@@ -1024,7 +1097,7 @@ test('Valiant Charge checks reflection and tower fire at the sword, including a 
     g.time=1
     g.walkSpeed=()=>speed
     Object.assign(u,{y,charge:5,nextShop:Infinity})
-    Object.assign(v,{x:54,y,observed:{x:54,y,life:v.life,at:g.time,dx:1,dy:0,speed},nextShop:Infinity})
+    Object.assign(v,{x:54.25,y,observed:{x:54.25,y,life:v.life,at:g.time,dx:1,dy:0,speed},nextShop:Infinity})
     g.bot=e=>{if(e===v)g.walk(e,{x:1,y:0},1/30)}
     startCountersiege(g,v)
     const d=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
@@ -1066,15 +1139,15 @@ test('an empowered wave and each Legacy arc sample the visible leap separately',
     g.attack(u,v)
     const before={...a.halberd},origin=[a.x,a.y]
     const sweep=targetMarker(g).sweep
-    const predicted=thunderHits(g,u,v,sweep.plan,new Set()).map(hit=>
-      [hit.target===a?'a':'b',hit.source,Math.round(hit.at[0]*30)])
+    const predicted=thunderHits(g,u,v,sweep.plan,new Set()).flatMap(hit=>
+      Array(hit.source==='Wave'?2:1).fill([hit.target===a?'a':'b',hit.source,Math.round(hit.at[0]*30)]))
     assert.deepEqual([a.x,a.y],origin)
     assert.deepEqual(a.halberd,before)
     assert.equal(sweep.targets.includes(a),tick<8||tick>=32)
     assert.equal(sweep.chain[1].target===a,tick===0||tick>=32)
     if(tick>=32){
       assert.equal(sweep.chain[1].position,a.halberd.to)
-      assert.equal(sweep.chain[1].step,'2 · Wave · Landing')
+      assert.equal(sweep.chain[1].step,'2 · Wave')
       assert.equal(sweep.landings.get(a),a.halberd.to)
       assert.match(sweep.description,/Lu Bu · Wave and Echo 2 on landing/)
     }
@@ -1096,9 +1169,11 @@ test('a previously struck relay carries the next Echo origin through takeoff',()
   const arc=g.queue.find(job=>job.fn.echo)
   assert.equal(arc.fn.echo.from,a)
   const alert=incomingHits(g,b)?.find(hit=>hit.source===arc.fn.echo.shot)
-  assert.equal(alert?.at,21/30)
+  assert.equal(alert?.at,19/30)
   assert.ok(!arc.fn.echo.seen.has(b))
-  for(let i=0;i<4;i++)g.tick(1/30)
+  g.tick(1/30)
+  assert.equal(b.hp,hp)
+  g.tick(1/30)
   assert.ok(b.hp<hp)
 })
 
@@ -1127,7 +1202,7 @@ test('a tied landing permits release, an earlier knockup cancels the entire atta
     assert.equal(sweep.interrupted===a,tick===38)
     assert.equal(sweep.targets.includes(a),tick===37)
     const hits=lightningHits(scene)
-    assert.equal(hits.length,tick===37?1:0)
+    assert.equal(hits.length,tick===37?2:0)
   }
 })
 

@@ -1,3 +1,7 @@
+import {stormForecast} from './storm-forecast.js'
+import {stormDamage} from './awakening.js'
+import {capeFrames} from './cape-contacts.js'
+import {capePower,capeRadius} from './blazing-cape.js'
 import {activeExcalibur,activeArthur,arthurFields} from './whirl-contacts.js'
 import {releasedCudgel,cudgelFields} from './pulse-fields.js'
 import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
@@ -9,13 +13,13 @@ import {activeMech,mechFrames} from './mech-farm.js'
 import {activeWarrior,warriorPulses} from './kaizer-farm.js'
 import {pendingStar,starFarm} from './star-farm.js'
 import {globalSplashes,pendingGlobal} from './global-splash.js'
-import {sunSlow} from './hou-yi.js'
-import {screenArrow} from './volley-impact.js'
+import {slowArrow} from './hou-yi.js'
+import {screenArrow,activeDread,dreadPulses} from './volley-impact.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {releasedJudgment,judgmentZones,forecastJudgment} from './judgment-forecast.js'
 import {activeEcho,echoFields,pendingThunder,legacyFlight,thunderZones,thunderFlight} from './thunder-flight.js'
 import {inSight} from './vision.js'
-import {sweepFeather,featherBack,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
+import {sweepFeather,featherBack,fleeDirection,releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {advanceStrafeRound,barrageShape,rocketBonus} from './luban.js'
 import {advanceOakBolts,copyOakBolts} from './consort-yu.js'
 import {oakPath} from './yu-timing.js'
@@ -40,7 +44,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {marchPreview} from './march-preview.js'
 import {copyFan} from './qiao-forecast.js'
-import {vanguardSpeed} from './waves.js'
+import {maxMarchSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {minionSpellDamage} from './strikes.js'
 import {advanceExecutes,shroudGuardEnd} from './wukong.js'
@@ -60,7 +64,7 @@ const releasedDaji=(p,team)=>releasedShot(p,team)&&(!p.target||p.target.kind==='
 const attached=(m,team)=>m?.dagger?.owner?.team===team&&!m.dagger.owner.retired
 
 export function pendingLaneSpells(g,team,m){
-  return pendingStar(g,team)||g.pulseFields.some(f=>releasedCudgel(f,team))||g.queue.some(job=>activeArthur(job,team)||activeEcho(job,team)||activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team))||g.heroes.some(a=>activeExcalibur(a,team)||activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
+  return pendingStar(g,team)||g.pulseFields.some(f=>releasedCudgel(f,team))||g.queue.some(job=>activeArthur(job,team)||activeEcho(job,team)||activeTremor(job,team)||activeMagma(job,team)||activeDian(job,team)||activeWarrior(job,team)||activeDread(job,team))||g.heroes.some(a=>a.team===team&&(a.capeAt!=null||a.stormUntil>g.time)||activeExcalibur(a,team)||activeSweep(a,team)||activeHalberd(a,team)||activeHammer(a,team)||activeMech(a,team)||releasedFan(a,team)||channeling(a,team,g.time))||g.warnings.some(w=>releasedWind(w,team))||
     g.fireballs.some(p=>releasedFire(p,team))||g.cinders.some(c=>activeVortex(c,team))||
     pendingThunder(g,team)||g.judgments.some(p=>releasedJudgment(p,team))||
     g.feathers.some(p=>releasedFeather(g,p,team))||g.strafes.some(p=>friendly(p,team))||
@@ -101,7 +105,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const rounds=g.strafes.filter(p=>friendly(p,team))
   for(const p of rounds)zones.push({center:p.start,radius:Math.hypot(barrageShape.reach,barrageShape.width)})
   const due=e=>e.kind==='minion'&&attached(e,team)&&e.dagger.until<=g.time+seconds+1e-8
-  const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):0
+  const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:maxMarchSpeed):0
   const lightning=thunderZones(g,team,zones,travel,seconds)
   const pulseAim=aim?.slot!=null
   const blessing=aim?.kind==='blessing'?aim:null
@@ -110,6 +114,20 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   zones.push(...splashes)
   const gao=laneGao(g,team,seconds,zones,aim?.hidden)
   const blasts=laneBlasts(g,team,seconds,zones,pulseAim||blessing?undefined:aim)
+  // Conflagration resolves after every homing shot, before lane movement.
+  const storms=[]
+  for(const u of g.heroes)if(u.team===team&&u.stormUntil>g.time){
+    const storm=stormForecast(g,u,limit,zones)
+    if(storm)storms.push(storm)
+  }
+  const capes=[]
+  for(const u of g.heroes)if(u.team===team&&u.capeAt!=null)
+    capeFrames(g,u,g.time+seconds,(at,center)=>{
+      const pulse={u,at,center,radius:capeRadius}
+      capes.push(pulse)
+      zones.push(pulse)
+    })
+  capes.sort((a,b)=>a.at-b.at)
   const pulses=lanePulses(g,team,seconds,zones,pulseAim?aim:undefined)
   const include=(center,radius)=>zones.push({center,radius})
   const arthur=arthurFields(g,team,seconds,include)
@@ -122,12 +140,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const hammer=hammerFrames(g,team,seconds,include)
   const mech=mechFrames(g,team,seconds,include)
   const warrior=warriorPulses(g,team,seconds,include)
+  const dread=dreadPulses(g,team,seconds,include)
   const stars=starFarm(g,team,advanceTime(g.time,seconds),include)
   const beam=beamForecast(g,team,seconds,include)
   const orbs=judgmentZones(g,team,include)
   const notes=noteZones(g,team,seconds,include)
   const plan=timeZones(g,team,seconds,travel,include)
-  const sweep=tremor?.vault||echo||legacyFlight(lightning)||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
+  const sweep=storms.length||tremor?.vault||echo||legacyFlight(lightning)||dian||halberd||stars?.waves||daggers.length||bolts.length||fans.length||
     notes.length||flames.length||feathers.some(p=>!p.seen)
   const motionNeeded=sweep||plan
   const visible=g.units.filter(e=>{
@@ -186,7 +205,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(freeze)freezePrison(frame,b)
       if(soldier){
         if(!contacts.has(m))contacts.set(m,[])
-        contacts.get(m).push({a,tick,kind,power,point,magic,pure,secondary,advance,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
+        contacts.get(m).push({a,tick,kind,power,point,magic,pure,basic,secondary,advance,mark,spell,seq,rocketRank,landing,wildfire,roll,freezeEnd:freeze?b.frozen:undefined})
       }
       if(!b.hp)clock?.explode(b,kind)
     }
@@ -201,7 +220,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       for(const b of frame.enemies(z.u,z.radius,z.center)){
         if(b.kind!=='minion')continue
         const landed=hit(z.u,b,z.power,rocket?'rocket':'sunArrow',{magic:false,rocketRank:rocket?z.rank:undefined})
-        if(landed&&!rocket)sunSlow(frame,b,.3+.15*z.rank,1)
+        if(landed&&!rocket)slowArrow(frame,b,z.rank)
       }
     }
   }
@@ -232,21 +251,32 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     strike:b=>hit(p.u,b,p.damage,'feather',{basic:true})}:{...p})
   let strafes=rounds.map(p=>({...p,seen:visits(p.seen)}))
   const strafeHit=(_,a,b,roll,power)=>hit(a,b,power,'strafe',{basic:true,magic:false})
-  const trackShots=arthur||cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
+  const trackShots=storms.length||capes.length||arthur||cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||dread||stars||splashes.length||blessing||thunder||darts.length||strafes.length||bolts.length||frame.dajiShots.length||
     marked.length||daggers.length||gao||pulses||blasts||notes.length||orbs.length||plan?.shots.length||plan?.carriers.length
-  const schedule=trackShots&&(g.shots.length||g.queue.length)?shotSchedule(g,team,bodies,null,null,plan):null
+  const schedule=trackShots&&(g.shots.length||g.queue.length||thunder)?shotSchedule(g,team,bodies,null,null,plan):null
   const clock=plan&&timeFlight(g,plan,frame,bodies,hit,schedule)
   // Sling scans before all Tempest steps. Keep the previous pose until
   // this frame's dagger has crossed, then advance for fuses, Soul Impact and Oak Bolt.
   const motion=clock||(sweep?projectileMotion(g,frame,bodies):null)
   const chain=notes.length?noteFlight(g,notes,bodies,frame,hit,clock):null
   const fields=winds.map(w=>({w,seen:visits(w.struck),last:impactTime(g.time,w.lastScan-g.time)}))
-  const lastField=Math.max(arthur?.last??0,cudgel?.last??0,echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
+  const lastField=Math.max(...storms.map(s=>s.last),capes.at(-1)?.at??0,arthur?.last??0,cudgel?.last??0,echo?.last??0,tremor?.last??0,magma?.last??0,dian?.last??0,halberd?.last??0,hammer?.last??0,mech?.last??0,warrior?.last??0,dread?.last??0,stars?.last??0,gao?.last??0,splashes.at(-1)?.at??0,blessing?.at??0,...marked.map(b=>b.dagger.until),pulses?.last??0,blasts?.last??0,...fields.map(f=>f.last))
   const throws=fans.map(a=>copyFan(g,frame,a,bodies,(caster,b,power)=>
     hit(a,b,power,'fan',{point:{x:caster.x,y:caster.y}}),clock))
   const fireHit=p=>(b,m,stun,slow,pure,power)=>b.hero&&p.struck?
     flameBlocker(g,b,power,p,frame.time,clock):hit(p.u,b,power,'fire',{stun,burn:p.burn})
   copyFlames(frame,flames,vortices,bodies,fireHit)
+  function stormHits(){
+    for(const storm of storms)storm.scan(tick,frame.time,units,(b,point)=>{
+      if(b.kind!=='minion')return
+      const a=storm.u
+      if(!(b.indomitable>frame.time||b.invulnerable>frame.time||b.teleportGuards||g.practice?.guard.has(b.original)))
+        b.slow=Math.max(b.slow,frame.time+1)
+      hit(a,b,stormDamage(b)+frozenBonus(a,b,frame.time),'storm',{point,magic:false,pure:true,secondary:true})
+    })
+  }
+  // A later teammate can still discharge before the pending march.
+  if(storms.length&&g.nextWalker!=null){tick=0;stormHits()}
   // In a bot or player decision the current walk is still outstanding.
   // Match.tick resolves feathers before fire and Strafe between time shots and bombs.
   for(tick=1;tick<=limit;tick++){
@@ -292,6 +322,13 @@ export function laneSpellContacts(g,team,limit,previews,aim){
     })
     dian?.advance(frame,({u,power,point,pure,secondary,order},b)=>
       hit(u,b,power,'pulse',{magic:false,point,pure,secondary,seq:order}),bodies)
+    dread?.advance(frame,({u,power,center,order,direction},b)=>{
+      if(b.kind!=='minion'||!hit(u,b,power,'pulse',{point:center,seq:order,stun:.5}))return
+      if(b.hp&&!(b.indomitable>frame.time)){
+        b.fearUntil=advanceTime(frame.time,.5*controlDuration(b,frame.time))
+        b.fleeDir=fleeDirection(center,b,direction)
+      }
+    })
     warrior?.advance(frame,({u,power,center,order},b)=>{
       if(b.kind==='minion')hit(u,b,power,'pulse',{burst:true,point:center,seq:order})
     })
@@ -348,6 +385,12 @@ export function laneSpellContacts(g,team,limit,previews,aim){
       if(fury&&b.hp)hit(u,b,fury,'cleave',{...options,pure:true,secondary:true})
       return true
     })
+    while(capes[0]?.at<=frame.time+1e-8){
+      const {u,center}=capes.shift()
+      for(const b of frame.enemies(u,capeRadius,center))if(b.kind==='minion')
+        hit(u,b,capePower(u,b),'cape',{point:center,secondary:true})
+    }
+    if(storms.length)stormHits()
   }
   // A fresh cast has zero steps. A buffered cast follows the committed
   // impacts on its release tick, before soldiers take their next step.

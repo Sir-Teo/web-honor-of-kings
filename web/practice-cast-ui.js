@@ -8,12 +8,12 @@ import {afterglow} from './aim.js'
 import {art,skillIcon,skillImage} from './heroes.js'
 import {castAim,drillRange,drillLanding,castInterval,burstDelays,starEndings,moonFollow,drillItems as items,startEnemyCast} from './practice-cast.js'
 import {dist} from './kits.js'
-import {phantomRadius,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
+import {phantomRadius,phantomDuration,impactRadius,impactDelay,impactSlowRate} from './defensive-actives.js'
 import {freezeDuration} from './zhaojun.js'
 import {iceContact,iceRadius,prisonWarning,winterSchedule} from './zhaojun-timing.js'
 import {scatterDread,scatterReach,scatterStart,volleyCount,volleyDue,goldSchedule} from './garuda-motion.js'
 import {transformDelay,burnRadius,burnInterval} from './kaizer-motion.js'
-import {magmaScale} from './lian-po.js'
+import {magmaLabel,magmaScale} from './lian-po.js'
 import {magmaContact,contacts,tremorRadius} from './lian-po-timing.js'
 import {starburn,spin,sweep,moonslash} from './ying-timing.js'
 import {whirl} from './arthur-timing.js'
@@ -74,13 +74,13 @@ export function enemyCastMenu(dialog,g,resume,back){
     fixed.parentElement.hidden=fixed.disabled
     menu.querySelector('p').textContent=kind==='counter'?
       'For 3s, the enemy reflects up to 35% of HP lost as true damage. Distance reduces the amount.':phantom?
-      `The enemy trades HP for a shield. Four magic pulses hit within ${radius} units, one per second.`:item?
-      `${Math.round(impactSlowRate(u,i===1351)*100)}% slow within ${radius} units. Magic damage and a freeze after ${impactDelay}s.`:hero.skills[i][2]
+      `The ring lasts ${phantomDuration}s. Take magic damage within ${radius} units on entry and once per second.`:item?
+      `${Math.round(impactSlowRate(u,i===1351)*100)}% slow within ${radius} units at cast. The ring moves and freezes enemies after ${impactDelay}s.`:hero.skills[i][2]
     const note=menu.querySelector('.castNotes small')
     note.textContent=!ready?(item?'Revive both heroes first.':'Revive both heroes and learn this skill first.'):
       kind==='counter'?'Attack while Reflect is visible, then check Recent hits.':
       item?(dist(g.player,u)>radius?'Move closer to enter the ring.':g.player.common==='flash'?
-        'You are in range. Walk or use Flash to escape.':phantom?'Leave the ring before the next pulse.':'You are in range. Leave the ring before it freezes.'):
+        'You are in range. Walk or use Flash to escape.':phantom?'Leave the ring before the next hit.':'You are in range. Leave the ring before it freezes.'):
       kind==='self'?'Activates on the enemy hero.':
       kind==='target'?'Stay in sight and in range until the cast.':
       hero.id===142&&i===2?(fixed.checked?'Holds the beam on your starting spot.':'Steers the beam toward you while you stay in sight.'):
@@ -149,7 +149,7 @@ export function enemyCastMenu(dialog,g,resume,back){
         note.textContent=(closer?advice+' ':'')+'Launch at '+first+'s, second hit at '+second+'s after cast.'
       }
       if(action==='Magma Slam'){
-        const band=closer?advice:magmaScale(dist(g.player,u))+'× damage here. Move outward to reduce it.'
+        const band=closer?advice:magmaLabel(magmaScale(dist(g.player,u)))+' damage here. Move outward to reduce it.'
         note.textContent='Blast '+magmaContact+'s after cast within '+reach+' units. '+band
       }
       if(action==='Time Lapse'){

@@ -83,7 +83,7 @@ test('Group aim clears a soldier to preserve the stronger opening slow on the se
   g.lockHero(null)
   assert.ok(g.cast(u,0))
   step(32)
-  assert.equal(a.brandPenalty,.8)
+  assert.equal(a.brandPenalty,.9)
   assert.ok(m.brandPenalty<.8)
 })
 

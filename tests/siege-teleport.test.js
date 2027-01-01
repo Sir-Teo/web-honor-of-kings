@@ -22,7 +22,8 @@ function scene(crystal=false,early=0){
   const step=n=>{while(n-->0)g.tick(1/30)}
   deployWave(g,0,1)
   const wave=g.units.filter(m=>m.kind==='minion')
-  step((crystal?848:501)-early)
+  // Once Mid is breached, the three units start at 3.85 instead of 3.5.
+  step((crystal?784:501)-early)
   Object.assign(p,crystal?{x:d.x-10,y:d.y+10}:{x:50,y:50})
   u.common='teleport'
   const call=()=>assert.ok(sendSignal(g,'auto',d))

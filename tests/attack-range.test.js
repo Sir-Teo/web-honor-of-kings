@@ -33,8 +33,8 @@ test('the facing highlight points along the hero, even while dragging toward ano
 
 test('attack and attack-move previews track hero-specific reach, including expiry',()=>{
   for(const [id,buff,reach] of [
-    [169,{daybreakUntil:21},9.5],[166,{charge:21},7],[167,{empowered:21},7],
-    [193,{empowered:21},7],[538,{stacks:3,willUntil:21},12],[112,{hits:4},undefined]
+    [169,{daybreakUntil:21},9.5],[166,{charge:21},6],[167,{empowered:21},5],
+    [193,{empowered:21},4],[538,{stacks:3,willUntil:21},11.5],[112,{hits:4},undefined]
   ]){
     const g=setup(id),u=g.player
     Object.assign(u,buff)
@@ -51,8 +51,59 @@ test('attack and attack-move previews track hero-specific reach, including expir
   }
 })
 
-test('basic attack, held attack preview and attack-move share the published ranged boundaries',()=>{
-  for(const [range,ids] of [[6.5,[106,109,110,142,152,184,118]],[8.25,[112,169,174]]]){
+test('empowered attacks start on the outer ring and reject targets just beyond it',()=>{
+  for(const [id,buff,reach,dash] of [
+    [166,{charge:21},6,'chargeDash'],[167,{empowered:21},5,'staffDash'],
+    [193,{empowered:21},4,'tempestDash'],[193,{empowered:21,armorUntil:25},4,'tempestDash']
+  ]){
+    const g=setup(id),u=g.player,v=g.heroes[5]
+    Object.assign(u,{x:50,y:50},buff)
+    Object.assign(v,{x:50+reach+.01,y:50,revealed:30})
+    g.input.hover=v
+    assert.equal(rangePose(g).radius,reach)
+    assert.equal(g.attackTarget(),null)
+    assert.equal(g.attackMoveScan().target,null)
+    g.input.attack=false
+    assert.ok(!g.canTapAttack(v))
+    v.x=50+reach
+    assert.ok(g.canTapAttack(v))
+    g.input.attack=true
+    assert.ok(g.attackTarget()===v)
+    assert.ok(g.attackMoveScan().target===v)
+    g.playerActions(1/30)
+    assert.ok(u[dash]?.to.x>u.x,u.hero.name)
+  }
+})
+
+test('melee attacks lock at the skill range, including longer weapons, without ranged gear benefits',()=>{
+  for(const [reach,ids] of [[2.8,[105,114,117,129,153,166,193]],[3,[167]],[3.5,[538]],[4.3,[123]]]){
+    for(const id of ids){
+      const g=setup(id),u=g.player,e=g.heroes[5]
+      Object.assign(u,{x:10,y:50,daybreakUntil:22,sunpool:true})
+      Object.assign(e,{x:10+reach+.01,y:50,revealed:30})
+      g.input.hover=e
+      assert.equal(u.hero.ranged,false)
+      assert.equal(rangePose(g).radius,reach,u.hero.name)
+      assert.equal(g.attackTarget(),null,u.hero.name)
+      assert.equal(g.attackMoveScan().target,null,u.hero.name)
+      // 12.8 - 10 rounds slightly above 2.8.
+      e.x=10+reach
+      g.input.attack=false
+      assert.ok(g.canTapAttack(e),u.hero.name)
+      g.input.attack=true
+      assert.ok(g.attackTarget()===e,u.hero.name)
+      assert.ok(g.attackMoveScan().target===e,u.hero.name)
+      g.playerActions(1/30)
+      const shot=g.shots.find(s=>s.u===u)
+      assert.ok(shot?.meleeAt>g.time,u.hero.name)
+      assert.equal(shot.reach,reach)
+      assert.equal(u.lastStrike.sunpoolAt,undefined)
+    }
+  }
+})
+
+test('basic attack, held attack preview and attack-move share the APK ranged boundaries',()=>{
+  for(const [range,ids] of [[6,[109,537]],[6.5,[106,110,142,152,184,118]],[8.25,[112,169,174]]]){
     for(const id of ids){
       const g=setup(id),u=g.player,e=g.heroes[5]
       Object.assign(u,{x:50,y:50})
@@ -67,6 +118,31 @@ test('basic attack, held attack preview and attack-move share the published rang
       g.playerActions(1/30)
       assert.equal(u.attackAt,g.time,u.hero.name)
     }
+  }
+})
+
+test('a loaded attack has its own targeting boundary, including Daybreak and expiry at windup',()=>{
+  for(const [id,buff,range,fallback] of [
+    [152,{hits:2,icicleUntil:21},7.5,6.5],
+    [537,{thunderHit:21},6.5,6],
+    [537,{thunderHit:22,legacyUntil:21},8,6.5]
+  ])for(const bonus of [0,1.25]){
+    const g=setup(id),u=g.player,e=g.heroes[5]
+    Object.assign(u,{x:50,y:50,daybreakUntil:bonus?22:0},buff)
+    Object.assign(e,{x:50+range+bonus+.01,y:50,revealed:30})
+    g.input.hover=e
+    assert.equal(g.attackTarget(),null)
+    assert.equal(g.attackMoveScan().target,null)
+    assert.equal(g.attackReach(u,21),fallback+bonus)
+    assert.equal(rangePose(g).radius,range+bonus)
+    e.x=50+range+bonus
+    assert.equal(g.attackTarget(),e)
+    assert.equal(g.attackMoveScan().target,e)
+    g.playerActions(1/30)
+    assert.equal(u.attackAt,20)
+    assert.equal(u.lastStrike.target,e)
+    if(id===152)assert.equal(g.shots.filter(s=>s.ice).length,3)
+    else assert.ok(u.thunderWindup.enhanced)
   }
 })
 

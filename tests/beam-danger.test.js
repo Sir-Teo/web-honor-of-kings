@@ -1,10 +1,10 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashThreat} from '../web/flash-danger.js'
 import {flashLanding} from '../web/common.js'
-import {rideNimbus} from '../web/wukong.js'
 import {beamGap,pulsesLeft} from '../web/beam.js'
 import {evadeBeam} from '../web/bot-beam.js'
 import {beamExit,beamWarning} from '../web/beam-danger.js'
@@ -271,7 +271,7 @@ test('the warning counts only beam pulses that cross the committed route, includ
     }else if(kind==='fly'||kind==='cancel'){
       u.spawn={x:51,y:22}
       u.recall=g.time+6
-      assert.ok(rideNimbus(u,g.time))
+      lateFlight(u,g.time+.65)
       if(kind==='cancel')g.input.move={x:0,y:1}
     }else{
       assert.ok(g.cast(u,id===193?1:id===123?2:0,dir))

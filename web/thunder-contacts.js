@@ -1,3 +1,4 @@
+import {thunderInterrupt} from './thunder-preview.js'
 import {thunderSlices,echoTarget,echoDelay,echoLimit,echoDamage} from './devara.js'
 import {homingArrival,homingMotion} from './homing-arrival.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
@@ -8,6 +9,22 @@ import {targetable} from './targeting.js'
 import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {dist} from './kits.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
+
+// Ordinary Legacy attacks have no homing phase. Keep the committed
+// windup visible to defenders until the release tick takes over.
+export function pendingLegacy(g,u,h){
+  if(u.team!==h.team)return legacyRelease(g,u,h.team)
+}
+
+export function legacyRelease(g,u,team){
+  const a=u.thunderWindup
+  if(!a?.legacy||a.enhanced||a.melee||!u.hp||u.retired||
+     u.stun>g.time||u.action!==a.action||g.concealed(u,team))return
+  const {v,life,power}=a,at=impactTime(g.time,a.at-g.time)
+  if(!targetable(v,at,life)||g.concealed(v,u.team)||g.concealed(v,team)||at>=takeoffTick(v,g.time))return
+  if(thunderInterrupt(g,u,{t:u.attackAt,release:a.at-u.attackAt},null,team))return
+  return {u,v,at,life,x:u.x,y:u.y,roll:a.roll,damage:power,direct:true,thunder:true,legacy:true}
+}
 
 // A moving primary changes both the lock's arrival and Echo's first
 // selection tick. Its piercing wave keeps its original heading.
@@ -30,7 +47,7 @@ export function waveContact(g,h,p,visible,point=h){
     if(!tip||!visible(tip,p.u))return
   }
   if(point===h&&strikeDash(h))point=homingMotion(g,h)
-  for(let i=1;last+1e-6<wave.launch+wave.span;i++){
+  for(let i=1;last+1e-6<wave.end;i++){
     const at=advanceTime(g.time,i/tickRate),age=(at-p.at)*1000
     if(age+1e-6<wave.launch)continue
     let hit=false
@@ -38,16 +55,21 @@ export function waveContact(g,h,p,visible,point=h){
     if(pos&&targetable(h,at))thunderSlices(wave,last,age,(lo,hi,width)=>{
       if(coversStrike({lo,hi,width},origin,dir,pos))hit=true
     })
-    if(hit)return {at,u:p.u,source:p,power:.75*p.bonus,magic:true,secondary:true}
+    if(hit)return {at,u:p.u,source:p,power:p.splash,magic:true,secondary:true}
     last=age
   }
+}
+
+export function waveHits(contact){
+  return [contact,{...contact,power:contact.source.physical,magic:false}]
 }
 
 // The independent wave can eliminate a relay before selection. If an
 // arc defeats it instead, the next queued link starts where it fell.
 function lastMove(g,e,team,wave,arc){
   if(!wave&&!arc||e.teleportGuards||g.practice?.guard.has(e))return
-  const hits=wave&&arc?[arc,wave]:[wave||arc]
+  const hits=wave?waveHits(wave):[]
+  if(arc)hits.unshift(arc)
   const {health,last}=projectSpellSequence(g,e,hits,team)
   if(health<=0)return last
 }
@@ -58,7 +80,7 @@ export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,l
   const t=g.time
   if(g.concealed(from,team))return
   if(!struck&&(from.kind==='tower'||from.kind==='base'||
-     at>=takeoffTick(from,t)||!targetable(from,advanceTime(t,1/tickRate),shot.life)||from.recall>t&&from.recall<at-1e-8))return
+     at>=takeoffTick(from,t)||!targetable(from,shot.direct?at:advanceTime(t,1/tickRate),shot.life)||from.recall>t&&from.recall<at-1e-8))return
   const seen=new Set(struck??[from])
   if(seen.has(h))return
   // Keep unit identity and tie order intact. Flash cancels only the
@@ -66,7 +88,7 @@ export function echoContact(g,h,shot,at,team,from=shot.v,struck,until=Infinity,l
   if(!landing&&strikeDash(h))landing=homingMotion(g,h)
   const visible=e=>!g.concealed(e,team)&&(landing&&e===h||!(e.recall>t&&e.recall<at-1e-8))
   // A relay can move after being hit. Include competitors dashing into
-  // range even if they started beyond the five-unit selection circle.
+  // range even if they started beyond the selection circle.
   let margin=0,moving
   const wave=shot.enhanced&&g.thunderWaves.find(p=>p.u===shot.u&&p.at===shot.flyAt)
   for(const e of g.heroes){

@@ -62,8 +62,8 @@ test('the three exported radii follow the same landing through a hold, queue, wa
 })
 
 test('the reset is checked at release, the multiplier at detonation',()=>{
-  for(const [d,label,scale] of [[1.6,'Center · 2×',2],[1.61,'Middle · 1.5×',1.5],
-    [3.3,'Middle · 1.5×',1.5],[3.31,'Edge · 1×',1],[5,'Edge · 1×',1],[5.01,undefined,0]]){
+  for(const [d,label,scale] of [[1.6,'Center · ≈2×',2],[1.61,'Middle · ≈1.5×',1.5],
+    [3.3,'Middle · ≈1.5×',1.5],[3.31,'Edge · 1×',1],[5,'Edge · 1×',1],[5.01,undefined,0]]){
     const {g,u,e,hold,guide,release,step}=setup()
     Object.assign(e,{x:u.x+d,y:u.y})
     u.cd[0]=38
@@ -77,7 +77,7 @@ test('the reset is checked at release, the multiplier at detonation',()=>{
     assert.equal(e.hp,5000)
     assert.equal(guide().hint,'Slam · 0.03s')
     step()
-    assert.equal(e.hp,5000-325*scale)
+    assert.equal(e.hp,5000-({0:0,1:325,1.5:487,2:649})[scale])
   }
 })
 

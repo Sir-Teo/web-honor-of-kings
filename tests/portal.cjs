@@ -47,7 +47,7 @@ async function main(){
             this.time=60
             this.bot=()=>{}
             this.wave=Infinity
-            Object.assign(this.player,{x:12,y:14})
+            Object.assign(this.player,this.sprite.spawn,{y:this.sprite.spawn.y+2})
             tick.call(this,dt)
             this.sprite.hp=1400
           }

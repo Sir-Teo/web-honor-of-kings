@@ -1,3 +1,4 @@
+import {instantBomb} from './bomb-safety.js'
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {blastOrigin} from './area-aim.js'
@@ -42,7 +43,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
   // Include that stride without moving the projectile's contact clock.
   if(queued)for(const step of steps)step.n++
   const horizon=(steps.at(-1).n-1)/tickRate
-  const range=Math.hypot(area.hi,width)+(ultimate?path.blast:0)+1e-8
+  const range=Math.hypot(area.hi,width)+path.blast+1e-8
   const paths=[]
   for(const e of g.units){
     if(!e.hp||e.team===u.team||e.kind==='tower'||e.kind==='base'||e.buff&&e.returning)continue
@@ -82,7 +83,7 @@ function prepare(g,u,ultimate,hidden,shot,origin=u,queued=false){
       frame.stopped.push(points&&!strikeDash(e)?{x:e.x,y:e.y,hp:e.hp,team:e.team,target:e}:body)
     }
   }
-  return {u,ultimate,origin,path,steps,paths,area,flying,shot,release}
+  return {g,u,ultimate,origin,path,steps,paths,area,flying,shot,release}
 }
 
 function trace(plan,v,stopped=false){
@@ -106,14 +107,18 @@ function trace(plan,v,stopped=false){
     const center=contact?{x:contact.x,y:contact.y}:ultimate?
       {x:start.x+dx*b.reach,y:start.y+dy*b.reach}:null
     const target=contact?.target
+    // Several smart-aim bearings can stop on the same carrier in
+    // this frame. Cache the result only on its private sampled pose.
+    const instant=!!target&&!ultimate&&(contact.instant??=instantBomb(plan.g,u,target,frame.at,center,shot))
     const victims=[]
     if(center)for(const p of targets){
       const e=p.target
-      if(e.hero&&(ultimate?dist(p,center)<=path.blast+1e-8:e===target))victims.push({target:e,p})
+      if(e.hero&&(e===target||(ultimate||instant)&&dist(p,center)<=path.blast+(ultimate?1e-8:0)))
+        victims.push({target:e,p})
     }
     const reach=contact?(contact.x-origin.x)*dx+(contact.y-origin.y)*dy:
       ultimate?b.reach:b.reach-b.spawn+path.front
-    return {center,target,at:frame.at,radius:path.blast,victims,reach}
+    return {center,target,at:frame.at,radius:path.blast,victims,reach,instant}
   }
 }
 
@@ -128,6 +133,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
   const plan=prepare(g,u,ultimate,hidden,shot,origin)
   if(plan.interrupted)return {interrupted:plan.interrupted,ultimate,shot,reach:0,victims:[],trails:[],dodges:[]}
   const result=trace(plan,v)
+  const areaHit=ultimate||result.instant
   if(!shot&&origin!==u)result.origin=origin
   const trails=[],dodges=[],misses=[]
   for(const {e,points} of plan.paths){
@@ -143,7 +149,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
       const crossing=along<=result.reach+1e-8&&coversStrike(plan.area,plan.origin,v,e)&&
         plan.steps.find(s=>s.hi+1e-8>=along&&s.at<=result.at)
       if(crossing&&!halberdPoint(e,crossing.at)||
-         ultimate&&dist(result.center,e)<=result.radius+1e-8&&!halberdPoint(e,result.at))dodges.push(e)
+         areaHit&&dist(result.center,e)<=result.radius+1e-8&&!halberdPoint(e,result.at))dodges.push(e)
       continue
     }
     if(!points)continue
@@ -152,7 +158,7 @@ export function timeLanding(g,u,v,spec,shot,origin=u,hidden=e=>g.concealed(e,u.t
     else if(e.hero){
       const along=(e.x-plan.origin.x)*v.x+(e.y-plan.origin.y)*v.y
       const line=coversStrike(plan.area,plan.origin,v,e)&&along<=result.reach+1e-8
-      const splash=ultimate&&dist(result.center,e)<=result.radius+1e-8
+      const splash=areaHit&&dist(result.center,e)<=result.radius+1e-8
       if(!line&&!splash)continue
       const index=plan.steps.findIndex(s=>splash?s.at===result.at:s.hi+1e-8>=along)
       if(index<0||plan.steps[index].at>result.at)continue
@@ -204,7 +210,7 @@ export function tapTime(g,u,slot,primary,direct,locked,queued,origin=u){
     return {count,stop:+stop,direct:+(hit.target===primary)}
   }
   let best=rank(direct),aim=direct,room=0
-  if(best?.stop&&(!slot||!group&&best.direct))return direct
+  if(best?.stop&&(!group&&best.direct||!slot&&best.direct&&!plan.paths.some(p=>p.e!==primary&&p.e.hero)))return direct
   const cuts=bearings(plan,primary,direct)
   for(let i=0;i<cuts.length;i++){
     const width=(cuts[i+1]??cuts[0]+turn)-cuts[i]

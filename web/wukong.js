@@ -1,26 +1,35 @@
+import {effectDamage,healthValue} from './effect-values.js'
+import {heroSkillStats} from './assets/hero-skill-stats.js'
+import {attackScene} from './attack-landing.js'
 import {wukongActions} from './assets/wukong-actions.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {directionalAttack,targetable,enemyDistance} from './targeting.js'
 import {maxStrideSpeed,projectileStride,strideSamples,walkPending} from './stride.js'
 import {empoweredSwing} from './attack-speed.js'
 import {markLaunch} from './control.js'
-import {cloudJumps} from './nimbus.js'
+import {cloudFraction,cloudJumps,cloudTrip} from './nimbus.js'
+export {nimbusTime} from './nimbus.js'
 import {open,dashLanding} from './nav.js'
 import {destination} from './lu-bu.js'
 import {orderedStrikePoint,strikeDash} from './strike-motion.js'
 import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {criticalMultiplier} from './attack-limits.js'
 
-export const staffShield=(u)=>500+100*(u.ranks[0]-1)+1.5*u.atk+.15*(u.bonus?.health||0)
-export const vaultStrike=(rank,extra)=>320+64*rank+extra
-export const staffSlam=(rank,extra)=>250+125*rank+.8*extra
-export const markDamage=(rank,extra)=>240+120*rank+.65*extra
-export const staffBonus=u=>475+10*(u.level-1)
+const {staff,advance,slam,shroud}=wukongActions
+const {barrier}=shroud
+export const staffShield=u=>healthValue(barrier,u.ranks[0]-1,u)+barrier.attack/10000*u.atk
+export const vaultStrike=(rank,extra)=>effectDamage(advance.damage,rank,extra)
+export const vaultBossDamage=(rank,power)=>power*((advance.bossRate+advance.bossGrowth*rank)/10000)
+export const staffSlam=(rank,extra)=>effectDamage(slam.damage,rank,extra)
+export const markDamage=(rank,extra)=>effectDamage(slam.mark,rank,extra)
+export const staffBonus=u=>staff.base+10*(u.level-1)
 export const staffCritical=criticalMultiplier
 
-export const shroudHaste=.4
-export const vaultHaste=(u,t)=>u.leapSpeed>t?.9*(u.leapSpeed-t):0
-export const shroudGuard=.2
+export const shroudHaste=shroud.rate/10000
+const vaultSpeedTime=advance.haste/1000
+export const vaultSpeedEnd=start=>advanceTime(start,vaultSpeedTime)
+export const vaultHaste=(u,t)=>u.leapSpeed>t?advance.rate/10000*(u.leapSpeed-t)/vaultSpeedTime:0
+export const shroudGuard=shroud.guard/1000
 export const shroudGuardEnd=at=>advanceTime(at,shroudGuard)
 export function blockSkill(g,u){
   if(!(u.shroud>g.time))return false
@@ -39,15 +48,11 @@ export function staffMark(u,target,t){
   // owner's marks without sharing them with another Wukong.
   return mark.owner===u||Object.prototype.isPrototypeOf.call(mark.owner,u)?mark:null
 }
-export function staffDamage(u,target,t,power,critical){
-  if(u.empowered>t)power+=staffBonus(u)
-  if(critical)power*=staffCritical(u)
-  return power+(staffMark(u,target,t)?.damage||0)
-}
 // Frame 11 is the staff's ground pose. Its contact and the end of the
 // approach are separate events in all three enhanced basic attacks.
-const {staff,advance,slam,shroud}=wukongActions
-export const staffWindow=staff.window/1000,staffReach=7,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
+export const staffReach=heroSkillStats.attacks[167].empowered.reach/1000
+const staffOffset=staff.offset/1000
+export const staffWindow=staff.window/1000,staffTravel=staff.travel/1000,staffWindup=staff.contact/1000
 export const staffRate=11/30/staffWindup,doubleRate=2.4
 export const slamRadius=slam.radius/1000,slamRelease=slam.release/1000
 const slamScans=Array.from({length:Math.ceil(slam.active/slam.interval)},(_,i)=>
@@ -74,22 +79,34 @@ export function advanceStaff(u,t){
 
 export function staffLanding(u,target){
   const dx=target.x-u.x,dy=target.y-u.y,d=Math.hypot(dx,dy)
-  if(d<=1.5)return
-  // Terrain can cover the usual spot. Take the nearest clear one from
-  // which the staff still connects, so the strike is never wasted.
-  for(const gap of [1.5,1.25,1.75,1,2,.75,2.25,2.5,2.75,3,.5,.25,0]){
-    if(gap>=d)continue
-    const x=u.x+dx/d*(d-gap),y=u.y+dy/d*(d-gap)
+  if(d<=staffOffset+1e-10)return
+  // Prefer the stop specified by the strike. When it falls inside a
+  // bank, try nearby points on the line before landing at the target.
+  for(let i=0;i<=24;i++){
+    const gap=staffOffset+(i%2?-1:1)*Math.ceil(i/2)*.2
+    if(gap<=0||gap>=d)continue
+    const x=target.x-dx/d*gap,y=target.y-dy/d*gap
     if(open(x,y))return {x,y}
   }
+  if(open(target.x,target.y))return {x:target.x,y:target.y}
+}
+
+// The vault is interruptible on its first airborne step. Reuse the
+// support forecast so concealed units never affect the attack preview.
+function staffOrigin(g,u){
+  const path=advanceSupport(g,u,true)
+  if(!path.leap)return
+  return {at:path.contactAt,point:path(path.contactAt),haste:vaultSpeedEnd(path.leap.start)}
 }
 
 export function staffGuide(g,hidden){
-  const {player:u,time}=g
+  const scene=attackScene(g),{player:u,time}=scene
   if(!u.hp||!empoweredSwing(u,time))return
-  const target=directionalAttack(g,staffReach,hidden)?.target
+  const target=directionalAttack(scene,staffReach,hidden)?.target
   if(!target)return
-  return {target,landing:staffLanding(u,target)||{x:u.x,y:u.y}}
+  const guide={target,landing:staffLanding(u,target)||{x:u.x,y:u.y}}
+  if(scene!==g)guide.origin={x:u.x,y:u.y}
+  return guide
 }
 
 export function staffAttack(u,target,t){
@@ -101,7 +118,6 @@ export function staffAttack(u,target,t){
     u.staffCombo=((u.staffCombo||0)+1)%3
     u.empowered=0
   }
-  return staffMark(u,target,t)
 }
 
 function vaultPoint(start,v,fraction){
@@ -240,7 +256,7 @@ export function vaultMotion(u,v,path,t=0){
     }
     return dashLanding(u,v,approachAt(launch,at))
   }
-  return {point,end,to:path.end,leapSpeed:leap&&start+1}
+  return {point,end,to:path.end,leapSpeed:leap&&vaultSpeedEnd(start)}
 }
 
 // Roaming and healing see Advance contact before the airborne step.
@@ -258,12 +274,21 @@ export function advanceSupport(g,u,afterWalk=false,viewer=u,viewerAt){
   return point
 }
 
+export const advanceThreshold=advance.execute/10000
 export const advanceExecutes=(victim,hp=victim.hp)=>
-  !victim.boss&&(victim.kind==='minion'||!!victim.buff)&&hp<victim.max*.15
+  !victim.boss&&(victim.kind==='minion'||!!victim.buff)&&hp<victim.max*advanceThreshold
+
+// Passive 92701 enables a health marker only on the listed actors.
+// The damage rule also covers lane soldiers and the Mountain Bear.
+export function advanceMarker(g,v){
+  if(g.player.hero?.id!==167||!v.hp||v.returning||!advance.executeBars.includes(v.buff)||
+    g.replay&&g.visionTeam!=null&&g.visionTeam!==g.player.team)return
+  return advanceExecutes(v)?'Excute_bl_killable':'Excute_bl_killunable'
+}
 
 export function advanceHit(victim,rank,power){
   const pure=advanceExecutes(victim)
-  return {pure,power:pure?victim.hp:power*(victim.boss?1.25+.05*rank:1)}
+  return {pure,power:pure?victim.hp:victim.boss?vaultBossDamage(rank,power):power}
 }
 
 // Forecasting passes a private sweep cursor and visible bodies. The live
@@ -329,7 +354,7 @@ export function castWukong(g,u,i,v,hit){
   if(i===2){
     // The cast releases a field. Sample the circle on its own clock,
     // remembering each body so it cannot take multiple hits or refresh marks.
-    const damage=staffSlam(rank,extra),bonus=markDamage(rank,extra)
+    const damage=staffSlam(rank,extra),bonus=markDamage(rank,extra),launch=slam.launch/1000
     const face={...u.face},seen=new Set()
     // All scans share a single visit. The windup follows Wukong until
     // release, then the detached ring keeps its own position.
@@ -353,9 +378,9 @@ export function castWukong(g,u,i,v,hit){
         for(const e of g.enemies(u,slamRadius,field.center)){
           if(seen.has(e))continue
           seen.add(e)
-          if(!hit(e,1,1,0,false,damage)||!e.hp)continue
-          markLaunch(e,g.time,1)
-          e.mark={owner:u,until:g.time+6,left:3,damage:bonus}
+          if(!hit(e,1,launch,0,false,damage)||!e.hp)continue
+          markLaunch(e,g.time,launch)
+          e.mark={owner:u,until:advanceTime(g.time,6),left:3,damage:bonus}
         }
       }
       scan.pulseField=field
@@ -370,6 +395,7 @@ export function castWukong(g,u,i,v,hit){
   beginSweep(u,wave,v,reach,approachDuration)
   const sweep=u.sweepDash
   sweep.kind='advance'
+  sweep.attackPose=staffOrigin
   sweep.covered=0
   sweep.power=vaultStrike(rank,extra)
   sweep.rank=rank
@@ -392,7 +418,7 @@ export function castWukong(g,u,i,v,hit){
     hero.walkFrom=start
     hero.double={...contact,v:dash.dir,start}
     hero.leap={...hero.double,life:hero.life}
-    hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=start+1
+    hero.action='Spell2_2';hero.busy=start;hero.leapSpeed=vaultSpeedEnd(start)
     const {pure,power}=advanceHit(victim,rank,dash.power)
     hero.double.execute=pure
     hit(victim,1,0,0,pure,power,false,true)
@@ -400,19 +426,17 @@ export function castWukong(g,u,i,v,hit){
   }
 }
 
-// A flight replaces the remaining channel. Travel time is tuned for the
-// browser map and capped so a late second tap never delays arrival.
-export const nimbusTime=distance=>.65+distance/32
+// Bots wait briefly before reactivating Recall.
 export const nimbusDelay=.3
 export function rideNimbus(u,t){
   const dx=u.spawn.x-u.x,dy=u.spawn.y-u.y,d=Math.hypot(dx,dy)
   if(d<1||u.recall<=t)return false
-  const duration=Math.min(u.recall-t,nimbusTime(d))
-  u.nimbus={x:u.x,y:u.y,start:t,duration,launch:Math.min(.65,duration*.4),safe:{x:u.x,y:u.y}}
+  const trip=cloudTrip(d,u.recall-t)
+  u.nimbus={x:u.x,y:u.y,start:t,...trip,safe:{x:u.x,y:u.y}}
   u.nimbus.jumps=cloudJumps(u.nimbus,u.spawn)
   u.face={x:dx/d,y:dy/d}
   u.leap=null
-  u.recall=advanceTime(t,duration)
+  u.recall=advanceTime(t,trip.duration)
   return true
 }
 
@@ -424,7 +448,7 @@ export const recallTick=(u,t)=>u.nimbus&&u.recall>t?impactTime(t,u.recall-t):u.r
 // landing point used if the rider is interrupted above a wall.
 export function nimbusPoint(u,t,p){
   const n=u.nimbus
-  const f=Math.max(0,Math.min(1,(t-n.start-n.launch)/(n.duration-n.launch)))
+  const f=cloudFraction(n,t)
   p.x=n.x+(u.spawn.x-n.x)*f
   p.y=n.y+(u.spawn.y-n.y)*f
 }

@@ -1,10 +1,12 @@
+import {spearForms} from './ying.js'
+import {attackScene} from './attack-landing.js'
 import {isolationHint,laneForecast,minionReach,leavingRange} from './lane-impact.js'
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {tapRangeRisk,stopToStay} from './attack-reach.js'
 import {swingWalkStart} from './attack-motion.js'
-import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,swingBlocked} from './attack-speed.js'
-import {auxiliaryMode,queuedAttack} from './targeting.js'
+import {actionBlocked,attackTapWindow,basicDeadline,nextBasicAt,skillRecoveryStart,swingBlocked} from './attack-speed.js'
+import {aimingSkill,auxiliaryMode,queuedAttack,queuedCastBlocksAttack} from './targeting.js'
 import {attacker} from './recap.js'
 
 const descriptions={
@@ -17,20 +19,26 @@ const queuedLabels={minion:'Last Hit queued',tower:'Tower attack queued',hero:'H
 // One timer for all basic attack buttons. Its position tracks the existing
 // cooldown ring. A tap reaches the combat loop on the next simulation step.
 export function attackTiming(g,hidden){
+  g=attackScene(g)
   const {player:u,input:i,time:t}=g
   const press=advanceTime(t,1/tickRate)
+  // Both the empowered staff and the second Blade Tempest dash are
+  // committed swings. Keep the windup visible through their travel.
+  const follow=u.attackAt!=null&&(u.staffDash?.start===u.attackAt||
+    u.tempestDash&&!u.tempestDash.cast&&u.tempestDash.start===u.attackAt)
   if(g.settings.attackTiming===false||g.replay||g.botPlayer||g.winner!=null||
      !u.hp||u.recall||u.stun>press||u.moonUntil>press||
      u.fearUntil>press||u.hiddenUntil>press||u.chargingAt!=null||u.windup||u.leap||
-     i.aiming||i.preview||i.bufferedSkill||i.order?.skill!=null||
-     actionBlocked(g,u,press)||swingBlocked(u,press))return
+     aimingSkill(i)||queuedCastBlocksAttack(i)||i.order?.skill!=null||
+     !follow&&(actionBlocked(g,u,press)||swingBlocked(u,press)))return
   const queued=queuedAttack(g,hidden)
   let confirmation
   if(queued){
     const {mode,target}=queued
     const owner=auxiliaryMode(mode)&&g.settings.advanced?mode:'basic'
     const name=target&&(target.hero||target.buff||target.boss||target.vanguard||target.siege||target.kind==='base')
-    const label=target?queuedLabels[mode]??'Attack queued':'Dash queued'
+    const label=queued.spear?spearForms[queued.spear].name+' queued':
+      target?queuedLabels[mode]??'Attack queued':'Dash queued'
     const description=name?label+' · '+attacker(target):label
     let tracked,risk
     if(mode==='minion'&&target?.kind==='minion'&&g.settings.lastHitHints!==false){
@@ -49,8 +57,10 @@ export function attackTiming(g,hidden){
       confirmation.description+=' · '+risk
     }
   }
-  // A tap during skill recovery can precede the first swing. Confirm it
-  // on the button without inventing a cooldown for the health strip.
+  // After a skill the button can accept an early tap before the first
+  // basic attack. The health strip still belongs to an actual swing.
+  if(skillRecoveryStart(u,t)!=null&&basicDeadline(u)<=t+attackTapWindow+1e-8)
+    return confirmation??{phase:'tap',owner:'basic',description:descriptions.tap}
   const due=nextBasicAt(u),duration=due-u.attackAt
   if(u.attackAt==null||u.attackAt>t||!(due>t+1e-8)||!Number.isFinite(duration)||basicDeadline(u)>due+1e-8)return confirmation
   const m=u.swingMotion
@@ -59,7 +69,7 @@ export function attackTiming(g,hidden){
   const release=m?.strafe!=null&&m.pulse<2?m.contact:swingWalkStart(u)
   const wait=Math.max(release??0,u.walkFrom||0)
   const opens=due-attackTapWindow
-  const phase=t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
+  const phase=follow||t+1e-8<wait?'windup':t+1e-8>=opens?'tap':'move'
   const cue=confirmation??{phase,owner:'basic',description:descriptions[phase]}
   if(m?.strafe!=null&&m.pulse<2){
     cue.fired=m.pulse+1

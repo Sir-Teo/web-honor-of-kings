@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {minionReach} from './lane-impact.js'
 import {chargeCandidate,chargeLanding,chargeReach} from './arthur.js'
 import {chargeDistance,chargeWindow,chargeContact} from './arthur-timing.js'
@@ -28,7 +29,7 @@ function removed(g,target,p,before){
 export function chargeAim(g,v,manual){
   const {player:u,time:t}=g
   if(!u.hp||g.botPlayer||g.replay||g.winner!=null||u.teleport||!u.ranks[0]||
-     u.cd[0]>t||u.mana<u.hero.cost[0])return
+     u.cd[0]>t||u.mana<skillCost(u,0))return
   const delay=skillDelay(g,0)
   if(delay&&(!delay.queue||!delay.ticks))return
   const n=delay?.ticks??0,at=advanceTime(t,n/tickRate)

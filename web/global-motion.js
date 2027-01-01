@@ -1,3 +1,5 @@
+import {committedRoute} from './strike-motion.js'
+import {hammerPoint} from './wuyan.js'
 import {projectHalberd,halberdInterrupt,arenaRadius} from './lu-bu.js'
 import {previewWait} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -26,9 +28,10 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
   const paths=[]
   for(const target of g.heroes){
     if(!target.hp||target.team===u.team||hidden(target))continue
-    const track=!target.halberd&&!target.recall&&projectileStride(g,u,target)
+    const dash=!target.halberd&&!target.recall&&committedRoute(g,u,target)
+    const track=!dash&&!target.halberd&&!target.recall&&projectileStride(g,u,target)
     const dir=track&&{x:track.dx,y:track.dy}
-    paths.push({target,pending:walkPending(g,target),recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
+    paths.push({target,dash,pending:walkPending(g,target),recall:recallTick(target,g.time),dir,speed:track?.speed,points:[],p:{x:target.x,y:target.y}})
   }
   const first=Math.max(1,Math.ceil((release-g.time)*tickRate-1e-8))
   const steps=[],body={travel:0}
@@ -45,7 +48,11 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
     let far=stopped
     for(const path of paths){
       const {p,dir,speed}=path
-      if(n>1||path.pending){
+      if(path.dash){
+        const point=path.dash(time)
+        p.x=point.x
+        p.y=point.y
+      }else if(n>1||path.pending){
         if(path.target.nimbus)nimbusPoint(path.target,advanceTime(g.time,(n-1)/tickRate),p)
         else if(dir)travel(p,dir,speed/tickRate)
       }
@@ -88,7 +95,7 @@ export function globalMotion(g,u,rocket,hidden,draw,{shift=0,origin=u,stopAt,sta
 // release. Continue from the displaced point, including slides along walls.
 function candidate(path,origin,dx,dy,plan,stopped){
   const {target:e}=path
-  const start=stopped?path.stop??e:path.points[0]
+  const start=stopped&&!path.dash?path.stop??e:path.points[0]
   const body={x:start.x,y:start.y,hp:e.hp,team:e.team,invulnerable:e.invulnerable,target:e,recall:path.recall}
   const launch=plan.steps[0]
   if(e.nimbus)copyNimbus(body,e)
@@ -101,12 +108,18 @@ function candidate(path,origin,dx,dy,plan,stopped){
       if(time>=launch.time)break
       if(departed(body,time))return body
       if(e.halberd)projectHalberd(body,e,time)
+      else if(path.dash&&time>g.time){
+        const point=path.dash(time)
+        body.x=point.x
+        body.y=point.y
+      }
       while(plan.before?.[index]?.time===time)applyDrop(g,body,plan.before[index++])
       if(!body.hp)return body
       if(body.nimbus)advanceNimbus(body,time)
       else if(path.dir&&(!stopped||time<plan.stopAt))walkAfterDrop(g,body,path,time)
     }
   }
+  if(path.dash)Object.assign(body,path.points[0])
   if(e.halberd)projectHalberd(body,e,launch.time)
   if(departed(body,launch.time)||!plan.rocket||body.untargetableUntil>launch.time||e.untargetableUntil>launch.time||dist(body,origin)>recoilRange||
     !cannonPush(launch,origin,dx,dy,{...body,indomitable:e.indomitable}))return body
@@ -162,6 +175,17 @@ export function globalSweep(plan,origin,dx,dy,range,stopped=false,guide){
         advanceNimbus(body,steps[i-1].time)
         continue
       }
+      if(path.dash){
+        // Absolute dash samples resume after a shove. A hammer slide
+        // instead travels from its displaced position on every tick.
+        if(body.pushed&&path.target.hammerDash){
+          const dash=path.target.hammerDash
+          if(dash.end>steps[i-1].time+1e-8)
+            Object.assign(body,hammerPoint({...body,hammerDash:dash},steps[i-1].time,1/tickRate))
+        }else if(!body.pushed||dist(path.points[i],path.points[0])>1e-8)
+          Object.assign(body,path.points[i])
+        continue
+      }
       if(stopped||!path.dir)continue
       if(body.pushed||body.runner)walkAfterDrop(plan.game,body,path,steps[i-1].time)
       else{
@@ -201,9 +225,9 @@ function bearings(plan,primary,direct){
   // still resolves actual wall contact and immunity on every candidate.
   const pushed=plan.rocket&&boxes.map(({lo,hi,width})=>({lo:lo-cannonKnockback,hi:hi-cannonKnockback,width}))
   let primaryPoint=primary
-  for(const {target,points,dir,stop} of paths){
+  for(const {target,points,dir,stop,dash} of paths){
     if(target===primary&&stop)primaryPoint=stop
-    const moving=dir||target.nimbus
+    const moving=dir||target.nimbus||dash
     if(!moving||target===primary)windows(cuts,area,origin,stop??target,0)
     if(target.halberd)windows(cuts,area,origin,target.halberd.to,0)
     if(!moving)continue
@@ -229,7 +253,7 @@ export function tapGlobal(g,u,target,direct,locked,{flash=false,origin=u,hidden,
   if(!landing||flash&&!draw)return direct
   const plan=globalMotion(g,u,u.hero.id===112,e=>hidden?.has(e)||g.concealed(e,u.team),draw,
     {shift:dist(origin,landing),origin,stopAt})
-  if(!plan.paths.some(p=>p.dir||p.target.nimbus||p.target.halberd)||!plan.paths.some(p=>p.target===target))return direct
+  if(!plan.paths.some(p=>p.dir||p.dash||p.target.nimbus||p.target.halberd)||!plan.paths.some(p=>p.target===target))return direct
   const group=g.settings.groupAim&&!locked
   function score(v,origin){
     const range=flightRange(origin,v.x,v.y,fieldDiagonal)

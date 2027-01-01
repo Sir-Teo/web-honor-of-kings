@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {practiceBoss,practiceRiver,restoreRiverClock,refreshCamps,practiceVanguard} from '../web/practice.js'
+import {practiceBoss,practiceRiver,restoreRiverClock,refreshCamps,practiceReign,practiceVanguard} from '../web/practice.js'
 import {nextPit,riverPhase,riverTick} from '../web/river.js'
 import {arrivingSite,riverEntrance} from '../web/river-clock.js'
 import {riverSites} from '../web/assets/terrain/camps.js'
@@ -24,7 +24,7 @@ test('every river stage and pit can start from mid without changing other clocks
     const storm=stage===2,b=g.bosses[storm?0:pit]
     assert.deepEqual(before(),snapshot)
     assert.equal(g.bosses.length,storm?1:2)
-    assert.equal(b.hp,[16000,32000,50000][stage])
+    assert.equal(b.hp,[14636,pit?54340:52250,98000][stage])
     const site=riverSites[b.buff][storm?pit:stage]
     assert.deepEqual([b.x,b.y],[site.x,site.y])
     assert.ok(open(p.x,p.y)&&Math.abs(Math.hypot(p.x-b.x,p.y-b.y)-5.5)<.01)
@@ -40,7 +40,7 @@ test('retry removes threats, missiles, active attacks and queued moves from the 
   practiceRiver(g,1,0,'sweep')
   a.hp-=100
   practiceRiver(g,1,1,'pulse')
-  assert.equal(a.hp,31900)
+  assert.equal(a.hp,52150)
   advance(32)
   assert.equal(b.impact.count,6)
   g.hurt(p,b,20)
@@ -53,11 +53,11 @@ test('retry removes threats, missiles, active attacks and queued moves from the 
   assert.ok(practiceRiver(g,2,0,'slam'))
   assert.ok(!g.queue.some(job=>job.u===b))
   advance(32)
-  assert.ok(g.storm.charge&&g.storm.impact)
+  assert.ok(g.storm.action==='Spell1'&&g.storm.impact)
   assert.ok(practiceBoss(g,g.storm,'slam'))
-  assert.ok(!g.storm.charge&&!g.storm.impact)
+  assert.ok(!g.storm.impact&&g.storm.action==='Idle')
   advance(32)
-  assert.ok(g.storm.charge&&g.storm.impact)
+  assert.ok(g.storm.action==='Spell1'&&g.storm.impact)
   advance(35)
   assert.ok(p.hp<p.max)
 })
@@ -74,7 +74,7 @@ test('an early dragon awards its base shield and returns to the selected pit',()
   g.time=dragon.deadUntil
   riverTick(g,dragon,0)
   assert.equal(dragon.spawn,g.pits[1])
-  assert.equal(dragon.hp,50000)
+  assert.equal(dragon.hp,98000)
   assert.ok(g.tempestWaves[0])
   practiceRiver(g,0,0)
   g.hurt(p,g.bosses[0],1e6)
@@ -92,7 +92,7 @@ test('fixed stages keep their occupants and respawn sites through natural upgrad
       riverPhase(g)
       for(const u of g.units.filter(u=>u.boss))riverTick(g,u,0)
       assert.equal(g.bosses[0],b)
-      assert.equal(b.hp,[16000,32000,50000][stage])
+      assert.equal(b.hp,[14636,52250,98000][stage])
       for(const u of g.units.filter(u=>u.boss&&!g.bosses.includes(u))){
         assert.ok(!u.hp&&!riverEntrance(u,time))
       }
@@ -103,12 +103,12 @@ test('fixed stages keep their occupants and respawn sites through natural upgrad
     assert.equal(arrivingSite(b),stage===2?riverSites.storm[0]:riverSites.overlord[stage])
     g.time=b.deadUntil
     riverTick(g,b,0)
-    assert.equal(b.hp,[16000,32000,56000][stage])
+    assert.equal(b.hp,[23941,54725,98000][stage])
   }
 })
 
 test('restoring the match clock honors both gaps and reuses actors even beyond 20 minutes',()=>{
-  for(const [t,hp] of [[10,0],[240,16000],[570,0],[599,0],[600,32000],[1170,0],[1199,0],[1200,50000],[1330,54000]]){
+  for(const [t,hp] of [[10,0],[240,14636],[570,0],[599,0],[600,52250],[1170,0],[1199,0],[1200,98000],[1330,98000]]){
     const {g,p}=setup(),fixed=g.bosses
     g.time=t
     riverPhase(g)
@@ -120,7 +120,7 @@ test('restoring the match clock honors both gaps and reuses actors even beyond 2
     assert.equal(g.time,t)
     assert.deepEqual([p.x,p.y],here)
     assert.equal(g.bosses[0],t>=1200?g.storm:fixed[0])
-    assert.ok(g.bosses.every(b=>b.hp===hp&&!b.training))
+    assert.ok(g.bosses.every(b=>b.hp===(t===600&&b.buff==='tyrant'?54340:hp)&&!b.training))
     assert.equal(g.units.filter(u=>u.boss).length,3)
     assert.ok(!g.queue.some(job=>job.u?.boss))
     if(t===599)assert.ok(riverEntrance(fixed[0],t))
@@ -142,14 +142,14 @@ test('refresh all restores both jungles at current growth without moving or rese
   assert.ok(!g.input.autoTarget&&!c.wild.observedClear)
   assert.deepEqual(g.shots.map(s=>s.v),[a])
   assert.ok(g.camps.every(c=>c.hp===c.max&&c.hp>0&&c.deadUntil===g.time))
-  assert.equal(mate.max,Math.round(mate.wild.base*1.24))
+  assert.equal(mate.max,2340)
   assert.deepEqual([p.x,p.y,p.gold,g.wave,a.hp,a.life],initial)
 })
 
 test('no schedule changes on invalid requests, failed teleports or in 5v5',()=>{
   const match=new Match(heroes[0]),{g,p}=setup()
   assert.ok(!practiceRiver(match,2,1)&&!restoreRiverClock(match)&&!refreshCamps(match))
-  assert.ok(!practiceRiver(g,3,0)&&!practiceRiver(g,0,-1)&&!practiceRiver(g,2,0,'pulse'))
+  assert.ok(!practiceRiver(g,3,0)&&!practiceRiver(g,0,-1)&&!practiceRiver(g,2,0,'sweep'))
   p.stun=g.time+2
   assert.ok(!practiceRiver(g,2,1))
   p.stun=p.hp=0
@@ -174,4 +174,49 @@ test('practice can grant a single early summon without claiming a boss, moving, 
   p.summonUntil=0
   g.paths[0]={until:g.time+60}
   assert.equal(practiceVanguard(g),false)
+})
+
+test('Try Reign grants only the selected Tyrant reward without resetting combat or the active cooldown',()=>{
+  assert.equal(practiceReign(new Match(heroes[0]),0),false)
+  for(const stage of [0,1]){
+    const {g,p}=setup()
+    const state=()=>[p.x,p.y,p.gold,p.xp,p.primalUntil,g.time,g.wave,g.objectives.length,
+      g.practice.river,...g.bosses.map(b=>[b.hp,b.deadUntil]),g.heroes[1].reign]
+    const initial=state()
+    assert.equal(practiceReign(g,2),false)
+    p.stun=g.time+1
+    assert.equal(practiceReign(g,stage),false)
+    p.stun=0
+    assert.equal(practiceReign(g,stage),true)
+    assert.equal(p.darkReign,stage===1)
+    assert.equal(p.reign,g.time+90)
+    assert.equal(p.boltReady,0)
+    p.boltReady=g.time+2
+    assert.equal(practiceReign(g,1-stage),false)
+    assert.equal(p.boltReady,g.time+2)
+    assert.deepEqual(state(),initial)
+    g.time=p.reign
+    assert.equal(practiceReign(g,1-stage),true)
+    assert.equal(p.darkReign,stage===0)
+  }
+})
+
+test('the fight prompt clears on the first attack or spell without hiding a newer notice',()=>{
+  for(const stage of [0,1,2])for(const mode of ['attack','spell','other','notice']){
+    const {g,p}=setup()
+    assert.ok(practiceRiver(g,stage,1))
+    const b=stage===2?g.storm:g.bosses[1]
+    assert.match(g.message,/Attack to engage/)
+    assert.ok(g.until>g.time)
+    if(mode==='notice')g.notice('New objective')
+    if(mode==='other')g.hurt(p,g.heroes[1],20)
+    else if(mode==='attack')g.attack(p,b)
+    else g.hurt(p,b,100,true)
+    if(mode==='attack'||mode==='spell'){
+      assert.equal(g.until,g.time)
+      assert.equal(g.practice.engage,null)
+      if(mode==='attack')assert.equal(b.hp,b.max)
+    }else assert.ok(g.until>g.time)
+    if(mode==='notice')assert.equal(g.message,'New objective')
+  }
 })

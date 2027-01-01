@@ -11,13 +11,25 @@ import {walkTime} from './movement.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {beginSweep,sweepPoint} from './dash-sweep.js'
 import {ramMotion} from './assets/ram-motion.js'
+import {lianPoActions} from './assets/lian-po-actions.js'
+import {effectDamage,effectRate,healthValue} from './effect-values.js'
 
-export const ramDamage=(rank,u)=>55+11*rank+.15*bonus(u)
-export const magmaScale=d=>d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1.5:1
-export const magmaSlow=rank=>.15+.03*rank
-export const magmaShield=(rank,u)=>360+72*rank+.085*(u.bonus?.health||0)
-export const tremorDamage=(rank,u)=>200+rank*100+.5*bonus(u)
-export const spiritRecovery=u=>70+5*(u.level-1)+.015*(u.bonus?.health||0)
+const {ram:burst,magma,tremor:fists,spiritHeal}=lianPoActions
+const ramLaunch=burst.launch/1000,lastLaunch=fists.launch/1000
+export const ramDamage=(rank,u)=>effectDamage(burst.damage,rank,bonus(u))
+const magmaTier=d=>d<=magmaCenter+1e-8?2:d<=magmaMiddle+1e-8?1:0
+export const magmaScale=d=>1+.5*magmaTier(d)
+export const magmaLabel=scale=>scale===1?'1×':'≈'+scale+'×'
+export function magmaDamage(rank,u,d){
+  const tier=magmaTier(d),attack=bonus(u)
+  let power=0
+  for(let i=0;i<=tier;i++)power+=effectDamage(magma.damage[i],rank,attack)
+  return power
+}
+export const magmaSlow=rank=>effectRate(magma.slow,rank)
+export const magmaShield=(rank,u)=>healthValue(magma.shield,rank,u)
+export const tremorDamage=(rank,u)=>effectDamage(fists.damage[0],rank,bonus(u))
+export const spiritRecovery=u=>healthValue(spiritHeal,u.level-1,u)
 export const spiritReduction=u=>u.spirit*.002
 export const spiritSpeed=u=>u.spirit===100?.3:0
 export function gainSpirit(u,amount,t){
@@ -47,7 +59,7 @@ export function spiritTick(u,t,dt){
 const ground=e=>e.kind!=='tower'&&e.kind!=='base'
 const bonus=u=>u.bonus?.attack||0
 const collision=(u,e)=>e.hero?e.max:u.max
-export const ramPower=(base,u,e)=>base+.05*collision(u,e)
+export const ramPower=(base,u,e)=>base+burst.damage.maxHp/10000*collision(u,e)
 const color='#ffad54'
 const near=(g,u,p,radius)=>g.enemies(u,radius,p).filter(ground)
 const point=u=>({x:u.x,y:u.y})
@@ -57,7 +69,7 @@ const direction=(a,b)=>{
 }
 
 export const heavyReady=u=>u.ranks[0]>0&&u.ramHits===2
-export const heavyDamage=u=>heavyReady(u)?250+50*(u.ranks[0]-1)+bonus(u):0
+export const heavyDamage=u=>heavyReady(u)?effectDamage(burst.heavy,u.ranks[0]-1,bonus(u)):0
 export function heavyStrike(u,v,critical){
   if(!u.ranks[0]||!ground(v))return
   const next=((u.ramHits||0)+1)%3
@@ -89,7 +101,7 @@ function ram(g,u,{start,v,hit},rank){
   wave.slam='ram'
   const base=ramDamage(rank,u)
   beginSweep(u,wave,v,ramDistance,ramDuration,e=>{
-    if(hit(e,1,.5,0,false,ramPower(base,u,e)))markLaunch(e,g.time,.5)
+    if(hit(e,1,ramLaunch,0,false,ramPower(base,u,e)))markLaunch(e,g.time,ramLaunch)
   })
   // The box stays active briefly after the five-unit dash reaches its limit.
   u.sweepDash.base=base
@@ -100,7 +112,7 @@ function ram(g,u,{start,v,hit},rank){
 function charge(g,u,hit,rank){
   const p=point(u),end=g.time+magmaContact
   u.shield=magmaShield(rank,u)
-  u.shieldUntil=g.time+5
+  u.shieldUntil=advanceTime(g.time,magma.shield.duration/1000)
   u.magma={...p,end,rank}
   // The charge stays planted when Burst Ram moves its caster. All
   // three rings resolve as a single spell, including for Shroud.
@@ -108,7 +120,7 @@ function charge(g,u,hit,rank){
   zone.magma=u.magma
   zone.inner=magmaCenter
   zone.middle=magmaMiddle
-  const power=e=>(325+65*rank+.85*bonus(u))*magmaScale(dist(e,p))
+  const power=e=>magmaDamage(rank,u,dist(e,p))
   zone.strike={u,life:u.life,slot:1,power}
   if(near(g,u,p,magmaRadius).length)u.cd[0]=0
   function impact(){
@@ -122,12 +134,14 @@ function charge(g,u,hit,rank){
 }
 
 export function tremorSlow(e,rank,i,t){
-  slow(t,e,(i+1)*(.15+.075*rank),t+controlDuration(e,t))
+  const hit=fists.slows[i]
+  slow(t,e,effectRate(hit,rank),advanceTime(t,hit.duration/1000*controlDuration(e,t)))
 }
 
 export function tremorPower(u,e,rank,i,gap){
-  const center=gap<=tremorCenter+1e-8?[.6,.9,1.5][i]*bonus(u):0
-  return (i+1)*tremorDamage(rank,u)+center+(i===2?.1*collision(u,e):0)
+  const hit=fists.damage[i],attack=bonus(u)
+  const center=gap<=tremorCenter+1e-8?effectDamage(fists.centerDamage[i],rank,attack):0
+  return effectDamage(hit,rank,attack)+center+(hit.maxHp?hit.maxHp/10000*collision(u,e):0)
 }
 
 export const tremorTail=1.5
@@ -178,8 +192,8 @@ function tremor(g,u,{v,range,hit,shift},rank){
       g.effect('ring',u,u,color,tremorTail,tremorRadius).slam=['first','second','finish'][i]
       for(const e of near(g,u,u,tremorRadius)){
         const damage=tremorPower(u,e,rank,i,dist(e,u))
-        if(!hit(e,1,i===2?1:0,0,false,damage))continue
-        if(i===2)markLaunch(e,g.time,1)
+        if(!hit(e,1,i===2?lastLaunch:0,0,false,damage))continue
+        if(i===2)markLaunch(e,g.time,lastLaunch)
         else tremorSlow(e,rank,i,g.time)
       }
       if(i===2)u.tremor=null

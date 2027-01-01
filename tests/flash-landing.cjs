@@ -72,11 +72,11 @@ async function check(browser,width,height,mode=''){
       if(echo){
         window.blade=this.heroes.find(h=>!h.team&&h.hero.id===(echoCharge?166:193))
         const devara=this.heroes.find(h=>h.team&&h.hero.id===537)
-        me.y=51.5
+        me.y=49.5
         Object.assign(blade,{x:49,y:50,nextShop:Infinity})
         Object.assign(devara,{x:43,y:50,revealed:100,baseSpeed:0,legacyUntil:100,nextShop:Infinity})
         this.attack(devara,blade)
-        step(8)
+        step(1)
         if(echoCharge){
           blade.charge=this.time+4
           this.attack(blade,this.add(1,'minion',{x:49,y:54},5000,0,1))
@@ -86,7 +86,7 @@ async function check(browser,width,height,mode=''){
           this.attack(blade,null,{x:0,y:1})
           this.player=me
         }
-        if(!(blade.tempestDash||blade.chargeDash)||!this.shots[0]?.thunder)throw Error('Missing dash or bolt')
+        if(!(blade.tempestDash||blade.chargeDash)||!devara.thunderWindup?.legacy)throw Error('Missing dash or Legacy attack')
         window.hp=me.hp
         return
       }
@@ -125,7 +125,7 @@ async function check(browser,width,height,mode=''){
     const {text,x,y,half}=await p.evaluate(()=>labels.at(-1))
     if(judgment)assert.equal(text,state==='clear'?'Clears Judgment':'In Judgment · 0.3s')
     else if(echo)assert.equal(text,state==='clear'?'Clears Echo':mode==='rise'?'In Echo landing · 0.3s':
-      echoCharge?'In Echo chain · 0.23s':'In Echo chain · 0.3s')
+      'In Echo chain · 0.17s')
     else assert.match(text,state==='clear'?/^Clears arrow$/:/^In arrow path · \d\.\d{1,2}s$/)
     assert.ok(x>=half&&x<=width-half&&y>6&&y<=height-6)
     if(mode==='rise'&&!webgl)assert.ok(await p.evaluate(({x,y,half})=>{
@@ -145,7 +145,7 @@ async function check(browser,width,height,mode=''){
   }
   if(echo){
     // Flash away from the approaching primary, then back into the
-    // chain. Its dash carries the incoming bolt past its old ETA.
+    // chain. The dash moves the first bounce origin before release.
     await down()
     await move(0,-42)
     await checkAim('clear')
@@ -154,8 +154,8 @@ async function check(browser,width,height,mode=''){
     await up()
     await p.waitForSelector('#common.cool')
     await cleared()
-    await p.evaluate(n=>step(n),echoCharge?6:7)
-    assert.ok(await p.evaluate(()=>me.y>55&&me.hp===hp&&blade.hp===blade.max))
+    await p.evaluate(()=>step(4))
+    assert.ok(await p.evaluate(()=>me.y>53&&me.hp===hp&&blade.hp===blade.max))
     await p.evaluate(()=>step(1))
     assert.ok(await p.evaluate(()=>me.hp<hp&&blade.hp<blade.max))
     if(echoCharge){
@@ -259,7 +259,7 @@ async function check(browser,width,height,mode=''){
   assert.ok(await p.evaluate(()=>me.hp===hp&&game.sunArrows.every(s=>s.y>me.y)))
   await p.evaluate(()=>{
     Object.assign(me,{x:50,y:50,commonReady:0})
-    const foe=game.heroes.find(h=>h.team===1&&h.hero.range<=4)
+    const foe=game.heroes.find(h=>h.team===1&&!h.hero.ranged)
     if(!foe)throw Error('Missing melee attacker')
     Object.assign(foe,{x:48,y:50,revealed:100})
     game.attack(foe,me)

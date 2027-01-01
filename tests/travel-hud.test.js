@@ -154,3 +154,27 @@ test('travel feedback belongs to the current player, life and active match',()=>
   assert.equal(g.travelHint,null)
   assert.equal(travelReadout(g),undefined)
 })
+
+test('an attached Crimson burn follows a hidden caster through physical immunity and interrupts the portal',()=>{
+  for(const spell of [false,true]){
+    const {g,p,enter,cast,step}=arena()
+    const a=g.heroes.find(h=>h.team!==p.team)
+    Object.assign(a,{hiddenUntil:120,x:90,y:80,level:10})
+    p.immune=95
+    p.burn={owner:a,next:g.time+.5,left:2}
+    if(spell)cast()
+    else enter()
+    const timer={...p.burn}
+    assert.equal(travelReadout(g).state,spell?'active':'danger')
+    if(!spell)assert.match(travelReadout(g).text,/Burn in 0.5s/)
+    assert.deepEqual(p.burn,timer)
+    g.settings.shotWarnings=false
+    assert.equal(travelReadout(g).state,'active')
+    g.settings.shotWarnings=true
+    step(15)
+    assert.equal(p.shield,1102)
+    assert.equal(p.burn.left,1)
+    if(spell)assert.ok(p.teleport)
+    else assert.equal(travelReadout(g).text,'Portal · Hit')
+  }
+})

@@ -144,8 +144,9 @@ test('recall, reduced motion and combat interrupt rest without affecting boosted
     assert.equal(travelPose(u,m,'Atk1',17),undefined)
   }
   for(const id of [129,153]){
-    const m=rig(id,'Run',['Run2']),u={hero:{id},rush:4,fadeSpeed:4,lastFight:3}
+    const m=rig(id,'Run',['Run2']),u={hero:{id},rush:4,fadeSpeed:2,hiddenUntil:4,lastFight:3}
     assert.equal(travelPose(u,m,'Run',3).name,'Run2')
+    if(id===153)u.fadeSpeed=8
     assert.equal(travelPose(u,m,'Run',4),undefined)
     assert.ok(groundRun(u,'Run2'))
   }

@@ -1,5 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {statusList} from '../web/status-list.js'
+import {clearSlows} from '../web/slow-status.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashPiercing,piercingDanger} from '../web/piercing-danger.js'
@@ -57,7 +59,7 @@ for(const armored of [false,true]){
           step()
         }
         assert.ok(Math.abs(h.taken-damage)<1e-6)
-        assert.equal(h.brandPenalty,.8)
+        assert.equal(h.brandPenalty,.9)
         assert.equal(p.target,u)
       }else{
         assert.ok(!warning()&&!incomingHits(g,h))
@@ -69,6 +71,38 @@ for(const armored of [false,true]){
     }
   })
 }
+
+test('the direct Brand slow shows its actual duration and disappears on cleanse',()=>{
+  for(const boots of [0,1422]){
+    const {g,h,step}=scene(6)
+    h.boots=boots
+    const slow=()=>statusList(g).find(s=>s.key==='brandSlow')
+    step(10)
+    assert.equal(slow(),undefined)
+    step()
+    assert.equal(h.brandPenalty,.9)
+    const effect=slow()
+    assert.equal(effect.negative,true)
+    assert.equal(effect.timer,boots?'0.8s':'1.0s')
+    assert.match(effect.icon,/kaizer/)
+    assert.match(effect.detail,/90%/)
+    assert.ok(Math.abs(effect.end-g.time-(boots?.75:1))<1e-8)
+    assert.equal(clearSlows(h,g.time),1)
+    assert.equal(slow(),undefined)
+  }
+})
+
+test('a bounced Brand shows the rank-one slow through its final tick',()=>{
+  const {g,step,add}=scene(6)
+  add(47)
+  const slow=()=>statusList(g).find(s=>s.key==='brandSlow')
+  for(let n=0;n<30&&!slow();n++)step()
+  assert.equal(slow().label,'Slow −15% · 2.0s')
+  step(59)
+  assert.equal(slow().label,'Slow −15% · 0.1s')
+  step()
+  assert.equal(slow(),undefined)
+})
 
 test('Practice uses the armor state at cast time when measuring the direct hit',()=>{
   const {g,u}=scene(8.2)

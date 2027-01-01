@@ -41,13 +41,14 @@ async function main(){
       await p.waitForFunction(()=>window.pack?.every(c=>c.hp>0))
       await p.evaluate(()=>{
         // Weaken the boar into level-one Smite range through its armor.
-        game.hurt(game.player,pack[0],1200)
+        game.hurt(game.player,pack[0],1300)
+        if(pack[0].hp>1500)throw Error('Boar still outside level-one Smite range')
         window.hold=.04
       })
       if(hasTouch)await press('#common')
       else await p.keyboard.press('g')
       await p.waitForFunction(()=>!pack[0].hp&&pack[1].aggro===game.player)
-      assert.ok(await p.evaluate(()=>game.player.gold>=340&&pack[0].defeat.visible))
+      assert.ok(await p.evaluate(()=>game.player.gold>=347&&pack[0].defeat.visible))
       const sample=async time=>{
         await p.evaluate(t=>window.hold=t,time)
         await p.waitForFunction(()=>window.blade?.visible&&clock===game.time&&

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
-import {attackRate} from '../web/attack-speed.js'
+import {attackRate,liveAttackInterval} from '../web/attack-speed.js'
 import {yuTier} from '../web/consort-yu.js'
 import {clearSlows} from '../web/traits.js'
 import {purchase,indexOf} from '../web/equipment.js'
@@ -15,21 +15,70 @@ function duel(id){
   Object.assign(e,{x:53,y:50,max:10000,hp:10000,shield:0})
   return {g,u,e}
 }
+test('Devara uses the opening punch rate only on the first step of a normal combo',()=>{
+  for(const level of [1,8,15])for(const step of [0,1,2,3]){
+    const {g,u,e}=duel(537)
+    Object.assign(u,{level,thunderUntil:2,thunderStep:step%3,thunderHit:step===3?2:0})
+    const interval=liveAttackInterval(u,0,attackRate(u,0))
+    g.attack(u,e)
+    near(u.next,interval*(step?.925-.075*(level-1)/14:.85))
+  }
+})
+
 const near=(actual,want)=>assert.ok(Math.abs(actual-want)<1e-8,actual+' vs '+want)
 
 test('all heroes respect Chill and the stronger of two armor debuffs, including bespoke attacks',()=>{
   for(const {id} of heroes){
     const {g,u,e}=duel(id)
     Object.assign(u,{coldUntil:3,coldAttack:.2,shockUntil:3,frostEnd:2,frostRate:.25})
-    const period=id===169?.95:id===152?.8:1
+    const period=({112:.8,129:1.05,152:.8,169:.95})[id]??1
     const base=period/u.interval+(id===174?.125:0)
     const rate=1+(base-1-.2-.25)/2
     near(attackRate(u,0),rate)
     g.attack(u,e)
     // Devara accelerates the punch when the victim is within 3 units.
-    near(u.next,period/rate*(id===537?.7:1))
+    near(u.next,period/rate*(id===537?.85:1))
     near(attackRate(u,1),1+(base-1-.2-.125)/2)
     near(attackRate(u,3),base)
+  }
+})
+
+test('held attacks repeat on the APK stage clock including the fifth barrage and third icicle volley',()=>{
+  for(const [id,periods] of [[112,[.8,.8,.8,.8,1.7]],[129,[1.05]],[152,[.8,.8,1]]]){
+    const {g,u,e}=duel(id)
+    e.x=85
+    Object.assign(u,{baseSpeed:0,bonus:{}})
+    const target=g.add(1,'minion',{x:52,y:50},1e7,0,0)
+    g.input.attack=true
+    let due=1/30,index=0
+    for(let tick=1;tick<=300;tick++){
+      g.tick(1/30)
+      if(tick/30<due-1e-8){
+        assert.notEqual(u.attackAt,g.time)
+        continue
+      }
+      assert.equal(u.attackAt,g.time,id+' at tick '+tick)
+      assert.equal(u.lastStrike.target,target)
+      due+=periods[index++%periods.length]
+      near(u.next,due)
+    }
+    assert.equal(index,({112:11,129:10,152:12})[id])
+  }
+})
+
+test('the live interval switches back on the exact frame a special attack expires',()=>{
+  for(const [id,state,ordinary,enhanced] of [
+    [112,{hits:4,barrageUntil:2},.8,1.7],
+    [129,{empowered:2},1.05,1],
+    [152,{hits:2,icicleUntil:2},.8,1]
+  ])for(const t of [2-1/30,2]){
+    const {g,u,e}=duel(id)
+    g.time=t
+    Object.assign(u,state,{auraSpeed:50})
+    const rate=attackRate(u,t),expected=(t<2?enhanced:ordinary)/rate
+    near(liveAttackInterval(u,t,rate),expected)
+    g.attack(u,e)
+    near(u.next-t,expected)
   }
 })
 
@@ -130,7 +179,7 @@ test('haste and slows scale every opening contact while preserving the APK sampl
       const {contact}=u.swingMotion
       assert.ok(contact>0&&contact<u.busy&&u.busy<u.next,hero.name)
       const recovery={105:.45,114:.35,117:.35,129:.35,153:.4,167:.38,193:.4,537:.4,538:.4}
-      near(u.busy,(hero.range>4&&hero.id!==537?.35:recovery[hero.id]??.5)/rate)
+      near(u.busy,(hero.ranged&&hero.id!==537?.35:recovery[hero.id]??.5)/rate)
       const next=u.next
       clearSlows(u)
       u.bonus.speed=0

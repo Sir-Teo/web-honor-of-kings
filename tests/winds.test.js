@@ -14,9 +14,11 @@ function scene(id=109,slot=1){
   const g=new Match(hero(id),{auto:false},null,heroes,null,'Standard',null,hero(174))
   const [u,h]=g.heroes
   g.defend=()=>{}
-  Object.assign(u,{x:42,y:50,revealed:30,ranks:[1,1,1]})
+  Object.assign(u,{x:id===174?42.5:42,y:50,revealed:30,ranks:[1,1,1]})
   Object.assign(h,{x:50,y:50,hp:2200,nextShop:30})
+  if(id===109&&slot===1)h.x=49.5
   if(slot!=null)assert.ok(g.cast(u,slot,{x:1,y:0,distance:8}))
+  h.x=50
   const step=(n=1)=>{for(let i=0;i<n;i++)g.tick(dt)}
   return {g,u,h,step}
 }
@@ -100,7 +102,7 @@ test('Shark Cannon and Devara keep their magic hits through Winds in the right o
     assert.equal(plan.saved,id===112?450:209)
     assert.equal(plan.loss,id===112?81:103)
     assert.equal(plan.control,false)
-    close(incomingFire(g,h).damage,id===112?531.1:312)
+    close(incomingFire(g,h).damage,id===112?531.1:209+85+85*(u.level-1)/14)
     assert.equal(g.seed,seed)
     assert.equal(h.hp,before)
     assert.ok(g.cast(h,1))

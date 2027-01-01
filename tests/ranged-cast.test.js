@@ -8,8 +8,9 @@ import {castPose,recoverableCast} from '../web/cast-motion.js'
 import {runSeconds} from '../web/locomotion.js'
 import {movingCasts} from '../web/assets/hero-transitions.js'
 
-function cast(id,i,aim={x:1,y:0},speed=0){
+function cast(id,i,aim={x:1,y:0},speed=0,start=0){
   const g=new Match(heroes.find(h=>h.id===id))
+  g.time=start
   g.bot=()=>{}
   const u=g.player
   Object.assign(u,{x:50,y:50,ranks:[1,1,1],level:4})
@@ -32,11 +33,11 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     if(!recoverableCast(id,i))continue
     const {u,clip,pose}=cast(id,i)
     const length=(clip.rows.length-1)/clip.rate
-    const duration=u.castMotion.duration||length
-    const recovery=id===184&&i===1?.8:id===110?.5:id===114?(i?.4:0):id===153?.3:id===129?[null,.39,.8][i]:id===123?[.966,.3][i]:id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
+    const duration=u.castMotion.duration
+    const recovery=id===118?[.266,0,.266][i]:id===174&&i===1?0:id===184&&i===1?.8:id===110?.5:id===114?(i?.4:0):id===153?.3:id===129?[null,.39,.8][i]:id===123?[.966,.3][i]:id===152?[.5,.528,.5][i]:id===193?[.4,.6,.066][i]:id===166?[null,.03,.95][i]:id===109?[.55,.366,.3][i]:id===106?[.466,.466,.066][i]:id===142?[.35,.3][i]:id===112?[.3,.4,.2][i]:id===169?[null,.6,.7][i]:null
     assert.equal(u.busy,recovery??(id===117?(i?.924:.264):id===105?.6:id===174&&i===0?.75:id===174&&i===2?.8:.65))
-    assert.ok(duration>u.busy)
-    assert.ok(u.castMotion.duration||length<=62/30)
+    assert.ok(duration>u.busy,id+' '+u.action+' duration '+duration)
+    assert.ok(Number.isFinite(duration))
     assert.equal(pose(u.busy+.01).name,id===166&&i===1?'Spell2_Idle':u.action)
     if(id===105){
       assert.equal(pose(.4).elapsed,27/30)
@@ -54,6 +55,17 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     }else if(id===166&&i===2){
       assert.equal(duration,2)
       assert.ok(Math.abs(pose(.35).elapsed*clip.rate-11)<1e-6)
+    }else if(id===142||id===169||id===184&&i===1){
+      assert.equal(duration,id===142?(i===0?1.066:1):i===1?1.5:1.2)
+      const release=id===169?(i===1?.25:.3):.2
+      assert.equal(pose(release).elapsed,release)
+      assert.ok(Math.abs(pose(duration-1e-6).elapsed-length)<1e-5)
+    }else if(id===118&&i!==1){
+      assert.equal(duration,i===0?.866:1.166)
+      assert.equal(pose(.066).elapsed,0)
+      assert.equal(pose(.166).elapsed*clip.rate,i===0?4:3)
+      assert.equal(pose(.266).elapsed*clip.rate,i===0?8:6)
+      assert.ok(Math.abs(pose(duration-1e-6).elapsed-length)<1e-5)
     }else if(id===109){
       assert.equal(duration,[1.3,2,1.1][i])
       assert.ok(Math.abs(pose([.35,.266,.1][i]).elapsed*clip.rate-[14,9,3][i])<1e-6)
@@ -85,8 +97,9 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
       assert.equal(pose(.8).elapsed,1.2)
     }else if(id===129&&i>0){
       assert.ok(Math.abs(pose(i===1?.264:.528).elapsed*clip.rate-(i===1?7:14))<1e-6)
-    }else if(id===193&&i<2){
-      assert.ok(Math.abs(pose(i?.5:.1).elapsed*clip.rate-(i?13:5))<1e-6)
+    }else if(id===193){
+      assert.equal(duration,[1.2,1.3,1.5][i])
+      assert.ok(Math.abs(pose([.1,.5,1][i]).elapsed*clip.rate-[5,13,30][i])<1e-6)
     }else assert.ok(Math.abs(pose(duration/2).elapsed-length/2)<1e-6)
     const charged=id===114&&i===0
     assert.equal(pose(duration-.08).base,charged?'Spell1_idle':'Idle')
@@ -95,6 +108,18 @@ test('all 43 recoverable casts sample the APK clock through recovery without ext
     count++
   }
   assert.equal(count,43)
+})
+
+test('idle casters retire their own animation on its final tick, even off camera',()=>{
+  for(const start of [0,458/30])for(const [id,i,ticks] of [[169,1,45],[169,2,36],[184,1,45],[193,0,36],[193,1,39],[193,2,45],
+    [114,0,26],[118,1,24],[166,1,30],[174,1,45],[112,2,30]]){
+    const {g,u}=cast(id,i,undefined,0,start)
+    const name=id+' spell '+(i+1)
+    for(let j=1;j<ticks;j++)g.tick(1/30)
+    assert.ok(u.castMotion,name)
+    g.tick(1/30)
+    assert.equal(u.castMotion,null,name)
+  }
 })
 
 test('walking during the fan throw preserves the release bearing then hands off to the current stride',()=>{
@@ -185,7 +210,7 @@ test('silencing the draw or losing the vault target before contact cancels the a
 test('a step blends out Protecting Winds without ending the buff or restarting the cast',()=>{
   const {g,u,pose}=cast(174,1)
   g.input.move={x:0,y:-1}
-  for(let n=0;n<5;n++)g.tick(.1)
+  g.tick(1/30)
   g.tick(.08)
   assert.equal(pose(g.time).base,'Run')
   assert.equal(pose(g.time,true).name,'Run')
@@ -297,19 +322,21 @@ test('Burst Ram arrives before steering and blends to the primed heavy run witho
   assert.equal(u.castMotion,null)
 })
 
-test('held attack follows each marksman cast on its first eligible tick and respects an existing attack cooldown',()=>{
-  for(const [id,slot,ticks] of [[112,0,9],[112,1,12],[112,2,6],[169,1,18],[169,2,21]]){
+test('held attack follows each ranged cast on its first eligible tick and respects an existing attack cooldown',()=>{
+  for(const [id,slot,ticks] of [[112,0,9],[112,1,12],[112,2,6],[169,1,18],[169,2,21],[118,0,8],[118,2,8],[142,0,11],[142,1,9]]){
     for(const blocked of [false,true]){
       const {g,u}=cast(id,slot)
       g.wave=Infinity
       g.defend=()=>{}
       g.input.attack=true
+      const shot=g.timeShots[0]
       if(blocked)u.next=.9
       const due=blocked?27:ticks
       for(let i=1;i<due;i++)g.tick(1/30)
       assert.ok(u.attackAt==null)
       g.tick(1/30)
       assert.equal(u.attackAt,due/30)
+      if(id===118)assert.equal(shot.drawing,false)
       assert.equal(u.action,id===112?'Atk3':'Atk1')
     }
   }

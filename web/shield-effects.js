@@ -1,3 +1,4 @@
+import {firstlightDuration} from './firstlight.js'
 import {rescueDuration} from './roaming.js'
 import {rescueShell,needsRescue} from './rescue-effects.js'
 import {beamGuard} from './beam.js'
@@ -40,13 +41,20 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
     if(!mesh.userData.scroll)mesh.userData.scroll=mesh.material.map=mesh.material.map.clone()
     return mesh.material.map
   }
-  let shell,loading=false
+  let shell,loading=false,light,loadingLight=false
   return (hidden,visible,reduced)=>{
     const t=game.time
     if(!loading&&needsRescue(game)){
       loading=true
       rescueShell(scene,models.rescue).then(pool=>{
         shell=pool
+        game.onReplayAsset?.()
+      }).catch(console.warn)
+    }
+    if(!loadingLight&&game.heroes.some(u=>u.defenseItems?.has(1353)||u.lightUntil>t&&u.lightShield)){
+      loadingLight=true
+      import('./firstlight-art.js').then(m=>m.firstlightEffects(scene,models.hero,band)).then(pool=>{
+        light=pool
         game.onReplayAsset?.()
       }).catch(console.warn)
     }
@@ -58,8 +66,10 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
       const age=t-(u.replayShieldAt??starts.get(u)),height=elevation(u,t)
       const rescue=u.rescueUntil>t?u.rescue:0
       // Souleater, Overcharge and Golden Winged Blessing already have hero-specific meshes.
-      const dedicated=beamGuard(u,t)||soulActive(u,t)||u.overcharge>t||u.wingSpeed>t
-      const general=amount>(shell?rescue:0)+(dedicated?u.shield:0)
+      const dedicated=beamGuard(u,t)||soulActive(u,t)||u.overcharge>t||u.hero?.id===110&&u.wingSpeed>0
+      const dawn=light&&u.lightUntil>t?u.lightShield:0
+      const general=amount>(shell?rescue:0)+(dedicated?u.shield:0)+(dawn||0)
+      if(dawn&&u.hp)light.draw(point(u),height,Math.max(0,firstlightDuration-(u.lightUntil-t)),reduced)
       if(general||u.veil){
         const [alpha,offset]=sample(hero,reduced?1:age)
         const color=!general?0xcba4ff:u.team===game.player.team?0x73dfff:0xff8068
@@ -71,6 +81,7 @@ export async function shieldEffects(scene,game,elevation,point=u=>u){
       if(rescue)shell?.draw(point(u),height,Math.max(0,rescueDuration-(u.rescueUntil-t)),reduced)
     }
     shell?.finish()
+    light?.finish()
     for(const u of game.defenses){
       if(!u.shield||u.kind!=='tower'||hidden.has(u)||!visible(u))continue
       const [guard,wall]=sample(tower,reduced?0:t-(u.shieldAt??t))

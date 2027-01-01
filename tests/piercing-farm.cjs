@@ -2,13 +2,13 @@ const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const webgl=process.env.WEBGL==='1'
 
-async function check(browser,width,height,id,variant){
+async function check(browser,width,height,id,variant=''){
   const wukong=id===167,arthur=id===166,push=variant==='push'
   const split=variant==='split'||variant==='shadow'
   const strike=variant==='strike'||variant==='landing'
   const globalShot=variant==='rocket'||variant==='sunArrow'
   const landing={judgment:15,grenade:18,afterglow:23,air:22,gold:24,winter:21,prison:36}[variant]
-  const thunder=['wish','wide','echo'].includes(variant)
+  const thunder=['wish','wide'].includes(variant)
   const punch=variant==='punch'||variant==='enhanced'
   const spear=id===538
   const warrior=variant==='armorBlast'||variant==='armorBurn'
@@ -502,7 +502,7 @@ async function check(browser,width,height,id,variant){
   else await p.evaluate(()=>game.attack(ally,primary))
   let info=await step(id===118?0:1)
   assert.equal(info.flying,0)
-  if(!split&&!wukong&&!arthur&&!melee&&variant!=='beam'||variant==='slam'){
+  if(!split&&!wukong&&!arthur&&!melee&&variant!=='beam'&&variant!=='legacy'&&variant!=='echo'||variant==='slam'){
     assert.equal(info.white,2,JSON.stringify(info))
     assert.deepEqual(info.labels,['Last hit · 63g'])
     if(globalShot||variant==='volley'||thunder||variant==='crossing'||id===153||id===106||id===142||id===118||id===184){
@@ -615,19 +615,23 @@ async function check(browser,width,height,id,variant){
     await capture('before')
     info=await step(1)
     assert.ok(await p.evaluate(()=>caster.hp===38))
+  }else if(variant==='legacy'||variant==='echo'){
+    assert.ok(await p.evaluate(()=>ally.thunderWindup?.legacy&&caster.hp===38))
+    info=await step(1)
+    assert.equal(info.flying,0)
   }else if(thunder){
     for(let i=0;i<12&&!info.flying;i++)info=await step(1)
     assert.equal(info.flying,1)
     await p.evaluate(variant=>{
       // Remove the separate lock for the wave cases. Walking starts
       // outside even the widest slice, or outside the first arc.
-      if(variant!=='echo')primary.life++
+      primary.life++
       caster.speed=3.5
       game.bot=(e,dt)=>{if(e===caster)game.constructor.prototype.bot.call(game,e,dt)}
     },variant)
     info=await step(1)
     assert.ok(await p.evaluate(variant=>{
-      const edge={wish:1.4,wide:2.5,echo:5}[variant]
+      const edge={wish:1.4,wide:2.5}[variant]
       return caster.y-primary.y>edge&&caster.hp===38
     },variant))
   }else if(variant==='crossing'&&!spell){
@@ -836,8 +840,8 @@ async function check(browser,width,height,id,variant){
 ;(async()=>{
   const browser=await launchChrome({canvas:!webgl,swiftshader:webgl})
   try{
-    const screens=webgl?[[844,390,110],[896,414,537,'legacy'],[812,375,109]]:
-      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[412,915,537,'legacy'],[360,800,174],[932,430,109]]
+    const screens=webgl?[[844,390,110],[812,375,109]]:
+      [[320,568,537],[390,844,110],[740,320,112],[1280,720,112],[360,800,174],[932,430,109]]
     const vaults=[[320,568,167,'vaultEntry'],[740,320,167,'vaultClear']]
     const cudgels=[[320,568,167,'cudgelEntry'],[740,320,167,'cudgelLate']]
     const echoes=[[320,568,537,'echoBolt'],[740,320,537,'echoLand']]
@@ -881,8 +885,8 @@ async function check(browser,width,height,id,variant){
     const crossing=id=>webgl?[[844,390,id,'crossing']]:[[320,568,id,'crossing'],[1280,720,id,'crossing']]
     const daji=crossing(109),oak=crossing(174)
     const piercing=[...crossing(110),...crossing(112)]
-    const thunder=webgl?[[844,390,537,'wide'],[896,414,537,'echo']]:
-      [[320,568,537,'wish'],[1280,720,537,'wide'],[390,844,537,'echo']]
+    const thunder=webgl?[[844,390,537,'wide'],[896,414,537,'echo'],[896,414,537,'legacy']]:
+      [[320,568,537,'wish'],[1280,720,537,'wide'],[390,844,537,'echo'],[412,915,537,'legacy']]
     const judgment=webgl?[[844,390,537,'judgment']]:
       [[320,568,537,'push'],[320,568,537,'judgment'],[1280,720,537,'judgment']]
     const beam=webgl?[[844,390,142,'beam']]:[[320,568,142,'beam'],[1280,720,142,'beam']]

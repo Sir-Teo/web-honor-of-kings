@@ -5,6 +5,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
 
 async function check(browser,hero,width,height,staff=false){
+  const sword=hero==='Arthur'
   const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
@@ -39,7 +40,7 @@ async function check(browser,hero,width,height,staff=false){
         g.time=20
         g.wave=Infinity
         g.bot=g.defend=()=>{}
-        Object.assign(p,{x:46,y:44,level:4,ranks:[1,1,1]})
+        Object.assign(p,{x:${staff?46:sword?47:49},y:44,level:4,ranks:[1,1,1]})
         window.foe=Object.assign(g.heroes[5],{x:52,y:44,ranks:[1,1,1],revealed:50,hp:5000,max:5000})
         if(${staff}){
           Object.assign(foe,{x:51,empowered:g.time+4})
@@ -83,7 +84,6 @@ async function check(browser,hero,width,height,staff=false){
   }
   await down()
   await move(32)
-  const sword=hero==='Arthur'
   if(staff){
     const label='staff-'+(sword?'seal':'fury'),expected=sword?/^Hit in .* · \d+ HP$/:/^Likely miss/
     const held=await hint(label,expected)

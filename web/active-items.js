@@ -44,7 +44,7 @@ export function useActive(g,u){
     u.skySeenAt=g.concealed(u,1-u.team)?null:t
     if(u.dome){
       clearDread(u);clearSlows(u);clearControl(u)
-      u.skyLanding={x:u.x,y:u.y}
+      u.skyLanding=u.wildLanding??{x:u.x,y:u.y}
       u.route=null
     }
   }else startDaybreak(u,t)
@@ -53,7 +53,7 @@ export function useActive(g,u){
 
 export function finishDome(u,t){
   if(!u.skyLanding||u.skyUntil>t)return
-  if(!open(u.x,u.y))Object.assign(u,u.skyLanding)
+  if(!u.wildLanding&&!open(u.x,u.y))Object.assign(u,u.skyLanding)
   u.skyLanding=null
   u.route=null
 }

@@ -7,6 +7,15 @@ import {magicItems,purgePierce,augurTick} from '../web/magic-items.js'
 import {clearSlows} from '../web/traits.js'
 import {weaponRoll,weaponHit,armSword,bladeSpeed} from '../web/weapons.js'
 import {lastHitDamage} from '../web/strikes.js'
+import {fieldWarning,pulseCaption} from '../web/field-danger.js'
+import {spellLanding} from '../web/ground-danger.js'
+import {incomingHits} from '../web/team-aid.js'
+import {huntContacts} from '../web/hunt-fields.js'
+import {laneSpellContacts} from '../web/lane-spells.js'
+import {awakenCamp} from '../web/jungle.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {echoFrame} from '../web/reverberation-art.js'
 import {restore,shieldTotal} from '../web/kits.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
@@ -282,4 +291,136 @@ test('Torment can renew as its previous four-hit burn reaches the last pulse',()
   g.time=103/30
   skill()
   assert.notEqual(p.torment.get(e),first)
+})
+
+test('Echo stays on the original point, includes its rim and catches a late entrant only once',()=>{
+  const {g,p,e,b,skill}=duel(1233)
+  b.x=e.x+4.001
+  skill()
+  const [field]=g.pulseFields
+  assert.equal(field.item,'Echo')
+  assert.equal(field.radius,4)
+  assert.equal(field.times.at(-1),14/30)
+  const step=n=>{while(n-->0)g.tick(1/30)}
+  step(1)
+  near(b.hp,b.max)
+  const hp=e.hp
+  e.y+=5
+  step(1)
+  e.y-=5
+  step(11)
+  near(e.hp,hp)
+  near(b.hp,b.max)
+  b.x=56
+  step(1)
+  near(b.max-b.hp,140+.28*p.magic)
+  assert.equal(g.pulseFields.length,0)
+  assert.equal(g.fx.find(f=>f.kind==='reverberation').r,4)
+  const newcomer=g.heroes[7]
+  Object.assign(newcomer,{x:52,y:50,shield:0})
+  const untouched=newcomer.hp
+  step(2)
+  near(newcomer.hp,untouched)
+})
+
+test('Echo warns a new entrant through Shroud and removes the warning on contact',()=>{
+  const {g,p,e}=duel()
+  const ally=g.heroes[1]
+  Object.assign(ally,{x:50,y:50,shield:0,invulnerable:0})
+  Object.assign(e,{magicItems:new Set([1233]),revealed:5})
+  Object.assign(p,{x:45,shroud:2,common:'flash'})
+  g.hurt(e,ally,100,true,false,false,e.hero.skills[0][0])
+  g.tick(1/30)
+  assert.equal(fieldWarning(g),undefined)
+  assert.match(spellLanding(g,{x:49,y:50}).label,/^In Echo/)
+  p.x=46
+  const [hit]=incomingHits(g,p)
+  assert.equal(hit.item,'Echo')
+  assert.equal(hit.at,2/30)
+  assert.ok(hit.secondary)
+  assert.match(pulseCaption(fieldWarning(g).pulses[0],g.time),/^Echo · 0.03s$/)
+  assert.equal(spellLanding(g,{x:42,y:50}).label,'Clears Echo')
+  const hp=p.hp
+  g.tick(1/30)
+  assert.ok(p.hp<hp)
+  assert.equal(p.shroud,2)
+  assert.equal(fieldWarning(g),undefined)
+  assert.equal(incomingHits(g,p),undefined)
+})
+
+test('a blocked Echo is spent, while untargetability skips a scan and buildings remain outside the effect',()=>{
+  const {g,e,b,skill}=duel(1233)
+  const tower=g.defenses.find(u=>u.kind==='tower'&&u.team===1)
+  Object.assign(tower,{x:53,y:50})
+  skill()
+  const hp=tower.hp,after=e.hp
+  e.invulnerable=b.untargetableUntil=2/30
+  g.tick(1/30)
+  near(e.hp,after)
+  near(b.hp,b.max)
+  g.tick(1/30)
+  assert.ok(b.hp<b.max)
+  near(e.hp,after)
+  near(tower.hp,hp)
+})
+
+test('lane and jungle forecasts spend the same Echo visit as the match without consuming it early',()=>{
+  const {g,p,e,skill}=duel(1233)
+  const camp=g.camps.find(v=>v.buff==='azure')
+  awakenCamp(camp,g.time)
+  Object.assign(camp,{hp:camp.max,next:Infinity,aggro:p})
+  Object.assign(e,camp.spawn)
+  Object.assign(p,camp.spawn)
+  const m=Object.assign(g.add(1,'minion',camp.spawn,5000,1,1),{speed:0,lane:p.lane,shroud:1})
+  skill()
+  const [field]=g.pulseFields
+  const [hit]=laneSpellContacts(g,p.team,20).get(m)
+  assert.equal(hit.tick,1)
+  assert.equal(hit.power,field.power)
+  assert.ok(hit.magic&&hit.secondary)
+  assert.equal(huntContacts(g,p,camp,.01).length,0)
+  const hits=huntContacts(g,p,camp,1)
+  assert.equal(hits.length,1)
+  assert.equal(hits[0].name,'Echo')
+  assert.ok(hits[0].secondary)
+  assert.equal(hits[0].at,1/30)
+  assert.equal(field.visits.has(m)||field.visits.has(camp),false)
+  g.tick(1/30)
+  assert.ok(camp.hp<camp.max&&m.hp<m.max)
+  assert.ok(m.shroud)
+  assert.equal(laneSpellContacts(g,p.team,20).has(m),false)
+  assert.equal(huntContacts(g,p,camp,1).length,0)
+})
+
+test('the Echo ring survives its owner and rewinds to the matching APK material frame',()=>{
+  const g=new Match(heroes.find(h=>h.name==='Daji'))
+  g.bot=g.defend=()=>{};g.wave=Infinity
+  const [p,,,,,e,b]=g.heroes
+  Object.assign(p,{x:50,y:50,gold:5000})
+  Object.assign(e,{x:52,y:50,shield:0})
+  Object.assign(b,{x:58,y:50,shield:0})
+  assert.ok(purchase(p,indexOf(1233)))
+  beginRecording(g)
+  g.hurt(p,e,100,true,false,false,p.hero.skills[0][0])
+  g.hurt(e,p,1e6,false,true)
+  captureFrame(g,true)
+  for(let i=1;i<=31;i++){
+    if(i===6)b.x=55
+    g.tick(1/30)
+    captureFrame(g,true)
+  }
+  assert.ok(b.hp<b.max)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  const ring=()=>game.fx.find(f=>f.kind==='reverberation')
+  seek(1.01,0)
+  assert.equal(ring(),undefined)
+  seek(.4,0)
+  assert.deepEqual(ring().p,{x:52,y:50})
+  assert.equal(ring().team,0)
+  const late=echoFrame(game.time-ring().start)
+  seek(.1,0)
+  const early=echoFrame(game.time-ring().start)
+  assert.ok(early.radius<late.radius&&early.alpha>late.alpha)
+  assert.equal(early.alpha,.672)
+  assert.ok(early.radius>.7&&early.radius<.76)
 })

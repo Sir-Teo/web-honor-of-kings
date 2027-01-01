@@ -1,3 +1,4 @@
+import {attackScene} from './attack-landing.js'
 import {daybreakBonus} from './daybreak.js'
 import {daybreakLayer} from './daybreak-art.js'
 import {bake,rangeLayer,paintLayer} from './range-layer.js'
@@ -16,8 +17,11 @@ export function rangePose(game,timing){
       return {radius:game.attackReach(u),angle:0,daybreak:true,owner:u}
     return
   }
-  const radius=i.movePreview?.range??game.attackReach()
-  return {radius,angle:Math.atan2(u.face.x,-u.face.y)}
+  const scene=i.movePreview?game:attackScene(game)
+  const radius=i.movePreview?.range??scene.attackReach()
+  const pose={radius,angle:Math.atan2(u.face.x,-u.face.y)}
+  if(scene!==game)pose.origin={x:scene.player.x,y:scene.player.y}
+  return pose
 }
 
 export async function attackIndicator(scene,tex,assets){

@@ -1,4 +1,4 @@
-import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {committedRoute,strikeDashPoint} from './strike-motion.js'
 import {travel} from './nav.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -101,8 +101,11 @@ export function ordnancePath(g,at){
       return g.walkSpeed(e,dir,time)
     return speed
   }):e=>e
-  const committed=(e,time)=>strikeDashPoint(g,e,time)
-  return e=>e.nimbus?flightPoint(g,e,at,drops):candidate(g,e,at,drops,e.halberd||strikeDash(e)?committed:position,runners)
+  return e=>{
+    if(e.nimbus)return flightPoint(g,e,at,drops)
+    const route=e.halberd?time=>strikeDashPoint(g,e,time):committedRoute(g,u,e)
+    return candidate(g,e,at,drops,route?(_,time)=>route(time):position,runners)
+  }
 }
 
 // The shove can send a hero out of a marked shell or into another.

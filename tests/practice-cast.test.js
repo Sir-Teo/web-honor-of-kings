@@ -227,10 +227,10 @@ test('a drill cannot borrow Pure Sky’s control exception, and a follow-up wait
 })
 
 test('the enemy drill measures real cast and enhanced attack reach without moving either hero',()=>{
-  for(const [id,i,attack,action,reach] of [[129,0,true,'Cleave',5.3],[129,1,false,'Stomp',4.2],
+  for(const [id,i,attack,action,reach] of [[129,0,true,'Cleave',4.9],[129,1,false,'Stomp',4.2],
       [110,2,false,'Volley',20.1],[110,1,true,'Feather',6.5],[112,0,true,'Strafe',10],[112,1,true,'Strafe',10],[112,2,true,'Strafe',10],
-      [184,1,false,'Direct hit',11],[118,2,false,'Time Lapse',16],[118,0,false,'Time Bomb',11],[153,1,false,'Sling',9.5],[129,2,true,'Cast',8],[167,0,true,'Staff',7],[167,2,true,'Staff',7],[109,1,false,'Cast',8],
-      [109,2,true,'Cast',9],[174,2,false,'Cast',12],[166,2,false,'Cast',9]]){
+      [184,1,false,'Direct hit',11],[118,2,false,'Time Lapse',16],[118,0,false,'Time Bomb',11],[153,1,false,'Sling',9.5],[129,2,true,'Cast',6],[167,0,true,'Staff',5],[167,2,true,'Staff',5],[109,1,false,'Cast',7.5],
+      [109,2,true,'Cast',8],[174,2,false,'Cast',7.5],[166,2,false,'Cast',6]]){
     const {g,p,u}=scene(id)
     Object.assign(u,{x:50,y:50,revealed:1})
     Object.assign(p,{x:50+reach+.36,y:50})
@@ -242,10 +242,10 @@ test('the enemy drill measures real cast and enhanced attack reach without movin
     assert.ok(!drillRange(g,i,attack))
   }
   const {g,u,p,step}=scene(129)
-  assert.equal(drillRange(g,0,true).closer,.4)
+  assert.equal(drillRange(g,0,true).closer,.8)
   assert.ok(!drillRange(g,0,false))
   assert.ok(startEnemyCast(g,0,false,false,true))
-  p.x+=.3;p.y-=.3
+  p.x+=.6;p.y-=.6
   assert.equal(drillRange(g,0,true).closer,0)
   step(31)
   assert.ok(u.dianMotion.cleave)
@@ -255,7 +255,7 @@ test('the enemy drill measures real cast and enhanced attack reach without movin
 
 test('Practice compares the actual dash endpoint with the next basic or enhanced attack',()=>{
   for(const [id,i] of [[105,0],[117,0],[153,2],[166,0],[167,1],[193,1],[537,0],[538,1]]){
-    for(const d of [1,5,8,11]){
+    for(const d of [1,5,7.25,8,11]){
       const {g,u,p,step}=scene(id)
       Object.assign(u,{x:44,y:50,revealed:10})
       Object.assign(p,{x:44+d,y:50,revealed:10})
@@ -263,9 +263,13 @@ test('Practice compares the actual dash endpoint with the next basic or enhanced
       const result=drillLanding(g,i,true)
       const label=id+' at '+d
       assert.ok(result,label)
+      if(id===117){
+        assert.equal(result.reach,4)
+        if(d===7.25)assert.ok(result.inRange&&result.gap>u.range)
+      }
       if(id===153){
         assert.equal(result.strike,d<=8,label)
-        assert.equal(result.inRange,d>=5&&d<=8,label)
+        assert.equal(result.inRange,d>=5&&d<=7.8,label)
       }
       assert.ok(startEnemyCast(g,i,false,false,true))
       for(let n=0;n<90&&g.practice.enemyCast;n++)step()
@@ -284,7 +288,7 @@ test('Practice separates Split radius, Strike coverage and the follow-up across 
   p.x=59.15
   const preview=drillLanding(g,2,true)
   assert.equal(preview.strike,false)
-  assert.equal(preview.inRange,true)
+  assert.equal(preview.inRange,false)
   p.x=59.125
   assert.equal(drillLanding(g,2,false).strike,true)
   u.hiddenUntil=2

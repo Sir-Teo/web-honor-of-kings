@@ -6,30 +6,14 @@ import {contactFraction} from './melee.js'
 import {maxRageReach} from './dian-wei.js'
 import {strikes} from './assets/strike-origins.js'
 
-// The prefab has emitter delays, but the game event that starts it is
-// missing. Match the bright center of each arc to the forward weapon pose.
+// Match the bright center of each arc to the forward weapon pose.
+// Gao's thrust starts at 200 ms on the 30 Hz clip, before pose 9.
 // Wuyan's third swing lands on the floor one frame after first contact.
 function lead(id,index,low){
   if(id===129)return .05
-  if(id===153)return [.15,.1,.055][index]
+  if(id===153)return [.15,.1,.1][index]
   if(id===167)return index===2?.04:index===0?(low?.095:.085):(low?.073:.064)
   return index===2?-1/30:index===0?.12:.085
-}
-
-// Sample the emitter once so seeking in previews and replaying the same
-// attack at a different frame rate retain the same spread and lifetimes.
-function streaks(part){
-  const {layer,pivot,start}=part
-  if(!layer.rate)return [part]
-  const interpolate=([min,max],fraction)=>min+(max-min)*fraction
-  return Array.from({length:Math.ceil(layer.duration*layer.rate)},(_,i)=>{
-    const angle=i*2.39996323,r=layer.radius*Math.sqrt((.13+i*.57)%1)
-    const size=interpolate(layer.size,(.3+i*.71)%1)
-    const origin=pivot.clone()
-    origin.translateX(r*Math.cos(angle)).translateY(r*Math.sin(angle))
-    return {...part,pivot:origin,start:start+i/layer.rate,layer:{...layer,count:1,
-      life:interpolate(layer.life,(.45+i*.37)%1),width:[[0,size]]}}
-  })
 }
 
 function mount(chain){
@@ -115,7 +99,7 @@ export function weaponSwings(scene,id,data,maps,low){
     // visible through it, especially with a front-facing draft camera.
     const strength=layer.normal?.68:preview&&layer.name==='axe-halo'?.52:1
     return {pool,pivot,layer,start,strength,extended}
-  }).flatMap(streaks))
+  }))
   function draw(index,elapsed,point,yaw=0,fade=1,extra=0){
     // The ordinary fourth hammer clip shares the second swing's reach.
     if(id===117&&index===3)index=1
@@ -163,7 +147,7 @@ export function weaponSwings(scene,id,data,maps,low){
         else if(layer.stretch){
           // Unity's stretched billboard follows the direction of travel.
           // Use a fixed plane along the thrust for both browser renderers.
-          const length=layer.stretch*frame.width
+          const length=layer.stretch*frame.height
           local.translateZ(layer.speed*age+length/2)
           local.rotateX(-Math.PI/2)
           local.rotateZ(Math.PI/2)

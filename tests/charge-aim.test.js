@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {defensePath,movingContacts} from '../web/attack-forecast.js'
@@ -37,17 +38,17 @@ function scene(d=3,id=167){
 }
 
 test('the full inclusive circle suppresses a dash even when dragging away from an immune enemy',()=>{
-  for(const d of [7,7.001]){
+  for(const d of [6,6.001]){
     const {g,u,v,aim,cast,step}=scene(-d)
     v.immune=2
     const start=[u.x,u.y,g.seed,g.time,u.cd[0]]
     const plan=aim()
-    assert.deepEqual(plan.targets,d===7?[v]:[])
-    assert.equal(!!plan.path,d>7)
+    assert.deepEqual(plan.targets,d===6?[v]:[])
+    assert.equal(!!plan.path,d>6)
     assert.deepEqual([u.x,u.y,g.seed,g.time,u.cd[0]],start)
     cast()
     assert.equal(u.charge,3)
-    assert.equal(!!u.chargeDash,d>7)
+    assert.equal(!!u.chargeDash,d>6)
     step(6)
     assert.equal(u.x,plan.path?.end.x??44)
   }
@@ -114,11 +115,11 @@ test('the path through open ground and walls follows each APK motion sample befo
 test('queued Charge accounts for runners entering and leaving reach before a silence lifts',()=>{
   for(const sign of [-1,1])for(const soldier of [false,true]){
     const {g,u,v,aim,step,cast}=scene(12)
-    const target=soldier?g.add(1,'minion',{x:51,y:50},4000,0,1):v
+    const target=soldier?g.add(1,'minion',{x:50,y:50},4000,0,1):v
     target.speed=0
     for(let j=1;j<=3;j++){
       g.time=j/30
-      target.x=51+sign*(.2*j-1)
+      target.x=50+sign*(.2*j-1)
       target.moving=true
       observeMovement(g,1/30)
     }
@@ -213,10 +214,10 @@ function runner(speed,d=4){
 }
 
 test('Lead Aim checks the sword radius after the dash has locked, through the actual contact tick',()=>{
-  for(const speed of [5,7.66,7.67,10]){
+  for(const speed of [5,6.34,8.33,8.34,10]){
     const {g,u,v,step,timer,strike}=runner(speed)
     const ready=strike(),plan=timer()
-    const miss=speed>7.6667
+    const miss=speed>8.3333
     assert.equal(plan.miss,miss)
     assert.equal(plan.label,miss?'Miss · 0.3s':'Strike · 0.3s')
     assert.equal(ready.landing.x,v.x-1.5)
@@ -263,7 +264,7 @@ test('a buffered attack uses the visible position at windup, before the remainin
 })
 
 test('a runner escaping before windup gets a range warning without a fictitious landing',()=>{
-  const {g,u,v,step,timer,strike}=runner(6,6.2)
+  const {g,u,v,step,timer,strike}=runner(6,5.2)
   u.next=g.time+4/30
   assert.equal(strike().landing,undefined)
   assert.equal(timer().label,'Leaving range')
@@ -338,7 +339,7 @@ test('turning off attack timing hides the timer and keeps the landing guide',()=
 })
 
 test('a retreating Arthur can keep a buffered strike when the enemy follows him',()=>{
-  const {g,u,v,step,strike,timer}=runner(-6,9.4)
+  const {g,u,v,step,strike,timer}=runner(-6,8.4)
   u.x+=3;v.x+=3
   step(10)
   u.next=g.time+4/30
@@ -475,7 +476,7 @@ test('a Whirl visit can remove the last protection from a strike that could not 
 })
 
 test('Lead Aim samples the moving victim at each Whirl scan even if the sword will miss',()=>{
-  for(const speed of [8.2,10]){
+  for(const speed of [8.35,10]){
     const {g,u,v,timer,spin,press,step}=overlap(4.6,167,0)
     g.practice.ai=true
     g.bot=enemy=>{
@@ -486,13 +487,13 @@ test('Lead Aim samples the moving victim at each Whirl scan even if the sword wi
     step(4)
     const view=timer()
     assert.equal(view.miss,true)
-    if(speed===8.2)assert.match(view.description,/Miss · Whirl · −[0-9]+ HP/)
-    assert.equal(!!view.forecast.whirl,speed===8.2)
+    if(speed===8.35)assert.match(view.description,/Miss · Whirl · −[0-9]+ HP/)
+    assert.equal(!!view.forecast.whirl,speed===8.35)
     press()
     assert.equal(spin()?.at,view.forecast.whirl?.at)
     step(9)
     assert.equal(v.hp,view.forecast.remaining)
-    assert.equal(v.hp<9000,speed===8.2)
+    assert.equal(v.hp<9000,speed===8.35)
     assert.equal(v.silence,0)
     assert.ok(!u.chargeDash)
   }
@@ -550,11 +551,11 @@ test('queued Charge sees Nimbus leave the circle before release without walking 
 })
 
 test('the charged sword locks before the flight step and separates misses from lost reservations',()=>{
-  for(const lead of [false,true])for(const [d,wait] of [[3,1],[3,4],[6.2,4]]){
+  for(const lead of [false,true])for(const [d,wait] of [[3,1],[3,4],[5.2,4]]){
     const {g,u,v,strike,timer,step}=scene(d)
     g.settings.leadAim=lead
     v.recall=5
-    rideNimbus(v,-.65)
+    lateFlight(v,0)
     u.charge=3
     u.next=wait/30
     const before=structuredClone(v.nimbus),guide=strike(),plan=timer()
@@ -580,7 +581,7 @@ test('an earlier Whirl can ground Nimbus in sword reach, even through an absorb 
     const {g,v,timer,press,step}=overlap(5)
     g.settings.leadAim=false
     v.recall=5
-    rideNimbus(v,g.time-.45)
+    lateFlight(v,g.time+.17)
     if(barrier==='shield')Object.assign(v,{shield:1500,shieldUntil:4})
     if(barrier==='shroud')v.shroud=4
     const before=structuredClone(v.nimbus),view=timer()
@@ -613,7 +614,7 @@ test('queued Charge follows steering through silence and checks the dash circle 
   ]){
     const {g,u,v,aim,cast,step}=scene()
     Object.assign(u,{x:46,y:44,silence:.3,stun:stun/30})
-    Object.assign(v,{x:53+gap,y:44})
+    Object.assign(v,{x:52+gap,y:44})
     g.settings.leadAim=lead
     g.input.move.x=dir
     const plan=aim()
@@ -633,7 +634,7 @@ test('a queued dash samples a flick once, including when a stun consumes that st
   for(const stun of [0,.1]){
     const {g,u,v,aim,cast,step}=scene()
     Object.assign(u,{x:46,y:44,silence:.3,stun})
-    Object.assign(v,{x:53.1,y:44})
+    Object.assign(v,{x:52.1,y:44})
     g.input.flick={x:1,y:0}
     const plan=aim()
     assert.equal(!!plan.path,!!stun)

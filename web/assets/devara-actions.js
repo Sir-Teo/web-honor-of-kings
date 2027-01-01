@@ -53,6 +53,25 @@ export const devaraActions={
     {
       "launch": 66,
       "span": 200,
+      "end": 566,
+      "strikes": [
+        [
+          66,
+          0,
+          2000
+        ],
+        [
+          216,
+          0,
+          4850
+        ],
+        [
+          366,
+          0,
+          7750
+        ]
+      ],
+      "visualEnd": 1366,
       "speed": 30000,
       "forward": 2000,
       "travel": 5750,
@@ -67,6 +86,40 @@ export const devaraActions={
     {
       "launch": 66,
       "span": 200,
+      "end": 566,
+      "strikes": [
+        [
+          66,
+          0,
+          2000
+        ],
+        [
+          191,
+          -1000,
+          4850
+        ],
+        [
+          191,
+          1000,
+          4850
+        ],
+        [
+          316,
+          -2000,
+          7750
+        ],
+        [
+          316,
+          0,
+          7750
+        ],
+        [
+          316,
+          2000,
+          7750
+        ]
+      ],
+      "visualEnd": 1316,
       "speed": 30000,
       "forward": 2000,
       "travel": 5750,
@@ -126,9 +179,59 @@ export const devaraActions={
     "recovery": 1800,
     "search": 8000,
     "radius": 7000,
-    "legacy": 8000
+    "legacy": 8000,
+    "count": 5,
+    "interval": 250,
+    "speed": 3000,
+    "chainRate": 5000,
+    "chainRadius": 6000,
+    "chainInterval": 66,
+    "directLink": {
+      "duration": 200,
+      "height": 2500,
+      "forward": 1100,
+      "endHeight": 1000
+    },
+    "chainLink": {
+      "duration": 300,
+      "height": 1500,
+      "forward": 0,
+      "endHeight": 1500
+    },
+    "bolt": {
+      "base": 100,
+      "growth": 50,
+      "magic": 2250
+    },
+    "shield": {
+      "base": 160,
+      "growth": 80,
+      "health": 250,
+      "duration": 2000
+    },
+    "landing": {
+      "base": 200,
+      "growth": 100,
+      "magic": 4500
+    }
   },
   "sources": {
+    "effects": {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    "level": {
+      "key": "05a5e1ba77d494c9",
+      "sha256": "c2687566006aecaba92bab8480b9f2e1af6a2e7fe96751e94d5accf280a84552"
+    },
+    "waveHit": {
+      "key": "85bfc4ad77596850",
+      "sha256": "324756bd1168734d8a70ab3f182475fa65ca9cc17703f6e6f3bce362936a5d9f"
+    },
+    "lightning": {
+      "key": "d6a2739ea405c2c3",
+      "sha256": "d14b4039ce7f906b56500d042f48a9933c2263a8e1674620b4c5f7e76d92e8d3"
+    },
     "attack1": {
       "key": "640f28bf169e761f",
       "sha256": "66e44315643783ec50a0838ec358dcd0ce6b6dcd3c649c2b92bb396d30874eb0"
@@ -148,6 +251,10 @@ export const devaraActions={
     "bolt": {
       "key": "77c62878c562d29e",
       "sha256": "96ff4f0f2e459b16cb723e3b30b211c1345023f6113554da83c357f52e399624"
+    },
+    "attackImpact": {
+      "key": "d271b3bfa0940f72",
+      "sha256": "d161a2357adb8ea6c18e79b5e1c1722911c0d2e0a8700a9c0e210652c2f0aeb5"
     },
     "wave": {
       "key": "73956899c192d016",
@@ -188,6 +295,53 @@ export const devaraActions={
     "legacy": {
       "key": "20d28ff15295bfad",
       "sha256": "e06abc7823d7a28a04d691a478175d8b3bed561f0643312bbb7c66ea64af66ca"
+    },
+    "echoBolts": {
+      "key": "e4ae2a0e16aa34ab",
+      "sha256": "5f864f1c9ddc58534f4910c3e295be2bf3e28ad2e5b34b41c68dbab5d0c3e658"
     }
+  },
+  "skills": [
+    {
+      "base": 240,
+      "growth": 48,
+      "magic": 5000
+    },
+    {
+      "base": 240,
+      "growth": 48,
+      "magic": 5000
+    }
+  ],
+  "shield": {
+    "base": 360,
+    "growth": 72,
+    "health": 550,
+    "duration": 2500
+  },
+  "primary": {
+    "base": 85,
+    "growth": 0,
+    "magic": 3500,
+    "levelGain": 85,
+    "physical": 10000
+  },
+  "splash": {
+    "base": 64,
+    "growth": 0,
+    "magic": 2625,
+    "levelGain": 64,
+    "physical": 7500
+  },
+  "heal": {
+    "base": 75,
+    "growth": 0,
+    "health": 120,
+    "levelGain": 75
+  },
+  "punchRate": {
+    "first": 8500,
+    "base": 9250,
+    "loss": 750
   }
 }

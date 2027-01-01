@@ -3,15 +3,18 @@ export const rangedActions={
   "timings": {
     "106": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "109": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "110": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "112": {
       "release": 200,
@@ -19,27 +22,33 @@ export const rangedActions={
     },
     "118": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "142": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "152": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "169": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "174": {
       "release": 100,
-      "recovery": 350
+      "recovery": 350,
+      "window": 10000
     },
     "184": {
       "release": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     }
   },
   "flights": {

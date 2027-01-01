@@ -1,6 +1,6 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {rideNimbus} from '../web/wukong.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {whirlAim,whirlTimers} from '../web/whirl-aim.js'
@@ -216,7 +216,7 @@ test('Whirl checks incoming and departing Nimbus riders at the next eligible sca
     cast()
     step(3)
     Object.assign(v,{x,y,recall:5})
-    rideNimbus(v,g.time-age)
+    linearFlight(v,g.time+.65-age)
     hidden.add(v)
     assert.ok(!timers())
     hidden.clear()

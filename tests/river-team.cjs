@@ -34,6 +34,7 @@ async function run(){
             Object.assign(j,{x:b.x+5,y:b.y,camp:b})
             b.hp=b.max-3500
             this.bosses[1].hp=9000
+            this.portal.open=false
             this.sprite.hp=this.sprite.max
             this.falcon.hp=this.falcon.max
             this.wave=this.time+21
@@ -59,6 +60,18 @@ async function run(){
       await p.evaluate(()=>game.heroes[5].hiddenUntil=game.time+5)
       await p.waitForFunction(()=>!document.querySelector('#status span').textContent)
       assert.equal(await p.locator('#allies button[data-signal]').count(),0)
+      await p.evaluate(()=>{
+        game.time=237
+        game.sprite.hp=0
+        game.sprite.deadUntil=239
+        game.portal.open=true
+      })
+      await press('#score')
+      await press('[data-panel="2"]')
+      assert.equal(await p.textContent('[data-rally=sprite]'),'Assemble')
+      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('[data-rally=sprite]')
+      await p.waitForFunction(()=>game.call.spawnAt===239&&!document.querySelector('dialog[open]'))
       await p.evaluate(()=>advanceToRiver())
       await p.waitForFunction(()=>window.ping&&document.querySelector('#status span')?.textContent.includes('Attack Overlord'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/team'+width+'.jpg'})
@@ -73,16 +86,24 @@ async function run(){
       assert.equal(await p.locator('.river-report [data-rally]:disabled').count(),2)
       assert.equal(await p.locator('[data-rally]:enabled').count(),0)
       await press('#resume')
-      await p.evaluate(()=>game.time+=2)
+      await p.evaluate(async()=>{
+        game.time+=2
+        const {falconBusy}=await import('./falcon.js')
+        const f=game.falcon
+        Object.assign(f,{aggro:game.heroes[5],nextGust:game.time+.4})
+        falconBusy(game,f)
+        if(!f.impact)throw Error('Missing hidden gust')
+      })
       await press('#score')
       await press('[data-panel="2"]')
-      assert.match(await p.textContent('[data-pit="0"] span'),/34 gold each/)
-      assert.match(await p.textContent('[data-pit="1"] span'),/71 gold each/)
-      assert.equal(await p.textContent('[data-pit=falcon] .pit-payout'),'55g solo · 126 XP')
+      assert.match(await p.textContent('[data-pit="0"] span'),/Your last hit · 34g · 168 XPAlly secures · 20g · 140 XP/)
+      assert.match(await p.textContent('[data-pit="1"] span'),/Your last hit · 45g · 36.4 XPAlly secures · 27g · 30.8 XP/)
+      assert.equal(await p.textContent('[data-pit=falcon] > b'),'Alive')
+      assert.equal(await p.textContent('[data-pit=falcon] .pit-payout'),'62g solo · 187.6 XP')
       assert.match(await p.textContent('[data-pit=falcon] span'),/Team \+20g each/)
-      assert.equal(await p.textContent('[data-pit=sprite] .pit-payout'),'63g solo · 140 XP')
+      assert.equal(await p.textContent('[data-pit=sprite] .pit-payout'),'62g solo · 208.6 XP')
       assert.equal(await p.locator('.pit-health:not(.unseen)').count(),1)
-      assert.equal(await p.locator('.pit-health:not(.unseen)').textContent(),'12,500 HP')
+      assert.equal(await p.locator('.pit-health:not(.unseen)').textContent(),'11,136 HP')
       assert.deepEqual(await p.locator('.pit-health.unseen').allTextContents(),Array(3).fill('Out of sight'))
       assert.equal(await p.locator('[data-rally=falcon],[data-rally=sprite]').count(),0)
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
@@ -98,13 +119,13 @@ async function run(){
       const health=p.locator('[data-pit="0"] .pit-health')
       await health.locator('meter[aria-valuetext="Above half"]').waitFor()
       assert.equal(await health.textContent(),'')
-      assert.equal(await health.locator('meter').evaluate(m=>m.value/m.max),12500/16000)
+      assert.equal(await health.locator('meter').evaluate(m=>m.value/m.max),11136/14636)
       assert.equal(await p.locator('.pit-health.unseen').count(),3)
       assert.match(await p.innerText(status),/In range/)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/river-hide-'+width+'.jpg'})
       await toggleHP('display')
       await health.locator('meter:not([aria-valuetext])').waitFor()
-      assert.equal(await health.textContent(),'12,500 HP')
+      assert.equal(await health.textContent(),'11,136 HP')
       const limit=await p.evaluate(()=>{
         const b=game.bosses[0]
         window.jungler=game.heroes.find(u=>u.team===game.player.team&&u.hero.lane==='Jungle')
@@ -136,8 +157,8 @@ async function run(){
       })
       await press('#score')
       await press('[data-panel="2"]')
-      assert.match(await p.textContent('[data-pit="0"] span'),/58 gold each/)
-      assert.match(await p.textContent('[data-pit="1"] span'),/136 gold each .*move speed/)
+      assert.match(await p.textContent('[data-pit="0"] span'),/Your last hit · 51g · 504 XPAlly secures · 30g · 420 XP/)
+      assert.match(await p.textContent('[data-pit="1"] span'),/Your last hit · 136g · 226.8 XPAlly secures · 80g · 189 XP.*move speed/)
       assert.match(await p.textContent('.river-report'),/Shadow OverlordSpawns in 00:12/)
       assert.equal(await p.textContent('[data-rally="0"]'),'Assemble')
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
@@ -148,8 +169,8 @@ async function run(){
         game.time=595
         const a=game.heroes[1],f=game.falcon
         Object.assign(a,f.spawn)
-        Object.assign(game.player,{x:f.x-8.25,y:f.y})
-        Object.assign(f,{hp:1234,aggro:a})
+        Object.assign(game.player,{x:f.x-10.25,y:f.y})
+        Object.assign(f,{hp:1234,aggro:a,impact:null})
       })
       await press('#score')
       await press('[data-panel="2"]')
@@ -157,10 +178,16 @@ async function run(){
       assert.equal(await p.textContent(payout),'You get 20g · 0 XP')
       assert.match(await p.textContent('[data-pit=falcon]'),/Includes 20g team bonus/)
       await press('#resume')
-      await p.evaluate(()=>Object.assign(game.player,game.falcon.spawn))
+      await p.evaluate(async()=>{
+        const f=game.falcon
+        Object.assign(game.player,f.spawn)
+        const {falconBusy}=await import('./falcon.js')
+        f.nextGust=game.time+.4
+        falconBusy(game,f)
+      })
       await press('#score')
       await press('[data-panel="2"]')
-      assert.equal(await p.textContent(payout),'You get 49g · 100.8 XP')
+      assert.equal(await p.textContent(payout),'You get 58g · 110.6 XP')
       assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       await p.locator('[data-pit=falcon]').scrollIntoViewIfNeeded()
       assert.ok(await p.locator(payout).evaluate(el=>{
@@ -170,20 +197,18 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/falcon-share'+width+'.jpg'})
       assert.equal(await p.textContent('[data-pit=falcon] .pit-health'),'1,234 HP')
       assert.match(await p.textContent('[data-pit=falcon]'),/Dodge the wing gust/)
+      assert.equal(await p.textContent('[data-pit=falcon] > b'),'Gust in 0.4s')
       await press('[data-rally=falcon]')
       await p.waitForFunction(()=>game.call.objective===game.falcon&&!document.querySelector('dialog[open]'))
       await p.evaluate(()=>{
         game.time=597
-        game.sprite.hp=0
-        game.sprite.deadUntil=599
-        game.portal.open=true
+        game.hurt(game.player,game.sprite,1e6,false,true)
       })
       await press('#score')
       await press('[data-panel="2"]')
-      assert.equal(await p.textContent('[data-rally=sprite]'),'Assemble')
-      assert.ok(await p.locator('.report').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
-      await press('[data-rally=sprite]')
-      await p.waitForFunction(()=>game.call.spawnAt===599&&!document.querySelector('dialog[open]'))
+      assert.match(await p.textContent('[data-pit=sprite]'),/Portal closes in 00:03/)
+      assert.equal(await p.locator('[data-rally=sprite]').count(),0)
+      await press('#resume')
       await p.evaluate(()=>{
         game.time=601
         const [blue,red,other]=game.camps

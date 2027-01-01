@@ -1,6 +1,6 @@
 import {secondsLeft} from './match-clock.js'
 import {labelText} from './hud-text.js'
-import {laneNames,summon,vanguardPlan} from './shadow.js'
+import {laneNames,pathFreeze,summon,vanguardPlan} from './shadow.js'
 
 export const summonMarkup=`<section id="summon" hidden aria-label="Summon Shadow Vanguard">
   <div><img src="assets/map-overlord-dark.png" alt="">Vanguard <b></b></div>
@@ -41,7 +41,8 @@ export function vanguardControls(panel,g,bindCommand,beforeAction){
     buttons.forEach((button,i)=>{
       const route=plan.options[i],best=route===plan.best
       const eta=route.seconds.toFixed(1)+'s'
-      const label=route.name+(best?' · Recommended · '+route.reason:'')+' · '+route.label+' in '+eta
+      const label=route.name+(best?' · Recommended · '+route.reason:'')+' · '+route.label+' in '+eta+
+        (route.enemies.length?' · '+route.enemies.join(', ')+' on path now':'')+' · Freezes heroes for '+pathFreeze+'s'
       button.classList.toggle('recommended',best)
       if(button.title!==label){
         button.title=label

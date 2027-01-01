@@ -25,6 +25,7 @@ async function run(browser,width,height){
       }`)
     await route.fulfill({response,body})
   })
+  await require('./flight-fixture.js').serveFlightFixture(p)
   await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
   await p.tap('#solo')
   await p.tap('.roster button:has-text("Garuda")')
@@ -35,8 +36,8 @@ async function run(browser,width,height){
   await p.waitForLoadState('networkidle')
   assert.equal(await p.locator('canvas[data-layer=ground]').count(),Number(webgl))
   await p.evaluate(async()=>{
-    const {rideNimbus}=await import('./wukong.js')
-    if(!rideNimbus(game.heroes[1],game.time))throw Error('Nimbus')
+    const {lateFlight}=await import('./flight-fixture.js')
+    lateFlight(game.heroes[1],game.time+.65,6)
     draw(0)
   })
   const step=n=>p.evaluate(async n=>{

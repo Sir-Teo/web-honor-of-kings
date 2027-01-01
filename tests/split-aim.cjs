@@ -87,8 +87,8 @@ async function run(browser,width,height){
   assert.deepEqual(end.labels,[])
   assert.ok(hold.hint.startsWith('Hit in 0.20s · '+hold.name+' · '+both))
   assert.ok(release.hint.startsWith('Hit in 0.17s'))
-  assert.ok(cut.hint.startsWith('Shadow in 0.23s'))
-  assert.ok(lock.hint.startsWith('Shadow in 0.17s'))
+  assert.ok(cut.hint.startsWith('Shadow in 0.20s'))
+  assert.ok(lock.hint.startsWith('Shadow in 0.13s'))
   assert.doesNotMatch(end.hint,/Shadow|Hit in| HP/)
   // The dagger changes which hero has less HP. Queue Split before
   // release and verify that both the selected hero and stun persist.
@@ -104,7 +104,10 @@ async function run(browser,width,height){
   const queued=await report('queued',1)
   const marked=await report('marked',5)
   const stun=await report('stun',2)
-  const done=await report('done',7)
+  const chase=await report('chase',7)
+  assert.match(chase.hint,/Shadow in 0\.07s/)
+  assert.equal(chase.hp[0],stun.hp[0])
+  const done=await report('done',2)
   assert.ok(queued.queued)
   assert.match(queued.hint,/Queued.*Stun in/)
   assert.deepEqual(combo.labels,queued.labels)

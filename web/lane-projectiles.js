@@ -1,10 +1,13 @@
+import {boltSlowContact,slowingBolt} from './homing-arrival.js'
+import {survivesDraw} from './lane-draw.js'
+import {reignContact} from './reign.js'
+import {reignDamage} from './river-rewards.js'
 import {tremorStride} from './tremor-farm.js'
 import {activeMagma,pullSoldier} from './magma-farm.js'
 import {rangedTiming} from './ranged.js'
 import {rangedTimes} from './ranged-preview.js'
 import {tapPosition} from './attack-reach.js'
 import {marchPreview,followShot} from './march-preview.js'
-import {chill} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {adjustedDamage,itemBonuses,weaponParts} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -41,6 +44,30 @@ function committed(s){
   return a.kind==='tower'||a.kind==='base'||a.kind==='minion'||a.hero&&s.handX!=null&&!s.launch
 }
 
+// A released arrow can slow the soldier before the next attack has
+// even started. Trace just the contacts that change the target route.
+// Damage is still resolved once, in the ordered contact list.
+export function releasedSlows(g,m,body,team){
+  if(m.teleportGuards||g.practice?.guard.has(m))return
+  let bolts
+  for(const s of g.shots){
+    const a=s.u
+    if(s.v!==m||s.done||s.life!==m.life||!(a.hero||a.vanguard&&a.windup!==s)||a.retired||a.team!==team||!committed(s))continue
+    if(!slowingBolt(s,g.time))continue
+    (bolts??=[]).push({s,follow:followShot(s,body)})
+  }
+  if(bolts)return at=>{
+    for(const bolt of bolts){
+      if(bolt.done)continue
+      const result=bolt.follow(at)
+      if(!result)continue
+      bolt.done=true
+      const {s}=bolt
+      if(result==='hit'&&!(body.invulnerable>at||!s.ice&&body.immune>at))boltSlowContact(s.u,body,s,at)
+    }
+  }
+}
+
 // The HUD starts before the next tick. A real press can also see
 // the wave's pending walk on this tick. Share one path across shots.
 export function waveFlight(g,m,lead,start,contacts){
@@ -53,6 +80,7 @@ export function waveFlight(g,m,lead,start,contacts){
   const body=scene.copies.get(m)
   if(!body)return
   body.original=m
+  const slow=releasedSlows(g,m,body,u.team)
   const tremor=tremorStride(g,u.team,body,ranged?start/tickRate+2:limit/tickRate)
   const path=[]
   function point(v,t){
@@ -62,6 +90,7 @@ export function waveFlight(g,m,lead,start,contacts){
       if(i>=lead)scene.step(i)
       if(magma.length)pullSoldier(advanceTime(g.time,(i+1)/tickRate),body,magma)
       tremor?.(advanceTime(g.time,(i+1)/tickRate))
+      slow?.(advanceTime(g.time,(i+1)/tickRate))
       path.push({x:body.x,y:body.y})
     }
     return path[n-1]??m
@@ -76,7 +105,8 @@ export function waveFlight(g,m,lead,start,contacts){
     if(origin){
       const actor=origin===u?u:Object.assign(Object.create(u),origin)
       const times=rangedTimes(g,actor,m,t,aim,t+2,point,true,(shot,time)=>{
-        if(shot.ice&&!m.teleportGuards&&!g.practice?.guard.has(m))chill(u,body,time)
+        if(!m.teleportGuards&&!g.practice?.guard.has(m)&&!(m.invulnerable>time||!shot.ice&&m.immune>time))
+          boltSlowContact(u,body,shot,time)
       })
       if(times.every(time=>time!=null)){
         at=times.map(time=>Math.round((time-t)*tickRate))
@@ -100,7 +130,7 @@ export function waveFlight(g,m,lead,start,contacts){
 // Use the same contact tick and arrow strengths in both forecasts.
 export function directShot(g,s,record,arrival){
   const {u:a,v:m}=s
-  if(!committed(s))return
+  if(!committed(s)||!survivesDraw(g,s,s.u.team))return
   let time
   if(arrival){
     const at=arrival(s)
@@ -126,7 +156,7 @@ export function shotDamage(g,s,n,record){
       if(!secondary&&a.weapons?.has(1159))tempest=gainTempest(tempest)
     }
   }else{
-    record(n,s.damage,{magic:s.ice,secondary:s.secondary,roll})
+    record(n,s.damage,{magic:s.ice||s.spark,secondary:s.secondary,roll})
   }
 }
 
@@ -146,7 +176,7 @@ export function queuedItem(job,team){
   if(hit&&a.team===team&&!a.retired&&job.life===a.life&&hit.target.life===hit.life&&hit.target.hp)return hit
 }
 
-export const hasLaneItems=a=>a.defenseItems?.has(1534)||a.weapons?.has(1128)||a.magicItems?.has(1234)
+export const hasLaneItems=a=>a.reign>0||a.defenseItems?.has(1534)||a.weapons?.has(1128)||a.magicItems?.has(1234)
 
 // A later icicle can find Frostbite ready even after the single weapon
 // roll is spent. Reserve each bonus at the earliest eligible contact.
@@ -157,6 +187,10 @@ export function releasedItems(a,m,at,owners,add){
     const tempest=a.weapons?.has(1159)?gainTempest(tempestStacks(a,at)):undefined
     add({power,magic,pool,tempest,secondary:true})
   })
+  if(!spent.reign&&reignContact(a,at)){
+    spent.reign=true
+    add({power:reignDamage(a,m.hero),magic:true,pool:'reign',secondary:true})
+  }
 }
 
 // A shot at another soldier can clear an interceptor or trigger a blast.
@@ -178,7 +212,7 @@ export function shotSchedule(g,team,bodies,eligible,exclude,timePlan){
     // A visible hero can intercept a released Time Bomb before or
     // after an allied arrow spends a shield. The sweeps choose who.
     if(m.kind!=='minion'&&!(m.hero&&a.hero&&(pendingBomb||timePlan?.carriers.includes(m))&&inSight(g,s,team)))continue
-    if(!committed(s))continue
+    if(!committed(s)||!survivesDraw(g,s,team))continue
     const b=bodies.get(m)
     if(!schedule.has(1))schedule.set(1,[])
     const items=a.hero&&!s.secondary&&hasLaneItems(a)
@@ -227,6 +261,7 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
       shotDamage(entry.source,s,tick,(_,power,options)=>{
         if(b.hero)return clock?.carrierBasic(s,b,power,options)
         if(!land(s.u,s.v,b,power,options)||!b.hp)return
+        if((s.u.hero||s.u.vanguard)&&(!options.secondary||s.dryad))boltSlowContact(s.u,b,s,at)
         if(entry.owners&&!options.secondary)
           releasedItems(s.u,s.v,at,entry.owners,item=>scheduleItem(schedule,s.u,s.v,b,item))
         if(options.roll)releasedWeapon(s.u,s.v,at,options.roll,entry.spent,(power,magic,tempest)=>
@@ -239,7 +274,6 @@ export function advanceLaneShots(g,schedule,tick,at,clock){
     const factor=a.kind==='tower'?towerHitScale(m):a.kind==='base'?1:defenseMultiplier(a,b,at,magic,secondary)
     const damage=adjustedDamage({time:at,paths:g.paths},a,m,power,b.hp,tempest)+frozenBonus(a,b,at)
     b.hp=Math.max(0,b.hp-damage*factor)
-    if(magic&&!secondary&&a.hero?.id===152)chill(a,b,at)
     if(!b.hp)clock?.explode(b,'homing')
     return true
   }

@@ -33,14 +33,14 @@ test('Fire Falcon flees, awards the team once and fires no damaging shots',()=>{
   assert.equal(g.shots.filter(s=>s.u===f).length,0)
   const before=g.heroes.map(h=>h.gold)
   g.hurt(p,f,5000)
-  g.heroes.forEach((h,i)=>assert.equal(h.gold,before[i]+(h.team?0:h===p?75:20)))
-  assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),['+75g'])
+  g.heroes.forEach((h,i)=>assert.equal(h.gold,before[i]+(h.team?0:h===p?74:20)))
+  assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),['+74g'])
   g.time=180;g.tick(.1)
   assert.equal(f.hp,0)
 })
 
 test('the Falcon team grant bypasses equipment, proximity and sharing',()=>{
-  for(const distance of [6,8]){
+  for(const distance of [6,10.25]){
     const g=match(),p=g.player,killer=g.heroes[1],fallen=g.heroes[2]
     g.time=31;g.tick(.01)
     Object.assign(killer,g.falcon.spawn)
@@ -49,8 +49,8 @@ test('the Falcon team grant bypasses equipment, proximity and sharing',()=>{
     const balances=g.heroes.map(h=>h.gold)
     g.hurt(killer,g.falcon,5000,false,true)
     const gold=g.heroes.map((h,i)=>h.gold-balances[i])
-    // Nearby: 55 / 1.5 × .8 × 1.2 rounds to 35, plus the flat 20.
-    assert.deepEqual(gold,distance===6?[55,68,20,20,20,0,0,0,0,0]:[20,75,20,20,20,0,0,0,0,0])
+    // Nearby: 54 / 1.5 × .8 × 1.2 rounds to 35, plus the flat 20.
+    assert.deepEqual(gold,distance===6?[55,67,20,20,20,0,0,0,0,0]:[20,74,20,20,20,0,0,0,0,0])
     assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),distance===6?['+55g']:[])
   }
 })

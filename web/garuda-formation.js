@@ -76,8 +76,7 @@ export async function formationLayers(scene,data,feathers,low,teams){
     layer('blessing',burst,base,x,z,r/4.45,Math.min(1,1-cutoff))
   }
   const tint=new T.Color().setRGB(...blessing.rgb.map(v=>v/255),T.SRGBColorSpace)
-  function shield(x,z,t){
-    if(t<0||t>=3)return
+  function shield(x,z){
     const sprite=glow.take()
     sprite.position.set(x,blessing.height,z)
     sprite.scale.setScalar(blessing.size)

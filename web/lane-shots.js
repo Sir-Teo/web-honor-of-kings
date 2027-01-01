@@ -6,8 +6,8 @@ import {inSight} from './vision.js'
 // Release elevation, arc at mid-flight and projectile length in map units.
 const profiles={
   archer:[.65,.12,1.5],ballista:[battlefieldActions.ballistaBolt.height/1000,.3,2.05],
-  wizard:[.73,.38,1.6],cannon:[.95,1.35,2.25],
-  siege:[.88,1.1,2.45],vanguard:[1.95,.55,2.7]
+  wizard:[.73,.38,1.6],cannon:[battlefieldActions.shell.height/1000,1.35,2.25],
+  siege:[.88,1.1,2.45],vanguard:[battlefieldActions.fireball.height/1000,0,2.7]
 }
 
 export async function laneShots(scene,game){

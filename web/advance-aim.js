@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {strikeDash} from './strike-motion.js'
 import {shape} from './aim.js'
 import {advanceHit,vaultStrike} from './wukong.js'
@@ -15,7 +16,7 @@ import {sanctuaryReady} from './sanctuary.js'
 export function advancePlan(g){
   const {player:u,input:i,time:t}=g
   if(u.hero.id!==167||i.cancel||i.castError||!u.hp||g.replay||g.botPlayer||g.winner!=null||
-    u.teleport||u.moonUntil>t||!u.ranks[1]||u.mana<u.hero.cost[1]||u.cd[1]>t)return
+    u.teleport||u.moonUntil>t||!u.ranks[1]||u.mana<skillCost(u,1)||u.cd[1]>t)return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   if(i.preview){

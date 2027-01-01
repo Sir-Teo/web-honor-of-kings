@@ -3,6 +3,10 @@ export const kaizerActions={
   "brand": {
     "recovery": 400,
     "release": 100,
+    "clip": [
+      1200,
+      1500
+    ],
     "speed": 20000,
     "distance": 7000,
     "width": [
@@ -17,7 +21,33 @@ export const kaizerActions={
     "hits": 4,
     "radius": 4000,
     "returnSpeed": 20000,
-    "lifetime": 1500
+    "lifetime": 1500,
+    "damage": {
+      "base": 300,
+      "growth": 60,
+      "bonus": 8500
+    },
+    "first": {
+      "base": 9000,
+      "growth": 0,
+      "duration": 1000
+    },
+    "repeat": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 2000
+    },
+    "heal": {
+      "base": 350,
+      "growth": 70,
+      "health": 500
+    },
+    "haste": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 3000
+    },
+    "refund": 3000
   },
   "tempest": {
     "steps": [
@@ -34,6 +64,28 @@ export const kaizerActions={
     ],
     "window": 5000,
     "recovery": 600,
+    "isolated": 15000,
+    "damage": {
+      "base": 160,
+      "growth": 32,
+      "bonus": 6000
+    },
+    "dashBonus": {
+      "base": 130,
+      "growth": 32,
+      "bonus": 3500
+    },
+    "rested": {
+      "base": 100,
+      "growth": 20
+    },
+    "interval": 1000,
+    "recoveryRate": 100,
+    "launch": 1000,
+    "clip": [
+      1300,
+      1900
+    ],
     "cuts": [
       [
         {
@@ -86,10 +138,35 @@ export const kaizerActions={
   },
   "warrior": {
     "recovery": 66,
+    "clip": 1500,
     "transform": 1000,
     "radius": 5000,
     "burnRadius": 3000,
-    "interval": 500
+    "interval": 500,
+    "duration": 8000,
+    "attack": {
+      "base": 100,
+      "growth": 50
+    },
+    "block": {
+      "base": 60,
+      "growth": 30
+    },
+    "move": 500,
+    "health": {
+      "base": 500,
+      "growth": 250
+    },
+    "blast": {
+      "base": 250,
+      "growth": 125,
+      "bonus": 2500
+    },
+    "burn": {
+      "base": 50,
+      "growth": 25,
+      "bonus": 1600
+    }
   },
   "sources": [
     {
@@ -133,8 +210,16 @@ export const kaizerActions={
       "sha256": "e8a21d72eafa6aa6a66c8135cea4bc30220fa5b0f9ba8b0220059e3c812c5bcc"
     },
     {
-      "key": "6997fbbe1b2dc74e",
-      "sha256": "c45875302cc81f183e99ecf3f2dab0b38981fec7cff001b16080e7ff8b1d53ef"
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    {
+      "key": "93b22359e18d201f",
+      "sha256": "fe5a92d7c55061ecf9f171d563757e14b8b21df40f6df39ce85cfb251609e885"
+    },
+    {
+      "key": "02134a8410872f40",
+      "sha256": "7bddaa642264d55bc08ec0b585d1098365de4a601372b638254812b7915a6354"
     },
     {
       "key": "ea005cd678d04941",
@@ -143,6 +228,10 @@ export const kaizerActions={
     {
       "key": "c808eeb01ae5fc10",
       "sha256": "f52edf86a4586201d0bd1db041e9b081550e94649e052dda7d1ca7af22a57627"
+    },
+    {
+      "key": "6997fbbe1b2dc74e",
+      "sha256": "c45875302cc81f183e99ecf3f2dab0b38981fec7cff001b16080e7ff8b1d53ef"
     }
   ]
 }

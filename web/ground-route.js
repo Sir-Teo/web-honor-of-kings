@@ -1,5 +1,5 @@
 import {turns} from './assets/terrain/turns.js'
-import {clearLine,route,castPoint,nearGround,open} from './nav.js'
+import {bankEntries,clearLine,route,castPoint,nearGround,open} from './nav.js'
 
 const length=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)
 const points=turns.map(([x,y])=>({x,y}))
@@ -191,6 +191,11 @@ export function pursuitPath(from,to,reach,limit=Infinity,prior,held=false){
       return d>limit?Infinity:attackEdge(p,to,reach,d)?0:d-reach
     }
     tryPath(searchGraph(walls,from,outside,Infinity,remaining))
+    // A corner can see the side of the circle even if the direct line
+    // to its center is blocked. Keep the same chase limit on every bend.
+    if(!best)bankEntries(to,reach,p=>{
+      if(length(from,p)<cost&&open(p.x,p.y))tryPath(groundRoute(from,p))
+    })
   }
   return best??(held?plan([]):undefined)
 }

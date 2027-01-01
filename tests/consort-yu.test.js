@@ -4,6 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {oakTargets} from '../web/consort-yu.js'
 import {shape} from '../web/aim.js'
+import {statusList} from '../web/status-list.js'
 import {yuSpeed} from '../web/traits.js'
 
 function setup(){
@@ -12,11 +13,68 @@ function setup(){
   g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3).hp=0
   g.wave=Infinity;g.bot=()=>{};g.defend=()=>{}
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
-  Object.assign(v,{x:58,y:50,hero:heroes[1],max:9000,hp:9000,shield:0})
+  Object.assign(v,{x:57.5,y:50,hero:heroes[1],max:9000,hp:9000,shield:0})
   const advance=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
   return {g,u,v,advance}
 }
 const aim={x:1,y:0,distance:8}
+test('Vaulting Shot rejects a hero just beyond 7.5 units without spending the cast',()=>{
+  const {g,u,v}=setup()
+  g.settings.skillIndicator='fan'
+  const before=[u.mana,u.cd[2]]
+  assert.equal(shape(u.hero,2).reach,7.5)
+  v.x=57.501
+  assert.ok(!g.cast(u,2,aim))
+  assert.deepEqual([u.mana,u.cd[2]],before)
+  assert.ok(!u.vault)
+  v.x=57.5
+  assert.ok(g.cast(u,2,aim))
+  assert.equal(u.vault.target,v)
+})
+
+test('precise Vault aim can walk into range before spending mana',()=>{
+  const {g,u,v,advance}=setup()
+  g.settings.skillIndicator='precise'
+  v.x=58
+  const mana=u.mana
+  assert.ok(g.cast(u,2,aim))
+  assert.ok(!u.vault)
+  assert.equal(u.mana,mana)
+  assert.ok(!(u.cd[2]>g.time))
+  advance(6)
+  assert.equal(u.vault?.target,v)
+  assert.ok(v.x-u.vault.origin.x<=7.5)
+  assert.ok(u.mana<mana&&u.cd[2]>g.time)
+})
+
+test('Vault haste starts during the return and lasts four seconds from the APK event at every rank',()=>{
+  for(const [rank,boost] of [[1,.2],[2,.3],[3,.4]]){
+    const {g,u,advance}=setup()
+    g.settings.autoAttack=false
+    u.ranks[2]=rank
+    const base=yuSpeed(u,g.time)
+    const icon=()=>statusList(g).find(e=>e.key==='vaultSpeed')
+    assert.ok(g.cast(u,2,aim))
+    u.ranks[2]=rank===3?1:rank+1
+    advance(19)
+    assert.equal(yuSpeed(u,g.time),base)
+    assert.ok(!icon())
+    advance(1)
+    assert.ok(u.vault)
+    assert.equal(u.vaultSpeed,4.65)
+    assert.ok(Math.abs(yuSpeed(u,g.time)-base-boost)<1e-8)
+    assert.ok(icon().label.includes('Attack speed +'+boost*100+'%'))
+    advance(4)
+    assert.ok(!u.vault)
+    assert.equal(icon().end,4.65)
+    advance(115)
+    assert.ok(Math.abs(yuSpeed(u,g.time)-base-boost)<1e-8)
+    advance(1)
+    assert.equal(yuSpeed(u,g.time),base)
+    assert.ok(!icon())
+  }
+})
+
 test('Oak Bolt travels in distance order and stops scaling down at 40%',()=>{
   const {g,u,v,advance}=setup()
   v.y=55
@@ -133,7 +191,7 @@ test('Vaulting Shot turns with a moving target through impact and releases a los
   assert.ok(g.cast(u,2,aim))
   v.y+=4
   advance(4)
-  const yaw=Math.atan2(8,4)
+  const yaw=Math.atan2(7.5,4)
   assert.ok(Math.abs(u.castMotion.yaw-yaw)<1e-6)
   assert.ok(Math.abs(Math.atan2(u.face.x,u.face.y)-yaw)<1e-6)
   v.life++
@@ -179,13 +237,13 @@ test('Oak Bolt preview follows the travel path without mutating the targets',asy
 
 test('vault bolt travels only after its release instant and credits Vaulting Shot',()=>{
   const {g,u,v,advance}=setup()
-  v.x=61
   const hurt=g.hurt.bind(g),causes=[]
   g.hurt=(...args)=>{
     if(args[0]===u)causes.push(args[6])
     return hurt(...args)
   }
   g.cast(u,2,aim)
+  v.x=61
   advance(19)
   assert.ok(!g.shots.some(s=>s.yuBolt))
   advance(1)
@@ -203,7 +261,6 @@ test('vault bolt travels only after its release instant and credits Vaulting Sho
 
 test('the six-bolt volley resolves by arrival time and preserves each projectile’s damage',()=>{
   const {g,u,v}=setup()
-  v.x=61
   u.bonus.speed=200
   const hits=[]
   const land=g.landShot.bind(g)
@@ -212,6 +269,7 @@ test('the six-bolt volley resolves by arrival time and preserves each projectile
     return land(s)
   }
   assert.ok(g.cast(u,2,aim))
+  v.x=61
   for(let tick=0;tick<48;tick++)g.tick(1/30)
   assert.deepEqual(hits,[[24,19,340],[28,19.5,68],[29,18,204],[29,18,68],[39,18,68],[39,18,68]])
   assert.equal(v.max-v.hp,816)
@@ -220,8 +278,8 @@ test('the six-bolt volley resolves by arrival time and preserves each projectile
 test('the last pair keeps its release point through a long tick and expires after three seconds',()=>{
   const {g,u,v,advance}=setup()
   u.bonus.speed=200
-  v.x=61
   g.cast(u,2,aim)
+  v.x=61
   g.tick(.83)
   assert.equal(u.vault,null)
   const pair=g.shots.filter(s=>s.yuBolt&&s.release===.792)
@@ -258,6 +316,6 @@ test('Vaulting Shot locks in each APK volley at takeoff and releases simultaneou
       if(ms>=264&&ms<=400)assert.equal(u.x,v.x)
       assert.equal(!!u.vault,ms<800)
     }
-    assert.equal(u.vaultSpeed,4.8)
+    assert.equal(u.vaultSpeed,4.65)
   }
 })

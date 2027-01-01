@@ -1,5 +1,7 @@
+import {caiYanActions} from './assets/cai-yan-actions.js'
+import {effectRate,magicDamage} from './effect-values.js'
 import {lowestHealth,supportPath} from './song-flow.js'
-import {planRecovery,hymnHeal,healingForecast} from './recovery.js'
+import {planRecovery,hymnHeal,healingForecast,openingSong} from './recovery.js'
 import {targetable} from './targeting.js'
 import {advanceTime,healingOrder,tickRate} from './match-clock.js'
 import {previewWait} from './skill-buffer.js'
@@ -9,18 +11,20 @@ import {minionMagicDamage} from './strikes.js'
 import {bossMultiplier} from './river-rewards.js'
 import {hymnDuration,hymnInterval,hymnRadius,tuneDuration,tuneInterval,tuneRadius,
   noteSpeed,noteRelease,noteRecovery,noteDistance,noteBox,bounceSpeed,bounceRadius,
-  repeatLimit,bounceLimit,chainLifetime} from './song-timing.js'
-import {dist,restore,restorePreview} from './kits.js'
+  repeatLimit,bounceLimit,chainLifetime,wardDuration,passiveDuration,passiveInterval,passivePulses} from './song-timing.js'
+import {dist,restore} from './kits.js'
 import {contactOrder,unitContact} from './projectiles.js'
 import {inSight} from './vision.js'
 import {noteTrailLife,sampleNote,launchNote,sampleTrail} from './note-trail.js'
 import {prepareShot,releaseShot} from './global-shot.js'
 
-export const songHeal=(rank,magic)=>60+rank*12+.2*magic
-export const earwormDamage=(rank,magic)=>270+rank*54+.48*magic
-export const tuneHeal=(rank,magic)=>90+rank*45+.45*magic
-export const tuneDefense=(rank,magic)=>200+rank*100+.3*magic
-export const repeatRate=.25,noteStun=.75
+const {hymn,tune,passive,note}=caiYanActions
+export const songHeal=(rank,magic)=>magicDamage(hymn.heal,rank,magic)
+export const earwormDamage=(rank,magic)=>magicDamage(note.damage,rank,magic)
+export const tuneHeal=(rank,magic)=>magicDamage(tune.heal,rank,magic)
+export const tuneDefense=(rank,magic)=>magicDamage(tune.defense,rank,magic)
+export const repeatRate=note.repeat/10000
+export const noteStun=count=>(count?note.repeatStun:note.stun)/1000
 export const noteRate=count=>count?repeatRate:1
 export {hymnDuration,tuneDuration}
 
@@ -53,13 +57,17 @@ export function songAim(g,u,slot){
     const point=h===u?origin:supportPath(g,h,steps)?.[0]??h
     if(dist(origin,point)<=radius+1e-8)eligible.set(h,point)
   }
-  const recipients=slot===2?[lowestHealth(eligible.keys())]:[...eligible.keys()]
   const amount=slot===2?tuneHeal(rank,magic):songHeal(rank,magic)
-  const targets=recipients.filter(Boolean).map(target=>{
-    const row={target,amount:restorePreview(target,amount,at)},point=eligible.get(target)
+  const targets=openingSong(g,u,slot,[...eligible.keys()],at,amount,
+    step=>step.n===n?origin:songOrigin(g,u,2,step.n,step.at))
+  for(const row of targets){
+    const {target,amount}=row,point=eligible.get(target)
     if(point.x!==target.x||point.y!==target.y)row.point={x:point.x,y:point.y}
-    return row
-  })
+    if(slot===2){
+      row.defense=Math.round(tuneDefense(rank,magic))
+      row.detail=(amount?'+'+amount+' HP · ':'')+'+'+row.defense+' both defenses on first pulse'
+    }
+  }
   return {origin,targets}
 }
 
@@ -88,8 +96,8 @@ function heal(g,u,a,amount,song=false){
   }
 }
 
-export const hymnCooldown=10,hymnPassiveDuration=2
-export const hymnBoost=u=>.35+.025*(u.level-1)
+export const hymnCooldown=passive.cooldown/1000,hymnPassiveDuration=passiveDuration
+export const hymnBoost=u=>effectRate(passive.speed,u.level-1)
 export {hymnHeal}
 export function songStats(u,t){
   const rows=[]
@@ -109,7 +117,7 @@ export function songStats(u,t){
 
 export const hymnHaste=(u,t)=>u.hymn>t?hymnBoost(u)*(u.hymn-t)/hymnPassiveDuration:0
 export function hymnSpeed(u,t){
-  return 1+hymnHaste(u,t)+(u.songEnd>t?.4:0)
+  return 1+hymnHaste(u,t)+(u.songEnd>t?effectRate(hymn.speed,0):0)
 }
 
 // The passive and the active Healing Hymn run on independent clocks.
@@ -122,8 +130,8 @@ export function triggerHymn(g,u){
   if(u.hymnReady>g.time)return
   u.hymnReady=advanceTime(g.time,hymnCooldown)
   u.hymn=advanceTime(g.time,hymnPassiveDuration)
-  const plan=planRecovery(g,u,'hymn',{next:advanceTime(g.time,1),left:2,mana:0})
-  for(const delay of [1,2])g.later(u,delay,()=>{
+  const plan=planRecovery(g,u,'hymn',{next:advanceTime(g.time,passiveInterval),left:passivePulses,mana:0})
+  for(let j=1;j<=passivePulses;j++)g.later(u,j*passiveInterval,()=>{
     if(plan.until!==u.hymn)return
     plan.left--
     plan.next=u.hymn
@@ -206,12 +214,13 @@ export function castSong(g,u,i,{start,v,hit}){
   }
   if(!i){
     u.songEnd=advanceTime(g.time,hymnDuration)
+    const troops=magicDamage(hymn.troops,rank,magic)
     const pulse=u.song={order:healingOrder(g),left:hymnDuration/hymnInterval,amount:songHeal(rank,magic)}
     for(let j=0;j<hymnDuration/hymnInterval;j++)g.later(u,j*hymnInterval,()=>{
       if(u.song!==pulse)return
       pulse.left--
       for(const a of g.units)if((a.hero||a.kind==='minion')&&inRange(u,a,hymnRadius))
-        heal(g,u,a,pulse.amount*(a.hero?1:.5),true)
+        heal(g,u,a,a.hero?pulse.amount:troops,true)
     })
   }else{
     u.tuneEnd=advanceTime(g.time,tuneDuration)
@@ -225,7 +234,7 @@ export function castSong(g,u,i,{start,v,hit}){
       if(!a)return
       heal(g,u,a,pulse.amount)
       a.ward=pulse.defense
-      a.wardEnd=advanceTime(g.time,tuneInterval)
+      a.wardEnd=advanceTime(g.time,wardDuration)
       u.tunePulse=g.time
       u.recipient=a
     })
@@ -234,7 +243,7 @@ export function castSong(g,u,i,{start,v,hit}){
 
 function landNote(g,n,e,elapsed,count){
   const rate=noteRate(count)
-  if(!n.hit(e,0,noteStun*rate,0,false,n.damage*rate))return false
+  if(!n.hit(e,0,noteStun(count),0,false,n.damage*rate))return false
   // Flash at contact, then an 800 ms ring after the 80 ms burst delay.
   const impact=g.effect('earworm',e,e,null,.88,count?1.35:2)
   impact.start=g.time-elapsed

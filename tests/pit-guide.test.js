@@ -4,7 +4,8 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {practiceBoss,drillLock} from '../web/practice.js'
 import {pitGuide} from '../web/pit-guide.js'
-import {riverPhase,riverTick} from '../web/river.js'
+import {beginCounter,beginRiverAttack} from '../web/river-attacks.js'
+import {riverPhase,riverTick,spawnRiverBoss} from '../web/river.js'
 import {open} from '../web/nav.js'
 
 function setup(){
@@ -81,7 +82,9 @@ test('guides follow upgrades, avoid phase changes and never reveal a future stor
   assert.ok(practiceBoss(g,g.storm,'slam'))
   advance(35)
   assert.equal(g.storm.impact.kind,'slam')
-  assert.equal(g.storm.impact.x,p.x)
+  assert.equal(g.storm.impact.x,g.storm.x)
+  assert.match(pitGuide(g,g.storm,0),/six times/)
+  assert.match(pitGuide(g,g.storm,0),/0.87s/)
 })
 
 test('normal matches, defeated heroes and locked actions cannot start a drill',()=>{
@@ -97,4 +100,37 @@ test('normal matches, defeated heroes and locked actions cannot start a drill',(
   assert.ok(!practiceBoss(g,b,'sweep'))
   assert.equal(b.hp,0)
   assert.equal(p.x,x)
+})
+
+test('the guide separates observed cooldowns from impact times and never reveals past casts in fog',()=>{
+  const g=new Match(heroes[1]),p=g.player,b=g.bosses[0]
+  const guide=()=>pitGuide(g,b,0)
+  g.time=245
+  riverTick(g,b,0)
+  const rival=g.heroes.find(h=>h.team!==p.team)
+  Object.assign(rival,b.spawn)
+  beginRiverAttack(g,b,rival,'sweep')
+  beginCounter(g,b,rival)
+  g.time+=3
+  riverTick(g,b,0)
+  Object.assign(p,b.spawn)
+  assert.doesNotMatch(guide(),/pit-recovery/)
+  g.time=260
+  beginRiverAttack(g,b,p,'sweep')
+  beginCounter(g,b,p)
+  assert.match(guide(),/Next hit in/)
+  assert.match(guide(),/CD 12\.0s/)
+  assert.match(guide(),/CD 6\.0s/)
+  g.time=263
+  beginRiverAttack(g,b,p,'slam')
+  assert.match(guide(),/CD 10\.0s/)
+  assert.match(guide(),/CD 9\.0s/)
+  assert.match(guide(),/CD 3\.0s/)
+  Object.assign(p,p.spawn)
+  assert.doesNotMatch(guide(),/pit-recovery|Next hit in/)
+  Object.assign(p,b.spawn)
+  g.time=266
+  assert.equal(guide().match(/pit-recovery/g).length,2)
+  spawnRiverBoss(b,g.time)
+  assert.doesNotMatch(guide(),/pit-recovery/)
 })

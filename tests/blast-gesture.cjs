@@ -5,18 +5,19 @@ const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
 async function check(browser,width,height,name){
+  const mech=name==='mech'
   const volley=name==='volley',blessing=name==='blessing',hammer=name==='hammer',slam=name==='slam',grenade=name==='grenade',wind=name==='breeze',gold=name==='arrows'
   const group=volley&&process.env.GROUP==='1'
   const runner=volley&&process.env.LEAD==='1'
   const skill=hammer||volley?'.spell.s2':grenade||gold?'.spell.s0':'.spell.s1'
-  const title=volley?'Volley':blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
+  const title=mech?'Mech':volley?'Volley':blessing?'Blessing':hammer?'Hammer':slam?'Slam':gold?'Arrows':wind?'Breeze':grenade?'Grenade':'Afterglow'
   const touch=width<1000
   const p=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:'reduce'})
   const errors=[]
   p.setDefaultTimeout(webgl?55000:18000)
   p.on('pageerror',e=>errors.push(e.message))
   p.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
-  await p.addInitScript(([webgl,blessing,volley])=>{
+  await p.addInitScript(([webgl,blessing,volley,mech])=>{
     if(!webgl){
       const get=HTMLCanvasElement.prototype.getContext
       HTMLCanvasElement.prototype.getContext=function(name,...args){
@@ -26,12 +27,12 @@ async function check(browser,width,height,name){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.labels=[]
     c.fillText=function(text,x,y,...args){
-      if(volley?/^(\d+ hits? · |Fear \d)/.test(text):blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
+      if(mech?/^(?:.* · )?(?:2 hits · )?Stun [0-9.]+s · −\d+ HP/.test(text):volley?/^(\d+ hits? · |Fear \d)/.test(text):blessing?/^(−\d+ HP|\d+ shield)$/.test(text):/^(Center|Rim|Reveal|Launch|Pulse|(?:.+ · )?(?:Edge|Inner)) · /.test(text)){
         labels.push({text,x,y,color:this.fillStyle,half:this.measureText(text).width/2+5})
       }
       return fillText.call(this,text,x,y,...args)
     }
-  },[webgl,blessing,volley])
+  },[webgl,blessing,volley,mech])
   // Detect only forecast shading. Damage after impact uses the same
   // sprite at full opacity and should not count as another preview.
   await p.addInitScript(([sx,sy])=>{
@@ -65,7 +66,7 @@ async function check(browser,width,height,name){
   await press('[name=holdSkillInfo]')
   await press('.settings .gold')
   await press('#solo')
-  const hero=slam||hammer?'Wuyan':gold||blessing||volley?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
+  const hero=mech?'Liu Shan':slam||hammer?'Wuyan':gold||blessing||volley?'Garuda':wind?'Xiao Qiao':grenade?'Luban No.7':'Hou Yi'
   await press('.roster button:has-text("'+hero+'")')
   await press('#practice')
   await press('.opponents [value="166"]')
@@ -76,7 +77,7 @@ async function check(browser,width,height,name){
   await press('.practiceSpeed [aria-keyshortcuts="1"]')
   await press('[data-targets]')
   if(runner||group)await press('[data-motion=strafe]')
-  await press(group?'[data-formation=pair]':runner?'[data-formation=solo]':hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
+  await press(group?'[data-formation=pair]':runner?'[data-formation=solo]':mech||hammer||blessing||volley?'[data-formation=line]':'[data-formation=pair]')
   await p.waitForSelector('#practiceStep:visible')
   // Establish a visible stride in Pair. In Solo, wait for the turn.
   if(group)await sample(3)
@@ -88,9 +89,36 @@ async function check(browser,width,height,name){
     await gesture.up()
   }
   if(slam)await dash()
+  if(mech){
+    await press('.spell.s2')
+    await sample(26)
+  }
   const drag=await skillGesture(p,p.locator(skill),touch)
   await drag.down()
   const held=await sample(0)
+  if(mech){
+    assert.equal(held.bars,1)
+    assert.equal(held.marks.length,1)
+    const [{x,y,half,text}]=held.marks
+    assert.match(text,/^2 hits · Stun 1s · −\d+ HP$/)
+    assert.ok(held.hint.includes('Arthur · '+text))
+    assert.ok(x>=half&&x+half<=width&&y>9&&y+9<height)
+    await snap('held')
+    await drag.up()
+    const next=await sample(8)
+    assert.match(next.hint,/Smash 0\.03s · Arthur · Stun 1s · −\d+ HP/)
+    assert.equal(next.marks.length,1)
+    const done=await sample(1)
+    const damage=s=>Number(s.match(/−(\d+) HP/)[1])
+    const total=parseInt(done.dps)
+    assert.ok(Math.abs(total-parseInt(held.dps)-damage(text))<=1)
+    assert.ok(Math.abs(total-parseInt(next.dps)-damage(next.hint))<=1)
+    assert.deepEqual(done.marks,[])
+    console.log(width,height,webgl?'WebGL':'Canvas',held.hint,done.dps)
+    assert.deepEqual(errors,[])
+    await p.close()
+    return
+  }
   if(blessing||volley){
     const controls=await p.evaluate(()=>[...document.querySelectorAll('#portraits button,#combat button,#stick,#mini')]
       .map(el=>el.getBoundingClientRect().toJSON()).filter(b=>b.width))
@@ -178,7 +206,11 @@ async function check(browser,width,height,name){
     assert.equal(moving.bars,2)
     const readDamage=m=>m.marks.map(b=>Number(b.text.match(/−(\d+) HP/)[1])).sort((a,b)=>a-b)
     const [small,large]=readDamage(moving)
-    assert.ok(Math.abs(small*4/3-large)<=1)
+    // Both heroes take one equal pulse. The difference comes from
+    // Arthur catching two more arrows than Hou Yi.
+    const arrow=parseInt(live.dps)/15
+    assert.ok(Math.abs(large-small-2*arrow)<=1.1,JSON.stringify({small,large,arrow}))
+    assert.ok(small>6*arrow)
     const caption=await p.locator('#status>span').innerText()
     assert.ok(caption.includes('Dread in 0.5s · 2 heroes'),caption)
     if(touch)assert.ok(caption.includes('74 arrows\n'),caption)
@@ -206,7 +238,7 @@ async function check(browser,width,height,name){
     const rows=p.locator('#damageStats .practiceDamage tbody tr')
     // The first sixteen hits came from the forward cast. At Dread's
     // release they still fit the one-second minimum DPS window.
-    for(const [name,hits,total] of [['Arthur',24,parseInt(end.dps)+large],['Hou Yi',6,small]]){
+    for(const [name,hits,total] of [['Arthur',25,parseInt(last.dps)+large],['Hou Yi',7,small]]){
       const row=rows.filter({hasText:name})
       assert.equal(await row.locator('small').innerText(),hits+' hits')
       const actual=Number((await row.locator('strong').innerText()).replaceAll(',',''))
@@ -220,7 +252,7 @@ async function check(browser,width,height,name){
   }
   if(blessing){
     assert.equal(held.bars,1)
-    assert.match(held.hint,/\d+ shield for 3s · Arthur · −\d+ HP/)
+    assert.match(held.hint,/\d+ shield until broken · 3s speed boost · Arthur · −\d+ HP/)
     assert.equal(held.marks.length,2,JSON.stringify(held))
     const [a,b]=held.marks
     assert.ok(Math.abs(a.x-b.x)>=a.half+b.half||Math.abs(a.y-b.y)>=18)

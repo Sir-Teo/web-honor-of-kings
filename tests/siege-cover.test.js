@@ -55,7 +55,7 @@ for(const team of [0,1])test('team '+team+' predicts moving cover through the la
 })
 
 function replacement(team,crystal,arrival){
-  const {g,d,u,m,step}=movingCover(team,-1,crystal?10.1:8,crystal)
+  const {g,d,u,m,step}=movingCover(team,-1,crystal?8.4:8,crystal)
   g.shots.length=0
   const point={x:d.x-d.range-(arrival-.5)*m.speed/30,y:d.y}
   const b=Object.assign(g.add(team,'minion',point,3200,10,1.2),{
@@ -178,7 +178,7 @@ test('crystals get full damage against siege minions, while immunity and Disrupt
   base.next=g.time+.7
   const order=()=>siege(g,u,base)
   assert.equal(order(),'leave')
-  m.immune=g.time+1.1
+  m.immune=g.time+1.4
   assert.equal(order(),null)
   m.immune=0
   base.stun=g.time+2
@@ -199,7 +199,7 @@ test('crystals get full damage against siege minions, while immunity and Disrupt
 test('a siege relies only on Teleports still protecting the last minion at impact',()=>{
   const {g,u,base,wave,step}=endgame()
   const a=g.player,b=g.heroes.find(h=>h.team===u.team&&h!==u&&h!==a)
-  const m=wave(350)
+  const m=wave(350,3.2)
   g.bot=()=>{}
   a.common=b.common='teleport'
   base.focus=m
@@ -271,6 +271,17 @@ test('the last minion warning and the retreat decision see lethal crossfire on t
   assert.equal(towerDanger(g),undefined)
   assert.equal(siege(g,u,base),null)
   assert.deepEqual([a.hp,b.hp,c.hp],[450,450,3000])
+})
+
+test('a crystal exactly on the melee circle offers the finishing tap through recovery',()=>{
+  const {g,u,base}=endgame(0,heroes.find(h=>h.id===166))
+  g.player=u
+  Object.assign(base,{x:12.8,y:50,hp:1,next:g.time+1,repairAt:g.time+5})
+  Object.assign(u,{x:10,y:50,next:g.time+.1})
+  assert.ok(g.canTapAttack(base))
+  assert.ok(crystalFinish(g,u,.15,1)===base)
+  base.x+=.001
+  assert.equal(crystalFinish(g,u,.15,1),undefined)
 })
 
 test('every starting hero can finish an exposed crystal in one ready attack without minion cover',()=>{
@@ -407,7 +418,7 @@ test('a reserved finish budgets for expiring range, expiring damage and repairs 
   base.repairAt=g.time
   assert.equal(choose(),tower)
   base.repairAt=g.time+5
-  base.hp=u.atk*.46
+  base.hp=u.atk*.46*.75
   u.rageUntil=g.time+.16
   assert.equal(choose(),tower)
   u.rageUntil=g.time+.17
@@ -498,7 +509,7 @@ test('repair, attack speed and structure-specific attacks agree at both sides of
       // The first impact resolves before the repair at the end of its tick.
       const gain=55*(5+ticks-1)/30
       const power=id===110?(120+u.atk+.35*u.magic)/2:u.atk
-      Object.assign(base,{hp:.45*power-gain+offset,repairAt:g.time})
+      Object.assign(base,{hp:.45*power*.75-gain+offset,repairAt:g.time})
       const context=[id,speed,offset].join(' ')
       assert.ok(base.hp>0,context)
       assert.equal(!!crystalGuide(g),offset<0,context)
@@ -507,11 +518,29 @@ test('repair, attack speed and structure-specific attacks agree at both sides of
       Object.assign(g.input,{attack:false,attackMode:null})
       step(5+ticks-2)
       assert.equal(g.winner,null,context)
-      assert.ok(Math.abs(base.hp-(.45*power+offset))<1e-6,context)
+      assert.ok(Math.abs(base.hp-(.45*power*.75+offset))<1e-6,context)
       step()
       assert.equal(g.winner===0,offset<0,context)
       assert.ok(Math.abs(base.hp-Math.max(0,offset))<1e-6,context)
     }
+  }
+})
+
+test('crystal finish counts the correct kind of penetration against the exposed base',()=>{
+  for(const id of [169,110])for(const magic of [false,true]){
+    const {g,u,base,point,step}=endgame(0,heroes.find(h=>h.id===id))
+    g.bot=g.defend=()=>{}
+    g.player=u
+    g.settings.autoAttack=false
+    Object.assign(u,point(5))
+    u.bonus[magic?'magicPierce':'physicalPierce']=200
+    const power=id===110?(120+u.atk+.35*u.magic)/2:u.atk
+    Object.assign(base,{hp:.4*power,repairAt:g.time+5})
+    const lethal=magic===(id===110)
+    assert.equal(!!crystalFinish(g,u),lethal)
+    g.attack(u,base)
+    step(40)
+    assert.equal(g.winner===0,lethal)
   }
 })
 
@@ -521,7 +550,7 @@ test('moving during recovery shifts the firing position across the last repair t
     g.defend=()=>{}
     // Hou Yi releases at 200 ms. At seven units his arrow contacts
     // after 15 ticks, one earlier while advancing or later on retreat.
-    Object.assign(base,{hp:39.9,repairAt:g.time})
+    Object.assign(base,{hp:39.9-u.atk*.45*.25,repairAt:g.time})
     u.next=g.time+5/30
     g.input.move={x:heading*Math.SQRT1_2,y:-heading*Math.SQRT1_2}
     const x=u.x,y=u.y
@@ -564,5 +593,46 @@ test('the crystal cue anticipates stun expiry only on the Tower press tick',()=>
     assert.equal(crystalGuide(g)?.label,delay===1?'Queue final hit':undefined)
     press()
     assert.equal(g.input.bufferedAttack?.target===base,delay===1)
+  }
+})
+
+test('a queued blow removes the last tower cover even after its projectile disappears',()=>{
+  for(const team of [0,1]){
+    const {g,d,u,m,shot,step}=movingCover(team,-1,4)
+    const a=m.retaliation.attacker
+    Object.assign(a,{defenseItems:new Set([1534]),nextShop:Infinity})
+    Object.assign(shot,{u:a,x:m.x+1,speed:30,handX:0,flyAt:g.time,damage:20})
+    m.hp=60
+    g.player=u
+    d.next=g.time+3/30
+    assert.ok(coverHealth(g,m,g.time+1/30)>0)
+    assert.ok(coverHealth(g,m,g.time+2/30)<=0)
+    assert.equal(towerDanger(g)?.cover,true)
+    step(1)
+    assert.ok(m.hp>0&&!g.shots.includes(shot))
+    assert.equal(towerDanger(g)?.cover,true)
+    step(2)
+    assert.equal(m.hp,0)
+    assert.equal(d.focus,u)
+  }
+})
+
+test('a Crimson pulse can cost the last minion its tower lock through physical immunity',()=>{
+  for(const team of [0,1])for(const protectedTick of [true,false]){
+    const {g,d,u,m,shot,step}=movingCover(team,-1,4)
+    g.shots.splice(g.shots.indexOf(shot),1)
+    g.player=u
+    d.next=g.time+3/30
+    m.hp=20
+    m.burn={owner:m.retaliation.attacker,next:d.next,left:1}
+    m.immune=g.time+1
+    if(protectedTick)m.invulnerable=g.time+1
+    assert.equal(coverHealth(g,m,d.next-1/30),20)
+    assert.equal(coverHealth(g,m,d.next),protectedTick?20:0)
+    assert.equal(!!towerDanger(g)?.cover,!protectedTick)
+    assert.equal(m.burn.left,1)
+    step(3)
+    assert.equal(m.hp,protectedTick?20:0)
+    assert.equal(d.focus,protectedTick?m:u)
   }
 })

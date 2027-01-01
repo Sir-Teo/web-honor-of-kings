@@ -1,3 +1,5 @@
+import {flameImpact} from './flame-hit.js'
+import {particleBatch} from './particle-batch.js'
 import {cinderPoint} from './angela-path.js'
 import {beamGuard,beamActive} from './beam.js'
 import {rangedPoint,rangedHeight} from './ranged.js'
@@ -27,13 +29,23 @@ export async function flamePools(scene,low=false){
 }
 
 export async function flameModels(scene,game,camera){
-  const {pools,orb,vortex,guard}=await flamePools(scene,game.settings.quality==='eco')
+  const low=game.settings.quality==='eco'
+  const loader=new T.TextureLoader(),hits={},point=new T.Vector3()
+  const maps={star:'bow-hit-star',fire:'flame-hit'}
+  if(low)maps.low='fire-pulse'
+  const [{pools,orb,vortex,guard}]=await Promise.all([flamePools(scene,low),...Object.entries(maps).map(async([name,file])=>{
+    const map=await loader.loadAsync('assets/'+file+'.png').catch(()=>null)
+    if(map)hits[name]=particleBatch(scene,'MeiLin impact '+name,map,{additive:true})
+  })])
+  function draw(part,x,y,z,size,angle,rgb,alpha,tile){
+    hits[part.map]?.add(point.set(x,y,z),camera.quaternion,size,size,angle,rgb,alpha,tile,part.cols,part.rows)
+  }
   const {balls,cores,beams}=pools
   const up=new T.Vector3(0,1,0),direction=new T.Vector3()
   return (hidden,visible,flight,reduced)=>{
     const t=game.time,team=game.player.team
     for(const shot of flight.shots){
-      if(shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
+      if(shot.spark||shot.launch||shot.u.hero?.id!==142||!visible(shot)||!inSight(game,shot,team))continue
       const point=rangedPoint(shot)
       const ball=balls.take()
       ball.position.set(point.x,rangedHeight(shot),point.y)
@@ -65,6 +77,11 @@ export async function flameModels(scene,game,camera){
         ray.scale.set(scale,(reach-1)/length,scale)
       }
     }
+    for(const f of game.fx){
+      if(f.kind!=='flameHit'||!visible(f.p)||!inSight(game,f.p,team))continue
+      flameImpact(f,flight.time-f.start,low,reduced,draw)
+    }
+    for(const batch of Object.values(hits))batch.finish()
     for(const pool of Object.values(pools))pool.finish()
   }
 }

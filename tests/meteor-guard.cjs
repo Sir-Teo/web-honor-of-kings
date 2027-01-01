@@ -81,7 +81,11 @@ async function check(browser,width,height,own){
     await search('Search 2/12 · Wukong')
     assert.match(await page.innerText('#status span'),/Search 2\/12 · Wukong/)
     await capture('pending')
+    const haste=page.locator('#buffs [data-effect="breeze"]')
+    assert.equal(await haste.getAttribute('data-timer'),'6.0s')
+    assert.match(await haste.getAttribute('aria-label'),/Encouraging Thoughts.*\+25% speed/)
     assert.deepEqual(await step(12),['hit'])
+    assert.equal(await haste.getAttribute('data-timer'),'5.6s')
     assert.match(await page.innerText('#training small'),new RegExp(damage+' DPS'))
     assert.deepEqual(await step(5),['hit','fall'])
     await search('Search 3/12 · Wukong')
@@ -136,8 +140,8 @@ async function steer(browser,width,height){
   page.on('pageerror',e=>errors.push(e.message))
   await page.route('**/field.js',async route=>{
     const response=await route.fetch()
-    const body=(await response.text()).replace('flat.actors.paint(ctx,models,screen,s,t)',
-      '$&;window.drawn=flat.actors.drawn').replace('stormHint=search.hint','window.search=search;$&')
+    const body=(await response.text()).replace('frames.project(visible)',
+      '$&;window.drawn=flat?flat.actors.drawn:models').replace('stormHint=search.hint','window.search=search;$&')
       .replace(/const ringOrigin=indicator.*$/m,'$&;window.stormRing=ringOrigin')
       .replace('const point=stormAnchor(search,e)','const point=stormAnchor(search,e);window.meteorPoint=point')
     await route.fulfill({response,body})
@@ -160,8 +164,12 @@ async function steer(browser,width,height){
         g.wave=Infinity
         g.bot=g.defend=()=>{}
         Object.assign(p,{x:46,y:50,level:4,ranks:[1,1,1],silence:20.2})
-        window.foe=Object.assign(g.heroes[5],{x:57.9,y:50,empowered:24,revealed:50,hp:5000,max:5000})
-        g.attack(foe,g.add(0,'minion',{x:52.4,y:50},5000,1,1))
+        window.foe=Object.assign(g.heroes[5],{x:58.8,y:50,empowered:24,revealed:50,hp:5000,max:5000})
+        // The staff stops 0.6 units short. Land just inside the
+        // stationary search circle so walking west loses the target.
+        const soldier=g.add(0,'minion',{x:53.3,y:50},5000,1,1)
+        soldier.skin='warrior0'
+        g.attack(foe,soldier)
         if(!foe.staffDash)throw Error('Staff did not start')
         const choose=g.sample.bind(g)
         g.sample=pool=>{
@@ -209,7 +217,7 @@ async function steer(browser,width,height){
   await page.waitForFunction(()=>game.input.move.x>.9)
   const hit=await sample('held')
   assert.equal(hit.hint,'Search 1/12 · Wukong')
-  assert.ok(hit.origin>46.8&&hit.x===53.9)
+  assert.ok(hit.origin>46.8&&Math.abs(hit.x-53.9)<1e-7)
   await send('touchEnd',press)
   const queued=await sample('queued',3)
   assert.ok(queued.queued)

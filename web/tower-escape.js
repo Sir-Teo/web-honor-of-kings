@@ -83,7 +83,9 @@ export function retreatRoute(g,u,goal){
 export function cutOffAtBase(g,u){
   const base=g.bases[1-u.team]
   if(!base.hp||dist(u,base)>base.range+.5||u.checkExitAt>g.time)return false
-  if(!g.defenses.some(d=>d.team===base.team&&d.tier===1&&d.hp&&dist(u,d)<d.range+.5))return false
+  // The gap between the firing circles can be wider than a hero's
+  // last escape step. Test actual connectivity even away from a tower rim.
+  if(!g.defenses.some(d=>d.team===base.team&&d.tier===1&&d.hp))return false
   u.checkExitAt=g.time+.5
   return !retreatRoute(g,u,u.spawn)
 }

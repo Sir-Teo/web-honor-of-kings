@@ -1,7 +1,8 @@
+import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {coversStrike} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {dianWeiActions} from './assets/dian-wei-actions.js'
-import {timerTracks} from './assets/charge-timers.js'
+import {effectDamage,effectRate} from './effect-values.js'
 import {advanceTime} from './match-clock.js'
 import {controlDuration} from './boots.js'
 import {shape,reach} from './aim.js'
@@ -16,16 +17,18 @@ import {cleaveForward,cleaveRadius,cleaveActive,stompTime,stompWave,leapStart,le
   stompRadius,stompShock,leapImpact,leapHit,leapWidth,leapDepth,leapBox,leapForward,leapRetreat,leapOffset} from './dian-motion.js'
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
-export const furyDuration=timerTracks.fury.duration/1000
-export const furyDamage=v=>v.max*.02
+const actions=[dianWeiActions.cleave,dianWeiActions.outburst,dianWeiActions.fury]
+export const furyDuration=dianWeiActions.fury.buff/1000
+export const furyDamage=v=>v.max*(dianWeiActions.fury.maxHpRate/10000)
 export const ragePerStack=u=>14+u.level
 export const rageAttack=(u,t)=>u.rageEnd>t?u.rage*ragePerStack(u):0
-const reachPerStack=.35
-export const maxRageReach=6*reachPerStack
-export const chargeRange=u=>u.hero.range+maxRageReach
+const axe=heroSkillStats.attacks[129]
+const reachPerStack=(axe.replacementReach-axe.reach)/6
+export const maxRageReach=(axe.replacementReach-axe.reach)/1000
+export const chargeRange=()=>axe.replacementReach/1000
 export function dianDamage(u,i,t){
   const rank=u.ranks[i]-1,bonus=(u.bonus?.attack||0)+rageAttack(u,t)
-  return [220+44*rank+.5*bonus,350+70*rank+1.1*bonus,320+160*rank+.9*bonus][i]
+  return effectDamage(actions[i].damage,rank,bonus)
 }
 export const outburstBase=rank=>30+6*rank
 export const outburstRate=rank=>.2+.04*rank
@@ -33,13 +36,18 @@ export function outburstHeal(u,damage){
   const rank=u.ranks[1]-1
   return u.intensity*(outburstBase(rank)+outburstRate(rank)*damage)
 }
-export const dianSlow=(i,rank)=>i===2?.3+.15*rank:.25+.05*rank
+export const dianSlow=(i,rank)=>effectRate(actions[i].slow,rank)
+export function applyDianSlow(target,field,at){
+  if(!target.hp||target.indomitable>at)return
+  target.dianRate=field.rate
+  target.dianSlow=advanceTime(at,actions[field.slot].slow.duration/1000*controlDuration(target,at))
+}
 
 function gainRage(u,t,count){
   if(!count)return
   u.rage=Math.min(6,(u.rageEnd>t?u.rage:0)+count)
   u.rageEnd=advanceTime(t,6)
-  u.range=u.hero.range+reachPerStack*u.rage
+  u.range=(axe.reach+reachPerStack*u.rage)/1000
 }
 
 export function leapTarget(g,u,aim){
@@ -109,7 +117,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
     return
   }
   const power=dianDamage(u,i,t),rank=u.ranks[i]-1
-  const leap=i===2,action=leap?dianWeiActions.fury:dianWeiActions.outburst
+  const leap=i===2,action=actions[i]
   const area=leap&&leapArea(start,target,u.face)
   const contact=leap?leapHit:stompTime
   const cue=leap?leapImpact:stompShock
@@ -139,10 +147,7 @@ export function castDian(g,u,i,{start,target,hit,color}){
     const accept=e=>unit(e)&&(leap?inLeapArea(area,e):!(e.immune>g.time))
     contactField(g,u,center,radius,until,accept,e=>{
       if(!hit(e,1,0,0,leap,power))return
-      if(e.hp&&!(e.indomitable>g.time)){
-        e.dianRate=field.rate
-        e.dianSlow=advanceTime(g.time,(leap?3:2)*controlDuration(e,g.time))
-      }
+      applyDianSlow(e,field,g.time)
       if(!leap)u.intensity=1
       else{
         if(e.hero)gainRage(u,g.time,1)

@@ -1,3 +1,5 @@
+import {qiaoActions} from './assets/qiao-actions.js'
+import {magicDamage} from './effect-values.js'
 import {markLaunch} from './control.js'
 import {shape} from './aim.js'
 import {targetable} from './targeting.js'
@@ -8,11 +10,14 @@ import {fanRelease,fanSpeed,fanFront,fanHeight,windWarning,windRelease,windHit,w
   stormRelease,stormDuration,stormInterval,stormLimit,stormSearches,meteorHit} from './qiao-timing.js'
 
 export {fanRelease,fanSpeed}
-export const breezeSpeed=1.25
+const {fan,wind,storm,haste}=qiaoActions
+const spells=[fan,wind,storm]
+export const breezeSpeed=1+haste.rate/10000
+export const breezeEnd=(u,at)=>Math.max(u.breeze||0,advanceTime(at,haste.duration/1000))
+export const meteorRepeat=1-storm.repeatReduction/10000
 
 export function qiaoDamage(u,i){
-  const rank=u.ranks[i]-1,magic=u.magic||0
-  return [585+50*rank+.8*magic,300+40*rank+.5*magic,400+100*rank+magic][i]
+  return magicDamage(spells[i].damage,u.ranks[i]-1,u.magic||0)
 }
 
 // Each cast owns its hit counts, including soldiers without HUD counters.
@@ -106,21 +111,21 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
     return
   }
   const hits=new Map(),end=advanceTime(g.time+stormRelease,stormDuration)
-  const storm={hits,end,life:u.life},start=g.time
+  const storm={hits,end,life:u.life,index:0},start=g.time
   g.later(u,stormRelease,()=>{
     u.breeze=u.meteorUntil=end
     storms.set(u,storm)
   })
-  for(let n=0;n<stormSearches;n++)g.later(u,stormRelease+n*stormInterval,()=>{
+  function search(){
     // Search deadlines stay relative to the original cast, even if a
     // search found nobody or the previous callback ran a tick late.
-    storm.index=n+1
+    storm.index++
     storm.next=storm.index<stormSearches?advanceTime(start,stormRelease+storm.index*stormInterval):null
     const e=g.sample(stormTargets(g,u,hits))
     if(!e)return
     // Each fall finishes before the next search. Snapshot this cast's
     // repeat damage now so defenses can react to a selected meteor only.
-    const life=e.life,count=hits.get(e)||0,damage=count?power*.5:power
+    const life=e.life,count=hits.get(e)||0,damage=count?power*meteorRepeat:power
     const meteor=g.effect('meteor',e,e,'#ffd5ed',meteorHit)
     Object.assign(meteor,{target:e,life,owner:u,sourceLife:u.life,power:damage,ordinal:count+1,stormEnd:end})
     const land=()=>{
@@ -143,7 +148,9 @@ export function castQiao(g,u,i,{v,range,shift,hit}){
     }
     land.meteor=meteor
     g.later(u,meteorHit,land)
-  })
+  }
+  search.storm=storm
+  for(let n=0;n<stormSearches;n++)g.later(u,stormRelease+n*stormInterval,search)
 }
 
 export const fanPower=(power,hits)=>power*Math.max(.5,1-.2*hits)

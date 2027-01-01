@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -222,7 +223,7 @@ function crossing(y=47,d=10,elapsed=.65,speed=0){
   const {g,u,step}=match
   step(3)
   Object.assign(u,{y,recall:g.time+6})
-  assert.ok(rideNimbus(u,g.time-elapsed))
+  linearFlight(u,g.time+.65-elapsed)
   return match
 }
 
@@ -447,7 +448,7 @@ test('a staff hit can slow Sprint into the third Strafe round after landing',()=
     step(3)
     u.sprintUntil=g.time+3
     u.empowered=g.time+4
-    const target=g.add(1,'minion',{x:u.x,y:u.y-4},5000,1,1)
+    const target=g.add(1,'minion',{x:u.x,y:u.y-3.1},5000,1,1)
     if(immune)target.immune=2
     g.attack(u,target)
     assert.ok(u.staffDash)

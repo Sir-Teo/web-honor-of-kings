@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {avatarGold,labelText} from './hud-text.js'
 import {wealth} from './equipment.js'
 import {secondsLeft} from './match-clock.js'
@@ -27,7 +28,7 @@ export function allyState(g,u){
   if(g.canRecast(u,2))return {health,state:'active'}
   const seconds=secondsLeft(u.cd[2],g.time)
   if(seconds)return {health,state:'cooldown',seconds}
-  if(u.mana<u.hero.cost[2])return {health,state:'mana'}
+  if(u.mana<skillCost(u,2))return {health,state:'mana'}
   return {health,state:'ready'}
 }
 

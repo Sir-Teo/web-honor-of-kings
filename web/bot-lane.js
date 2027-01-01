@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {lanes} from './lane-routes.js'
 import {roamRange} from './roaming.js'
 import {linked} from './starburst.js'
@@ -17,7 +18,7 @@ import {basicReady} from './attack-speed.js'
 import {dist} from './kits.js'
 import {targetable} from './targeting.js'
 import {focusBonus} from './score-signals.js'
-import {covered,towerHitScale} from './structures.js'
+import {covered,towerHitScale,defenseAttack,nextDefenseFire} from './structures.js'
 import {campRadius,laneShareRadius} from './farming.js'
 
 const laneRoles=['Clash Lane','Mid Lane','Farm Lane']
@@ -163,7 +164,7 @@ export function peelTarget(g,u,v){
 // both songs. Stay in pulse range while the heal is usable or active.
 function escortRange(u,h,t){
   if(u.hero.id===184&&h.hp<h.max){
-    const ready=i=>u.ranks[i]&&u.cd[i]<=t&&u.mana>=u.hero.cost[i]
+    const ready=i=>u.ranks[i]&&u.cd[i]<=t&&u.mana>=skillCost(u,i)
     if(u.songEnd>t||h.hp<h.max*.8&&ready(0))return hymnRadius
     if(u.tuneEnd>t||h.hp<h.max*.5&&ready(2))return tuneRadius
   }
@@ -219,34 +220,37 @@ function waitForFarm(g,u,m){
   if(g.time<m.farmWaitUntil)return {target:m,wait:true}
 }
 
-// Marksmen can shoot the Falcon from outside camp sharing range. A
-// support finishing it there loses the carry's entire local payout.
+// A shot can still be in flight when its owner leaves sharing range.
+// A support finishing it there loses the carry's entire local payout.
 // Yield briefly to a committed attack while the river remains clear.
 function waitForFalcon(g,u,f){
   if(!u.roam||u.lane!==2||!f.hp||u.hp<u.max*.5||u.heroCombat>g.time-3)return
   const carry=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Farm Lane')
   if(!carry?.hp||carry.recall||carry.retreat||carry.roam||carry.lane!==2||f.hp>carry.atk*3)return
   const d=dist(carry,f)
-  if(d<=campRadius||d>g.attackReach(carry)+.5)return
+  if(d<=campRadius||d>14)return
   if(g.heroes.some(h=>h.team!==u.team&&h.hp&&(dist(h,f)<16||dist(h,u)<12)&&!g.concealed(h,u.team)))return
   // A projectile may already have landed while the shooter is reloading.
-  if(!u.falconWaitUntil){
+  // Limit the hold to one per Falcon life. A timeout on an earlier
+  // spawn must not prevent a fresh handoff at the next spawn.
+  if(u.falconWaitLife!==f.life){
     const recovering=f.aggro===carry&&carry.next>g.time
     if(!recovering&&!g.shots.some(s=>s.u===carry&&s.v===f&&s.life===f.life&&!s.done))return
+    u.falconWaitLife=f.life
     u.falconWaitUntil=g.time+1.5
   }
   if(u.falconWaitUntil>g.time)return {target:f,wait:true}
 }
 
-// Marksmen outrange the Falcon's personal payout. Spend recovery time
-// closing that gap if an ally might finish it. Preserve the shot release,
+// If the Falcon or the shooter moves beyond payout range, close
+// the gap between attacks when an ally might finish it. Preserve release,
 // lane income and the option to back off from a visible contest.
 function collectFalcon(g,u,f){
   if(u.hero.lane!=='Farm Lane'||u.lane!==2||u.hp<u.max*.5||u.heroCombat>g.time-3||
      u.retreat||u.recall||!u.action?.startsWith('Atk')||u.swingMotion?.strafe!=null||
      u.swingMotion?.contact>g.time||!f.hp||g.concealed(f,u.team))return
   const gap=dist(u,f)
-  if(gap<=campRadius||gap>g.attackReach(u)||f.impact&&!f.impact.hit)return
+  if(gap<=campRadius||gap>14||f.impact&&!f.impact.hit)return
   if(!g.heroes.some(h=>h!==u&&h.hp&&h.team===u.team&&!h.retreat&&!h.recall&&
     dist(h,f)<=Math.max(campRadius,h.range)+.5))return
   if(g.heroes.some(h=>h.hp&&h.team!==u.team&&(dist(h,f)<16||dist(h,u)<12)&&!g.concealed(h,u.team)))return
@@ -434,7 +438,7 @@ export function holdTowerShare(g,u){
   const gap=laneShareRadius-dist(m,u)
   if(gap<0||gap>.3||g.concealed(m,u.team))return false
   const bolt=g.shots.find(s=>!s.done&&s.u===d&&s.v===m&&s.life===m.life)
-  if(!bolt&&d.next>g.time+.5||m.hp>(bolt?.damage??d.atk)*towerHitScale(m))return false
+  if(!bolt&&d.next>g.time+.5||m.hp>(bolt?.damage??defenseAttack(d,nextDefenseFire(d,g.time)))*towerHitScale(m))return false
   if(g.shots.some(s=>!s.done&&s.v===u&&s.life===u.life))return false
   return !g.heroes.some(h=>h.hp&&h.team!==u.team&&
     (dist(h,d)<=d.range||dist(h,u)<=Math.max(12,h.range+3))&&!g.concealed(h,u.team))
@@ -619,7 +623,7 @@ export function canHealBetweenWaves(g,u){
   if(t+trip>=u.recoveryReady)return false
   for(const m of g.units){
     if(m.kind!=='minion'||m.team===u.team||!m.hp||m.flight||m.lane!==u.lane||g.concealed(m,u.team))continue
-    const pace=m.vanguard?vanguardSpeed:marchSpeed(m.lane,t+trip)
+    const pace=m.vanguard?m.speed??vanguardSpeed:marchSpeed(m.lane,t+trip,m.marchBase)
     if(dist(m,u)<=laneShareRadius||dist(m,tower)<=tower.range+pace*trip)return false
   }
   return true

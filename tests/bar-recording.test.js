@@ -140,14 +140,14 @@ test('Devara energy, stat pulse onset, protection priority and XP use original m
   p.manaShieldReady=125
   at(g,4)
   for(let i=1;i<=180;i++){
-    p.xp=passiveXP(30,30+i/30)+(i>=90?10:0)
+    p.xp=passiveXP(0,30+i/30)+(i>=90?10:0)
     at(g,30+i/30)
   }
   const {game,seek,track}=replay(g),actor=game.player
   assert.equal(track.actors.find(a=>a.kind==='hero').changes.replayXP.length,4)
   for(const t of [36,32,33,30.1]){
     seek(t,1)
-    assert.equal(actor.xp,passiveXP(30,t)+(t>=33?10:0))
+    assert.equal(actor.xp,passiveXP(0,t)+(t>=33?10:0))
   }
   seek(4,0)
   assert.equal(protectionFrame(actor,4),undefined)
@@ -179,7 +179,7 @@ test('Time Flux retains Bloodline tiers at fractional HP thresholds through over
   p.imperil=5.5
   sample(1.01,34.125)
   Object.assign(p,{hp:800.01,wounded:6,imperilItem:12211})
-  sample(1.02,27.5)
+  sample(1.02,5.5)
   p.wounded=5 // Exactly at payout, only Imperil will still apply.
   sample(2.2,35.75)
   p.defenseItems=null
@@ -196,10 +196,27 @@ test('Time Flux retains Bloodline tiers at fractional HP thresholds through over
   }
 })
 
+test('rewinding across income changes and the level-up keeps the live XP remainder',()=>{
+  const g=recording(166)
+  at(g,29)
+  tick(g,65*30)
+  assert.deepEqual([g.player.level,g.player.xp],[2,5])
+  const {game,seek,track}=replay(g)
+  // The rate change itself needs no extra sample between the initial
+  // anchor and the level-up. A seek can resolve each whole-second tick.
+  const xp=track.actors.find(a=>a.kind==='hero').changes.replayXP
+  assert.deepEqual(xp.filter((_,i)=>i%2===0),[0,93])
+  for(const [time,level,amount] of [[93,2,2],[59.99,1,60],[60,1,63],[29.99,1,0],
+    [30,1,2],[92.99,1,159],[94,2,5],[60.99,1,63]]){
+    seek(time,1)
+    assert.deepEqual([game.player.level,game.player.xp],[level,amount])
+  }
+})
+
 test('XP replay stores a new rate when the leader changes and seeks in both directions',()=>{
   const g=recording(166),p=g.player,leader=g.heroes[8]
-  at(g,30)
-  tick(g,30)
+  at(g,29)
+  tick(g,60)
   leader.level=2
   at(g,31)
   tick(g,30)
@@ -210,14 +227,33 @@ test('XP replay stores a new rate when the leader changes and seeks in both dire
   const xp=track.actors.find(a=>a.kind==='hero').changes.replayXP
   assert.equal(xp.length,6)
   assert.deepEqual([xp[1].xpBonus,xp[3].xpBonus,xp[5].xpBonus],[0,10,40])
-  for(const [time,expected] of [[33,6.65],[31.5,2.945],[30.5,.95],[32.5,5.32],[33,p.xp]]){
+  for(const [time,expected] of [[33,9],[31.5,4],[29.999,0],[30,2],[30.5,2],[32.5,6.2],[33,p.xp]]){
     seek(time,1)
     assert.ok(Math.abs(game.player.xp-expected)<1e-7)
   }
   // Original recordings have no multiplier.
+  delete track.incomeTicks
   delete xp[1].xpBonus
-  seek(30.5,1)
-  assert.ok(Math.abs(game.player.xp-.95)<1e-7)
+  const old=fieldPlayback(g,track)
+  old.seek(30.5,1)
+  assert.ok(Math.abs(old.game.player.xp-.95)<1e-7)
+})
+
+test('a pit alert keeps the first attack time after seeking across its exit',()=>{
+  const g=recording(166),b=g.bosses[0],a=g.heroes[1]
+  Object.assign(g.player,b.spawn)
+  Object.assign(b,{hp:b.max,aggro:a,alertAt:241})
+  at(g,241.1)
+  at(g,241.4)
+  b.aggro=g.player
+  at(g,242)
+  const {game,seek}=replay(g)
+  for(const [time,icon,start] of [[242,'Battle_MonsterIcon',242],[241.4],[241.2,'Battle_EnemyInGrass',241]]){
+    seek(time,1)
+    const boss=game.bosses[0]
+    assert.equal(threatIcon(boss,game.player,time),icon)
+    assert.equal(boss.replayThreat?.start,start)
+  }
 })
 
 test('ally Smite replays keep the live threshold through a penalty, control, cooldown and rewind',()=>{

@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {shape,pendingSkillTarget} from './aim.js'
 import {arthurOrigin} from './arthur-release.js'
 import {excaliburLanding,swordProgress,excaliburContact} from './arthur.js'
@@ -58,7 +59,7 @@ export function leapPlan(g,hidden){
   const held=i.preview&&i.shape===spec&&!i.cancel&&!i.castError
   const target=held?i.castTarget:queuedSkill(g,2)&&pendingSkillTarget(g,hidden)
   if(!target||
-     !u.hp||g.winner!=null||g.replay||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2]||
+     !u.hp||g.winner!=null||g.replay||!u.ranks[2]||u.cd[2]>t||u.mana<skillCost(u,2)||
      target.invulnerable>t||!g.canFocus(target,hidden)||sword&&!target.hero)return
   const delay=skillDelay(g,2)
   if(delay&&(!delay.queue||!delay.ticks))return

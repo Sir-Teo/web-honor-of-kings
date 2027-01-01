@@ -110,6 +110,8 @@ test('Ying can inspect every Spear Will attack without a selected enemy',()=>{
   assert.match(guide,/Ready · 5s/)
   const enemy={hp:500,max:1000}
   const base=spearPower(u,enemy,3,0,1000)
-  assert.equal(spearPower(u,enemy,3,0),1.5*base)
+  assert.equal(spearPower(u,enemy,3,0,750),1.5*base)
+  assert.equal(spearPower(u,enemy,3,0),2*base)
+  assert.equal(spearPower(u,enemy,3,0,250),2*base)
   assert.equal(spearPower(u,enemy,3,0,0),2*base)
 })

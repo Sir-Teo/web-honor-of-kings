@@ -1,3 +1,4 @@
+import {iceShots,icicleWindow} from './zhaojun-timing.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {recallTick} from './wukong.js'
 import {releaseLubanShot} from './luban-chain.js'
@@ -131,8 +132,9 @@ export function rangedShot(shot){
   shot.speed=arrow.speed/1000
   const at=u.attackAt+delay
   shot.launch={origin,at,offset:weaponOffset(u,at,origin),arrow,yaw:u.swingMotion.yaw}
-  if(id===112){
-    shot.launch.stage=(u.hits||0)+1
+  if(id===112||id===152){
+    // Snapshot the stage before a pending shot crosses its old expiry.
+    shot.launch.stage=(id===152?iceShots(u,u.attackAt):u.hits||0)+1
     shot.launch.start=u.attackAt
   }
   u.swingMotion.releasePose=origin[0]/origin[1]
@@ -158,7 +160,10 @@ export function releaseRanged(shot,t,dt){
   // to the same attack and must never advance the counter again.
   const id=u.hero.id
   if(id===112)releaseLubanShot(u,launch,t)
-  else if(id===152&&(!shot.ice||shot.offset===-1))u.hits=(u.hits||0)+1
+  else if(id===152&&(!shot.ice||shot.offset===-1)){
+    u.hits=launch.stage
+    u.icicleUntil=advanceTime(launch.start,icicleWindow)
+  }
   confirmShot(u,launch.at,t)
   const [,,forward,,height]=launch.origin
   const k=Math.min(1,Math.hypot(v.x-u.x,v.y-u.y)/(forward+.25))

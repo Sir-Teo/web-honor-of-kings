@@ -7,7 +7,7 @@ function cases(quality){
   const blade=low?['shadow-blade']:['shadow-base','shadow-blade','shadow-glow']
   return [
     ['Arthur',166,'arthur',[10,10],[['arthur'],['arthur']],1],
-    ['Gao Changgong',153,'gao',[9,9,9],[blade,blade,Array(low?1:2).fill('shadow-ray')],low?2:4],
+    ['Gao Changgong',153,'gao',[9,9,9],[blade,blade,low?['shadow-ray']:['shadow-flare','shadow-ray','shadow-trail']],low?2:5],
     ['Dian Wei',129,'dian',[9,9,9],[axe,axe,axe],axe.length],
     ['Wukong',167,'wukong',[8,10,8],[staff,staff,low?['thrust-low']:['rays','thrust']],low?2:4],
     ['Wuyan',117,'hammer',[8,9,19,9],[['hammer'],[low?'hammer-low':'hammer'],low?['ring','ring','shock','shock']:['ring','ring','shock'],[low?'hammer-low':'hammer']],low?4:3],
@@ -52,7 +52,8 @@ async function run(){
           const response=await route.fetch()
           // Begin on the tested hero so the initial Arthur preview cannot
           // race selection and add a second weapon's texture to the count.
-          const body=(await response.text()).replace('let pick=heroes[0]',`let pick=heroes.find(h=>h.id===${id})`)
+          const body=(await response.text()).replace('if(setup)pick=setup.pick',
+            `if(setup)pick=setup.pick;else pick=heroes.find(h=>h.id===${id})`)
             .replace('let t=(now-played)/1000','let t=window.sample??(now-played)/1000')
             .replace('renderer.render(scene,camera)',`
               renderer.render(scene,camera)

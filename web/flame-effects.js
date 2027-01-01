@@ -1,24 +1,46 @@
+import {flameHits} from './assets/flame-hits.js'
 import {cinderPoint,cinderPath} from './angela-path.js'
 import {beamActive} from './beam.js'
 import {inSight} from './vision.js'
 import {shape} from './aim.js'
 import {burningArt as art} from './assets/burning.js'
 
+// Keep the mark on its target's side of the health bar. The ground
+// plane is drawn below beams and heroes, so reserve its screen rectangle
+// on the HUD before placing damage numbers.
+export function burningSlot(x,y,r,bar,occupied,controls,w,h){
+  const blocked=b=>b.left<right&&b.right>left&&b.top<bottom&&b.bottom>top
+  let left,right,top,bottom
+  function fit(cx,cy){
+    left=cx-r;right=cx+r;top=cy-r;bottom=cy+r
+    if(left<1||right>w-1||top<1||bottom>h-1||occupied.some(blocked)||controls.some(blocked))return
+    return {left,right,top,bottom}
+  }
+  const d=art.x*r*2
+  const below=Math.max(y,bar.bottom+r+1)
+  const above=bar.top-r-1
+  return fit(x+d,y)||fit(x+d,below)||fit(x-d,below)||
+    fit(x+d,above)||fit(x-d,above)||fit(bar.right+r+1,y)||fit(bar.left-r-1,y)
+}
+
 export function flameEffects(ctx,elevation){
-  const [core,pulse,glow,beam,sheet,mask]=['cinder','fire-pulse','ember','blaze','burning','level-glow_shan'].map(name=>{
+  const [core,pulse,glow,beam,sheet,mask,rim]=['cinder','fire-pulse','ember','blaze','burning','level-glow_shan','burning-rim'].map(name=>{
     const img=new Image()
     img.src='assets/'+name+'.png'
     return img
   })
   let halo
-  function burning(u,t,screen,s){
+  function burning(ctx,u,t,screen,s,bar,occupied,controls,width,height){
     const frame=art.frames[u.burning-1]
     if(frame==null||!sheet.naturalWidth)return
     const w=sheet.naturalWidth/art.cols,h=sheet.naturalHeight/art.rows
     const [x,y]=screen(u,art.height+elevation(u,t))
-    const scale=Math.max(24,s),r=art.size*scale/2
+    const scale=Math.max(24,Math.min(36,s)),r=art.size*scale/2
+    const box=burningSlot(x,y,r,bar,occupied,controls,width,height)
+    if(!box)return
+    occupied.push(box)
     ctx.save()
-    ctx.translate(x+art.x*scale,y)
+    ctx.translate(box.left+r,box.top+r)
     if(u.burning===art.frames.length&&mask.naturalWidth){
       if(!halo){
         halo=document.createElement('canvas')
@@ -37,6 +59,14 @@ export function flameEffects(ctx,elevation){
       ctx.drawImage(halo,-d/2,-d/2,d,d)
       ctx.restore()
     }
+    if(u.burning===art.frames.length&&rim.naturalWidth){
+      const d=flameHits.rim.size*scale
+      ctx.save()
+      ctx.globalAlpha=flameHits.rim.alpha
+      ctx.globalCompositeOperation='lighter'
+      ctx.drawImage(rim,-d/2,-d/2,d,d)
+      ctx.restore()
+    }
     // Separate the orange mark from the beam on bright terrain.
     ctx.shadowColor='#38131b'
     ctx.shadowBlur=3
@@ -52,7 +82,7 @@ export function flameEffects(ctx,elevation){
     const frame=Math.floor(t*19)%9
     ctx.drawImage(pulse,(frame%3)*42,Math.floor(frame/3)*42,42,42,-size,-size,2*size,2*size)
   }
-  return (game,screen,s,aspect,hidden,modeled,flight,reduced)=>{
+  function draw(game,screen,s,aspect,hidden,modeled,flight,reduced){
     const t=game.time,team=game.player.team
     for(const c of game.cinders){
       if(!inSight(game,c,team))continue
@@ -119,8 +149,6 @@ export function flameEffects(ctx,elevation){
       sprite(glow,2)
       ctx.restore()
     }
-    for(const u of game.heroes){
-      if(u.burningUntil>t&&!hidden.has(u))burning(u,t,screen,s)
-    }
   }
+  return {draw,burning}
 }

@@ -1,3 +1,4 @@
+import {incomingHits,projectIncoming} from '../web/team-aid.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -29,7 +30,7 @@ function scene(stage,pit,kind,wait=30,hero=166){
 
 test('the warning and actual strikes agree on non-integer start times down to the tick',()=>{
   for(const [kind,start,pit,ticks] of [
-    ['sweep',7674,0,[18]],['pulse',7208,1,[15,33,51,69,87]],['slam',7679,1,[30]]
+    ['sweep',7674,0,[20]],['pulse',7208,1,[33,49,65,81,97]],['slam',7679,1,[45]]
   ]){
     const {g,u,b,step,warning}=scene(0,pit,null,0)
     g.time=start/30
@@ -57,32 +58,55 @@ test('the scoreboard and field agree at tenths and on the last frame',()=>{
   const {g,u,b,step}=scene(0,0,null,0)
   g.time=258
   beginRiverAttack(g,b,u,'sweep')
-  assert.match(pitGuide(g,b,0),/Next hit in 0\.6s/)
-  step(17)
+  assert.match(pitGuide(g,b,0),/Next hit in 0\.7s/)
+  step(19)
   assert.match(pitGuide(g,b,0),/Next hit in 0\.03s/)
   step(1)
   assert.doesNotMatch(pitGuide(g,b,0),/Next hit in/)
 })
 
-test('the sweep has a short flat exit behind Overlord even near the center of the disc',()=>{
+test('a sweep can reach behind Overlord and checks the rear rim again after half a second',()=>{
   const {g,u,b,step,warning}=scene(0,0,'sweep')
-  Object.assign(u,{x:b.x-.45,y:b.y-1})
+  b.impact.face={x:0,y:-1}
+  Object.assign(u,{x:b.x,y:b.y+5.7})
   const plan=warning()
   assert.equal(plan.name,'Sweep')
-  assert.ok(plan.exit.x>.99&&plan.exit.d<1)
+  assert.ok(plan.exit.y>.99&&plan.exit.d<1)
   g.input.move=plan.exit
   step(5)
   assert.ok(!warning()&&dangerGap(u,b.impact)>0)
   g.input.move={x:0,y:0}
-  step(13)
+  step(15)
+  assert.ok(!b.impact.hit)
+  step(15)
   assert.equal(u.hp,u.max)
   assert.equal(g.practice.lastPit.label,'Sweep · 1/1 dodged')
+})
+
+test('a sweep ends the personal warning after a hit or block, but can still catch a late entry',()=>{
+  for(const state of ['hit','immune','outside']){
+    const {g,u,b,step,warning}=scene(1,0,'sweep')
+    if(state==='immune')u.immune=g.time+.8
+    if(state==='outside')u.x=b.x-6.1
+    step(20)
+    const z=b.impact
+    assert.ok(!z.hit)
+    u.x=b.x-5.9
+    const late=state==='outside'
+    assert.equal(warning()?.at,late?z.at:undefined)
+    assert.equal(pitGuide(g,b,0).includes('Next hit in'),late)
+    const before=u.hp
+    step(15)
+    assert.equal(u.hp<before,late)
+    assert.equal(g.practice.lastPit.hits,Number(state!=='immune'))
+    assert.equal(g.practice.lastPit.blocked,Number(state==='immune'))
+  }
 })
 
 test('a normal hero can walk before contact on the last boss tick, but a stun can consume it',()=>{
   for(const locked of [true,false]){
     const {g,u,b,step,warning}=scene(0,0,'sweep')
-    step(17)
+    step(19)
     u.x=b.x-5.94
     const plan=warning()
     assert.ok(plan.exit&&plan.exit.x<-.99)
@@ -91,19 +115,20 @@ test('a normal hero can walk before contact on the last boss tick, but a stun ca
     g.input.move=plan.exit
     step(1)
     assert.equal(u.hp<u.max,locked)
+    step(15)
     assert.equal(g.practice.lastPit.dodged,locked?0:1)
   }
 })
 
 for(const stage of [0,1])test('walking out of '+(stage?'Dark Tyrant':'Tyrant')+' roar matches the remaining count and drill result',()=>{
-  const {g,u,step,warning}=scene(stage,1,'pulse')
+  const {g,u,step,warning}=scene(stage,1,'pulse',53)
   const plan=warning(),count=stage?6:5
   assert.equal(plan.count,count)
-  assert.equal(plan.at,1.5)
+  assert.equal(plan.at,2.1)
   assert.ok(plan.exit.partial)
   assert.equal(plan.exit.avoided,count-1)
   g.input.move=plan.exit
-  step(15)
+  step(10)
   assert.equal(warning().count,count-1)
   assert.ok(!warning().exit.partial)
   const loss=u.max-u.hp
@@ -111,7 +136,7 @@ for(const stage of [0,1])test('walking out of '+(stage?'Dark Tyrant':'Tyrant')+'
   step(6)
   g.input.move={x:0,y:0}
   assert.ok(!warning())
-  step(70)
+  step(80)
   const result=g.practice.lastPit
   assert.equal(result.loss,loss)
   assert.equal(result.hits,1)
@@ -122,16 +147,16 @@ for(const stage of [0,1])test('walking out of '+(stage?'Dark Tyrant':'Tyrant')+'
 
 test('an immunity can cover just the first pulses, and leaving then protects against the rest',()=>{
   const {g,u,step,warning}=scene(1,1,'pulse')
-  u.immune=2.5
+  u.immune=95/30
   const plan=warning()
-  assert.equal(plan.at,2.5)
+  assert.equal(plan.at,95/30)
   assert.equal(plan.count,4)
   assert.ok(!plan.exit.partial)
-  // Leave just before the second protected hit. Waiting one more
-  // step would put the first unprotected beat out of reach.
-  step(29)
+  // Leave just before the second protected hit. The first open
+  // beat leaves enough time to walk out of the ring.
+  step(48)
   g.input.move=warning().exit
-  step(62)
+  step(65)
   assert.equal(u.hp,u.max)
   assert.equal(g.practice.lastPit.label,'Roar · 4/6 dodged · 2 blocked')
 })
@@ -141,7 +166,7 @@ test('a shield hit, invincibility and a dodge are different drill outcomes',()=>
   u.shield=4000
   u.shieldUntil=5
   assert.ok(warning())
-  step(30)
+  step(45)
   assert.equal(u.hp,u.max)
   assert.ok(u.shield<4000&&u.launchedUntil>g.time)
   assert.equal(g.practice.lastPit.label,'Slam · 0/1 dodged · Shield hit')
@@ -150,7 +175,7 @@ test('a shield hit, invincibility and a dodge are different drill outcomes',()=>
   g.practice.guard.add(u)
   step(30)
   assert.ok(!warning())
-  step(30)
+  step(45)
   assert.equal(g.practice.lastPit.label,'Slam · 0/1 dodged · 1 blocked')
 })
 
@@ -168,7 +193,7 @@ test('Flash uses the reachable landing without moving the hero or steering the b
   assert.ok(!warning())
   assert.equal(warning(inside).inside,false)
   assert.equal(warning(inside).flash,'Inside')
-  step(30)
+  step(45)
   assert.equal(g.practice.lastPit.dodged,1)
 })
 
@@ -188,23 +213,20 @@ test('Flash can escape the next slam but enter a later gust, even during Recall'
   assert.ok(u.recall)
 })
 
-test('Tempest Dragon locks the target point and a short blink alone is insufficient',()=>{
+test('Tempest Dragon stomps its own pit and Flash can clear the rim on either side',()=>{
   for(const pit of [0,1]){
-    const {g,u,step,warning}=scene(2,pit,'slam')
+    const {g,u,b,step,warning}=scene(2,pit,'slam')
     const plan=warning()
     assert.equal(plan.name,'Dragon slam')
-    assert.ok(!plan.exit)
+    assert.deepEqual([b.impact.x,b.impact.y,b.impact.radius],[b.x,b.y,5])
+    assert.equal(plan.at,1+26/30)
+    assert.ok(plan.exit&&!plan.exit.partial)
     const v=pit?east:west
-    assert.equal(warning(flashLanding(u,v)).flash,'Inside')
-    g.input.move=v
-    step(20)
-    // The west bank shortens a straight blink even after the walk.
-    if(!pit)assert.equal(warning(flashLanding(u,v)).flash,'Inside')
-    const diagonal={x:v.x*Math.sqrt(.75),y:v.x*.5}
-    assert.equal(warning(flashLanding(u,diagonal)).flash,'Clear')
+    assert.equal(warning(flashLanding(u,pit?west:east)).flash,'Inside')
+    assert.equal(warning(flashLanding(u,v)).flash,'Clear')
     u.common='flash'
-    assert.ok(g.useCommon(u,diagonal))
-    step(10)
+    assert.ok(g.useCommon(u,v))
+    step(26)
     assert.equal(g.practice.lastPit.dodged,1)
   }
 })
@@ -224,10 +246,10 @@ test('no guidance in replay, through fog, after a kill or for pulses after sched
   assert.ok(!warning(b.impact))
   u.x=x
   b.training=false
-  g.time=568.9
+  g.time=568.8
   beginRiverAttack(g,b,u,'pulse')
   assert.equal(warning().count,1)
-  g.time=569.5
+  g.time=568.9
   beginRiverAttack(g,b,u,'pulse')
   assert.ok(!warning())
 })
@@ -263,8 +285,8 @@ function falconGust(ticks){
 }
 
 test('the Fire Falcon warns about displacement, even with physical damage immunity',()=>{
-  const {g,u,f}=falconGust(92)
-  Object.assign(u,{x:f.x-4.6,y:f.y})
+  const {g,u,f}=falconGust(104)
+  Object.assign(u,{x:f.x-3.1,y:f.y})
   const plan=riverWarning(g)
   assert.equal(plan.name,'Gust')
   assert.equal(plan.at,34)
@@ -280,15 +302,16 @@ test('the Fire Falcon warns about displacement, even with physical damage immuni
 })
 
 test('steering into Sweep or Slam on the final tick uses the actual movement order',()=>{
-  for(const [pit,kind,ticks] of [[0,'sweep',18],[1,'slam',30]])for(const first of [false,true]){
+  for(const [pit,kind,ticks] of [[0,'sweep',35],[1,'slam',45]])for(const first of [false,true]){
     const {g,u,b,step,warning}=scene(0,pit,kind)
+    if(!pit)u.x=b.x-6.05
     step(ticks-1)
     if(!first)g.units.push(...g.units.splice(g.units.indexOf(u),1))
-    // Cross the flat back of Sweep, or the outer rim of Slam.
+    // Cross the rim on the last possible contact tick.
     const z=b.impact
-    Object.assign(u,{x:z.x+(pit?z.radius:0)+.05,y:z.y-(pit?0:1)})
+    Object.assign(u,{x:z.x+(pit?1:-1)*(z.radius+.05),y:z.y})
     assert.ok(dangerGap(u,z)>0)
-    g.input.move=west
+    g.input.move=pit?west:east
     const before=[g.time,g.seed,u.x,u.y,u.hp,z.index]
     const risk=warning()
     assert.deepEqual([g.time,g.seed,u.x,u.y,u.hp,z.index],before)
@@ -298,9 +321,9 @@ test('steering into Sweep or Slam on the final tick uses the actual movement ord
       assert.equal(risk.at,z.at)
       assert.equal(risk.count,1)
     }
-    g.input.move=east
+    g.input.move=pit?east:west
     assert.ok(!warning())
-    g.input.move=west
+    g.input.move=pit?west:east
     step(1)
     assert.equal(g.practice.lastPit.hits,Number(first))
     if(first)assert.deepEqual(risk.route,{x:u.x,y:u.y})
@@ -309,12 +332,12 @@ test('steering into Sweep or Slam on the final tick uses the actual movement ord
 
 test('approaching a visible Roar counts only the beats reached on the held route',()=>{
   for(const stage of [0,1]){
-    const {g,u,b,step,warning}=scene(stage,1,'pulse')
-    Object.assign(u,{x:b.x+9.8,y:b.y})
+    const {g,u,b,step,warning}=scene(stage,1,'pulse',48)
+    Object.assign(u,{x:b.x+9.3,y:b.y})
     g.input.move=west
     const risk=warning()
     assert.ok(risk.entering&&!risk.inside&&!risk.exit)
-    assert.equal(risk.at,stage?2:2.1)
+    assert.equal(risk.at,79/30)
     assert.equal(risk.count,stage?5:4)
     // A fixed Flash landing replaces the walk. A flick lasts one tick.
     assert.ok(!warning(flashLanding(u,east)))
@@ -327,18 +350,18 @@ test('approaching a visible Roar counts only the beats reached on the held route
     step(15)
     assert.equal(u.hp,u.max)
     assert.equal(warning().at,risk.at)
-    step(stage?15:18)
+    step(16)
     assert.deepEqual(risk.route,{x:u.x,y:u.y})
-    step(60)
+    step(64)
     assert.equal(g.practice.lastPit.hits,risk.count)
     assert.equal(g.practice.lastPit.dodged,1)
   }
 })
 
 test('a slow or physical immunity can delay the first damaging Roar on a held approach',()=>{
-  for(const [slow,immune,at,count] of [[1.2,0,1.5,5],[1.5,0,2.1,4],[0,2.7,2.7,3]]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse')
-    Object.assign(u,{x:b.x+9.1,y:b.y,slow,immune})
+  for(const [slow,immune,at,count] of [[1.8,0,2.1,5],[2.1,0,79/30,4],[0,95/30,95/30,3]]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48)
+    Object.assign(u,{x:b.x+8.6,y:b.y,slow,immune})
     g.input.move=west
     const risk=warning()
     assert.equal(risk.at,at)
@@ -390,8 +413,8 @@ test('both Blade Tempest dashes can enter or escape a river attack before its co
     const {g,u,b,step,warning}=scene(0,pit,kind,30,193)
     const z=b.impact,ticks=follow?6:12
     step(Math.round((z.at-g.time)*30)-ticks)
-    Object.assign(u,{ranks:[1,1,1],x:z.x+(enter?1:-1)+(pit?z.radius:0),y:z.y+(pit?0:-1)})
-    const v=enter?west:east
+    Object.assign(u,{ranks:[1,1,1],x:z.x+(pit?1:-1)*(z.radius+(enter?1:-1)),y:z.y})
+    const v=enter===!!pit?west:east
     if(follow){
       u.empowered=g.time+4
       g.attack(u,null,v)
@@ -414,7 +437,7 @@ test('both Blade Tempest dashes can enter or escape a river attack before its co
 })
 
 test('a canceled dash drops its river entry, and a post-landing hold can reach the next pulse',()=>{
-  const {g,u,b,step,warning}=scene(0,1,'pulse',30,193)
+  const {g,u,b,step,warning}=scene(0,1,'pulse',48,193)
   const z=b.impact
   Object.assign(u,{ranks:[1,1,1],x:z.x+z.radius+1,y:z.y})
   assert.ok(g.cast(u,1,west))
@@ -425,7 +448,7 @@ test('a canceled dash drops its river entry, and a post-landing hold can reach t
   assert.equal(u.hp,u.max)
   assert.ok(!u.tempestDash)
 
-  const h=scene(0,1,'pulse',30,193)
+  const h=scene(0,1,'pulse',48,193)
   const zone=h.b.impact
   Object.assign(h.u,{ranks:[1,1,1],x:zone.x+zone.radius-1,y:zone.y})
   h.u.empowered=h.g.time+4
@@ -443,8 +466,8 @@ test('a canceled dash drops its river entry, and a post-landing hold can reach t
 })
 
 test('Roar grounds a Nimbus rider on the first contact, even through a shield',()=>{
-  for(const [offset,count,shield] of [[8.6,4,0],[8.6,4,700],[-6,5,0],[-8.5,0,0]]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse',30,167)
+  for(const [offset,count,shield] of [[8.6,5,0],[8.6,5,700],[-3,5,0],[-8.5,0,0]]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48,167)
     const z=b.impact,dx=z.x-u.spawn.x,dy=z.y-u.spawn.y
     const ratio=offset/Math.hypot(dx,dy)
     Object.assign(u,{x:z.x+dx*ratio,y:z.y+dy*ratio,shield,shieldUntil:g.time+4})
@@ -454,7 +477,7 @@ test('Roar grounds a Nimbus rider on the first contact, even through a shield',(
     assert.deepEqual([u.x,u.y,u.recall,u.nimbus.safe.x,u.nimbus.safe.y,g.time,g.seed],before)
     assert.equal(risk?.count??0,count)
     if(!count){
-      step(87)
+      step(Math.ceil((u.recall-g.time)*30))
       assert.equal(u.hp,u.max)
       assert.ok(u.landedAt)
       continue
@@ -463,22 +486,34 @@ test('Roar grounds a Nimbus rider on the first contact, even through a shield',(
     const ticks=Math.round((risk.at-g.time)*30)
     step(ticks-1)
     assert.ok(u.nimbus)
+    // Over a wall the contact point and the forced landing differ.
+    const hit=g.monsterHit
+    let contact,safe
+    g.monsterHit=function(attacker,target,...args){
+      if(target===u){
+        contact={x:u.x,y:u.y}
+        safe={...u.nimbus.safe}
+      }
+      return hit.call(this,attacker,target,...args)
+    }
     assert.equal(warning().at,risk.at)
     step(1)
     assert.ok(!u.nimbus)
     assert.equal(u.hp===u.max,!!shield)
-    assert.deepEqual(risk.route,{x:u.x,y:u.y})
+    g.monsterHit=hit
+    assert.deepEqual(risk.route,contact)
+    assert.deepEqual(safe,{x:u.x,y:u.y})
     step(87-ticks)
     assert.equal(g.practice.lastPit.hits,count)
   }
 })
 
 test('Roar counts windup and landing contacts but skips the airborne part of Lu Bu’s leap',()=>{
-  // Age 3 ties takeoff to the first beat. Age 12 lands on beat two.
-  for(const [age,toward,away,turn] of [[0,3,1],[3,3,0],[12,4,0],[30,5,0],
-    [0,2,2,true],[3,1,1,true],[12,2,2,true],[30,2,3,true]])for(const dir of [-1,1]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse',30-age,123)
-    Object.assign(u,{x:b.x+7.5-dir,y:b.y,ranks:[1,1,1]})
+  // Age 3 ties takeoff to the first beat. Age 14 lands on beat two.
+  for(const [age,toward,away,turn] of [[0,3,1],[3,3,0],[14,4,0],[30,5,0],
+    [0,2,2,true],[3,1,1,true],[14,2,1,true],[30,2,2,true]])for(const dir of [-1,1]){
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48-age,123)
+    Object.assign(u,{x:b.x+7-dir,y:b.y,ranks:[1,1,1]})
     assert.ok(g.cast(u,2,{x:dir,y:0,distance:4}))
     step(age)
     if(turn)g.input.move=dir<0?east:west
@@ -511,7 +546,7 @@ function aim(g,dir){
 
 test('aiming across the Roar boundary predicts the first contact point and all remaining hits',()=>{
   for(const id of [193,166,537,123,167])for(const dir of [-1,1]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse',30,id)
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48,id)
     const z=b.impact
     step(10)
     Object.assign(u,{ranks:[1,1,1],x:z.x+z.radius-dir,y:z.y})
@@ -529,7 +564,7 @@ test('aiming across the Roar boundary predicts the first contact point and all r
     }
     const expected=id===123?(dir<0?2:1):dir<0?5:0
     assert.equal(badge.state,expected?'danger':'clear')
-    assert.equal(badge.labels[0],id===123?(dir<0?'On cast · Roar ×2 · 2.0s':'On cast · Roar · 0.17s'):
+    assert.equal(badge.labels[0],id===123?(dir<0?'On cast · Roar ×2 · 1.8s':'On cast · Roar · 0.17s'):
       expected?'On cast · Roar ×5 · 0.17s':'Clears Roar')
     g.input.preview=null
     assert.ok(g.cast(u,slot,v))
@@ -552,7 +587,7 @@ test('aiming across the Roar boundary predicts the first contact point and all r
 
 test('cancel, blocked casts, queued skills and disabled warnings hide the river aim badge',()=>{
   for(const id of [123,166,193,537,167]){
-    const {g,u,b}=scene(0,1,'pulse',30,id)
+    const {g,u,b}=scene(0,1,'pulse',48,id)
     Object.assign(u,{ranks:[1,1,1],x:b.x+8.5,y:b.y})
     const v={...west,distance:4}
     const {preview}=aim(g,v)
@@ -571,7 +606,7 @@ test('cancel, blocked casts, queued skills and disabled warnings hide the river 
 
 test('staff and charged strikes cross the Roar boundary before their attack lands',()=>{
   for(const id of [167,166])for(const dir of [-1,1]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse',30,id)
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48,id)
     const z=b.impact
     step(10)
     Object.assign(u,{x:z.x+z.radius-dir,y:z.y})
@@ -599,7 +634,7 @@ test('staff and charged strikes cross the Roar boundary before their attack land
 
 test('the vault takes one late Roar hit and a held stick can walk back into two more',()=>{
   for(const reverse of [false,true])for(const held of [false,true]){
-    const {g,u,b,step,warning}=scene(0,1,'pulse',30,167)
+    const {g,u,b,step,warning}=scene(0,1,'pulse',48,167)
     const z=b.impact
     g.bot=()=>{}
     g.settings.autoAttack=false
@@ -628,5 +663,72 @@ test('the vault takes one late Roar hit and a held stick can walk back into two 
     assert.equal(g.practice.pitTrial.hits,1)
     step(72)
     assert.equal(g.practice.lastPit.hits,expected)
+  }
+})
+
+test('Tempest drills use the same centered zones and contact ticks in either pit',()=>{
+  for(const pit of [0,1])for(const [kind,radius,ticks] of [['pulse',6,[33,49,65,81,97,113]],['slam',5,[26]]]){
+    const {g,u,b,step,warning}=scene(2,pit,kind)
+    const z=b.impact
+    assert.deepEqual([z.x,z.y,z.radius,z.count],[b.x,b.y,radius,ticks.length])
+    assert.equal(b.action,kind==='pulse'?'Spell2':'Spell1')
+    let elapsed=0
+    for(const tick of ticks){
+      step(tick-elapsed-1)
+      assert.equal(warning().at,(30+tick)/30)
+      const hp=u.hp
+      step(1)
+      assert.ok(u.hp<hp)
+      elapsed=tick
+    }
+    assert.equal(g.practice.lastPit.hits,ticks.length)
+    assert.equal(g.practice.lastPit.dodged,0)
+    assert.ok(!warning())
+  }
+})
+
+test('Thunder marks the cast position for 42 ticks or 43 with Primal Bond',()=>{
+  for(const bonded of [true,false])for(const pit of [0,1]){
+    const {g,u,b,step,warning}=scene(1,pit,'counter',0)
+    if(bonded)u.primalUntil=1.2
+    step(30)
+    const z=b.retaliation
+    assert.equal(z.radius,bonded?3.12:2.4)
+    assert.equal(warning().name,'Thunder')
+    assert.equal(warning().zone,z)
+    assert.equal(z.at,(bonded?73:72)/30)
+    assert.match(pitGuide(g,b,pit),/counter casting/)
+    assert.ok(!b.impact)
+    u.y+=2.6
+    step(bonded?42:41)
+    assert.equal(!!warning(),bonded)
+    const before=u.hp
+    step(1)
+    assert.equal(u.hp<before,bonded)
+    assert.equal(g.practice.lastPit.dodged,bonded?0:1)
+    assert.ok(!u.pitSunder&&!u.pitWeakness&&!warning())
+  }
+})
+
+test('Tempest true damage ignores physical immunity but respects shields and invulnerability',()=>{
+  for(const [kind,ticks,power] of [['slam',26,856],['pulse',33,256.8]]){
+    for(const blocked of [false,true]){
+      const {g,u,step,warning}=scene(2,1,kind)
+      step(ticks-1)
+      Object.assign(u,{immune:20,invulnerable:blocked?20:0,shield:100,shieldUntil:9})
+      const hp=u.hp
+      assert.equal(!!warning(),!blocked)
+      if(!blocked){
+        const [hit]=incomingHits(g,u,true)
+        assert.equal(hit.pure,true)
+        assert.equal(hit.stun,kind==='slam')
+        const [event]=projectIncoming(g,u,[hit])
+        assert.ok(Math.abs(event.hp-(hp+100-power))<1e-6)
+      }
+      step(1)
+      assert.equal(u.shield,blocked?100:0)
+      assert.ok(Math.abs(u.hp-(blocked?hp:hp+100-power))<1e-6)
+      assert.equal(u.stun>g.time,!blocked&&kind==='slam')
+    }
   }
 })

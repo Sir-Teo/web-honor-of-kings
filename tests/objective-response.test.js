@@ -112,7 +112,13 @@ test('A fresh golem call favors the first safe pull over a ranged attack across 
     while(g.time<86&&b.hp===b.max)g.tick(1/30)
     assert.equal(b.aggro,helper)
     assert.ok(b.hp<b.max&&!wouldReset(b,helper))
-    assert.ok(mode==='bank only'?g.time>84:g.time<81)
+    // A reachable point within the golem's attack range is enough.
+    // The bank detour ends before the helper reaches the golem itself.
+    if(mode==='bank only'){
+      assert.ok(g.time>81&&g.time<82&&dist(helper,b)>b.range)
+      for(let i=0;i<14;i++)g.tick(1/30)
+      assert.ok(!b.returning&&b.aggro===helper)
+    }else assert.ok(g.time<81)
   }
 })
 

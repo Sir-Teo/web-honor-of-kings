@@ -1129,6 +1129,34 @@ function tempestClock(slot){
   return {g,u,step,shot,hit,risk:()=>piercingDanger(g,u)?.hits[0]}
 }
 
+test('a dying soldier exposes a hero off the Time Bomb line, while a surviving one keeps the fuse',()=>{
+  for(const [hp,side,inside] of [[100,2.9,true],[100,3.01,false],[3000,2.9,false]]){
+    const {g,u,a,step,warning}=scene(118,8,side)
+    const m=g.add(u.team,'minion',{x:50,y:50-side},hp,0,0)
+    step(8)
+    const shot=g.timeShots[0],before=[g.seed,m.hp,u.hp,shot.left]
+    const risk=warning()?.hits[0],incoming=incomingHits(g,u)?.find(h=>h.shot===shot)
+    assert.equal(!!risk,inside)
+    assert.equal(!!incoming,inside)
+    if(inside){
+      assert.ok(risk.splash)
+      assert.equal(incoming.at,risk.at)
+      assert.equal(incoming.power,575+115*shot.rank+.6*shot.magic)
+      assert.equal(flashPiercing(g,{x:50,y:50}).label,'Bomb blast')
+      assert.equal(flashPiercing(g,{x:50,y:51}).label,'Clears blast')
+      assert.ok(warning().exit)
+    }
+    assert.deepEqual([g.seed,m.hp,u.hp,shot.left],before)
+    while(g.timeShots.length)step()
+    assert.equal(!!u.taken,inside)
+    if(inside){
+      assert.equal(g.time,risk.at)
+      assert.ok(u.timeSlow>g.time)
+    }
+    assert.equal(!!m.bomb,hp===3000)
+  }
+})
+
 test('Time Bomb and Time Lapse follow both Blade Tempest steps but keep a supplied Flash point fixed',()=>{
   for(const slot of [0,2])for(const wait of [0,6])for(const enter of [false,true]){
     const {g,u,step,shot,hit,risk}=tempestClock(slot)
@@ -1356,7 +1384,7 @@ function dashAcross(g,actor,enter){
     assert.ok(g.cast(actor,0,dir))
     return
   }
-  const target=g.add(1,'minion',{x:actor.x,y:actor.y+dir.y*4},5000,1,1)
+  const target=g.add(1,'minion',{x:actor.x,y:actor.y+dir.y*(actor.hero.id===167?3.1:4)},5000,1,1)
   if(actor.hero.id===167)actor.empowered=g.time+4
   else actor.charge=g.time+4
   g.attack(actor,target)

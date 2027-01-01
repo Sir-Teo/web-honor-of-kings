@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {skillCost} from './skill-mana.js'
 import {shape,indicatorSlot,targetedLeap} from './aim.js'
 import {controlLock} from './control.js'
 import {basicReady} from './attack-speed.js'
@@ -22,7 +24,6 @@ import {tempestDrill,tempestPlan} from './tempest-contacts.js'
 import {tempestReach} from './kaizer.js'
 import {starburn,starMode,sweep,moonslash,chase} from './ying-timing.js'
 import {spearCount,spearForms} from './ying.js'
-import {thunderRange} from './devara.js'
 import {dashDuration} from './devara-motion.js'
 import {magmaRadius} from './lian-po-timing.js'
 import {stompRadius} from './dian-motion.js'
@@ -145,14 +146,15 @@ export function drillLanding(g,i,attack,moon=false){
   let reach=g.attackReach(u,t)
   if(id===537){
     const at=advanceTime(t,dashDuration)
-    reach=g.attackReach({...u,range:thunderRange(u,at,true)},at)
+    reach=g.attackReach({...u,thunderHit:Infinity},at)
   }
+  if(id===117)reach=g.attackReach({...u,hammer:Infinity},t)
   if(id===166)reach=chargeReach
   if(id===167)reach=staffReach
   if(id===193)reach=tempestReach
   const form=id===538&&spearForms[Math.min(3,spearCount(u,t)+(chain?2:1))]
   if(form)reach=form.reach
-  const result={gap,reach,inRange:gap<=reach}
+  const result={gap,reach,inRange:gap<=attackBoundary(reach)}
   if(chain){
     result.moon=gap<=moonslash.hi+1e-8
     result.form=form.name
@@ -198,7 +200,7 @@ function attempt(g,u,p,{i,point,kind}){
   if(drillItem(i)){
     // Borrow the cast only. Leave equipment, stats and shared cooldowns
     // untouched so that the drill works with every enemy loadout.
-    const active=kind==='counter'?u.counterUntil>g.time:kind==='phantom'?u.bloodConversion:u.impactField
+    const active=kind==='counter'?u.counterUntil>g.time:kind==='phantom'?u.phantomUntil>g.time||u.bloodConversion:u.impactField
     if(active||u.teleport||g.portal.channel?.u===u)return 'Enemy busy'
     if(controlLock(u,g.time,'item',i))return 'Enemy interrupted'
     endRecall(u)
@@ -222,7 +224,7 @@ function attempt(g,u,p,{i,point,kind}){
   if(u.beam>g.time||i===2&&u.volley||g.portal.channel?.u===u)return 'Enemy busy'
   const ready=u.cd[i],mana=u.mana
   u.cd[i]=0
-  u.mana=Math.max(mana,u.hero.cost[i])
+  u.mana=Math.max(mana,skillCost(u,i))
   if(!g.canRecast(u,i)&&g.cast(u,i,aim)){
     // Keep a fixed practice beam on the line the player chose. The
     // single-cast order may be gone before the first pulse lands.
@@ -243,7 +245,7 @@ function followUp(g,u,p,d){
   if(controlLock(u,t,'attack')||t>=(d.burst?d.at:d.at-1))return 'Enemy interrupted'
   if(!basicReady(u,t)||u.beam>t||u.shotReady>t||u.vault||u.tremor||u.magma||u.star?.returnAt>t)return
   if(!targetable(p,t,d.playerLife)||g.concealed(p,u.team))return 'Out of sight'
-  if(dist(u,p)>g.attackReach(u))return 'Out of range'
+  if(dist(u,p)>attackBoundary(g.attackReach(u)))return 'Out of range'
   g.attack(u,p)
   if(u.attackAt===t)return true
 }

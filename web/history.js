@@ -120,11 +120,14 @@ function restoreRecap(r,end){
 function restorePayouts(e){
   const ids=[e.killer,...e.assists]
   check(e.killer!=null&&Array.isArray(e.payouts)&&e.payouts.length===ids.length&&ids.length<=5)
-  return e.payouts.map(({id,gold,bonus,support,control=0,controlTargets},i)=>{
+  return e.payouts.map(({id,gold,xp,bonus,support,control=0,controlTargets},i)=>{
     check(id===ids[i]&&typeof support==='boolean')
     check(controlTargets===5?control===perfectGold:controlTargets==null&&(control===0||control===keyGold))
     check(Number.isInteger(gold)&&Number.isInteger(bonus)&&bonus>=0&&gold-control>bonus&&gold-control<=780)
-    return {id,gold,bonus,support,...(control?{control}:{}),...(controlTargets?{controlTargets}:{})}
+    // Reports saved before XP tracking only have gold. The most a
+    // solo kill can pay is 440 XP × 2 streak × 1.2 killer × 1.4 catch-up.
+    if(xp!==undefined)check(number(xp)<=1478.4&&Number.isInteger(xp*10))
+    return {id,gold,bonus,support,...(xp!==undefined?{xp}:{}),...(control?{control}:{}),...(controlTargets?{controlTargets}:{})}
   })
 }
 

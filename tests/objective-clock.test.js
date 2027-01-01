@@ -114,7 +114,7 @@ test('lane rallies wait at the spawn in fog and attack only on first sight',()=>
     g.time=unit.deadUntil-15.1
     assert.equal(mapSignal(g,unit.spawn).type,'caution')
     g.time+=.1
-    Object.assign(ally,{x:unit.x+20,y:unit.y})
+    Object.assign(ally,{x:unit.x+(key==='falcon'?-20:20),y:unit.y})
     assert.ok(sendSignal(g,'auto',unit.spawn))
     assert.equal(g.call.spawnAt,unit.deadUntil)
     assert.ok(activeCall(g,ally))
@@ -137,7 +137,7 @@ test('lane rallies wait at the spawn in fog and attack only on first sight',()=>
     else{
       g.time=unit.deadUntil-12
       assert.equal(mapSignal(g,unit.spawn).pit.seconds,12)
-      unit.deadUntil=600;g.time=590
+      unit.deadUntil=240;g.time=230
       assert.equal(nextPit(g,unit),null)
     }
   }

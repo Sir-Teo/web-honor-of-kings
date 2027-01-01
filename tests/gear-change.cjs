@@ -73,7 +73,7 @@ async function run(){
       assert.match(await p.innerText(panel),/Replaces Shadow Boots for free/)
       assert.match(await delta(),/Magic pierce \+60/)
       const button=await p.locator(buy).elementHandle()
-      await p.evaluate(()=>{game.player.xp=140;advance()})
+      await p.evaluate(()=>{game.player.xp=160;advance()})
       assert.match(await delta(),/Magic pierce \+64\.3/)
       assert.ok(await button.evaluate(b=>b.isConnected))
       await capture('switch')

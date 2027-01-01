@@ -22,7 +22,7 @@ function setup(revive=true){
 
 test('personal return timer rounds up to each tenth without expiring early',()=>{
   const {g,p,step}=setup(false)
-  assert.equal(respawnClock(p,g.time),'11s')
+  assert.equal(respawnClock(p,g.time),'12s')
   assert.equal(respawnReadout(g).remaining,1)
   g.time=p.deadUntil-3-1/30
   assert.equal(respawnClock(p,g.time),'4s')

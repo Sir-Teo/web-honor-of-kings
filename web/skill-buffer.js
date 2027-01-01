@@ -1,5 +1,6 @@
+import {manaHint,skillCost} from './skill-mana.js'
 import {recastMode,recastOpening} from './recast.js'
-import {indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
+import {instantBuff,indicatorSlot,shape,targetedLeap,skillLockChange} from './aim.js'
 import {strikeDash} from './strike-motion.js'
 import {indicatorPoint,targetable,skillIndicator} from './targeting.js'
 import {controlLock,drawInterrupted} from './control.js'
@@ -25,7 +26,7 @@ function monkeyLock(u){
 // Shared with Match.cast. Wuyan and Lian Po can dash during their ultimates.
 export function motionBlocksSkill(u,i,t){
   return !!(u.lightningDash||u.dianMotion||u.excalibur||u.chargeDash||u.sweepDash||u.tempestDash||
-    u.staffDash||monkeyLock(u)>t+epsilon||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0||
+    u.staffDash||monkeyLock(u)>t+epsilon||u.strike||u.mechJump||u.quake||u.hammerDash||u.hurricane&&i!==0&&i!=='attack'||
     u.rising>t||u.fan&&i===0||u.halberd||u.halberdSlash||u.oak||u.vault||u.shotReady>t||
     u.tremor&&i!==0||u.hero.id===538&&u.star?.returnAt>t+epsilon&&(i!==2||u.star.returning))
 }
@@ -37,7 +38,7 @@ const epsilon=1e-8
 // or start on landing (Millennium Echo). Only a live draw can be lost.
 function pendingDraw(g,u){
   if(u.iceCast||u.grenadeCast||u.afterglow)return true
-  for(const shots of [g.dajiShots,g.notes,g.timeShots,g.rockets,g.sunArrows,g.daggers,g.judgments]){
+  for(const shots of [g.dajiShots,g.notes,g.timeShots,g.fireballs,g.rockets,g.sunArrows,g.daggers,g.judgments]){
     if(shots?.some(p=>p.drawing&&p.u===u&&p.sourceLife===u.life))return true
   }
   return false
@@ -108,7 +109,7 @@ function eligible(g,u,i,until,follow){
   const t=g.time
   if(!u.hp||g.winner!==null||u.recall||u.teleport||g.portal.channel?.u===u||
      u.beam>t||!u.ranks[i]||!canFinish(g,i,until))return false
-  return !!follow||u.cd[i]<=t&&u.mana>=u.hero.cost[i]&&recastOpening(u,i,t)==null
+  return !!follow||u.cd[i]<=t&&u.mana>=skillCost(u,i)&&recastOpening(u,i,t)==null
 }
 
 // A held skill can be aimed through a lock. Check the same resource and
@@ -193,7 +194,9 @@ export function queuedThrow(g,i){
 export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.input.move){
   const u=g.player,t=g.time,input=g.input
   g.pursuitHint=null
-  input.bufferedSkill=input.bufferedAttack=null
+  input.bufferedSkill=null
+  const instant=instantBuff(u.hero,i)
+  if(!instant)input.bufferedAttack=null
   if(input.order?.skill!=null)input.order=null
   const blocked=motionBlocksSkill(u,i,t)||controlLock(u,t,'skill')
   if(!blocked||u.hero.id===142&&g.canRecast(u,i))return g.cast(u,i,aim,portrait,selection,move)
@@ -212,7 +215,7 @@ export function requestSkill(g,i,aim=null,portrait=null,selection=null,move=g.in
   }
   // Preserve the released heading independently of explicit aim. A ground
   // jump still looks for targets before using its movement fallback.
-  input.bufferedSkill={i,until,life:u.life,aim:aim&&{...aim},move:{...move},selection,portrait,portraitLife:portrait?.life,
+  input.bufferedSkill={i,until,instant,life:u.life,aim:aim&&{...aim},move:{...move},selection,portrait,portraitLife:portrait?.life,
     lock:input.lock,follow}
   return true
 }
@@ -253,7 +256,7 @@ export function checkSkillRequest(g){
   const u=g.player,t=g.time,{i,portrait,until,lock,selection}=q
   if(t>until+epsilon||u.life!==q.life||!u.hp||g.winner!==null)return rejectSkill(g)
   if(q.follow!==recastMode(u,i,t))return rejectSkill(g,q.follow?'Recast ended':undefined)
-  if(!eligible(g,u,i,until,q.follow))return rejectSkill(g)
+  if(!eligible(g,u,i,until,q.follow))return rejectSkill(g,manaHint(u,i,q.follow))
   // A hit or callback may have invalidated the lock earlier in this step.
   // Letting resolveCast drop it would let smart aim pick another enemy.
   const change=skillLockChange(g,q)

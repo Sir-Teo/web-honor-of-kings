@@ -7,7 +7,19 @@ export const lianPoActions={
     "width": 3500,
     "depth": 3000,
     "recovery": 600,
-    "clip": 1100
+    "clip": 1100,
+    "damage": {
+      "base": 55,
+      "growth": 11,
+      "bonus": 1500,
+      "maxHp": 500
+    },
+    "heavy": {
+      "base": 250,
+      "growth": 50,
+      "bonus": 10000
+    },
+    "launch": 500
   },
   "magma": {
     "contact": 1000,
@@ -18,7 +30,35 @@ export const lianPoActions={
       5000,
       3300,
       1600
-    ]
+    ],
+    "damage": [
+      {
+        "base": 325,
+        "growth": 65,
+        "bonus": 8500
+      },
+      {
+        "base": 162,
+        "growth": 32,
+        "bonus": 4250
+      },
+      {
+        "base": 162,
+        "growth": 32,
+        "bonus": 4250
+      }
+    ],
+    "shield": {
+      "base": 360,
+      "growth": 72,
+      "health": 850,
+      "duration": 5000
+    },
+    "slow": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 1000
+    }
   },
   "tremor": {
     "start": 200,
@@ -42,7 +82,60 @@ export const lianPoActions={
         2300
       ]
     ],
-    "recovery": 3000
+    "recovery": 3000,
+    "damage": [
+      {
+        "base": 200,
+        "growth": 100,
+        "bonus": 5000
+      },
+      {
+        "base": 400,
+        "growth": 200,
+        "bonus": 10000
+      },
+      {
+        "base": 600,
+        "growth": 300,
+        "bonus": 15000,
+        "maxHp": 1000
+      }
+    ],
+    "centerDamage": [
+      {
+        "base": 0,
+        "growth": 0,
+        "bonus": 6000
+      },
+      {
+        "base": 0,
+        "growth": 0,
+        "bonus": 9000
+      },
+      {
+        "base": 0,
+        "growth": 0,
+        "bonus": 15000
+      }
+    ],
+    "slows": [
+      {
+        "base": 1500,
+        "growth": 750,
+        "duration": 1000
+      },
+      {
+        "base": 3000,
+        "growth": 1500,
+        "duration": 1000
+      }
+    ],
+    "launch": 1000
+  },
+  "spiritHeal": {
+    "base": 70,
+    "growth": 5,
+    "health": 150
   },
   "sources": [
     {
@@ -64,6 +157,10 @@ export const lianPoActions={
     {
       "key": "4053e84e327b08ef",
       "sha256": "6c62cb2083fb55d138fec63938ef28a92f6ec99b12c742b0d349bd681e5a2900"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

@@ -8,7 +8,12 @@ export const zhaojunActions={
     "delay": 0,
     "active": 500,
     "interval": 500,
-    "outerRadius": 5000
+    "outerRadius": 5000,
+    "damage": {
+      "base": 350,
+      "growth": 70,
+      "magic": 5000
+    }
   },
   "prison": {
     "release": 300,
@@ -17,7 +22,17 @@ export const zhaojunActions={
     "radius": 2500,
     "delay": 900,
     "active": 500,
-    "interval": 500
+    "interval": 500,
+    "damage": {
+      "base": 250,
+      "growth": 50,
+      "magic": 5000
+    },
+    "bonus": {
+      "base": 150,
+      "growth": 30,
+      "magic": 2000
+    }
   },
   "winter": {
     "release": 200,
@@ -28,13 +43,44 @@ export const zhaojunActions={
     "delay": 500,
     "active": 5000,
     "interval": 500,
-    "scan": 100
+    "scan": 100,
+    "damage": {
+      "base": 200,
+      "growth": 100,
+      "magic": 3500
+    }
   },
   "burst": {
     "radius": 5000,
     "delay": 0,
     "active": 500,
-    "interval": 500
+    "interval": 500,
+    "damage": {
+      "base": 400,
+      "growth": 0,
+      "magic": 7500
+    }
+  },
+  "icicle": {
+    "base": 60,
+    "growth": 0,
+    "magic": 1200
+  },
+  "shield": {
+    "base": 450,
+    "growth": 0,
+    "magic": 5800
+  },
+  "chill": {
+    "duration": 2000,
+    "movement": {
+      "base": 2500,
+      "growth": 0
+    },
+    "attack": {
+      "base": 2500,
+      "growth": 200
+    }
   },
   "sources": [
     {
@@ -64,6 +110,10 @@ export const zhaojunActions={
     {
       "key": "e5fecc1197832fcf",
       "sha256": "cbf0f455eee6f9e11cdee2754278678f6bdf4d005928cacb8dd1b1627453cbe5"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

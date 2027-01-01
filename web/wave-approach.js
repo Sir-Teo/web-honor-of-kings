@@ -15,8 +15,8 @@ export function nextDefense(g,lane,team=g.player.team){
 // Intersect the remaining march with firing range. The nearest bend
 // need not be inside the circle, even when a segment crosses it.
 export function approach(m,d,time){
-  const {x,y,step,leg,bend,team,lane,marchFile}=m
-  const cursor={x,y,step,leg,bend,team,lane,marchFile}
+  const {x,y,step,leg,bend,team,lane}=m
+  const cursor={x,y,step,leg,bend,team,lane}
   const points=[{x,y}]
   let distance=0
   while(Math.hypot(cursor.x-d.x,cursor.y-d.y)>d.range){
@@ -40,7 +40,7 @@ export function approach(m,d,time){
     cursor.x=to.x
     cursor.y=to.y
   }
-  return {m,d,points,seconds:marchArrival(lane,time,distance,m.vanguard)-time}
+  return {m,d,points,seconds:marchArrival(lane,time,distance,m.vanguard,m.vanguard?m.speed:m.marchBase)-time}
 }
 
 // Six seconds covers both the Clear and Attack prompts. Beyond that,

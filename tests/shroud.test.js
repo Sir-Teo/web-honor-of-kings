@@ -18,7 +18,11 @@ function scene(id=109,slot=1,d=7.9){
   Object.assign(u,{x:45,y:50,revealed:5})
   Object.assign(h,{x:45+d,y:50,nextShop:100,common:'smite'})
   if(slot<0)g.attack(u,h)
-  else assert.ok(g.cast(u,slot,{x:1,y:0,distance:d}))
+  else{
+    if(id===109&&slot===1)h.x=45+Math.min(d,7.5)
+    assert.ok(g.cast(u,slot,{x:1,y:0,distance:d}))
+    h.x=45+d
+  }
   function step(n=1){for(let i=0;i<n;i++)g.tick(dt)}
   return {g,u,h,step}
 }
@@ -95,11 +99,15 @@ test('a retreating Wukong blocks a homing charm even after he starts to Recall',
   assert.ok(h.recall>g.time)
   assert.equal(shroudThreat(g,h),undefined)
   step(5)
-  assert.ok(h.recall>g.time)
-  assert.ok(!h.shroud)
+  assert.ok(h.recall>g.time&&h.nimbus)
+  // Moving away on the cloud delays contact from tick 25 to tick 32.
+  // The bot waits for the 0.4-second protection window before grounding.
+  assert.equal(shroudThreat(g,h).at,32/30)
+  step(7)
+  assert.ok(h.nimbus&&!h.shroud)
   step()
-  assert.ok(h.shroud>g.time&&!h.recall)
-  step(15)
+  assert.ok(h.shroud>g.time&&!h.recall&&!h.nimbus)
+  step(7)
   assert.ok(h.shield>0&&!h.stun&&!h.taken)
 })
 

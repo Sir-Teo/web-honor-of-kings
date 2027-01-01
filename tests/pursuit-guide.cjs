@@ -175,7 +175,7 @@ async function check(browser,width,height,webgl){
   await capture('held-tower')
   await page.evaluate(()=>{
     Object.assign(game.player,{x:37,y:48})
-    Object.assign(enemy,{x:43,y:42})
+    Object.assign(enemy,{x:42.5,y:42.25})
     game.settings.chase='close'
   })
   await badge(/^No path in chase range$/)

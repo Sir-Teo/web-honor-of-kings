@@ -1,5 +1,5 @@
 import {visibleField} from './pulse-fields.js'
-import {insideFountain} from './fountain.js'
+import {inSpringRange} from './fountain.js'
 import {flashZones,unsafeWalk,walkBudget,walkLocked,insideWarning} from './ground-danger.js'
 import {flashThreat} from './flash-danger.js'
 import {clearLine} from './nav.js'
@@ -19,7 +19,7 @@ import {campFinishes} from './hunt-forecast.js'
 import {canUseCommon,commonSkills,disruptTarget,executeTargets,flashLanding,smitePreview,smiteThreshold} from './common.js'
 import {dist,shieldTotal} from './kits.js'
 import {inSight,visibleWarning} from './vision.js'
-import {dangerGap,dangerSources} from './river-attacks.js'
+import {dangerGap,dangerZones,riverPending} from './river-attacks.js'
 
 function underFire(g,u){
   return g.defenses.some(d=>d.team!==u.team&&d.hp&&d.focus===u&&
@@ -58,10 +58,10 @@ export function pendingStarburst(g,u){
 }
 
 function unsafeGround(g,u,p){
-  return insideFountain(p,1-u.team)||
+  return inSpringRange(p,1-u.team)||
     g.defenses.some(d=>d.team!==u.team&&d.hp&&!(d.stun>g.time)&&dist(d,p)<=d.range)||
-    dangerSources(g).some(b=>b.hp&&b.impact&&!b.impact.hit&&b.impact.at>=g.time&&
-      dangerGap(p,b.impact)<=.3&&inSight(g,b.impact,u.team))
+    dangerZones(g).some(([,z])=>riverPending(z,u)&&
+      dangerGap(p,z)<=.3&&inSight(g,z,u.team))
 }
 
 export function exposed(g,u,p,ignore){
@@ -87,7 +87,7 @@ function lethalStrike(g,u,zone,exit){
 // one that had been visible long enough to trigger the dodge.
 export function dodgeFlash(g,u,zone,at,dt,exit){
   const t=g.time
-  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&zone.kind!=='phantom'&&zone.kind!=='afterglow'||!canUseCommon(g,u))return false
+  if(u.common!=='flash'||at>t+.6+1e-8||u.recall||u.shroud>at&&zone.kind!=='impact'&&!zone.item&&zone.kind!=='phantom'&&zone.kind!=='afterglow'||!canUseCommon(g,u))return false
   if(u.immune>at&&['slam','grenade','air'].includes(zone.kind))return false
   const urgent=at<=t+5/tickRate+1e-8
   const wide=dt&&zone.radius+.3>=commonSkills.flash.reach

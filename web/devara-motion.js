@@ -1,6 +1,15 @@
+import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {runSeconds} from './locomotion.js'
 import {restTiming,thunderRates} from './assets/hero-transitions.js'
+
+const thunderAttackStats=heroSkillStats.attacks[537]
+export function thunderRange(u,t){
+  // Older replays recorded the circle radius but not the Wish timer.
+  if(u.replaySteps&&!u.replaySteps.changes.thunderHit)return u.range
+  if(!(u.thunderHit>t))return u.hero.range
+  return (u.legacyUntil>t?thunderAttackStats.legacy:thunderAttackStats.enhanced).reach/1000
+}
 
 const {judgment}=devaraActions
 export const judgmentReach=(judgment.forward+judgment.travel)/1000,judgmentRadius=judgment.radius/1000

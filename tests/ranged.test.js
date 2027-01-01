@@ -98,7 +98,7 @@ test('Sun Bin and Cai Yan use distinct critical releases without changing the ne
     g.attack(u,v)
     assert.equal(u.action,'Atk4')
     assert.equal(g.shots.length,1)
-    assert.equal(g.shots[0].damage,u.atk*2)
+    assert.equal(g.shots[0].damage,u.atk*1.85)
     assert.ok(Math.abs(g.shots[0].launch.at-.2/1.05)<1e-8)
     assert.ok(Math.abs(attackFraction(u,g.shots[0].launch.at)-frame/last)<1e-8)
     g.tick(u.next-g.time)
@@ -121,7 +121,9 @@ test('Wang Zhaojun cycles two normal motions around her triple icicles',()=>{
         assert.ok(Math.abs(shot.launch.at-g.time-.1*(i+1)/1.05)<1e-8)
       }
     }
-    g.tick(.85)
+    const interval=(n===3?1:.8)/1.05
+    assert.ok(Math.abs(u.next-g.time-interval)<1e-8)
+    g.tick(interval)
   }
 })
 

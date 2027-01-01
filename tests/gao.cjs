@@ -14,7 +14,7 @@ async function run(){
       await p.route('**/field.js',async route=>{
         const response=await route.fetch()
         const body=(await response.text()).replace('renderer.render(scene,camera)','window.actor=models.get(player);window.shown=n=>scene.getObjectByName(n)?.visible;renderer.render(scene,camera)')
-          .replace('drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)','{window.previewReach=spec.reach;drawAim(ctx,screen(player),s,aspect,spec,direction,player,!!indicator)}')
+          .replace('drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)','{window.previewReach=sweepAim.plan?.path?.left;drawSweep(ctx,screen,s,aspect,sweepAim,drawAim)}')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -35,9 +35,10 @@ async function run(){
             this.canvas.rangeGuide=true
           if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             if(image.rangeGuide)window.guide=args
-            if(image.src?.endsWith('/bars.png')&&args[0]===688&&args[1]===490&&args[7]===4){
-              window.segments.push(args[6])
-              if(window.segments.length>3)window.segments.shift()
+            if(image.src?.endsWith('/bars.png')){
+              if(args[0]===250&&args[1]===274)window.gaugeWidth=args[6]-2
+              if(args[0]===134&&args[1]===32)window.chargeWidth=args[6]
+              if(args[0]===688&&args[1]===490&&args[7]===4)window.segments=[args[6]]
             }
           }
           return draw.call(this,image,...args)
@@ -65,23 +66,27 @@ async function run(){
         const {x,y,width:w,height:h}=await p.locator('#shadow').boundingBox()
         await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x+w/2,y:y+h/2}]})
         await p.waitForSelector('#skillTip')
-        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 22s cooldown · Ready.*Lift to close/s)
+        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 24s cooldown · Ready.*Lift to close/s)
         await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
         await p.waitForSelector('#skillTip',{state:'hidden'})
         assert.ok(await p.evaluate(()=>!game.player.shadowReady))
       }else{
         await p.hover('#shadow')
         await p.waitForSelector('#skillTip')
-        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 22s cooldown · Ready.*Press T to hide/s)
+        assert.match(await p.textContent('#skillTip'),/Shadow.*Rank 2 · 24s cooldown · Ready.*Press T to hide/s)
         await p.mouse.move(width*.6,height*.5)
       }
       if(hasTouch)await press('#shadow')
       else await p.keyboard.press('t')
       await p.waitForFunction(()=>window.actor?.fadeOpacity===.36&&document.querySelector('#buffs').textContent.includes('Revealed in'))
-      await p.waitForFunction(()=>window.freeze&&window.guide&&segments.length===3)
+      await p.waitForFunction(()=>window.freeze&&window.guide&&segments.length&&window.gaugeWidth)
+      assert.match(await p.textContent('#buffs'),/Move speed/)
       const {guide,segments}=await p.evaluate(()=>({guide,segments}))
       assert.ok(guide[2]>0&&guide[2]>guide[3])
-      assert.ok(segments[2]/segments[1]>.4&&segments[2]/segments[1]<=.51)
+      const [bar,charge]=await p.evaluate(()=>[gaugeWidth,window.chargeWidth])
+      assert.ok(charge>0&&charge<=bar)
+      assert.equal(await p.getAttribute('#buffs .danger','data-timer'),'1.5s')
+      assert.ok(segments[0]/bar>.4&&segments[0]/bar<=.51)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao-shadow-'+width+'.jpg'})
       await p.evaluate(()=>game.player.revealed=game.time+1)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('Visible to enemies'))
@@ -99,7 +104,7 @@ async function run(){
       await p.waitForFunction(()=>shown('cjb_wjf_01')&&!shown('bishou_lanlingwang_wjf_01')&&!shown('trail_wjf_003'))
       await resume('split')
       await cast(0)
-      await p.waitForFunction(()=>window.freeze&&actor.double.visible&&shown('daoguang_wjf_lanlingwang_01'))
+      await p.waitForFunction(()=>window.freeze&&shown('lanlinwang_van_01')&&!actor.double)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/gao'+width+'.jpg'})
       await p.evaluate(()=>game.player.x=52)
       await resume('strike')

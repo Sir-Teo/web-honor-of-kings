@@ -1,7 +1,9 @@
+import {fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {nimbusPoint} from './wukong.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkPending} from './stride.js'
 import {walkTime} from './movement.js'
+import {landWildfire} from './ying-stats.js'
 import {walkGround} from './ground-motion.js'
 import {swingWalkTime} from './attack-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -64,11 +66,20 @@ export function walkLocked(g,u){
     u.hammerDash||u.halberd||u.vault||u.oak||u.tremor||u.magma||u.star?.returnAt>t||g.portal.channel?.u===u
 }
 
-export function walkStep(g,u,v,t,dt){
+export function walkStep(g,u,v,t,dt,p=u){
   if(u.shotReady>t||u.fearUntil>t)return 0
   // A release partway through this tick leaves only the remainder to walk.
   const step=walkTime(u,t,u.shotReady?Math.min(dt,t-u.shotReady):dt)
-  return swingWalkTime(u,t,step)*g.walkSpeed(u,v,t)
+  const seconds=swingWalkTime(u,t,step)
+  if(!u.hero||u.team==null)return seconds*g.walkSpeed(u,v,t)
+  // Keep skill stats on the real actor but evaluate the platform at
+  // the projected position. A multi-tick path can cross either edge.
+  const inside=onSpeedPlatform(u,p)
+  const speed=g.walkSpeed(u,v,t,fountainSpeed(u,t,inside))
+  const distance=seconds*speed
+  const edge=distance>0?fountainCrossing(u,v,distance,p):null
+  if(edge==null)return distance
+  return edge+(seconds-edge/speed)*g.walkSpeed(u,v,t,fountainSpeed(u,t,!inside))
 }
 
 // A new hold wins over an older flick, even in the same direction.
@@ -97,7 +108,7 @@ export function steerBefore(g,u,until,resume=g.time,origin=u,first=1){
   if(singleStep(g))ticks=Math.min(ticks,walkPending(g,g.player)?1:2)
   for(let i=first;i<ticks;i++){
     const at=advanceTime(g.time,i/tickRate)
-    if(at>resume)walkGround(pos,move,walkStep(g,u,move,at,Math.min(at-resume,1/tickRate)))
+    if(at>resume)walkGround(pos,move,walkStep(g,u,move,at,Math.min(at-resume,1/tickRate),pos))
   }
   return pos
 }
@@ -121,7 +132,7 @@ export function combatRunner(u,at){
 export function steeringPath(g,u,fightAt,walkAs,from=g.time){
   if(u.nimbus){
     // A committed ride needs no joystick direction. Sample the pose
-    // immediately before the impact tick, including the launch delay.
+    // immediately before the impact tick, including the boarding motion.
     return at=>{
       const n=Math.ceil((at-g.time)*tickRate-1e-8)-1
       if(n<1)return u
@@ -141,9 +152,21 @@ export function steeringPath(g,u,fightAt,walkAs,from=g.time){
       const t=advanceTime(from,points.length*dt)
       const p={...points.at(-1)}
       const actor=fighting&&t>=fightAt?fighting:u
-      walkGround(p,dir,walkStep(g,walkAs?walkAs(actor,t):actor,dir,t,dt))
+      if(actor.wildLanding&&actor.wildUntil>t){
+        p.wildLanding??=actor.wildLanding
+        p.wildUntil=actor.wildUntil
+      }
+      walkGround(p,dir,walkStep(g,walkAs?walkAs(actor,t):actor,dir,t,dt,p))
+      // The next tick resolves the landing before any contact scans.
+      if(p.wildLanding)landWildfire(p,advanceTime(t,dt))
       points.push(p)
     }
-    return points[step]
+    const point=points[step]
+    if(u.wildLanding&&at>=u.wildUntil&&!step&&!u.skyLanding){
+      const landed={...point,wildLanding:u.wildLanding,wildUntil:u.wildUntil}
+      landWildfire(landed,at)
+      return {x:landed.x,y:landed.y}
+    }
+    return point
   }
 }

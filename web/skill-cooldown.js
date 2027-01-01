@@ -1,15 +1,18 @@
+import {campActions} from './assets/camp-actions.js'
 import {timeReduction} from './sun-bin.js'
 
-// Use the same unrounded mana as Match.cast. Even a fraction below
-// the price still needs one more displayed point. Recasts are free.
-export function manaHint(p,i,mode){
-  if(mode||!p.ranks[i])return ''
-  const missing=p.hero.cost[i]-p.mana
-  return missing>0?'Need '+Math.ceil(missing)+' more MP':''
+const {azure,duration}=campActions.behavior.buffs
+export const azureMana=azure.mana/10000
+export const azureReduction=azure.reduction/10000
+const period=azure.period/1000
+// Count payments in (start,end]. The grant or transfer resets the phase,
+// and the last payment coincides with expiry.
+const paid=(until,t)=>Math.floor((Math.min(t,until)-until+duration/1000+1e-8)/period)
+export function azurePulses(u,start,end){
+  if(!(u.azure>start+1e-8))return 0
+  return Math.max(0,paid(u.azure,end)-Math.max(0,paid(u.azure,start)))
 }
-
-export const azureMana=.03
-export const azureReduction=.2
+export const nextAzureAt=(u,t)=>u.azure-duration/1000+(paid(u.azure,t)+1)*period
 export const azureActive=(u,t)=>u.azure>t+1e-8
 
 // Equipment, Arcana, Agility, Time Flux and Azure all share the same cap.

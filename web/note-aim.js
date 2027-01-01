@@ -159,7 +159,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
           else hit.ko=true
         }
         if(event.cleansed||event.controlImmune)return !firstOnly
-        if(hit.position&&event.hp>0)hit.stun=noteStun*rate*controlDuration(e,at)
+        if(hit.position&&event.hp>0)hit.stun=noteStun(count)*controlDuration(e,at)
       }
     }else{
       if(e.shroud>at||e.invulnerable>at){
@@ -170,7 +170,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
     }
     if(strikeDash(e)&&!(e.indomitable>at))b.stopped=true
     if(b.point&&!(e.indomitable>at)){
-      b.stun=Math.max(b.stun||0,at+noteStun*rate*controlDuration(e,at))
+      b.stun=Math.max(b.stun||0,at+noteStun(count)*controlDuration(e,at))
       b.walked=tick-1
     }
     return !firstOnly

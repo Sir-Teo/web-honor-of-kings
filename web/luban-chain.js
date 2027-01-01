@@ -1,6 +1,7 @@
 import {lubanActions} from './assets/luban-actions.js'
 import {advanceTime} from './match-clock.js'
 
+export const strafeDuration=rate=>lubanActions.strafe.recovery/1000/rate
 const chain=lubanActions.chainWindow/1000
 const ready=lubanActions.barrageWindow/1000
 

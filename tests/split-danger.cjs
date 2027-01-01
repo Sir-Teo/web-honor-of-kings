@@ -57,8 +57,8 @@ async function check(browser,width,height,block){
   await capture('leave')
   if(block){
     const prompt=()=>p.getAttribute('.spell.s0','aria-description')
-    assert.match(await prompt(),/Block Split shadow in 0\.23s/)
-    assert.deepEqual(await step(2),['Split locked · 0.17s'])
+    assert.match(await prompt(),/Block Split shadow in 0\.20s/)
+    assert.deepEqual(await step(2),['Split locked · 0.13s'])
     await capture('block')
     await press('.spell.s0')
     assert.deepEqual(await step(1),[])
@@ -75,7 +75,7 @@ async function check(browser,width,height,block){
     assert.ok(locked.includes('Still targeted')&&!locked.includes('Clears Split'),locked.join(', '))
     await capture('lock')
     await up()
-    assert.deepEqual(await step(1),['Split locked · 0.13s'])
+    assert.deepEqual(await step(1),['Split locked · 0.10s'])
     assert.deepEqual(await step(4),[])
   }
   await press('#training')

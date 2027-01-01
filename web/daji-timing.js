@@ -6,9 +6,9 @@ export const soulDistance=soul.distance/1000,soulWidth=soul.width/2000,soulFront
 export const soulSpeed=soul.speed/1000,soulActive=soul.active/1000
 export const soulLane={lo:-soulFront,hi:soulDistance+soulFront,width:soulWidth}
 export const soulProgress=age=>Math.min(1,Math.max(0,age*soulSpeed/soulDistance))
-// Spell2's acquisition range is a regional measurement. Only the
-// ultimate's radius is in the extracted actions. See the Daji notes.
-export const charmReach=8,heartRadius=hearts.radius/1000
+// A target must be in cast range at release. Each later heart uses
+// its own larger search circle, even when the first target has left.
+export const charmReach=charm.reach/1000,heartReach=hearts.reach/1000,heartRadius=hearts.radius/1000
 export const heartCount=hearts.count
 export const heartSpeed=i=>spells[i].speed/1000
 export const heartFront=i=>spells[i].depth/2000

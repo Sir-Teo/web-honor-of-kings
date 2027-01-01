@@ -1,11 +1,11 @@
 // Blazing Brilliance's channel and shield start together. Cancelling the
 // channel releases movement, but never refreshes or removes the shield.
-import {impactTime} from './match-clock.js'
+import {advanceTime,impactTime} from './match-clock.js'
 import {angelaActions} from './assets/angela-actions.js'
 
 const {beam}=angelaActions
 export const beamDelay=beam.start/1000,beamInterval=beam.interval/1000
-export const beamDuration=(beam.start+beam.duration)/1000,beamHits=beam.duration/beam.interval
+export const beamDuration=beam.shield.duration/1000,beamHits=beam.duration/beam.interval
 export const beamCancel=beam.cancel/1000,beamOpening=beam.clips[0]/1000
 export const beamReach=(beam.offset+beam.depth/2)/1000,beamWidth=beam.width/2000
 export const beamBehind=(beam.depth/2-beam.offset)/1000
@@ -51,7 +51,8 @@ export function beamRemaining(u,t){
 // Match time is accumulated in 1/30 s increments. Expire before combat
 // resolves on the boundary, including after an early Stop.
 export function expireBeam(u,t){
-  const end=u.beamStart+beamDuration
+  if(u.beamStart==null)return
+  const end=advanceTime(u.beamStart,beamDuration)
   if(!(t+1e-8>=end))return
   if(u.beam===end){
     u.beam=0

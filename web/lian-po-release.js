@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {shape,areaLanding,skillLockChange} from './aim.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -27,7 +28,7 @@ export function lianRelease(g,slot){
   if(u.hero.id!==105||!u.hp||g.winner!=null||g.botPlayer||g.replay||i.cancel||i.castError)return
   const q=i.bufferedSkill
   if(i.preview?i.shape!==shape(u.hero,slot):q?.i!==slot||q.life!==u.life||q.until<t)return
-  if(!u.ranks?.[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.teleport||u.recall)return
+  if(!u.ranks?.[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||u.teleport||u.recall)return
   const delay=skillDelay(g,slot)
   if(delay&&(!delay.queue||!delay.ticks))return
   const ticks=delay?.ticks??0,start=advanceTime(t,ticks/tickRate)

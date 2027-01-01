@@ -3,15 +3,42 @@ export const caiYanActions={
   "hymn": {
     "duration": 3000,
     "interval": 500,
-    "radius": 4000
+    "radius": 4000,
+    "speed": {
+      "base": 4000,
+      "growth": 0,
+      "duration": 3000
+    },
+    "heal": {
+      "base": 60,
+      "growth": 12,
+      "magic": 2000
+    },
+    "troops": {
+      "base": 30,
+      "growth": 6,
+      "magic": 1000
+    }
   },
   "tune": {
     "duration": 5000,
     "interval": 500,
-    "radius": 5000
+    "radius": 5000,
+    "heal": {
+      "base": 90,
+      "growth": 45,
+      "magic": 4500
+    },
+    "defense": {
+      "base": 200,
+      "growth": 100,
+      "magic": 3000
+    },
+    "ward": 500
   },
   "note": {
     "release": 200,
+    "clip": 1500,
     "recovery": 800,
     "speed": 18000,
     "distance": 10000,
@@ -21,7 +48,29 @@ export const caiYanActions={
     "repeatLimit": 2,
     "hits": 6,
     "radius": 6000,
-    "lifetime": 4950
+    "lifetime": 4950,
+    "damage": {
+      "base": 270,
+      "growth": 54,
+      "magic": 4800
+    },
+    "repeat": 2500,
+    "stun": 750,
+    "repeatStun": 187
+  },
+  "passive": {
+    "speed": {
+      "base": 3500,
+      "growth": 250,
+      "duration": 2000
+    },
+    "heal": {
+      "base": 250,
+      "growth": 20,
+      "magic": 5000
+    },
+    "interval": 1000,
+    "cooldown": 10000
   },
   "sources": [
     {
@@ -43,6 +92,22 @@ export const caiYanActions={
     {
       "key": "afd4231e1d90e6b0",
       "sha256": "528f5557195d140c066f6ac7714160fb888a0219cbc58c99183655fa606ca8b0"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    {
+      "key": "68792fda9ae5085e",
+      "sha256": "6ccf773077196094c8c9b1bc5f03ab1ba2400d1be635ef51df31a3aa9fe525fc"
+    },
+    {
+      "key": "8f254126fd9756c0",
+      "sha256": "7884c836f0df2bd5f0cb6f4c9ae7706649091e29599ddaf681ed59bc953d9afa"
+    },
+    {
+      "key": "4352d13531028740",
+      "sha256": "97fcc63580330f1b2745c93453619060b8b550a002c2635f4c1b68b179d17f68"
     }
   ]
 }

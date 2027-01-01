@@ -53,7 +53,7 @@ export function weaponOffset(u,at,[,,forward,side]){
   return {x:x*forward+y*side,y:y*forward-x*side}
 }
 
-// A spell can replace an ordinary attack before contact. Only discard
+// Spells other than instant buffs can replace a basic attack. Only discard
 // the unreleased part, including the second hand of a double shot. Skill
 // follow-ups, heavy punches, icicles and charged volleys keep their hits.
 export function cancelBasicWindup(g,u){

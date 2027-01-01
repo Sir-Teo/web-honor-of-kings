@@ -1,7 +1,7 @@
 import {recoveryRate} from './kits.js'
 import {impactTime,matchSecond} from './match-clock.js'
-import {healthRegen} from './progression.js'
-import {azureActive,azureMana} from './skill-cooldown.js'
+import {healthRegen,manaRegen} from './progression.js'
+import {azurePulses,azureMana} from './skill-cooldown.js'
 
 const period=t=>Math.floor(matchSecond(t)/5)
 export const regenCount=(start,end)=>period(end)-period(start)
@@ -16,11 +16,13 @@ export function regenerate(u,t,dt,regenTicks){
   const gain=u.hp-before
   if(u.magicItems?.has(1226)){
     u.hp=Math.min(u.max,u.hp+u.max*dt*(u.mana>=u.maxMana?.01:.005)*recoveryRate(u,t))
-    u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.015)
   }
   if(u.maxMana){
-    const rate=.005+(azureActive(u,t)?azureMana:0)
-    u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*rate+(u.boots===1424?dt*2:0))
+    const azure=azurePulses(u,t-dt,t)*u.maxMana*azureMana
+    // Repeated frame additions can leave a fully paid cast a fraction
+    // of a billionth short. Keep real fractional costs and gains intact.
+    const mana=u.mana+dt*manaRegen(u)/5+azure,whole=Math.round(mana)
+    u.mana=Math.min(u.maxMana,Math.abs(mana-whole)<1e-9?whole:mana)
   }
   return gain
 }

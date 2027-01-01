@@ -2,14 +2,14 @@ import {awardXP,catchUpPercent,withCatchUp} from './experience.js'
 import {roundReward} from './economy.js'
 import {rewardHunt} from './equipment.js'
 
-import {campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farming.js'
+import {soloGoldScale,campRadius,campAlly,recipients,rewardShares,showFarmGold} from './farming.js'
 
-// Camp tables include the solo last hit. Remove that bonus before
-// sharing. Round per monster, after applying each recipient's own gear.
+// Quotes include solo gold and base XP. Undo the gold bonus before
+// sharing. Round per monster after applying each recipient's own gear.
 function monsterPayout(share,gold,xp){
   const tier=share.hero.jungle?.tier
   return {
-    gold:roundReward(gold/1.5*share.gold*(tier>=2?1.2:1)),
+    gold:roundReward(gold/soloGoldScale*share.gold*(tier>=2?1.2:1)),
     xp:roundReward(xp*share.xp*(tier>=2?1.3:tier?1.2:1))
   }
 }
@@ -66,7 +66,7 @@ export function startHunt(g,u,v){
   if(!v.buff&&!(v.hero&&tier>1))return
   v.hunters??=new Map()
   const next=v.hunters.get(u)?.next??g.time+.5
-  const scale=(u.hero.range>5?.5:1)*(v.hero?(tier===3?.25:.1):1)
+  const scale=(u.hero.ranged?.5:1)*(v.hero?(tier===3?.25:.1):1)
   v.hunters.set(u,{tier,magic,scale,next,left:4,life:v.life})
 }
 

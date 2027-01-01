@@ -99,13 +99,14 @@ async function check(browser,width,height){
     await route.fulfill({response,body})
   })
   try{
+    await require('./flight-fixture.js').serveFlightFixture(p)
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.tap('#play')
     await p.tap('.roster button:has-text("Devara")')
     await p.tap('.confirm button')
     await p.waitForFunction(()=>!!window.paint)
     await p.evaluate(async()=>{
-      const {rideNimbus}=await import('./wukong.js')
+      const {linearFlight}=await import('./flight-fixture.js')
       const {startCountersiege}=await import('./countersiege.js')
       const g=game,u=g.player,v=g.heroes[5]
       g.walkSpeed=()=>4.5
@@ -117,7 +118,7 @@ async function check(browser,width,height){
       startCountersiege(g,v)
       window.fly=(y,elapsed)=>{
         Object.assign(v,{x:57,y,recall:126})
-        rideNimbus(v,120-elapsed)
+        linearFlight(v,120+.65-elapsed)
         return paint()
       }
     })

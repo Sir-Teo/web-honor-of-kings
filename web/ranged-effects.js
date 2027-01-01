@@ -32,7 +32,7 @@ export async function rangedEffects(scene,game,camera){
   return (visible,aspect,flight=game)=>{
     for(const shot of flight.shots){
       const id=shot.u.hero?.id
-      if(!pools[id]||shot.launch||!visible(shot)||!inSight(game,shot,game.player.team))continue
+      if(shot.spark||!pools[id]||shot.launch||!visible(shot)||!inSight(game,shot,game.player.team))continue
       const point=rangedPoint(shot)
       const mesh=pools[id].take(),dx=shot.v.x-point.x,dz=shot.v.y-point.y
       mesh.position.set(point.x,rangedHeight(shot),point.y)

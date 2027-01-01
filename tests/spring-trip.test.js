@@ -22,12 +22,12 @@ test('the fountain trip accounts for entry geometry and the actual healing pulse
     const {u}=scenario(team)
     assert.ok(Math.abs(springDistance(u)-(dist(u,fountains[team])-fountainRadius))<.2)
     assert.equal(springDistance(u,3),Infinity)
-    assert.equal(springWait(u),2)
-    // 20% + 10 pulses lands exactly on 80%. It takes one more to leave.
-    u.hp=u.max*.2
     assert.equal(springWait(u),2.5)
+    // 20% + 12 pulses lands exactly on 80%. It takes one more to leave.
+    u.hp=u.max*.2
+    assert.equal(springWait(u),3)
     u.mana=u.maxMana*.03
-    assert.equal(springWait(u),2.75)
+    assert.equal(springWait(u),3.5)
     Object.assign(u,u.spawn)
     assert.equal(springDistance(u),0)
   }

@@ -1,8 +1,8 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {rideNimbus} from '../web/wukong.js'
 import {dist} from '../web/kits.js'
 import {hammerLanding,hurricaneHammer} from '../web/wuyan.js'
 import {spinFrames,spinPower,physicalSpinFrames,spinExposure} from '../web/spin-contacts.js'
@@ -332,7 +332,7 @@ test('Hurricane Hammer samples the moving rim, including a dash, airborne miss a
     else if(move==='ride'){
       h.spawn={x:51,y:22}
       h.recall=6
-      assert.ok(rideNimbus(h,g.time))
+      lateFlight(h,g.time+.65)
     }else if(move==='follow'){
       h.empowered=4
       g.attack(h,null,dir)

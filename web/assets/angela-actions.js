@@ -17,7 +17,13 @@ export const angelaActions={
       1000,
       2000
     ],
-    "recovery": 350
+    "recovery": 350,
+    "clip": 1066,
+    "damage": {
+      "base": 280,
+      "growth": 56,
+      "magic": 3000
+    }
   },
   "cinders": {
     "width": 1500,
@@ -31,7 +37,19 @@ export const angelaActions={
     "duration": 3000,
     "interval": 500,
     "release": 200,
-    "recovery": 300
+    "recovery": 300,
+    "clip": 1000,
+    "damage": {
+      "base": 125,
+      "growth": 25,
+      "magic": 2000
+    },
+    "slow": {
+      "base": 3000,
+      "growth": 600,
+      "duration": 1500
+    },
+    "stun": 1000
   },
   "beam": {
     "width": 2000,
@@ -50,7 +68,30 @@ export const angelaActions={
       400,
       500,
       450
-    ]
+    ],
+    "damage": {
+      "base": 150,
+      "growth": 40,
+      "magic": 2100
+    },
+    "shield": {
+      "base": 850,
+      "growth": 450,
+      "magic": 8800,
+      "duration": 3300
+    }
+  },
+  "burning": {
+    "damage": {
+      "base": 10,
+      "growth": 0,
+      "magic": 200,
+      "increase": 10,
+      "levels": 14
+    },
+    "speed": 200,
+    "duration": 3000,
+    "limit": 10
   },
   "sources": [
     {
@@ -92,6 +133,14 @@ export const angelaActions={
     {
       "key": "f095c06a024f39f9",
       "sha256": "0d75f5969bc74da9543568519d0368f392f3903b89db9d2662413dbd1c06bf3f"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    {
+      "key": "05c2bbadf7374683",
+      "sha256": "e7968deccaad059d8b2efab214b6b49763cf52c0705c1e544f586c033ec1f294"
     }
   ]
 }

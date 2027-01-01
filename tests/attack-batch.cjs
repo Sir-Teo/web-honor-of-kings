@@ -66,10 +66,10 @@ async function run(){
       assert.deepEqual(lateModes,[...Array(5).fill(null),'minion',null,null])
       assert.equal(lateHit,true)
       assert.equal(target,'minion')
-      // A Mid Lane warrior pays floor(31 × 1.5) gold and 65 XP
+      // A Mid Lane warrior pays floor(41 × 1.5) gold and 54 XP
       // on a solo last hit before passive income begins.
       for(let i=0;i<3;i++)await advance(8)
-      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp]),[346,65])
+      assert.deepEqual(await p.evaluate(()=>[game.player.gold,game.player.xp]),[361,54])
       await p.evaluate(()=>window.at=0)
       // A valid buffer should still fire once, even with no button held.
       await ready(.15)

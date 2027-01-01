@@ -1,10 +1,10 @@
-import {soloRewards} from './hunting.js'
+import {allyClear,soloRewards} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
-import {crimsonDamage} from './crimson.js'
+import {crimsonDamage,slowPerStack,slowStacks} from './crimson.js'
 import {jungleZones} from './assets/terrain/jungle-guard.js'
 import {jungleProtected} from './jungle-guard.js'
 import {campAction} from './monster-motion.js'
-import {knownCampSeconds,campName,campReward,golemBuffDuration} from './jungle.js'
+import {knownCampSeconds,campName,campReward,campHealAmount,golemBuffDuration} from './jungle.js'
 import {awaitingSpawn,routeOrder} from './respawn.js'
 import {campWalkPlan} from './camp-route.js'
 import {practiceCamp,refreshCamps} from './practice.js'
@@ -28,7 +28,8 @@ export function healthBand(u){
 }
 
 // Show only public openings, witnessed clears and the HP of visible
-// members. Value the entire pack even if a member is hidden or gone.
+// members. Keep the full-pack quote independent of current visibility.
+// The live share covers just one visible target, never a hidden partner.
 export function campDetails(g,c){
   const members=c.wild?.pack??[c]
   const seconds=knownCampSeconds(g,c)
@@ -40,7 +41,15 @@ export function campDetails(g,c){
   else if(g.settings.monsterHealth==='hide')
     state=members.length===1?healthBand(c):visible.length+' in sight'
   else state=visible.reduce((n,m)=>n+Math.ceil(m.hp),0).toLocaleString('en-US')+' HP in sight'
-  return {name:campName(c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn}
+  let share
+  if(!seconds&&!g.practice)for(const m of visible){
+    const payout=allyClear(g,m,campReward(m,g.time))
+    if(payout){
+      share={...payout,monster:campName(m)}
+      break
+    }
+  }
+  return {name:campName(c),state,...soloCamp(g,c),count:members.length,respawn:c.respawn,share}
 }
 
 // Keep the public guide independent of monster state in fog. The times
@@ -48,7 +57,7 @@ export function campDetails(g,c){
 function campAttack(buff){
   const first=campAction(buff),second=campAction(buff,1)
   if(buff==='boar')return 'Quills at '+first.hit+' ms · Big boar slows'
-  if(buff==='lizard')return 'Venom at '+first.hit+' ms · 5–15% slow'
+  if(buff==='lizard')return 'Holds ground · Venom at '+first.hit+' ms · 5–15% slow'
   const timing=first===second?first.hit:first.hit+' / '+second.hit
   return 'Swipe at '+timing+' ms · Dodge sideways'
 }
@@ -148,7 +157,7 @@ export function bindCampGuide(button,g,resume,onView,controls){
         const price=soloCamp(g,allied[i]).gold+'g'
         if(label.textContent!==price)label.textContent=price
       })
-      const {name,state,gold,xp,count,respawn}=campDetails(g,selected)
+      const {name,state,gold,xp,count,respawn,share}=campDetails(g,selected)
       if(!g.practice){
         // A pack gets one clock, using exactly the minimap's public
         // opening and witnessed final-kill rules on both sides.
@@ -175,10 +184,18 @@ export function bindCampGuide(button,g,resume,onView,controls){
       }
       const effect=selected.wild?campAttack(buff):golemBuffDuration+'s · '+(buff==='azure'?
         `${100*azureReduction}% cooldown reduction · ${100*azureMana}% mana/s`:
-        `15–30% slow · ${crimsonDamage(g.player.level)} true damage/s`)
+        `${100*slowPerStack}–${100*slowPerStack*slowStacks}% slow · ${crimsonDamage(g.player.level)} true damage/s <span class="campVs">(${crimsonDamage(g.player.level,true)} vs monsters)</span>`)
       const pack=count>1?'<span class="campCount"> · '+count+' monsters</span>':''
+      const heal=selected.wild?'':' · +'+campHealAmount+' HP'
+      let price=`<small><b>${gold} solo gold</b> · ${xp} XP${heal} · ${respawn}s respawn</small>`
+      if(share){
+        const finish=count>1?'If ally kills '+share.monster:'If '+share.name+' finishes'
+        const amount=share.gold||share.xp?`You get ${share.gold}g · ${share.xp} XP`:
+          g.player.hp?'Out of range':'No share while down'
+        price=`<small class="campShare">${finish} · <b>${amount}</b></small>`
+      }
       const html=`<strong>${name}${pack}</strong><span>${state}</span>
-        <small><b>${gold} solo gold</b> · ${xp} XP · ${respawn}s respawn</small>
+        ${price}
         <small>${effect}</small>`
       if(html!==description)info.innerHTML=description=html
       return plan

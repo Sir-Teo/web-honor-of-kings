@@ -1,3 +1,4 @@
+import {lateFlight,linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -10,7 +11,6 @@ import {rangeHint} from '../web/tower-danger.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {dist} from '../web/kits.js'
 import {travel} from '../web/nav.js'
-import {rideNimbus} from '../web/wukong.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
@@ -48,7 +48,7 @@ function duel(tier=0,d=6,speed=0,wait=0,enemy=167){
 }
 
 test('each Vaulting Shot tier matches the live hit ticks and remaining HP, including shared launch ticks',()=>{
-  for(let tier=0;tier<=5;tier++)for(const d of [1,6,11.9]){
+  for(let tier=0;tier<=5;tier++)for(const d of [1,6,7.4]){
     const {g,u,v,preview,cast,step,actual}=duel(tier,d)
     const {plan,hit}=preview()
     assert.equal(hit.bolts,tier+1)
@@ -71,7 +71,7 @@ test('each Vaulting Shot tier matches the live hit ticks and remaining HP, inclu
 
 test('a moving target shares one approach with tower warnings, the held gesture and the queued cast',()=>{
   for(const wait of [0,6,12]){
-    const {g,u,v,preview,cast,step,actual}=duel(5,8,3,wait)
+    const {g,u,v,preview,cast,step,actual}=duel(5,7,3,wait)
     const {plan,hit}=preview(),path=skillPath(g)
     assert.equal(hit.label,'Stun in '+(.3+wait/30).toFixed(1)+'s')
     assert.ok(plan.impact.y>v.y)
@@ -108,7 +108,7 @@ test('an expiring Winds buff uses the tier at takeoff, before the landing buff',
 
 test('Vaulting Shot distinguishes Shroud, control resistance, shield absorption and physical immunity',()=>{
   for(const key of ['shroud','late','stun','shield','guard','immune','partial','lethal']){
-    const {g,u,v,preview,cast,step,actual}=duel(5,8)
+    const {g,u,v,preview,cast,step,actual}=duel(5,7)
     if(key==='shroud')v.shroud=g.time+.31
     if(key==='late')v.shroud=g.time+.3
     if(key==='stun')v.indomitable=g.time+.5
@@ -154,7 +154,7 @@ test('invalid, canceled and walk-to-cast gestures never display a volley',()=>{
 })
 
 test('queued aim warns when visible steps take the target outside reach, without spending anything',()=>{
-  const {g,u,v,preview}=duel(0,11.8,5,12)
+  const {g,u,v,preview}=duel(0,7.3,5,12)
   // Keep the outward stride clear of the river bank.
   u.x-=4
   v.x-=4
@@ -183,7 +183,7 @@ test('Vault follows a visible cloud through queued takeoff, contact and a forced
     g.settings.leadAim=lead
     v.y=u.y=y
     v.recall=g.time+5
-    assert.ok(rideNimbus(v,g.time-age))
+    lateFlight(v,g.time+.65-age)
     const saved=structuredClone(v.nimbus)
     const {plan,hit}=preview()
     assert.deepEqual(skillPath(g).end,plan.impact)
@@ -206,9 +206,9 @@ test('Vault follows a visible cloud through queued takeoff, contact and a forced
 
 test('a missed takeoff and a broken approach have different cooldown costs',()=>{
   for(const wait of [0,6]){
-    const {g,u,v,preview,cast,step,actual,hidden}=duel(5,11,0,wait)
+    const {g,u,v,preview,cast,step,actual,hidden}=duel(5,6.5,0,wait)
     v.recall=g.time+5
-    rideNimbus(v,g.time-.65)
+    lateFlight(v,g.time)
     hidden.add(v)
     assert.equal(preview().plan,undefined)
     hidden.clear()
@@ -228,7 +228,7 @@ test('a control-immune cloud can escape the whole volley or be stopped by a shie
   for(const age of [0,.65]){
     const {g,v,preview,cast,step,actual}=duel(5,3)
     Object.assign(v,{recall:g.time+5,indomitable:30,shield:1500,shieldUntil:30})
-    rideNimbus(v,g.time-age)
+    linearFlight(v,g.time+.65-age)
     const {hit}=preview()
     assert.match(hit.label,/No stun/)
     assert.equal(hit.hint,age?'No bolts before landing':'6 bolts · Shielded')
@@ -243,9 +243,9 @@ test('a control-immune cloud can escape the whole volley or be stopped by a shie
 
 test('queued Vault takes off and returns at the last pre-cast walking step, including an interrupted Oak draw',()=>{
   for(const lead of [true,false])for(const [dir,stun,oak] of [[1,0,false],[-1,0,false],[1,5,false],[1,0,true]]){
-    const {g,u,v,preview,cast,step,actual}=duel(5,11.8)
+    const {g,u,v,preview,cast,step,actual}=duel(5,7.3)
     Object.assign(u,{x:46,y:44})
-    Object.assign(v,{x:57.8,y:44})
+    Object.assign(v,{x:53.3,y:44})
     g.settings.leadAim=lead
     if(oak)assert.ok(g.cast(u,0,{x:1,y:0}))
     Object.assign(u,{silence:g.time+.3,stun:g.time+stun/30})
@@ -297,9 +297,9 @@ test('Vault tower warnings follow the new takeoff point when steering crosses th
 
 test('Vault follows Blade Tempest before each approach step and after contact only with control immunity',()=>{
   for(const lead of [true,false])for(const reverse of [true,false])for(const wait of [0,4])for(const resist of [true,false]){
-    const {g,u,v,hidden,preview,cast,step,actual}=duel(5,7,0,wait,193)
+    const {g,u,v,hidden,preview,cast,step,actual}=duel(5,5,0,wait,193)
     Object.assign(u,{x:44,y:44})
-    Object.assign(v,{x:51,y:44,ranks:[1,1,1],indomitable:resist?30:0})
+    Object.assign(v,{x:49,y:44,ranks:[1,1,1],indomitable:resist?30:0})
     if(reverse)g.heroes.reverse()
     g.settings.leadAim=lead
     assert.ok(g.cast(v,1,{x:1,y:0}))
@@ -325,7 +325,7 @@ test('Vault follows Blade Tempest before each approach step and after contact on
 
 test('steering out of a queued Vault fan or strip loses the mark while still in reach',()=>{
   for(const mode of ['fan','precise'])for(const dir of [-1,1]){
-    const {g,u,v,preview,cast,step}=duel(5,mode==='fan'?3.3:8)
+    const {g,u,v,preview,cast,step}=duel(5,mode==='fan'?3.3:6.55)
     Object.assign(u,{x:46,y:44,silence:g.time+.3})
     Object.assign(v,{x:46+g.input.preview.distance,y:46.9})
     g.settings.skillIndicator=mode
@@ -360,9 +360,9 @@ test('re-entering the precise guide during a Tempest pause cannot recover a lost
 
 test('a moving Vault cannot catch a Tempest step beyond reach on the takeoff tick',()=>{
   for(const stopped of [true,false]){
-    const {g,u,v,cast,preview,step}=duel(5,11.8,0,0,193)
+    const {g,u,v,cast,preview,step}=duel(5,7.3,0,0,193)
     Object.assign(u,{x:44,y:44})
-    Object.assign(v,{x:55.8,y:44,ranks:[1,1,1]})
+    Object.assign(v,{x:51.3,y:44,ranks:[1,1,1]})
     g.settings.leadAim=false
     assert.ok(g.cast(v,1,{x:1,y:0}))
     step(3)
@@ -379,7 +379,7 @@ test('a moving Vault cannot catch a Tempest step beyond reach on the takeoff tic
 })
 
 test('one steering flick changes Vault range once unless a stun consumes the step',()=>{
-  for(const [gap,stun,out] of [[11.9,0,true],[11.8,0,false],[11.9,.1,false]]){
+  for(const [gap,stun,out] of [[7.4,0,true],[7.3,0,false],[7.4,.1,false]]){
     const {g,u,v,preview,cast,step}=duel(5,gap)
     Object.assign(u,{x:46,y:44,silence:g.time+.3,stun:g.time+stun})
     Object.assign(v,{x:46+gap,y:44})
@@ -397,7 +397,7 @@ test('one steering flick changes Vault range once unless a stun consumes the ste
   }
 })
 
-function vaultCrossing(id,wait,gap=5){
+function vaultCrossing(id,wait,gap=4){
   const fight=duel(5,gap,0,wait,id)
   const {g,u,v}=fight
   Object.assign(u,{x:46,y:44})
@@ -444,7 +444,7 @@ test('Vault follows a staff lunge, charge or Thunderblaze from the held guide th
 
 test('Vault loses a retreating staff mark at release unless the dash stops',()=>{
   for(const stopped of [false,true]){
-    const {g,u,v,preview,cast,step}=vaultCrossing(167,8,10.5)
+    const {g,u,v,preview,cast,step}=vaultCrossing(167,8,6)
     if(stopped)v.stun=g.time+.5
     const {plan,hit}=preview()
     assert.equal(!!plan.out,!stopped)

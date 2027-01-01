@@ -24,6 +24,19 @@ test('passives use battle values at early, middle and maximum level for every he
   }
 })
 
+test('Wish of the Living separates wave damage from the empowered attack and its one heal',()=>{
+  const h=heroes.find(h=>h.id===537)
+  const rows=previewPassive(h,{},false)
+  assert.deepEqual(rows.map(r=>r.detail.split(' · ').at(-1)),[
+    'Wave deals 129 physical + 64 magic damage',
+    'Wave deals 194 physical + 96 magic damage',
+    'Wave deals 260 physical + 128 magic damage'
+  ])
+  const u=new Match(h,{}).player
+  Object.assign(u,{resolve:4,level:1,atk:200,magic:400})
+  assert.equal(passiveDetails(u),'4/6 Resolve · 225 bonus magic damage · 75 HP restored · Wave deals 150 physical + 169 magic damage')
+})
+
 test('The Great Sage shows critical and ordinary staff damage without consuming a buff',()=>{
   const h=heroes.find(h=>h.id===167)
   assert.deepEqual(previewPassive(h,{},false).map(r=>r.detail),[
@@ -42,18 +55,18 @@ test('The Great Sage shows critical and ordinary staff damage without consuming 
 test('passive healing in Pause respects the current time and anti-healing',()=>{
   const u=new Match(heroes.find(h=>h.id===114),{}).player
   u.wounded=12
-  assert.match(passiveDetails(u,11),/^140 HP/)
+  assert.match(passiveDetails(u,11),/^28 HP/)
   assert.match(passiveDetails(u,12),/^280 HP/)
 })
 
 test('Spear Will previews use the same HP recovery and finisher as combat',()=>{
   const hero=heroes.find(h=>h.id===538)
   const levels=previewPassive(hero,{},false)
-  assert.deepEqual(levels[0].spear,{shield:207,heal:56,wildfire:306})
+  assert.deepEqual(levels[0].spear,{shield:260,heal:90,finalHeal:180,wildfire:306})
   const u=new Match(hero,{}).player
   Object.assign(u,{wounded:12,atk:173})
-  assert.match(passiveDetails(u,11),/28 HP per hit at 2 stacks/)
-  assert.match(passiveDetails(u,12),/56 HP per hit at 2 stacks/)
+  assert.match(passiveDetails(u,11), /9 \/ 9 \/ 18 HP at 2 stacks/)
+  assert.match(passiveDetails(u,12), /90 \/ 90 \/ 180 HP at 2 stacks/)
 })
 
 test('every planned upgrade uses its in-match cooldown with the chosen Arcana',()=>{
@@ -77,8 +90,8 @@ test('every planned upgrade uses its in-match cooldown with the chosen Arcana',(
 test('Arcana toggling restores unmodified rank values without changing the saved page',()=>{
   const hero=heroes.find(h=>h.id===142),settings={arcana:{142:preset('Magic')}}
   const page=structuredClone(settings)
-  assert.deepEqual(previewRanks(hero,settings)[2][0].details,['159 per strike','887 shield'])
-  assert.deepEqual(previewRanks(hero,settings,false)[2][0].details,['150 per strike','850 shield'])
+  assert.deepEqual(previewRanks(hero,settings)[2][0].details,['159 per strike','887 shield','2750 total for 12 hits from 0 stacks'])
+  assert.deepEqual(previewRanks(hero,settings,false)[2][0].details,['150 per strike','850 shield','2589 total for 12 hits from 0 stacks'])
   assert.deepEqual(settings,page)
 })
 
@@ -86,7 +99,7 @@ test('Shadow follows the actual ultimate upgrades even when delayed',()=>{
   const hero=heroes.find(h=>h.id===153),order=completeOrder([0,1,0,1,2])
   const rows=previewRanks(hero,{orders:{153:order}})
   assert.deepEqual(rows[3].map(s=>s.level),[1,5,8,12])
-  assert.deepEqual(rows[3].map(s=>s.cooldown),[24,22,20,18])
+  assert.deepEqual(rows[3].map(s=>s.cooldown),[24,24,24,24])
 })
 
 test('matchup at each level uses player plans and default bot upgrades independently',async()=>{
@@ -110,7 +123,7 @@ test('matchup at each level uses player plans and default bot upgrades independe
           assert.deepEqual(rows[i].details,skillDetails(u,i,0))
           assert.equal(rows[i].unlock<=level,rank>0)
         }
-        if(u.hero.id===153)assert.equal(rows[3].cooldown,24-2*u.ranks[2])
+        if(u.hero.id===153)assert.equal(rows[3].cooldown,24)
       }
     }
   }

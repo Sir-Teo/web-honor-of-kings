@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {crossesRing} from './ground-route.js'
@@ -41,7 +42,7 @@ export function songPosition(g,u,target){
   if(g.practice||u.retreat||u.recall||u.hp<u.max*.45||u.bomb||opponentLevel(g,u)==='Easy')return
   const hymn=u.song?.left>0&&u.songEnd-hymnInterval>t
   const tune=u.tune?.left>0&&u.tuneEnd-tuneInterval>t
-  const ready=i=>u.ranks[i]&&u.cd[i]<=t&&u.mana>=u.hero.cost[i]&&
+  const ready=i=>u.ranks[i]&&u.cd[i]<=t&&u.mana>=skillCost(u,i)&&
     !(u.silence>t||u.busy>t||u.shotReady>t)
   const first=!hymn&&ready(0),ultimate=!tune&&ready(2)
   if(!hymn&&!tune&&!first&&!ultimate)return

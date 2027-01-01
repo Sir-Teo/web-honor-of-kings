@@ -1,3 +1,4 @@
+import {lateFlight,linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -156,9 +157,11 @@ test('Flash distinguishes moving along the fan from crossing it or leaving Burst
   }
 })
 
-test('Dread forecasts fear on the first Burst tick without inventing damage or interrupting Recovery',()=>{
+test('Dread forecasts fear on the first Burst tick and warns of damage interrupting Recovery',()=>{
   for(const d of [5,5.001]){
-    const {g,u,step}=scene(d,0,true)
+    const {g,u,a,step}=scene(d,0,true)
+    const power=150+.3*a.magic
+    const predicted=incomingFire(g,u)?.damage??0
     for(let i=0;i<15;i++){
       const w=groundWarning(g)
       if(d>5)assert.ok(!w&&!shroudThreat(g,u)&&!utilityThreats(g,u))
@@ -167,13 +170,14 @@ test('Dread forecasts fear on the first Burst tick without inventing damage or i
         assert.ok(Math.abs(w.zone.radius-5)<1e-7)
         assert.equal(w.at,1.5)
         assert.equal(shroudThreat(g,u).at,1.5)
-        assert.deepEqual(utilityThreats(g,u),{recall:1.5})
-        assert.equal(incomingHits(g,u)[0].power,0)
+        assert.deepEqual(utilityThreats(g,u),{recall:1.5,recovery:1.5})
+        assert.equal(incomingHits(g,u)[0].power,power)
       }
       step()
     }
     assert.ok(!groundWarning(g))
-    assert.equal(u.taken,0)
+    assert.equal(predicted>0,d===5)
+    assert.ok(Math.abs(u.taken-predicted)<1e-6)
     assert.equal(u.fearUntil,d===5?2:undefined)
     assert.equal(u.dread,d===5?3.5:undefined)
   }
@@ -328,7 +332,7 @@ test('Dread follows steering through entry, reversal and the last walk before Bu
   assert.ok(entry.route.x<u.x&&!entry.exit)
   assert.equal(entry.at,1.5)
   assert.equal(shroudThreat(g,u).at,entry.at)
-  assert.deepEqual(utilityThreats(g,u),{recall:entry.at})
+  assert.deepEqual(utilityThreats(g,u),{recall:entry.at,recovery:entry.at})
   assert.deepEqual(landingGuide(g,safe).labels,['Clears fear'])
   assert.deepEqual(landingGuide(g,inside).labels,['In fear radius · 0.5s'])
   assert.ok(groundWarning(g,inside).landingOnly)
@@ -482,7 +486,7 @@ test('only an earlier unblocked arrow can ground a rider inside Dread',()=>{
     if(aim==='protected')u.shroud=2
     u.spawn={x:51,y:80}
     u.recall=6
-    assert.ok(rideNimbus(u,g.time))
+    lateFlight(u,g.time+.65)
     step(9)
     assert.ok(g.cast(a,2))
     const {shroud,recall}=u,safe={...u.nimbus.safe}
@@ -743,7 +747,7 @@ function riding(burst,x,y,teammate=false){
   const rider=teammate?g.makeHero(hero(167),u.team,1):u
   if(teammate){g.heroes.push(rider);g.units.push(rider)}
   Object.assign(rider,{x,y,recall:g.time+6,nextShop:Infinity})
-  assert.ok(rideNimbus(rider,g.time-.65))
+  linearFlight(rider,g.time)
   return {...match,rider}
 }
 
@@ -1007,7 +1011,7 @@ test('Feathers, Volley and Burst count only rays that still reach a dash or its 
       assert.ok(g.cast(actor,1,{x:0,y:-1}))
     }else if(id===537)assert.ok(g.cast(actor,0,{x:0,y:-1}))
     else{
-      const target=g.add(a.team,'minion',{x:actor.x,y:49.4},5000,1,1)
+      const target=g.add(a.team,'minion',{x:actor.x,y:id===167?50.3:49.4},5000,1,1)
       if(id===166)actor.charge=g.time+4
       else actor.empowered=g.time+4
       g.attack(actor,target)

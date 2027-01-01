@@ -1,8 +1,8 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {rideNimbus} from '../web/wukong.js'
 import {spinFrames,spinPower} from '../web/spin-contacts.js'
 import {spinDanger,evadeSpin} from '../web/spin-danger.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
@@ -291,7 +291,7 @@ test('Whirl checks the moving defender at each scan and spends only real visits'
     }else if(move==='ride'){
       h.spawn={x:51,y:22}
       h.recall=6
-      assert.ok(rideNimbus(h,g.time))
+      lateFlight(h,g.time+.65)
     }else if(move==='follow'){
       h.empowered=4
       g.attack(h,null,dir)

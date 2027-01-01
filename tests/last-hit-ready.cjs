@@ -303,7 +303,7 @@ async function run(){
           const u=game.player
           game.time=239.6
           Object.assign(u,{atk:600,jungle:{tier:1},revealed:250})
-          const ally=game.heroes.slice(1,5).find(a=>a.hero.range>4&&![110,537].includes(a.hero.id))
+          const ally=game.heroes.slice(1,5).find(a=>a.hero.ranged&&![110,537].includes(a.hero.id))
           Object.assign(ally,{x:caster.x-5,y:50,gold:5000,nextShop:250,revealed:250})
           if(!purchase(ally,indexOf(delayed?1128:1155)))throw Error('Missing weapon')
           const {laneContacts}=await import('./lane-impact.js')
@@ -483,8 +483,8 @@ async function run(){
         await p.evaluate(()=>{
           game.bot=(u,dt)=>{if(u.kind==='minion')runTroops(u,dt)}
           Object.assign(game.player,{next:0,revealed:100})
-          Object.assign(caster,{x:53.17,range:1.5,speed:3.5,moving:true,lane:1,skin:'warrior1',reward:{gold:42,xp:40}})
-          Object.assign(game.add(0,'minion',{x:58.17,y:50},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
+          Object.assign(caster,{x:52.77,range:1.5,speed:6.3,moving:true,lane:1,skin:'warrior1',reward:{gold:42,xp:40}})
+          Object.assign(game.add(0,'minion',{x:57.77,y:50},800,10,1.5),{speed:0,lane:1,skin:'warrior0'})
           other.hp=0
         })
         const warning=await step(0)
@@ -505,7 +505,7 @@ async function run(){
         assert.ok(!quiet.ready&&!quiet.desc&&!quiet.labels.length)
         await p.evaluate(()=>{
           game.settings.lastHitHints=true
-          caster.x=52.7
+          caster.x=51.94
           game.player.next=game.time+.14
         })
         assert.equal((await step(0)).desc,warning.desc)
@@ -521,7 +521,7 @@ async function run(){
         assert.equal(await p.evaluate(()=>caster.hp),38)
         await p.evaluate(()=>{
           Object.assign(game.player,{next:0,busy:0,swingMotion:null,attackAt:null})
-          caster.x=53.17
+          caster.x=52.77
           window.other=Object.assign(game.add(1,'minion',{x:48,y:50},600,10,2),{
             hp:50,speed:0,lane:1,skin:'warrior1',reward:{gold:42,xp:40}
           })

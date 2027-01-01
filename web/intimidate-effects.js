@@ -4,6 +4,13 @@ import {particleBatch} from './particle-batch.js'
 import {curveValue,linearValue} from './particle-frame.js'
 import {origin} from './trail-origin.js'
 import {commonSkills} from './common.js'
+import {commonActions} from './assets/common-actions.js'
+
+// Approximate the closing layer with a fade on both the guard and its rim.
+export function guardOpacity(left){
+  const {active,close,fade}=commonActions.intimidate
+  return Math.max(0,Math.min(1,(close+fade-active+left*1000)/fade))
+}
 
 export function intimidateMaps(loader,game){
   return Promise.all([
@@ -80,7 +87,7 @@ export function intimidateBatches(scene,game,camera,geometry,{spiral,spark},map,
         tracks.delete(u)
         continue
       }
-      const p=point(u),height=elevation(u,game.time),gain=Math.min(1,left*4)
+      const p=point(u),height=elevation(u,game.time),gain=guardOpacity(left)
       // Approximate the two scrolling material samples with independent
       // additive passes. Keep the stationary pass on low-motion displays.
       const single=reduced||!lights

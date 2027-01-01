@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {shape} from './aim.js'
 import {spearMotion,markSpear,spearCaption} from './ying-contacts.js'
 import {skillDamage} from './skill-damage.js'
@@ -22,7 +23,7 @@ function moonPlan(g){
   const held=i.preview&&i.shape===shape(u.hero,0)
   const q=!i.preview&&i.bufferedSkill?.i===0&&i.bufferedSkill
   if(held||q){
-    if(!u.ranks[0]||u.cd[0]>t||u.mana<u.hero.cost[0])return
+    if(!u.ranks[0]||u.cd[0]>t||u.mana<skillCost(u,0))return
     const delay=skillDelay(g,0)
     if(delay&&(!delay.queue||!delay.ticks))return
     const wait=(delay?.ticks??0)/tickRate,start=advanceTime(t,wait)

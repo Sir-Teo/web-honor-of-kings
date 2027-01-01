@@ -42,6 +42,20 @@ test('Earworm can miss and a late interceptor starts a six-hit chain with two hi
   for(const e of [front,extra])assert.equal(e.hp,2460)
 })
 
+test('Earworm uses its own repeat stun clock after a round trip, even at max rank',()=>{
+  const {g,p,enemy}=setup()
+  g.bot=()=>{}
+  p.ranks[1]=6
+  p.magic=200
+  const first=enemy(44),second=enemy(47)
+  assert.ok(g.cast(p,1,east))
+  for(let i=0;i<65&&g.notes[0]?.contacts<3;i++)g.tick(1/30)
+  assert.equal(g.notes[0]?.contacts,3)
+  assert.equal(second.hp,3000-636)
+  assert.equal(first.hp,3000-636-159)
+  assert.ok(Math.abs(first.stun-g.time-.187)<1e-8)
+})
+
 test('Earworm ends on a blocked impact and cannot follow a target into another life',()=>{
   const {g,p,enemy}=setup()
   g.bot=()=>{}

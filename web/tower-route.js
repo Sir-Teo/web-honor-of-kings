@@ -1,12 +1,11 @@
 import {clearLine,open} from './nav.js'
 import {groundStop,crossesRing,searchTurns,searchGraph,turnGraph} from './ground-route.js'
-import {fountains,fountainRadius} from './assets/terrain/fountain.js'
+import {springSites} from './fountain.js'
 
 const lengthBetween=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y)
-const springs=fountains.map(({x,y})=>({x,y,range:fountainRadius,kind:'fountain'}))
 export function enemyRanges(g,u=g.player){
   const team=1-u.team
-  return [...g.defenses.filter(d=>d.team===team&&d.hp),springs[team]]
+  return [...g.defenses.filter(d=>d.team===team&&d.hp),springSites[team]]
 }
 
 function inside(p,d){
@@ -32,7 +31,7 @@ function defenseGraph(g,team){
   // Keep the corners after a tower falls. Only the edge tests below
   // depend on live structures, so we can reuse terrain visibility.
   const extra=[],n=32
-  const defenses=[...g.defenses.filter(d=>d.team===team),springs[team]]
+  const defenses=[...g.defenses.filter(d=>d.team===team),springSites[team]]
   for(const d of defenses){
     const r=(d.range+.04)/Math.cos(Math.PI/n)
     for(let i=0;i<n;i++){

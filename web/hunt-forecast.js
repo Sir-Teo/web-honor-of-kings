@@ -1,3 +1,4 @@
+import {capeRadius} from './blazing-cape.js'
 import {rocketBonus} from './luban.js'
 import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
 import {captivate,repeatHeart} from './daji.js'
@@ -19,7 +20,7 @@ import {adjustedDamage} from './strikes.js'
 import {defenseMultiplier} from './mitigation.js'
 import {commonSkills,frozenBonus,smiteThreshold} from './common.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
-import {leashRemaining} from './jungle.js'
+import {leashRemaining,targetMargin,fighting} from './jungle.js'
 import {dist} from './kits.js'
 
 // Read missing health after earlier contacts, including Hunter ticks.
@@ -38,9 +39,13 @@ function damage(g,u,v,power,at,hp,magic,pure,secondary,point){
 // resolve later on this very step. Keep the spell in an uncontested camp.
 export function hunterFinishes(g,u,v){
   const h=v.hunters?.get(u)
-  if(!h||h.life!==v.life||!h.left||u.retired||!v.hp||v.returning||v.boss||v.sideObjective||
-     h.next>g.time+.5+1e-8||g.damageBlocked(v,!h.magic)||g.concealed(v,u.team)||leashRemaining(v)<1)return false
+  if(!h||h.life!==v.life||!h.left||u.retired||!v.hp||v.returning||v.search||v.boss||v.sideObjective||
+     h.next>g.time+.5+1e-8||g.damageBlocked(v,!h.magic)||g.concealed(v,u.team))return false
   const due=h.next<=g.time+1e-8?g.time:impactTime(g.time,h.next-g.time)
+  // Heroes act before a monster can switch off a fleeing rival. Check
+  // whether our own recent hit can keep this camp engaged until impact.
+  if(leashRemaining(v)<1&&(!fighting(v,u,due)||u.untargetableUntil>g.time||
+    leashRemaining(v,u)<1||v.holdsGround&&dist(u,v)>v.range))return false
   if(damage(g,u,v,huntPower(u,v,h),due,v.hp,h.magic,false,true)<v.hp)return false
   return uncontested(g,u,v,due)
 }
@@ -131,8 +136,8 @@ function smiteWalk(g,u,at){
 function opening(g,u,v,lethal){
   const t=g.time
   const end=v===g.sprite?600:v.boss&&!v.training?phaseOf(v).until??Infinity:Infinity
-  if(!v.boss&&!v.sideObjective&&leashRemaining(v)<0)return
-  if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||dist(v,v.aggro)>v.range))return
+  if(!v.boss&&!v.sideObjective&&(v.search||leashRemaining(v)<0))return
+  if(v.boss&&(!v.aggro||g.concealed(v.aggro,u.team)||!v.aggro.hp||targetMargin(v)<0))return
   const horizon=advanceTime(t,lethal ? .5 : 2)
   const shots=[],contacts=huntContacts(g,u,v,horizon,shots)
   incoming(g,u,v,horizon,shots,contacts)
@@ -144,6 +149,12 @@ function opening(g,u,v,lethal){
   for(let i=contacts.length-1;i>=0;i--)if(contacts[i].cleave){
     const [hit]=contacts.splice(i,1)
     shots.push({...hit,seq:g.shots.length+g.heroes.length+hit.order})
+  }
+  // A pulse can lower the Smite threshold after shots, but its wearer
+  // can walk away, so do not count it as a guaranteed camp finish.
+  for(let i=contacts.length-1;i>=0;i--)if(contacts[i].cape){
+    const [hit]=contacts.splice(i,1)
+    shots.push({...hit,seq:Infinity})
   }
   shots.sort((a,b)=>a.at-b.at||a.seq-b.seq)
   let volleys
@@ -231,6 +242,13 @@ function opening(g,u,v,lethal){
     }
     while(shots[0]?.at<=at+1e-8){
       const hit=shots.shift(),{s,swing}=hit,before=target.hp
+      if(hit.cape){
+        if(dist(hit.point,target)>capeRadius)continue
+        scene.hurt(hit.u,target,hit.power,true,false,true,undefined,hit.point)
+        if(!target.hp)return {at,reason:'Conflagration KO'}
+        if(target.hp<=threshold)reason??='Conflagration → Smite'
+        continue
+      }
       if(hit.cleave){
         scene.hurt(hit.u,target,hit.power,false,false,false,undefined,hit.point)
         if(target.hp<before){
@@ -255,7 +273,7 @@ function opening(g,u,v,lethal){
         scene.hurt(s.u,target,swing.power,false,swing.pure,swing.secondary,undefined,swing.attackPoint)
       }else if(s.arrows){
         for(const [i,a] of s.arrows.entries())scene.hurt(s.u,target,a.damage,false,false,s.secondary||i>0)
-      }else scene.hurt(s.u,target,s.damage,!!s.ice,false,s.secondary)
+      }else scene.hurt(s.u,target,s.damage,!!(s.ice||s.spark),false,s.secondary)
       if(target.hp<=0)return {at,reason:swing?'Swing KO':'Shot KO'}
       if(!s.secondary&&!swing?.secondary&&target.hp<before){
         if(s.u.jungle&&!swing?.pure)startHunt(scene,s.u,target)
@@ -284,7 +302,7 @@ function opening(g,u,v,lethal){
     if(displaced&&dist(u,target)>commonSkills.smite.radius)return
     // An impact can pull a stationary camp out of a spell or shot path. Continue
     // to track attached burns, but stop guessing fixed landing sites.
-    if(contacts.length&&!v.boss&&!v.sideObjective&&target.aggro&&dist(v,target.aggro)>v.range)
+    if(contacts.length&&!v.boss&&!v.sideObjective&&!v.holdsGround&&target.aggro&&dist(v,target.aggro)>v.range)
       for(let i=contacts.length-1;i>=0;i--){
         const hit=contacts[i]
         if(hit.tempestPose||hit.arthur||hit.cudgel||hit.echoPose||hit.tremor||hit.magma||hit.dian||hit.halberd||hit.hammer||hit.mech||hit.warrior||hit.star||hit.roar||hit.wildfire||hit.launch!=null&&target.stun>=hit.at)continue

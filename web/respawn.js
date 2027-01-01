@@ -1,12 +1,13 @@
 import {secondsLeft,tenthsLeft} from './match-clock.js'
+import {heroGrowth} from './assets/match-progression.js'
 
-// Match clock at defeat, frozen for that life. Regional balance notes give
-// the opening steps and late cap. Interpolate the 4–20 minute interval.
+// Interpret the first hero growth rate against a 15 s base. As with
+// unit growth, the first row also covers time before its timestamp.
 export function respawnDelay(time){
-  const step=Math.floor((time+1e-8)/30)
-  if(step<8)return Math.round(80*1.11**step)/10
-  if(step<40)return Math.round(10*(20+(step-8)*26/32))/10
-  return Math.min(60,46+Math.floor((step-40)/2))
+  const {interval,scales}=heroGrowth
+  const row=Math.floor((time+1e-8)*1000/interval)-1
+  const rate=scales[Math.max(0,Math.min(row,scales.length-1))]
+  return Math.floor(15000*rate/10000)/1000
 }
 
 export {secondsLeft as respawnSeconds}

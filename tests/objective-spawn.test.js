@@ -52,7 +52,7 @@ test('Sprite respawn closes the portal and accepts an attack at the exact return
   press(g)
   assert.equal(g.time,120+10*dt)
   assert.equal(g.portal.open,false)
-  assert.equal(b.hp,b.wild.base+300)
+  assert.equal(b.hp,6184)
   assert.ok(g.player.lastStrike?.target===b)
 })
 
@@ -92,4 +92,34 @@ test('a second lifecycle check cannot repeat an arrival or take an extra combat 
   assert.equal(turns,1)
   assert.equal(b.hp,hp)
   assert.equal(notices.length,1)
+})
+
+test('the Sprite spawner stops before 4:00 without removing the last living Sprite',()=>{
+  for(const offset of [-dt,0,dt]){
+    const g=match(),s=g.sprite
+    g.time=60
+    sideSpawns(g)
+    assert.equal(s.max,5385)
+    Object.assign(g.player,s.spawn)
+    g.time=180+offset
+    g.hurt(g.player,s,1e6,false,true)
+    assert.equal(s.deadUntil,offset<0?240-dt:Infinity)
+    g.time=240-dt
+    g.tick(dt)
+    assert.equal(g.portal.open,offset>=0)
+    assert.equal(!!s.hp,offset<0)
+    if(offset<0){
+      assert.equal(s.max,7367)
+      g.hurt(g.player,s,1e6,false,true)
+    }
+    assert.equal(s.deadUntil,Infinity)
+    g.time=599
+    g.tick(dt)
+    assert.equal(g.portal.owner,g.player)
+    assert.equal(s.hp,0)
+    g.time=600-dt
+    g.tick(dt)
+    assert.equal(g.portal.open,false)
+    assert.equal(g.portal.owner,null)
+  }
 })

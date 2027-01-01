@@ -71,7 +71,7 @@ test('mixed queued legs, undo and tower avoidance survive respawn without inheri
   assert.deepEqual(g.input.order.goal,west)
   assert.deepEqual(g.input.order.queue,next.stops)
   assert.ok(g.input.order.queue[0].attackMove&&g.input.order.queue[0].avoid)
-  assert.ok(Math.abs(travelSeconds(g,null,true)+20-eta)<.08)
+  assert.ok(Math.abs(travelSeconds(g,null,true)+20.4-eta)<.08)
 })
 
 test('practice plans start at the training position and steering takes over on the first tick',()=>{
@@ -120,4 +120,20 @@ test('a temporary in-place revival cannot queue movement',()=>{
   assert.equal(awaitingSpawn(g),false)
   g.mapOrder(plan.stops,false)
   assert.ok(!routeOrder(g)&&!g.input.respawnRoute)
+})
+
+test('the planned return uses the Home Guard tier at revival even across a stage change',()=>{
+  for(const [at,duration] of [[600,6.5],[900,8.5],[1200,11]]){
+    const g=defeated(),p=g.player
+    g.time=at-2
+    p.deadUntil=at
+    place(g,mid)
+    const estimate=travelSeconds(g,null,true)
+    g.time=at-1/30
+    g.tick(1/30)
+    assert.equal(p.baseGuardUntil,at+duration)
+    for(let i=0;i<900&&g.input.order;i++)g.tick(1/30)
+    assert.ok(dist(p,mid)<1e-7)
+    assert.ok(Math.abs(g.time-at+2-estimate)<.08)
+  }
 })

@@ -1,6 +1,10 @@
+import {riverActions} from './assets/river-actions.js'
+import {reignContact} from './reign.js'
+import {reignDamage} from './river-rewards.js'
 import {jungleDamageEnd} from './farming.js'
 import {skyReduction,maimUntil,maimReduction} from './sky.js'
 import {invading,junglePenalty} from './jungle-guard.js'
+import {wildfireFactor,wildfireGuard} from './ying-stats.js'
 import {starReduction} from './starburn.js'
 import {dragonDamage,tempestBonus,tempestStacks,gainTempest,frostbiteDamage} from './item-effects.js'
 import {hasWeaponEffects,weaponDamage} from './weapons.js'
@@ -15,14 +19,14 @@ import {armorAttack,isolatedMultiplier,bladeDashBonus,tempestNeighbors} from './
 import {heavyDamage} from './lian-po.js'
 import {mechDamage} from './liu-shan.js'
 import {barrageReady,barrageRounds,barragePower,barrageBase,barrageRatio} from './luban.js'
-import {onPath} from './shadow.js'
+import {onPath,pathReduction} from './shadow.js'
 import {besideTarget,structure} from './melee-area.js'
-import {staffDamage,staffBonus} from './wukong.js'
+import {staffMark,staffBonus} from './wukong.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
-export {criticalRate,criticalMultiplier} from './attack-limits.js'
+export {criticalRate,criticalDamage,criticalMultiplier} from './attack-limits.js'
 import {hammerDamage} from './wuyan.js'
 import {spearCount,spearHits,spearPower} from './ying.js'
-import {iceDamage,iciclesReady} from './zhaojun.js'
+import {iciclePower,iciclesReady} from './zhaojun.js'
 import {frozenBonus} from './common.js'
 import {frozenBreathDamage,echoDamage} from './magic-items.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -37,7 +41,7 @@ export function basicBlocked(u,v,t){
 export function windsBlocksBasic(u,v,t){
   if(!(v.immune>t))return false
   const id=u.hero?.id
-  return !(id===110||id===152&&iciclesReady(u)||id===537&&u.thunderHit>t&&!structure(v)||
+  return !(id===110||id===152&&iciclesReady(u,t)||id===537&&u.thunderHit>t&&!structure(v)||
     id===123&&u.enchant>t&&!structure(v))
 }
 
@@ -69,8 +73,8 @@ export function strike(g,u,v,power){
   const swingPower=power+(id===167&&u.empowered>t?staffBonus(u):0)
   if(isolated)power*=isolatedMultiplier
   const {charge,critical}=criticalStep(u,v)
-  if(id===167)power=staffDamage(u,v,t,power,critical)
-  else if(critical)power*=criticalMultiplier(u)
+  if(id===167)power=swingPower
+  if(critical)power*=criticalMultiplier(u)
   return {power,critical,hammer,charge,swingPower}
 }
 
@@ -78,6 +82,7 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
   const t=g.time
   if(u.kind==='minion'&&v.kind==='minion'&&!u.vanguard&&!v.vanguard)
     damage*=(u.siege?1.5:1.2)*(u.earlyWave?1.1:1)
+  if(u.buff&&v.jungle)damage*=.75
   if(u.jungle&&v.kind==='minion'&&t<jungleDamageEnd)damage*=.75
   if(u.weapons?.has(1138)&&hp<v.max*.5)damage*=1.3
   damage*=1+tempestBonus(u,t,tempest)
@@ -87,12 +92,13 @@ export function adjustedDamage(g,u,v,damage,hp=v.hp,tempest,point){
   if(u.rageUntil>t)damage*=1.1
   if(u.weakenedUntil>t)damage*=1-u.weakness
   if(invading(u,t,point))damage*=1-junglePenalty
-  if(u.pitWeakness>t)damage*=.85
+  if(u.pitWeakness>t)damage*=1-riverActions.weakness.reduction
   if(v.skyUntil>t)damage*=1-skyReduction(v.dome)/100
   if(maimUntil(v,u)>t)damage*=1-maimReduction/100
   if(v.guardUntil>t)damage*=.8
+  if(v.wildUntil>t)damage*=1-wildfireGuard(v)
   if(v.starGuard>t)damage*=1-starReduction(v.ranks[2])
-  if(onPath(g,v))damage*=.9
+  if(onPath(g,v))damage*=1-pathReduction
   return damage
 }
 
@@ -122,9 +128,14 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits,spen
   // weapon damage or remaining hits. Never modify a live unit to preview.
   const timeAt=i=>at?advanceTime(t,(at[i]+delay)/tickRate):t
   let time=timeAt(0),damage=0,tempest=tempestStacks(u,time),finish
+  // Shared swings know which victim triggered the one chain. Direct
+  // attacks instead use the first eligible primary at the projected time.
+  let bolt=hits?.find(h=>h.source==='Reign')?.at,discharged=false
   function apply(power,magic,secondary,pure,part,queuedAt){
     if(!power)return
     const contact=queuedAt??time
+    if(!hits&&!secondary&&!bolt&&!discharged&&u.reign>contact&&(pure||magic||!(v.immune>contact)))
+      bolt=reignContact(u,contact)
     if(pure)damage+=power
     else{
       const adjusted=adjustedDamage({time:contact,paths:g.paths},u,v,power,hp-damage,tempest)
@@ -133,27 +144,39 @@ export function forecastDamage(g,v,u,hp,{between,defender=v,at,delay=0,hits,spen
     }
     if(damage>=hp)finish??=contact
   }
-  function begin(i){
-    if(!hits)time=timeAt(i)
-    if(!between||!i)return true
+  function incoming(i,boltAt){
     if(damage>=hp)return false
+    if(!between)return true
     // An execute deals exactly the remaining HP. Subtracting it from
     // the original HP first can leave a rounding error and a phantom hit.
-    const remaining=hp-damage,incoming=between(i,remaining)
-    if(incoming>=remaining){hp=0;return false}
-    hp-=incoming
+    const remaining=hp-damage,loss=between(i,remaining,boltAt)
+    if(loss>=remaining){hp=0;return false}
+    hp-=loss
     return true
+  }
+  function discharge(){
+    discharged=true
+    if(!incoming(0,bolt)||spent?.reign)return
+    apply(reignDamage(u,false),true,true,false,undefined,bolt)
+  }
+  function begin(i){
+    if(!hits)time=timeAt(i)
+    if(bolt&&!discharged&&bolt<=time)discharge()
+    return !between||!i||incoming(i)
   }
   if(hits){
     let pass=0
     for(const hit of hits){
+      if(hit.source==='Reign')continue
+      if(bolt&&!discharged&&bolt<=hit.at)discharge()
       if((hit.part==='basic'||hit.part==='strafe')&&!begin(pass++))break
       time=hit.at
       tempest=hit.tempest
-      const power=hit.wildfire?hit.power*(2-(hp-damage)/v.max):hit.power
+      const power=hit.wildfire?hit.power*wildfireFactor(hp-damage,v.max):hit.power
       apply(power,hit.magic,hit.secondary,hit.pure)
     }
   }else attackParts(g,u,v,hp,apply,begin,()=>{tempest=gainTempest(tempest)},{timeAt:at?timeAt:undefined,spent})
+  if(bolt&&!discharged)discharge()
   return {hp,damage,finish}
 }
 
@@ -220,10 +243,10 @@ export function attackParts(g,u,v,hp,apply,begin,gain,{weapon=true,powerOverride
     if(!i&&(id===114&&u.slam>t||id===117&&u.hammer>t))follow(echoDamage(u,gearTime),true)
   }
   if(powerOverride!=null)hit(powerOverride)
-  else prediction(g,v,u,t,id,hit,apply,hp)
+  else prediction(g,v,u,t,id,hit,apply,hp,timeAt)
 }
 
-function prediction(g,v,u,t,id,hit,apply,hp){
+function prediction(g,v,u,t,id,hit,apply,hp,timeAt){
   if(id===538){
     const n=spearCount(u,t)
     if(n){
@@ -237,8 +260,8 @@ function prediction(g,v,u,t,id,hit,apply,hp){
     }
   }
   if(id===114&&u.slam>t)return hit(mechDamage(u,0))
-  if(id===112&&barrageReady(u,t)||id===152&&iciclesReady(u)){
-    const power=id===152?iceDamage(u,60,.12):v.hero?barrageBase(u)+v.max*barrageRatio(u):barragePower(u)
+  if(id===112&&barrageReady(u,t)||id===152&&iciclesReady(u,t)){
+    const power=id===152?iciclePower(u):v.hero?barrageBase(u)+v.max*barrageRatio(u):barragePower(u)
     const rounds=id===152?3:barrageRounds(g,u)
     for(let i=0;i<rounds;i++)hit(power,id===152)
     return
@@ -252,6 +275,7 @@ function prediction(g,v,u,t,id,hit,apply,hp){
     return hit(base)
   }
   const {power,arrows}=strike(g,u,v,base)
-  hit(arrows?arrows[0].damage:power,false,false,arrows)
+  const mark=id===167?staffMark(u,v,timeAt?.(0)??t):null
+  hit(arrows?arrows[0].damage:power+(mark?.damage||0),false,false,arrows)
   if(id===174&&u.nextBolt>t&&!structure(v))hit(boltPower(u),false,true)
 }

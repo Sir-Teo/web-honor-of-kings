@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -6,7 +7,7 @@ import {shape} from '../web/aim.js'
 import {globalGuide} from '../web/global-aim.js'
 import {globalSplashes} from '../web/global-splash.js'
 import {rideNimbus,nimbusPoint} from '../web/wukong.js'
-import {shotCaption,shotArrival} from '../web/shot-forecast.js'
+import {shotCaption,shotArrival,shotForecast} from '../web/shot-forecast.js'
 import {bloodFury} from '../web/defensive-actives.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
 import {sunRelease,sunSpeed} from '../web/hou-yi.js'
@@ -90,6 +91,30 @@ for(const id of [169,112]){
     assert.equal(guide(),undefined)
   })
 }
+
+test('Sun Arrow uses the APK contact at the leading edge for aim, flight and stun',()=>{
+  const durations=[.75,1,1.5,2,2.5,3,3.5]
+  for(const [i,duration] of durations.entries()){
+    const edge=sunSpeed*i/4
+    for(const offset of i?[-.001,0,.001]:[.01]){
+      const {land,preview}=setup(169,sunBox.front+edge+offset)
+      const expected=offset<0?durations[i-1]:duration
+      assert.equal(preview().stun,expected)
+      assert.ok(shotCaption(land()).endsWith(expected+'s stun'))
+    }
+  }
+})
+
+test('a prior hit can break the beam shield before the arrow checks stun immunity',()=>{
+  const {g,u,v}=setup(169,10,142)
+  Object.assign(v,{shield:300,shieldUntil:94,indomitable:94})
+  const hit=power=>shotForecast(g,u,v,8,91,false,[{at:90.5,u,power,spell:true}])
+  assert.equal(hit(299).stun,0)
+  assert.equal(hit(300).stun,1)
+  v.purifyUntil=92
+  assert.equal(hit(300).stun,0)
+  assert.equal(v.shield,300)
+})
 
 test('stun applies Ice Armor before damage and Tough shortens the predicted control',()=>{
   const {v,land,preview}=setup(169)
@@ -393,7 +418,7 @@ function cloudLine(id,lead){
   g.settings.leadAim=lead
   Object.assign(u,{x:45,y:50})
   Object.assign(v,{x:id===112?43:38,y:id===112?64:66,recall:g.time+5})
-  assert.ok(rideNimbus(v,g.time-.65))
+  lateFlight(v,g.time,id===112?9:21)
   const guide=()=>globalGuide(g,hidden)
   const step=n=>{while(n-->0)g.tick(1/tickRate)}
   function cast(){
@@ -452,8 +477,8 @@ for(const id of [112,169]){
 test('the last sweep can interrupt Nimbus when its flight ends between two ticks',()=>{
   const {g,u,v,hidden}=setup(169,8,167)
   Object.assign(u,{x:45,y:50})
-  Object.assign(v,{x:47,y:60.5,spawn:{x:47,y:50},recall:g.time+5,invulnerable:g.time+9.5/tickRate})
-  assert.ok(rideNimbus(v,g.time-.65))
+  Object.assign(v,{x:47,y:60.5,spawn:{x:47,y:50},recall:g.time+9.75/tickRate,invulnerable:g.time+9.5/tickRate})
+  assert.ok(rideNimbus(v,g.time))
   const hit=globalGuide(g,hidden).hit
   assert.ok(g.cast(u,2,g.input.preview))
   for(let i=0;i<9;i++)g.tick(1/tickRate)

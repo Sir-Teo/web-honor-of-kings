@@ -59,7 +59,7 @@ async function check(browser,width,height,spell){
       window.troop=this.units.find(m=>m.kind==='minion')
       step(400)
       if(!spell){
-        Object.assign(this.player,{x:12,y:12})
+        Object.assign(this.player,this.sprite.spawn)
         this.sprite.hp=0
         this.sprite.deadUntil=this.time+50
         this.portal.open=true
@@ -90,6 +90,11 @@ async function check(browser,width,height,spell){
     assert.equal(await p.locator('.travelHp[data-damage]').count(),0)
     assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
   }else{
+    // 9,999 attack leaves 0.75 HP after armor. One more point
+    // changes the same visible cannon shot into a lethal hit.
+    await p.waitForFunction(()=>document.querySelector('.travelHp')?.textContent==='7500 → 1 HP')
+    assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
+    await p.evaluate(()=>{gunner.windup.damage=10000;step(1)})
     await p.waitForSelector('#portalMap b[data-loss]')
     assert.equal(await p.innerText('.travelRisk'),'Tower may fall before arrival')
     assert.match(await p.innerText('.travelHp'),/→ 0 HP$/)
@@ -147,7 +152,7 @@ async function check(browser,width,height,spell){
   // portal, while a Teleport cast now would still guard this minion.
   await p.evaluate(()=>{
     window.pin=null
-    const u=game.heroes.find(h=>h.team&&h.hero.range>4)
+    const u=game.heroes.find(h=>h.team&&h.hero.ranged)
     window.arrow={u,v:troop,x:troop.x+2.5,y:troop.y,life:troop.life,damage:troop.hp*.8,
       speed:18,hitRadius:1,handX:0,handY:0,travel:0}
     game.shots.push(arrow)
@@ -165,6 +170,7 @@ async function check(browser,width,height,spell){
         Math.abs(cyan.width+loss.width-rect(bar).width*troop.hp/troop.max)<1&&
         rect(hp).right<=rect(document.querySelector('.travelTarget')).right
     }),'Projected loss is adjacent to the surviving HP and inside the target card')
+    assert.equal(await p.innerText('.travelState'),'Under attack')
     await capture('health')
     await p.evaluate(()=>{game.settings.shotWarnings=false})
     await p.waitForFunction(()=>!document.querySelector('.travelHp[data-damage]')&&
@@ -174,17 +180,50 @@ async function check(browser,width,height,spell){
     assert.match(await p.innerText('.travelHp'),/→ 0 HP$/)
     assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
     assert.ok(await p.evaluate(()=>!window.pin))
+    assert.equal(await p.innerText('.travelState'),'Under attack')
     await capture('arrow')
+    // The arrow alone now leaves the minion alive. Its equipment
+    // damage belongs to the following tick, extending the countdown.
+    await p.evaluate(async()=>{
+      const {defenseMultiplier}=await import('./mitigation.js')
+      const {adjustedDamage}=await import('./strikes.js')
+      window.loadout={weapons:arrow.u.weapons,jungle:arrow.u.jungle}
+      arrow.u.weapons=new Set([1128])
+      arrow.u.jungle=false
+      const factor=defenseMultiplier(arrow.u,troop,game.time,false,false)
+      arrow.damage=(troop.hp-10)/(factor*adjustedDamage(game,arrow.u,troop,1))
+      game.settings.shotWarnings=false
+    })
+    await p.waitForFunction(()=>!document.querySelector('.travelHp[data-damage]'))
+    await p.evaluate(()=>{game.settings.shotWarnings=true})
+    await p.waitForFunction(()=>document.querySelector('#portalMap b')?.textContent==='Lethal hit in 0.10s')
+    assert.match(await p.innerText('.travelHp'),/→ 0 HP$/)
+    assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
+    assert.equal(await p.innerText('.travelState'),'Under attack')
+    await capture('frostbite')
+    await p.evaluate(()=>{Object.assign(arrow.u,loadout)})
   }else{
     await p.waitForFunction(()=>window.pin)
     assert.equal(await p.locator('.travelHp[data-damage]').count(),0)
     assert.equal(await p.locator('#portalMap b[data-loss]').count(),0)
   }
   await p.evaluate(()=>game.shots.splice(game.shots.indexOf(arrow),1))
+  if(!spell){
+    await p.evaluate(()=>{
+      window.savedHP=troop.hp
+      troop.hp=20
+      troop.burn={owner:arrow.u,next:game.time+16/30,left:1}
+      step(1)
+    })
+    await p.waitForFunction(()=>document.querySelector('#portalMap b')?.textContent==='Lethal burn in 0.5s')
+    assert.equal(await p.innerText('.travelHp'),'20 → 0 HP')
+    assert.equal(await p.innerText('.travelState'),'Under attack')
+    await capture('burn')
+    await p.evaluate(()=>{troop.burn=null;troop.hp=savedHP})
+  }
   await fire(true)
   if(!spell){
-    await p.waitForSelector('#portalMap b[data-loss]')
-    assert.match(await p.innerText('#portalMap b'),/^Lethal hit in /)
+    await p.waitForFunction(()=>document.querySelector('#portalMap b[data-loss]')?.textContent.startsWith('Lethal hit in '))
     assert.equal(await p.innerText('.travelRisk'),'Minion may fall before arrival')
     assert.ok(await p.evaluate(()=>!window.pin&&!document.querySelector('.travelGo').disabled))
     await capture('loss')

@@ -1,4 +1,5 @@
 const launch=require('./launch-browser.cjs')
+const sendTouch=require('./send-touch.cjs')
 const assert=require('node:assert/strict')
 
 async function main(){
@@ -17,6 +18,11 @@ async function main(){
       })
       await p.addInitScript(({quality,flat})=>{
         localStorage.setItem('hok.preferences',JSON.stringify({quality}))
+        const ctx=CanvasRenderingContext2D.prototype,stroke=ctx.stroke
+        ctx.stroke=function(...args){
+          if(this.getLineDash().join()==='7,4'&&['#83ebff','#ffafcc'].includes(this.strokeStyle))window.auraRing=this.strokeStyle
+          return stroke.apply(this,args)
+        }
         if(flat){
           const proto=HTMLCanvasElement.prototype,get=proto.getContext
           proto.getContext=function(t,...args){return t.startsWith('webgl')?null:get.call(this,t,...args)}
@@ -47,6 +53,7 @@ async function main(){
           window.hero=Object.assign(this.player,{x:50,y:50})
           window.ally=Object.assign(this.heroes[1],{x:53,y:50,gold:10000})
           window.friend=Object.assign(this.heroes[2],{x:50,y:60})
+          window.sellAura=()=>sell(ally,0)
           window.buy=id=>{
             if(ally.bag.length)sell(ally,0)
             if(!purchase(ally,indexOf(id)))throw Error('purchase failed')
@@ -67,10 +74,35 @@ async function main(){
       await badge.waitFor()
       assert.deepEqual(await p.evaluate(()=>[parts.length,hero.auraDefense,parts[0].position.y]),[1,18,1])
       await snap('guardian')
+      const finger=touch&&await sendTouch(p)
+      async function inspect(key,color){
+        const control=p.locator('#buffs [data-effect='+key+']')
+        await control.waitFor()
+        if(touch){
+          const {x,y,width:w,height:h}=await control.boundingBox()
+          await finger('touchStart',{id:1,x:x+w/2,y:y+h/2})
+        }else await control.hover()
+        await p.waitForFunction(color=>window.auraRing===color,color)
+        assert.ok(await p.locator('#effectInfo').evaluate(el=>{
+          const r=el.getBoundingClientRect()
+          return r.width&&r.top>=0&&r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&el.scrollHeight<=el.clientHeight+1
+        }))
+      }
+      async function close(){
+        if(touch)await finger('touchEnd')
+        else await p.mouse.move(470,260)
+        await p.waitForFunction(()=>!g.input.inspectAura)
+      }
+      await inspect('sharedAura','#83ebff')
+      assert.match(await p.textContent('#effectInfo'),/18 physical and magic defense/)
+      await snap('shared')
+      await close()
       await p.evaluate(()=>{at(23.3)})
       await p.waitForFunction(()=>!names.length)
       assert.ok(await badge.isVisible())
-      await p.evaluate(()=>{ally.x=67;at(24)})
+      await p.evaluate(()=>{ally.x=67;at(23.4)})
+      assert.ok(await badge.isVisible())
+      await p.evaluate(()=>at(23.5))
       await badge.waitFor({state:'hidden'})
       await p.evaluate(()=>{ally.x=53;buy(1711);at(25);at(25.5)})
       await badge.waitFor()
@@ -78,7 +110,8 @@ async function main(){
       await p.evaluate(()=>{ally.x=67;at(51);ally.x=53;at(52);at(52.52)})
       await p.waitForFunction(()=>names.includes('ms_CPmj_WF_mmy_091'))
       await snap('agility')
-      await p.evaluate(()=>{friend.y=53;at(52.55);at(52.73)})
+      await p.evaluate(()=>{friend.y=53;at(52.55);at(52.6);at(52.73)})
+      assert.equal(await p.evaluate(()=>friend.auraSpeed),0)
       await p.waitForFunction(()=>parts.length===2)
       const offsets=await p.evaluate(()=>parts.map(m=>m.material.map.offset.x))
       assert.notEqual(offsets[0],offsets[1])
@@ -88,6 +121,21 @@ async function main(){
       await p.evaluate(()=>{at(54)})
       await p.waitForFunction(()=>!parts.length)
       await p.evaluate(()=>{
+        sellAura()
+        window.ally=hero
+        hero.gold=5000
+        buy(1711)
+        at(54.1)
+      })
+      await inspect('roamAura','#ffafcc')
+      await p.waitForFunction(()=>document.querySelector('#effectInfo').textContent.includes('2 allies receive half'))
+      await snap('owner')
+      await p.evaluate(()=>{friend.y=60;at(54.6)})
+      await p.waitForFunction(()=>document.querySelector('#effectInfo').textContent.includes('1 ally receives half'))
+      await close()
+      await p.evaluate(()=>{
+        sellAura()
+        at(54.7)
         const [carrier,receiver]=g.heroes.slice(5)
         Object.assign(carrier,{x:55,y:50,gold:5000})
         Object.assign(receiver,{x:52,y:50,hiddenUntil:58,revealed:0})

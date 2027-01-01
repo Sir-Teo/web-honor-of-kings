@@ -37,18 +37,18 @@ test('the highest level across both teams determines the XP bonus, including fal
 test('passive XP snapshots both sides before the first level-up on a tick, including during respawn',()=>{
   for(const hz of [20,30,60]){
     const g=setup(),[first,last]=[g.heroes[0],g.heroes[9]]
-    g.time=30
+    g.time=30-1/hz
     first.xp=xpNeeded(1)
     Object.assign(last,{hp:0,deadUntil:100})
     g.tick(1/hz)
     assert.equal(first.level,2)
-    near(last.xp,1.9/hz)
+    near(last.xp,2)
     for(let i=0;i<hz;i++)g.tick(1/hz)
-    near(last.xp,1.9/hz+2.09)
+    near(last.xp,2+2.2)
     first.level=3
     for(let i=0;i<hz;i++)g.tick(1/hz)
-    near(last.xp,1.9/hz+2.09+2.66)
-    assert.equal(last.gold,306)
+    near(last.xp,2+2.2+2.8)
+    assert.equal(last.gold,309)
   }
 })
 
@@ -60,14 +60,14 @@ test('a shared wave and camp pay each hero at their own level after sharing and 
   far.level=3
   const m=g.add(1,'minion',pos,10,0,1)
   g.hurt(p,m,1000)
-  near(p.xp,52*1.4)
-  near(a.xp,52*1.1)
-  assert.deepEqual([p.gold,a.gold,far.gold],[354,333,300])
+  near(p.xp,32*1.4)
+  near(a.xp,23*1.1)
+  assert.deepEqual([p.gold,a.gold,far.gold],[353,332,300])
   p.jungle={tier:2}
   monsterReward(g,p,pos,120,120)
-  near(p.xp,(52+125)*1.4)
-  near(a.xp,(52+96)*1.1)
-  assert.deepEqual([p.gold,a.gold,far.gold],[479,397,300])
+  near(p.xp,(32+109)*1.4)
+  near(a.xp,(23+60)*1.1)
+  assert.deepEqual([p.gold,a.gold,far.gold],[478,396,300])
   assert.equal(far.xp,0)
 })
 
@@ -87,48 +87,48 @@ test('roaming income retains fractional XP and keeps gold with the poorest teamm
   assert.equal(a.gold,11)
 })
 
-test('defeats, towers and river bosses use the same bonus without changing team or range eligibility',()=>{
+test('defeats, towers and river bosses use the same bonus with different eligibility',()=>{
   const g=setup(),[p,a,far]=g.heroes
   const enemy=g.heroes[5]
   Object.assign(p,{x:50,y:50})
   Object.assign(a,{x:51,y:50,level:2})
   Object.assign(enemy,{x:52,y:50,level:3})
   g.hurt(p,enemy,1e6,false,true)
-  assert.deepEqual([p.xp,a.xp,far.xp],[224,176,0])
+  assert.deepEqual([p.xp,a.xp,far.xp],[186.2,0,0])
   g.time=300
   const tower=g.defenses.find(d=>d.team===1&&d.tier===3&&d.lane===1)
   g.add(0,'minion',tower,1000,10,1)
   g.hurt(p,tower,1e6)
-  assert.deepEqual([p.xp,a.xp,far.xp],[315,247.5,91])
+  assert.deepEqual([p.xp,a.xp,far.xp],[354.2,132,168])
   claimBoss(g,p,g.bosses[1])
-  assert.deepEqual([p.xp,a.xp,far.xp],[469,368.5,245])
+  assert.deepEqual([p.xp,a.xp,far.xp],[401.8,162.8,207.2])
   assert.equal(enemy.xp,0)
 })
 
-test('passive income displays 57 XP at a minute and reaches level 2 on the exact earning tick',()=>{
+test('passive income displays 63 XP at a minute and reaches level 2 on the exact earning tick',()=>{
   for(const hz of [15,30,60,120]){
     const g=setup(),p=g.player
-    const first=60*hz,level=first+83*hz/3
+    const first=60*hz,level=93*hz
     for(let i=0;i<first;i++)g.tick(1/hz)
-    assert.equal(p.xp,57,'XP at 1:00 at '+hz+' Hz')
+    assert.equal(p.xp,63,'XP at 1:00 at '+hz+' Hz')
     for(let i=first;i<level-1;i++)g.tick(1/hz)
     assert.equal(p.level,1)
-    near(p.xp,140-3/hz)
+    near(p.xp,159)
     g.tick(1/hz)
     assert.equal(p.level,2,'level on tick '+level)
-    assert.equal(p.xp,0)
-    near(p.levelAt,60+83/3)
-    for(let i=level;i<89*hz;i++)g.tick(1/hz)
-    assert.equal(p.xp,4)
+    assert.equal(p.xp,2)
+    near(p.levelAt,93)
+    for(let i=level;i<96*hz;i++)g.tick(1/hz)
+    assert.equal(p.xp,11)
   }
 })
 
 test('fractional XP survives normal payments and stays below a genuinely unmet threshold',()=>{
   const g=setup(),p=g.player
-  awardXP(g,p,139.99999)
+  awardXP(g,p,159.99999)
   g.tick(1/30)
   assert.equal(p.level,1)
-  assert.equal(p.xp,139.99999)
+  assert.equal(p.xp,159.99999)
   awardXP(g,p,.00001)
   g.tick(1/30)
   assert.equal(p.level,2)

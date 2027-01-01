@@ -1,3 +1,4 @@
+import {roamingActions} from './assets/roaming-actions.js'
 import {matchSecond} from './match-clock.js'
 import {firstBuild} from './popular-loadouts.js'
 import {movementScale} from './movement.js'
@@ -97,28 +98,34 @@ const catalog=[
   [1534,"Dragon's Rage",2040,{armor:160,resist:80,health:1350},[13212,1321,1311]],
 ]
 
+const supportRange=roamingActions.radius/1000
 const acts=[
   null,
-  {name:'Rescue',cd:60,text:'Shield nearby allies for 4s.'},
+  {name:'Rescue',cd:60,text:`Shield yourself and allies within ${supportRange} units for 4s. The shield stays when they leave.`},
   {name:'Starburst',cd:5,text:'Link to the weakest nearby ally. Heal both and restore mana for 5s. Stores 2 uses, 50s per charge.'},
-  {name:'Rally',cd:90,text:'Accelerate nearby allies for 5s. Hero combat reduces the boost to 20%.'},
-  {name:'Mirror Domain',cd:75,text:'Reveal and slow enemies nearby, dealing 3% of current HP four times. Recover 75% of cooldown on a miss.'}
+  {name:'Rally',cd:90,text:`Speed up for ${roamingActions.rally/1000}s. Allies within ${supportRange} units can join mid-cast. Hero combat cuts the boost to 20%.`},
+  {name:'Mirror Domain',cd:75,text:`Reveal and slow enemy heroes within ${roamingActions.mirror.radius/1000} units. Each of 4 sweeps deals 3% of current HP as magic damage. Recover 75% of cooldown on a miss.`}
 ]
 export const retrieveInterval=10
 export const roamCap=tier=>tier===3?600:tier===2?450:0
 function roamGear(id,recipe,active){
   const tier=active?3:id===1701?1:2
   const aura=tier===1?'':(active?recipe[0]:id)===1711?'Agility':'Guardian'
-  const effect=aura==='Agility'?'Attack speed, cooldown reduction and mana regen.':'Defenses and health regen.'
-  const amount=tier===3?6:5
-  const note=(aura?aura+' aura · '+effect+' Half effect for nearby allies. ':'')+
+  const top=tier===3
+  const defense=top?65:36,regen=top?.006:.004,speed=top?20:12,mana=top?15:10
+  const bonus=aura==='Agility'?{speed,mana}:aura?{defense,regen}:null
+  const effect=aura==='Agility'?
+    `+${speed}% attack speed, ${speed*.75}% cooldown reduction and ${mana} mana per 5s.`:
+    `+${defense}–${defense*2} physical and magic defense by level and ${regen*100}% max HP per 5s.`
+  const amount=top?6:5
+  const note=(aura?`${aura} aura · ${effect} Allies within ${supportRange} units receive half. `:'')+
     'Guerrilla · Every 3s gain '+amount+' XP and grant '+amount+' gold to the lowest-wealth hero on your team, including you.'+
     ' Earn 25%–50% of minion and monster gold and XP separately, reaching 50% at 20:00.'
   const coins=aura?' Collect dropped minion gold up to a team total of ' +roamCap(tier)+'.'+
     (tier===3?' Bring one dropped coin to you every '+retrieveInterval+'s.':''):''
   const skill=acts[active]
   const dew=' Share 60% of Healing Dew with a nearby ally when either of you picks it up.'
-  return {id,tier,aura,income:amount,skill,note:note+coins+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
+  return {id,tier,aura,bonus,income:amount,skill,note:note+coins+dew+(skill?' '+skill.name+' · '+skill.cd+'s · '+skill.text:'')}
 }
 
 function jungleGear(id){

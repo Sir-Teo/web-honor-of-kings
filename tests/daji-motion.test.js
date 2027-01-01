@@ -70,7 +70,7 @@ test('windup stays invisible and can be interrupted, released spells survive the
 
 test('a queued wave begins on charm release and a partial tick advances only the released part',()=>{
   const {g,u}=arena(),v=g.heroes[5]
-  Object.assign(v,{x:48,y:50})
+  Object.assign(v,{x:47.5,y:50})
   assert.ok(requestSkill(g,1,{x:0,y:1}))
   assert.ok(requestSkill(g,0,{x:0,y:1}))
   for(let j=0;j<8;j++)g.tick(1/30)
@@ -231,11 +231,11 @@ test('Strike a Pose closes on a fleeing hero at 13 units per second after releas
   }
 })
 
-test('Heartbreaker samples a nine-unit radius on each pulse, then tracks outside it',()=>{
+test('Heartbreaker starts within eight units, samples nine on each pulse, then tracks outside it',()=>{
   const {g,u}=arena(),v=g.heroes[5]
-  Object.assign(v,{x:49.001,y:50,hp:8000,max:8000})
+  Object.assign(v,{x:48.001,y:50,hp:8000,max:8000})
   assert.equal(g.cast(u,2),false)
-  v.x=49
+  v.x=48
   assert.ok(g.cast(u,2))
   for(let tick=1;tick<=15;tick++){
     v.x=tick===3||tick===15?49:49.001

@@ -1,3 +1,4 @@
+import {recallWarning} from './recall-hud.js'
 import {castLockHint} from './control.js'
 import {recoveryCooldown} from './game.js'
 import {impactTime,secondsLeft,tenthsLeft} from './match-clock.js'
@@ -5,13 +6,12 @@ import {recallAction,recallDuration} from './recall.js'
 import {utilityThreats} from './team-aid.js'
 import {healingForecast,pulseEstimate,recoveryDuration,recoveryEstimate} from './recovery.js'
 
-function threat(g,end,action){
-  if(g.settings.shotWarnings!==false&&!g.player.nimbus)return utilityThreats(g,g.player,end)?.[action]
+function threat(g,end){
+  if(g.settings.shotWarnings!==false&&!g.player.nimbus)return utilityThreats(g,g.player,end)
 }
 
 function warning(g,end){
-  const at=threat(g,end,'recall')
-  return at?' · Hit in '+tenthsLeft(at,g.time)+'s':''
+  return recallWarning(threat(g,end),g.time)
 }
 
 function recoveryDetails(g){
@@ -26,7 +26,7 @@ function recoveryDetails(g){
     if(!g.canRecover(p))return tip(castLockHint(p,t)||'Unavailable')
     if(p.hp>=p.max&&p.mana>=p.maxMana)return tip(p.maxMana?'HP and MP full':'HP full')
   }
-  const at=threat(g,left?p.recoverUntil:t+recoveryDuration,'recovery')
+  const at=threat(g,left?p.recoverUntil:t+recoveryDuration)?.recovery
   if(at){
     const before=recoveryEstimate(g,at)
     if(!row||before?.left!==row.left){

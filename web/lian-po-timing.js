@@ -13,7 +13,6 @@ export const contacts=tremor.contacts.map(t=>t/1000)
 export const tremorRadius=tremor.radius/1000,tremorCenter=tremor.center/1000
 export const tremorStart=tremor.start/1000,tremorTravel=tremor.travel/1000
 export const tremorSpeed=tremor.speed/1000,tremorRecovery=tremor.recovery/1000
-export const tremorReach=tremorTravel*tremorSpeed
 const steer=tremor.steer.map(pair=>pair.map(t=>t/1000))
 
 // Count only the portion of the step between the planted strikes.

@@ -1,5 +1,5 @@
 import {heroSpellHit} from './lane-time.js'
-import {advanceFan,fanPower,sweepWind} from './xiao-qiao.js'
+import {advanceFan,fanPower,sweepWind,breezeEnd} from './xiao-qiao.js'
 import {fanFront,fanSpeed,windLaunch} from './qiao-timing.js'
 import {steering,steeringPath} from './ground-steering.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -19,7 +19,7 @@ export function copyFan(g,frame,a,bodies,contact,clock){
       if(!m.hp)clock?.explode(m,'fan')
     }else if(!contact(caster,m,power))return false
     // A successful hit accelerates the catcher before the next sweep.
-    caster.breeze=Math.max(caster.breeze||0,advanceTime(frame.time,2))
+    caster.breeze=breezeEnd(caster,frame.time)
     return true
   }}
   return {caster,walk}
@@ -58,7 +58,7 @@ export function qiaoFlight(g,plan,frame,bodies,target,hits,spellLands,damageOthe
     if(!spellLands(m,caster??a,stun,at))return false
     // A soldier killed on the outward pass cannot weaken the return.
     if(m!==target)damageOther(a,m,power,'wave',caster)
-    if(caster&&order!=null)caster.breeze=Math.max(caster.breeze||0,advanceTime(at,2))
+    if(caster&&order!=null)caster.breeze=breezeEnd(caster,at)
     return true
   }
   for(const a of plan.fans){

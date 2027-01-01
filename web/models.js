@@ -220,7 +220,7 @@ async function modelFactory(id,model,lit){
   const mask=lit&&parts.map(p=>unitLight[p.name]?.mask).find(Boolean)
   const maps=mask?await reflectionMaps(mask).catch(()=>null):null
   const make=()=>instantiate(nodes,parts,map,suit,wings,hero,maps)
-  if(id!==167&&id!==153)return make
+  if(id!==167)return make
   return ()=>{
     const body=make()
     // The double needs its own skeleton, with the same mesh as its owner.

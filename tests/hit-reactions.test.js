@@ -48,7 +48,7 @@ test('reactions respect reduced motion, death, weapon windups and control',()=>{
 test('rapid damage preserves a single reaction and never restarts the attack timer',()=>{
   const g=new Match(heroes[0]),p=g.player
   g.spawnWave()
-  const m=g.units.find(u=>u.skin==='archer1')
+  const m=g.units.find(u=>u.skin==='wizard1')
   Object.assign(p,{x:m.x-3,y:m.y})
   g.attack(m,p)
   const {next,windup}=m

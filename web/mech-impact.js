@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool,sample} from './effect-pool.js'
+import {effectPool,sample,dissolve} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {slamDuration} from './liu-shan.js'
 
@@ -8,22 +8,6 @@ function tile(map,[u,v,x,y]){
   map.offset.set(x,y)
   map.repeat.set(u,v)
   return map
-}
-
-// Each impact owns its threshold. Concurrent slams may be at different
-// frames even though the scrolling noise and crack maps are shared.
-function dissolve(mesh,layer,threshold){
-  if(!mesh.userData.dissolve){
-    const params=new T.Vector2(0,layer.range)
-    mesh.userData.dissolve=params
-    mesh.material.onBeforeCompile=shader=>{
-      shader.uniforms.crackFade={value:params}
-      shader.fragmentShader='uniform vec2 crackFade;\n'+shader.fragmentShader.replace(
-        '#include <alphamap_fragment>',
-        'diffuseColor.a *= clamp((texture2D(alphaMap,vAlphaMapUv).r - crackFade.x) / crackFade.y, 0.0, 1.0);')
-    }
-  }
-  mesh.userData.dissolve.x=threshold
 }
 
 export async function loadImpact(scene,data,quality,loader){

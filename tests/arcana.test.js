@@ -34,7 +34,7 @@ test('pages are locked at spawn and persist through a purchase, sale and level u
   assert.equal(p.atk,227.6)
   sell(p,0)
   assert.equal(p.atk,207.6)
-  p.xp=140;g.tick(1/30)
+  p.xp=160;g.tick(1/30)
   assert.equal(p.atk,220.6)
   assert.equal(p.bonus.physicalPierce,89.2)
 })
@@ -58,7 +58,7 @@ test('critical damage and recovery use the equipped page in a prepared match',()
   const enemy=g.add(1,'minion',{x:52,y:50},5000,0,0)
   g.attack(p,enemy)
   assert.equal(g.shots[0].critical,true)
-  assert.equal(g.shots[0].damage,p.atk*2.36)
+  assert.equal(g.shots[0].damage,p.atk*2.21)
   const tank=g.heroes.find(h=>h.hero.id===105)
   Object.assign(tank,{x:50,y:50,hp:2000,combatUntil:10})
   for(let i=0;i<150;i++)g.tick(1/30)
@@ -80,7 +80,7 @@ for(const [id,swift,rate] of [[169,10,1.2],[112,10,1.2],[174,7,1.17]]){
     Object.assign(p,{x:50,y:50})
     assert.deepEqual(p.arcana,popularLoadouts(hero)[0].arcana[id])
     assert.deepEqual(p.arcanaStats,{attack:9,physicalPierce:64,crit:16,speed:swift,swift,...(id===174?{drain:4.8}:{})})
-    const period=id===169?.95:1
+    const period=id===169?.95:id===112?.8:1
     for(const [item,move,attack] of [[null,370,rate],[1411,400,rate],[1425,420,rate+.2]]){
       if(item){
         if(item===1425)p.gold+=400

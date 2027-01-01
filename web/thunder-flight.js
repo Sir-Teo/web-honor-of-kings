@@ -1,3 +1,4 @@
+import {legacyRelease} from './thunder-contacts.js'
 import {halberdPosition,projectHalberd} from './lu-bu.js'
 import {advanceThunderWaves,thunderSlices,echoTarget,echoLimit,echoReach,echoDamage,echoDelay} from './devara.js'
 import {heroSpellHit,projectileReach} from './lane-time.js'
@@ -52,8 +53,9 @@ export function echoFields(g,team,seconds,include){
   }}
 }
 
-export function pendingThunder(g,team){
-  return g.thunderWaves.some(p=>friendly(p.u,team))||g.shots.some(s=>bolt(s,team))||g.queue.some(j=>arc(j,team))
+export function pendingThunder(g,team,pack){
+  return g.thunderWaves.some(p=>friendly(p.u,team))||g.shots.some(s=>bolt(s,team,pack))||g.queue.some(j=>arc(j,team))||
+    g.heroes.some(u=>u.team===team&&u.thunderWindup?.legacy&&!u.thunderWindup.enhanced&&!u.thunderWindup.melee)
 }
 
 // Only Legacy can jump from a moving hero to a soldier or camp.
@@ -65,7 +67,7 @@ export function thunderZones(g,team,zones,travel,seconds,pack){
   const waves=g.thunderWaves.filter(p=>friendly(p.u,team))
   for(const p of waves){
     let radius=0
-    thunderSlices(p.wave,p.age,p.wave.launch+p.wave.span,(_,hi,width)=>{
+    thunderSlices(p.wave,p.age,Math.max(p.age,p.wave.launch+p.wave.span),(_,hi,width)=>{
       radius=Math.max(radius,Math.hypot(hi,width))
     })
     zones.push({center:p.origin,radius})
@@ -80,6 +82,15 @@ export function thunderZones(g,team,zones,travel,seconds,pack){
     if(!bolt(s,team,pack)||!s.v.hp||g.concealed(s.v,team))continue
     zone(s.v,s.legacy?echoLimit-1:0)
     bolts.push({s,seq,x:s.x,y:s.y})
+  }
+  // The ordinary Legacy hit enters shot order at release, after
+  // existing projectiles. Its primary can move until that tick.
+  for(const [i,u] of g.heroes.entries()){
+    if(u.team!==team||!u.thunderWindup?.legacy)continue
+    const s=legacyRelease(g,u,team)
+    if(!s||s.at>g.time+seconds+1e-8||s.v.kind==='base'||s.v.kind==='tower')continue
+    zone(s.v,echoLimit-1)
+    bolts.push({s,seq:g.shots.length+i})
   }
   for(const [order,j] of g.queue.entries()){
     if(!arc(j,team))continue
@@ -97,8 +108,8 @@ export function thunderFlight(g,plan,frame,bodies,hit){
   const copy=e=>bodies.get(e)??e
   const visits=seen=>new Set(Array.from(seen,copy))
   // Wish is a separate sweep, even if the locked bolt loses its target.
-  frame.thunderWaves=waves.map(p=>({...p,seen:visits(p.seen)}))
-  frame.hurt=(a,b,power)=>hit(a,b,power,'wave',{secondary:true})
+  frame.thunderWaves=waves.map(p=>({...p,recovery:null,seen:visits(p.seen)}))
+  frame.hurt=(a,b,power,magic)=>hit(a,b,power,'wave',{secondary:true,magic})
   // A dead relay's position still anchors the queued bounce.
   const arcs=plan.arcs.filter(j=>!j.from.hp||bodies.has(j.from))
     .map(j=>({...j,from:copy(j.from),seen:visits(j.seen)}))
@@ -125,7 +136,7 @@ export function thunderFlight(g,plan,frame,bodies,hit){
   function land(s,b,seq){
     if(!b.hp)return
     if(s.enhanced)hit(s.u,b,s.bonus,'homing',{secondary:true,seq})
-    if(b.hp)hit(s.u,b,s.damage,'homing',{magic:false,basic:true,secondary:s.secondary,seq})
+    if(b.hp)hit(s.u,b,s.damage,'homing',{magic:false,basic:true,secondary:s.secondary,seq,shot:s})
     if(s.legacy)bounce(s,b,new Set([b]),'homing',seq)
   }
   // Re-aim at the pre-walk position. Insert the hit alongside other
@@ -134,13 +145,16 @@ export function thunderFlight(g,plan,frame,bodies,hit){
     const t=frame.time
     for(let i=0;i<bolts.length;){
       const p=bolts[i],{s,seq}=p,b=bodies.get(s.v)
+      if(s.direct&&t<s.at-1e-8){i++;continue}
       if(!b||!targetable(b,t,s.life)||!present(b)){bolts.splice(i,1);continue}
-      const step=s.speed*Math.min(1/tickRate,Math.max(0,t-s.flyAt))
-      const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy)
-      if(d>step+1e-8){
-        p.x+=dx*step/d;p.y+=dy*step/d
-        i++
-        continue
+      if(!s.direct){
+        const step=s.speed*Math.min(1/tickRate,Math.max(0,t-s.flyAt))
+        const dx=b.x-p.x,dy=b.y-p.y,d=Math.hypot(dx,dy)
+        if(d>step+1e-8){
+          p.x+=dx*step/d;p.y+=dy*step/d
+          i++
+          continue
+        }
       }
       bolts.splice(i,1)
       if(!schedule.has(tick))schedule.set(tick,[])

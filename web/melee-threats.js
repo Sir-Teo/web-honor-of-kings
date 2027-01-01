@@ -1,4 +1,9 @@
+import {attackPositions} from './attack-positions.js'
+import {committedMove} from './strike-motion.js'
+import {staffMark,nimbusLanding} from './wukong.js'
+import {basicBlocked} from './strikes.js'
 import {criticalStep,criticalMultiplier} from './attack-limits.js'
+import {thrustSlow} from './ying-stats.js'
 import {pendingFlurry,spearPower} from './ying.js'
 import {wildfireSweep} from './ying-timing.js'
 import {dist} from './kits.js'
@@ -12,6 +17,17 @@ import {meleeActions} from './assets/melee-actions.js'
 import {swingContact} from './swing-contact.js'
 import {enhancedDamage,punchBox} from './devara.js'
 import {punchContacts} from './thunder-preview.js'
+
+// Threats use the same committed movement as the attack preview. Never
+// inherit a dash on a substitute Flash landing or predict a future input.
+// Devara releases inside the hero loop, so use the actual attacker's slot.
+function contactMotion(g,u,h,body,viewer,punch=false){
+  const moving=e=>e.team!==u.team&&e.hp&&!e.retired&&(e.nimbus||committedMove(e,g.time))
+  if(!g.heroes.some(e=>moving(e)&&!g.concealed(e,viewer)))return
+  const paths=attackPositions(g,u,false,{observer:viewer===u.team?u:h,attacker:u})
+  const position=punch?paths.punch:paths.point
+  return (e,at)=>e===body&&body!==h?body:position(e,at)
+}
 
 // A primary lock must survive until contact, even to hit somebody else
 // beside it. Use only visible bodies to forecast isolation and crit order.
@@ -28,18 +44,19 @@ export function swingThreat(g,h,s,add,body=h,viewer=h.team,positions){
   const origin=dash?.shot===s?dash.to:u.chargeDash?.shot===s?u.chargeDash.to:
     u.staffDash?.target===v?u.staffDash.to:positions?.walk??
       (u.hero.id===538&&viewer===h.team?blastPoint(g,h,u,at-t):u)
-  if(!swingInReach(s,origin,lock))return
+  const point=contactMotion(g,u,h,body,viewer)
   let power=s.damage,secondary=false
+  if(primary&&u.hero.id===167)power+=staffMark(u,v,at)?.damage||0
   const yaw=s.hammer?.yaw??s.arcYaw
   let others
   if(yaw!=null){
     const box=s.hammer?meleeActions.boxes.hammer:s.arcBox??swingBox(u,u.action,s.empowered)
     const plan={origin,dir:{x:Math.sin(yaw),y:Math.cos(yaw)},reach:s.reach,
       tempest:dash?.shot===s,staff:u.staffDash?.target===v,...boxArea(box,axeExtension(u,s.reach))}
-    const contact=swingContact(g,u,lock,plan,at,{viewer,start:u.attackAt})
+    const contact=swingContact(g,u,lock,plan,at,{viewer,start:u.attackAt,point})
     if(!contact.connects)return
     others=contact.targets
-  }
+  }else if(!swingInReach(s,origin,point?point(lock,at):lock))return
   if(!primary&&s.hammer){
     if(!others?.includes(body))return
     power=s.hammer.damage
@@ -73,10 +90,12 @@ function flurryThreat(g,u,h,f,add,body){
   const walks=pending?count:count-1
   const radius=strikeRange(f.form)+1e-8
   const range=radius+(track?.speed??0)*walks/tickRate
-  if(enemyDistance(u,body,u,range,f.end)<0||!track&&!coversStrike(f.form,u,f.v,body))return
-  const bodies=g.units.filter(e=>enemyDistance(u,e,u,range,f.end)>=0&&!g.concealed(e,h.team))
+  const point=contactMotion(g,u,h,body,h.team)
+  const reach=e=>point&&e.hero?Infinity:range
+  if(enemyDistance(u,body,u,reach(body),f.end)<0||!point&&!track&&!coversStrike(f.form,u,f.v,body))return
+  const bodies=g.units.filter(e=>enemyDistance(u,e,u,reach(e),f.end)>=0&&!g.concealed(e,h.team))
   const points=track&&strideSamples(u,track,Array.from({length:count},(_,i)=>({n:i+(pending?2:1)})))
-  let charge=u.critCharge
+  let charge=u.critCharge,grounded
   for(const [j,pass] of f.windows.entries()){
     const first=Math.max(1,tick(pass.at)),end=tick(pass.end)
     if(first>=end)continue
@@ -91,16 +110,22 @@ function flurryThreat(g,u,h,f,add,body){
         const e=remaining[i]
         if(!e)continue
         if(e.untargetableUntil>at){waiting=true;continue}
-        if(enemyDistance(u,e,origin,radius,at)<0||!coversStrike(f.form,origin,f.v,e))continue
+        const p=grounded?.get(e)??(point?point(e,at):e)
+        if(enemyDistance(u,e,origin,radius,at,p)<0||!coversStrike(f.form,origin,f.v,p))continue
+        // A damaging pass interrupts Nimbus before the next walk. The
+        // remaining passes can hit the rider again at the safe landing.
+        if(e.nimbus&&e.recall&&!(grounded?.has(e)||g.practice?.guard.has(e)||basicBlocked(u,e,at)))
+          (grounded??=new Map()).set(e,nimbusLanding(g,e,at))
         remaining[i]=null
         left--
         const step=criticalStep(u,e,charge)
         charge=step.charge
         if(e!==body)continue
         const power=spearPower(u,h,f.n,j)*(step.critical?criticalMultiplier(u):1)
-        add({u,at,power,source:pass,melee:true,flurry:f.form.name,attackPoint:origin})
+        const slow=f.n===2&&j===2?thrustSlow:0
+        add({u,at,power,source:pass,melee:true,flurry:f.form.name,attackPoint:origin,slow,slowAfterDamage:!!slow})
       }
-      if(!points&&!waiting)break
+      if(!points&&!point&&!waiting)break
     }
   }
 }
@@ -113,16 +138,19 @@ function wildfireThreat(g,u,h,fire,add,body){
   let at=impactTime(g.time,fire.launch-g.time)
   const origin=fire.origin??blastPoint(g,h,u,at-g.time)
   const area={lo:Math.max(0,fire.previous+form.lo),hi:form.reach,width:form.width}
-  if(!coversStrike(area,origin,v,body))return
+  const point=contactMotion(g,u,h,body,h.team)
+  if(!point&&!coversStrike(area,origin,v,body))return
   const range=strikeRange(area)+1e-8
   const bodies=g.units.filter(e=>e.team!==u.team&&e.hp&&!fire.seen.has(e)&&
-    coversStrike(area,origin,v,e)&&!g.concealed(e,h.team))
+    (point&&e.hero||coversStrike(area,origin,v,e))&&!g.concealed(e,h.team))
   let charge=u.critCharge,previous=fire.previous
   for(;;){
     const scan=wildfireSweep(fire,at,previous)
     for(let i=0;i<bodies.length;i++){
       const e=bodies[i]
-      if(!e||enemyDistance(u,e,origin,range,at)<0||!coversStrike(scan,origin,v,e))continue
+      if(!e)continue
+      const p=point?point(e,at):e
+      if(enemyDistance(u,e,origin,range,at,p)<0||!coversStrike(scan,origin,v,p))continue
       const step=criticalStep(u,e,charge)
       charge=step.charge
       bodies[i]=null
@@ -148,7 +176,8 @@ export function punchThreat(g,u,h,add,body=h,viewer=h.team,lock){
   const secondary=a.v!==h
   const plan={t:u.attackAt,release:a.at-u.attackAt,enhanced:a.enhanced,
     dir:{x:Math.sin(a.yaw),y:Math.cos(a.yaw)},...boxArea(punchBox(a.enhanced))}
-  const hit=punchContacts(g,u,lock,plan,{viewer})
+  const point=contactMotion(g,u,h,body,viewer,true)
+  const hit=punchContacts(g,u,lock,plan,{viewer,point})
   if(!hit||hit.interrupted||(secondary?!hit.targets.includes(body):hit.lost))return
   const {at}=hit
   if(a.enhanced)add({at,u,power:enhancedDamage(u),magic:true,source:a,melee:true,secondary})
@@ -174,14 +203,19 @@ export function pendingMelee(g,h,add,body=h){
   }
 }
 
+// An attack aimed at another unit can also cross a rider's route.
+export function hasPendingMelee(g,h){
+  return g.shots.some(s=>!s.done&&s.meleeAt!=null&&s.u.team!==h.team)||
+    g.heroes.some(u=>u.team!==h.team&&(u.tempestDash?.shot||
+      u.thunderWindup?.melee||u.hero.id===538&&(pendingFlurry(u,g.time)||
+        g.queue?.some(job=>job.u===u&&job.fn?.wildfire))))
+}
+
 // Reuse the damage forecast's contact boxes, locks and release ticks.
 // Only substitute the hero in area queries. Keep the real team vision
 // when checking whether an attacker can be shown.
 export function meleeLanding(g,h,point){
-  if(!g.shots.some(s=>s.meleeAt!=null&&s.u.team!==h.team)&&
-     !g.heroes.some(u=>u.team!==h.team&&(u.tempestDash?.shot||
-       u.thunderWindup?.melee||u.hero.id===538&&(pendingFlurry(u,g.time)||
-         g.queue?.some(job=>job.u===u&&job.fn?.wildfire)))))return
+  if(!hasPendingMelee(g,h))return
   function first(scene,body){
     let earliest,count
     function add(hit){

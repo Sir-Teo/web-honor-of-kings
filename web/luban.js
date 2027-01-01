@@ -8,15 +8,19 @@ import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
 import {travel,inField} from './nav.js'
-import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportPosition} from './projectiles.js'
+import {intercept,mapContact,rocketStep,rocketWindup,rocketBox,rocketCenter,rocketBlast,cannonPush,cannonKnockback,recoilRange,airSupport,airBomb,blowfish,supportPosition,canMark} from './projectiles.js'
 import {blockSkill} from './wukong.js'
+import {effectValue,effectRate,effectDamage} from './effect-values.js'
 
-export const ordnanceSlow=rank=>.25+.05*rank
-export const grenadeDamage=(rank,bonus)=>520+104*rank+1.2*bonus
-export const rocketDamage=(rank,bonus)=>450+90*rank+1.25*bonus
-export const rocketBonus=(rank,missing)=>missing*(.05+.01*rank)
+const {stats}=lubanActions
+const slowEffect=kind=>kind==='air'?stats.airSlow:stats.grenadeSlow
+export const ordnanceSlow=(kind,rank)=>effectRate(slowEffect(kind),rank)
+export const ordnanceDuration=kind=>slowEffect(kind).duration/1000
+export const grenadeDamage=(rank,bonus)=>effectDamage(stats.grenade,rank,bonus)
+export const rocketDamage=(rank,bonus)=>effectDamage(stats.cannon,rank,bonus)
+export const rocketBonus=(rank,missing)=>missing*(effectValue(stats.missing,rank)/100)
 export const rocketPoint=shot=>launchPoint(shot,cannonOrigin,1.4)
-export const airDamage=(rank,bonus)=>520+260*rank+1.2*bonus
+export const airDamage=(rank,bonus)=>effectDamage(stats.air,rank,bonus)
 
 const enemies=(g,u,center,r)=>g.enemies(u,r,center).filter(e=>e.kind!=='tower'&&e.kind!=='base')
 // Prop1 settles forward on sample 6 of the 57 intervals in Atk3.
@@ -36,7 +40,6 @@ export function barrageRounds(g,u){
   return u===g.player&&!g.botPlayer&&!g.replay&&(move?.x||move?.y)?1:pattern.releases.length
 }
 
-export const strafeDuration=rate=>pattern.recovery/1000/rate
 const strafeDelay=(rate,n)=>pattern.releases[n]/1000/rate
 export const strafeImpact=(rate,n,d)=>strafeDelay(rate,n)+Math.max(0,d-front)/velocity
 
@@ -51,12 +54,12 @@ export function strafeFrame(u,t,now){
   if(end<=start)return to
   return from+(to-from)*Math.max(0,Math.min(1,(now-start)/(end-start)))
 }
-export const barrageBase=u=>70+5*(u.level-1)
+export const barrageBase=u=>effectValue(stats.hero,u.level-1)
 export const barrageRatio=u=>.045+(u.bonus?.attack||0)*.0001
 
-// The non-hero base grows from 120 to 240. Interpolate the published
-// endpoints over fourteen level gains before adding total physical attack.
-export const barragePower=u=>120+120*(u.level-1)/14+.5*u.atk
+// A5E1 uses fixed-point level growth for troops and jungle monsters.
+// Retain the fractional base through contact and last-hit prediction.
+export const barragePower=u=>effectValue(stats.other,u.level-1)/10000+stats.other.attack/1e8*u.atk
 
 // Remove only this cast's warning. Flashes from shots already fired have
 // their own lifetimes, and the next basic attack still costs a full interval.
@@ -150,9 +153,9 @@ export const bombRadius=kind=>kind==='grenade'?blowfish.width:airBomb.radius
 export function slowOrdnance(g,e,kind,rank){
   if(!e.hp||e.indomitable>g.time)return
   const grenade=kind==='grenade',key=grenade?'grenade':'bomb'
-  const duration=(grenade?2:1)*controlDuration(e,g.time)
+  const duration=ordnanceDuration(kind)*controlDuration(e,g.time)
   e[key+'Slow']=advanceTime(g.time,duration)
-  e[key+'Rate']=ordnanceSlow(rank)
+  e[key+'Rate']=ordnanceSlow(kind,rank)
 }
 
 function explode(g,b){
@@ -191,7 +194,9 @@ function mark(g,b,center){
   // during the warning window without steering a projectile already in flight.
   const origin=grenade?launchPoint(b,grenadeOrigin,0):b
   const release=grenade?start:start+airBomb.release
-  g.bombs.push({...b,origin:{x:origin.x,y:origin.y},center:landing,release,at})
+  // Do not retain the ship's mutable scan history in a detached bomb.
+  const shot=grenade?b:{u:b.u,kind:b.kind,color:b.color,hit:b.hit,damage:b.damage,rank:b.rank}
+  g.bombs.push({...shot,origin:{x:origin.x,y:origin.y},center:landing,release,at})
 }
 
 export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
@@ -209,9 +214,10 @@ export function castLuban(g,u,i,{start,v,range,shift,hit,color}){
     g.rockets.push(prepareShot(g,rocket,rocketWindup))
   }else{
     const {offset,width,duration}=airSupport
-    const ship={...shot,kind:'air',damage:airDamage(rank,bonus),start,
-      x:start.x+offset*dx,y:start.y+offset*dy,team:u.team,range:width,until:advanceTime(g.time,duration),next:g.time}
-    g.scouts.push(ship)
+    const sight={u,x:start.x+offset*dx,y:start.y+offset*dy,team:u.team,range:width,until:advanceTime(g.time,duration)}
+    const ship={...shot,...sight,kind:'air',damage:airDamage(rank,bonus),start,
+      next:g.time,marks:new WeakMap(),sight,nextSight:advanceTime(g.time,airSupport.sight)}
+    g.scouts.push(sight)
     g.airships.push(ship)
   }
 }
@@ -250,12 +256,21 @@ export function advanceLuban(g,dt){
   if(g.airships.length)g.airships=g.airships.filter(a=>{
     if(t>=a.until)return false
     supportPosition(a,t,a)
-    if(t>=a.next){
-      // Keep the scan on the cast's tick phase. Adding whole seconds
-      // to a fractional start can otherwise delay a scan by one walk.
+    // The aircraft moves between vision contacts. Keep the last sampled
+    // circle for fog, brush and replay until the next vision event.
+    if(t+1e-8>=a.nextSight){
+      a.sight.x=a.x
+      a.sight.y=a.y
+      a.nextSight=advanceTime(a.nextSight,airSupport.sight)
+    }
+    if(t+1e-8>=a.next){
+      const targets=enemies(g,a.u,a,a.range).filter(e=>canMark(a,e))
+      if(targets.length){
+        const target=g.sample(targets)
+        a.marks.set(target,{life:target.life,again:advanceTime(a.next,airSupport.repeat)})
+        mark(g,a,target)
+      }
       a.next=advanceTime(a.next,airSupport.interval)
-      const targets=enemies(g,a.u,a,a.range)
-      if(targets.length)mark(g,a,g.sample(targets))
     }
     return true
   })

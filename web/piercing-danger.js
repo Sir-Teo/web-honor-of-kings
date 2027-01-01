@@ -1,3 +1,4 @@
+import {instantBomb} from './bomb-safety.js'
 import {restedBonus} from './movement.js'
 import {strikeDash} from './strike-motion.js'
 import {combatRunner} from './ground-steering.js'
@@ -107,7 +108,7 @@ function flight(g,u,p,kind,dt,point){
   const speed=brand?brandSpeed:feather?featherSpeed:path?.speed??(sling?daggerSpeed:soulSpeed),left=oak?p.reach-p.distance:p.left
   const duration=kind==='soul'?soulActive-p.age:left/speed
   // Include near misses so a dodge cannot exchange one hit for another.
-  const radius=lapse?timeLapse.blast:0
+  const radius=lapse?timeLapse.blast:kind==='bomb'?timeBomb.blast:0
   const margin=8*(duration+step)+(brand?bounceRange:note?bounceRadius:radius) // Include splash beyond a possible interception.
   if(!motion&&!(feather&&point===u&&(u.nimbus||advancing(u)||strikeDash(u)||u.halberd))&&
     (Math.abs(side)>width+margin||along< -back-margin||along>left+front+margin))return
@@ -115,12 +116,13 @@ function flight(g,u,p,kind,dt,point){
   const stop=sling||unitStop?intercept(g,u,p,front,total,speed,unitStop,width,kind):undefined
   // If the observer leaves the line, the field opens on the next unit
   // or at the clipped endpoint. The center includes the spawn offset.
-  const center=lapse?stop?.point??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:null
+  const instant=kind==='bomb'&&!!stop&&instantBomb(g,p.u,stop.unit,advanceTime(g.time,stop.n*step),stop.point,p,u.team)
+  const center=lapse?stop?.point??{x:p.origin.x+p.dx*p.reach,y:p.origin.y+p.dy*p.reach}:instant?stop.point:null
   // A late interceptor cannot erase the reach of the preceding sweep.
   const previous=stop?.n>1?(stop.n-1)*step*speed+front:0
   const end=stop?Math.max(previous,stop.along):left+front
   const choice=brand?brandChoice(g,u,p,stop):note?noteChoice(g,u,p,stop):undefined
-  return {p,origin,choice,oak,sling,lapse,motion,unitStop,kind,name:names[kind],point,center,radius,
+  return {p,origin,choice,oak,sling,lapse,instant,motion,unitStop,kind,name:names[kind],point,center,radius,
     v,along,side,width,front,back,speed,left,stop,ticks:stop?.n??total,end}
 }
 
@@ -166,7 +168,7 @@ function contact(g,u,f,{v,travel,limit,pad=0,walk}={}){
   }
 }
 
-// Missing the moving box can still put the observer inside Time Lapse.
+// Missing the box can still leave the observer in a field or a lethal carrier's blast.
 // Test their position at the opening tick, not where they left the line.
 function impact(g,u,f,plan={}){
   if(f.motion)plan={walk:f.motion}
@@ -189,14 +191,14 @@ function impact(g,u,f,plan={}){
     return {f,at:direct,center:f.lapse?route||f.point:null,route}
   }
   if(f.choice)return bounceRisk(g,f,v,travel,limit,pad,walk)
-  if(!f.lapse)return
+  if(!f.lapse&&!f.instant)return
   const at=advanceTime(g.time,f.ticks*step)
   if(u.untargetableUntil>at||u.invulnerable>at)return
   const d=v?Math.min(limit,travel[f.ticks]):0
   const route=walk&&walk(at),point=route||f.point
   if(f.motion&&!route)return
   const x=point.x-f.center.x+(v?d*v.x:0),y=point.y-f.center.y+(v?d*v.y:0)
-  if(Math.hypot(x,y)<=f.radius+pad+1e-8)return {f,at,center:f.center,splash:true,route}
+  if(Math.hypot(x,y)<=f.radius+pad+(f.lapse?1e-8:0))return {f,at,center:f.center,splash:true,route}
 }
 
 // The match resolves both kinds of shot in release order. Keep a
@@ -266,6 +268,10 @@ function defensePath(g,u,kind,groundAt){
 }
 
 export function projectileImpact(g,u,p,kind,groundAt){
+  return projectileThreat(g,u,p,kind,groundAt)?.at
+}
+
+export function projectileThreat(g,u,p,kind,groundAt){
   const walk=defensePath(g,u,kind,groundAt)
   const point=walk?walk(impactTime(g.time,0)):u
   const f=flight(g,u,p,kind,undefined,point)
@@ -273,9 +279,11 @@ export function projectileImpact(g,u,p,kind,groundAt){
   // A possible bounce is not a committed hit for shield decisions.
   if(kind==='note'||kind==='brand'){
     const route=f.motion??walk
-    return f.homing?lockedArrival(g,f,route):contact(g,u,f,{walk:route})
+    const at=f.homing?lockedArrival(g,f,route):contact(g,u,f,{walk:route})
+    if(at!=null)return {f,at}
+    return
   }
-  return impact(g,u,f,{walk})?.at
+  return impact(g,u,f,{walk})
 }
 
 // A late side entry can be closer to the muzzle than an earlier victim.
@@ -423,7 +431,7 @@ function escape(g,u,flights,hits,dt){
       // Bots need clearance beyond the edge for the next decision.
       // A player following the arrow may hold the direction through
       // contact. Never lead them straight into a different shot.
-      if(dt||first.lapse||first.arrow||first.kind==='note'||first.kind==='brand'||first.kind==='strafe'||flights.length>1){
+      if(dt||first.lapse||first.instant||first.arrow||first.kind==='note'||first.kind==='brand'||first.kind==='strafe'||flights.length>1){
         const check=dt?impacts(g,u,flights,{v,travel,budgets,dt,limit:d,pad:dodgeClearance}):impacts(g,u,flights,{v,travel,budgets,limit:Infinity})
         if(check.some(h=>!remaining.some(r=>r.f===h.f)))continue
       }
@@ -488,6 +496,7 @@ export function flashPiercing(g,point,actor){
   if(hit?.locked)return {clear:false,label:'Still targeted',locked:true,at:hit.at}
   if(hit?.f.kind==='brand')return {clear:false,label:hit.choice?'Brand bounce':'In Vortex Brand',at:hit.choice?.at??hit.at}
   if(hit?.f.kind==='note')return {clear:false,label:hit.choice?'Bounce risk':'In Earworm',at:hit.choice?.at??hit.at}
+  if(hit?.splash&&hit.f.instant)return {clear:false,label:'Bomb blast',at:hit.at}
   if(hit?.f.lapse)return {clear:false,label:hit.splash?'Lapse splash':'In Time Lapse',at:hit.at}
   if(hit)return {clear:false,label:hit.f.kind==='bomb'?'In bomb path':hit.f.sling?'In Sling':'In wave path',at:hit.at}
   const [stay]=impacts(g,u,flightsAt(g,u),{walk:!actor&&defenseMotion(g,u),ride:!!u.nimbus,sweep:sweepMotion(g,u)})
@@ -500,6 +509,7 @@ export function flashPiercing(g,point,actor){
     const covered=stay.locked&&lockedNote(g,u,stay.f.p,point)!=null
     return {clear:true,label:covered?'Note blocked':stay.locked?'Outlasts note':stay.choice?'Out of bounce':'Clears throw',at:stay.at}
   }
+  if(stay.splash&&stay.f.instant)return {clear:true,label:'Clears blast',at:stay.at}
   if(stay.f.lapse)return {clear:true,label:'Clears Time Lapse',at:stay.at}
   return {clear:true,label:stay.f.kind==='bomb'?'Clears bomb':stay.f.sling?'Clears Sling':'Clears wave',at:stay.at}
 }
@@ -534,7 +544,7 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
     // Recheck the remaining route against terrain and other shots.
     // A real incoming hit always takes priority over extra clearance.
     if(dt&&previousShot&&!u.recall){
-      const f=flights.find(f=>f.p===previousShot&&!f.homing&&!f.lapse&&
+      const f=flights.find(f=>f.p===previousShot&&!f.homing&&!f.lapse&&!f.instant&&
         Math.abs(f.side)>f.width&&Math.abs(f.side)<=f.width+dodgeClearance)
       const at=f&&contact(g,u,f,{pad:dodgeClearance})
       if(at!=null){
@@ -543,7 +553,7 @@ export function piercingDanger(g,u,dt,flashPoint,previousShot){
       }
     }
     // Keep a bot from walking back into the box it just cleared.
-    if(dt&&!u.recall&&flights.some(f=>f.lapse&&Math.abs(dist(u,f.center)-f.radius)<.2||
+    if(dt&&!u.recall&&flights.some(f=>(f.lapse||f.instant)&&Math.abs(dist(u,f.center)-f.radius)<.2||
       f.along>=-f.back-.2&&f.along<=f.end+.2&&
       Math.abs(f.side)<=f.width+.2&&(Math.abs(f.side)>f.width||!f.stop&&f.along>f.end)))return {hold:true}
     return

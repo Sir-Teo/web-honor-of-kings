@@ -22,7 +22,7 @@ function opening(lane,finish='player',falcon){
   }
   let wave,level4,side
   const gold=[]
-  for(let frame=1;frame<=140*tickRate;frame++){
+  for(let frame=1;frame<=220*tickRate;frame++){
     const t=frame/tickRate
     if(t>=firstWave&&t<=firstWave+2*waveInterval&&(t-firstWave)%waveInterval===0){
       const start=g.units.length
@@ -41,7 +41,7 @@ function opening(lane,finish='player',falcon){
     if(t===50&&falcon){
       const f=g.falcon
       Object.assign(r,f.spawn)
-      Object.assign(p,{x:f.x+(falcon==='near'?7:8.25),y:f.y})
+      Object.assign(p,{x:f.x+(falcon==='near'?10:10.25),y:f.y})
       const before=p.gold,xp=p.xp
       g.hurt(r,f,1e5)
       side=[p.gold-before,p.xp-xp]
@@ -55,13 +55,13 @@ function opening(lane,finish='player',falcon){
 }
 
 test('the opening three waves separate solo gold from nearby XP and passive leveling',()=>{
-  for(const [lane,gold,shared,level4] of [
-    [0,[167,167,167],[112,112,112],96*tickRate],
-    [1,[208,208,208],[140,140,140],96*tickRate],
-    [2,[209,209,213],[140,140,142],132*tickRate+20]
+  for(const [lane,gold,shared,level4,towerLevel4] of [
+    [0,[165,165,165],[111,111,111],105*tickRate,145*tickRate],
+    [1,[187,187,191],[125,125,128],148*tickRate,180*tickRate],
+    [2,[207,207,211],[139,139,141],187*tickRate,213*tickRate]
   ]){
     assert.deepEqual(opening(lane),{gold,level4,side:undefined})
-    assert.deepEqual(opening(lane,'tower'),{gold:shared,level4,side:undefined})
+    assert.deepEqual(opening(lane,'tower'),{gold:shared,level4:towerLevel4,side:undefined})
   }
 })
 
@@ -69,12 +69,12 @@ test('a Knowledge Gem ally finishing the Falcon changes the level four clock onl
   const near=opening(2,'player','near'),far=opening(2,'player','far')
   assert.deepEqual(near.gold,far.gold)
   assert.deepEqual(far.side,[20,0])
-  assert.deepEqual(near.side,[75,90])
-  assert.equal(near.level4,102*tickRate+20)
-  assert.equal(far.level4-near.level4,30*tickRate)
+  assert.deepEqual(near.side,[74,86])
+  assert.equal(near.level4,158*tickRate)
+  assert.equal(far.level4-near.level4,29*tickRate)
 })
 
-test('the paired Mid reward belongs to the formation that spawned, even after a breach',()=>{
+test('the opening Mid reward belongs to the formation that spawned, even after a breach',()=>{
   const g=new Match(heroes[0]),u=g.player
   const spawn=()=>{
     const start=g.units.length
@@ -82,7 +82,7 @@ test('the paired Mid reward belongs to the formation that spawned, even after a 
     return g.units.slice(start)
   }
   g.time=10
-  const paired=spawn()
+  const ordinary=spawn()
   g.defenses.find(d=>d.team===0&&d.tier===1&&d.lane===1).hp=0
   g.time=43
   const promoted=spawn()
@@ -92,6 +92,6 @@ test('the paired Mid reward belongs to the formation that spawned, even after a 
     g.hurt(u,m,1e5)
     return u.gold-before
   }
-  assert.deepEqual(paired.map(payout),[46,46,58,58])
-  assert.deepEqual(promoted.map(payout),[112,63,52])
+  assert.deepEqual(ordinary.map(payout),[61,63,63])
+  assert.deepEqual(promoted.map(payout),[108,61,52])
 })

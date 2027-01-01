@@ -29,11 +29,14 @@ async function check(browser,width,height,canvas=false){
       const {Scene}=await import('./lib/three.module.min.js')
       const add=Scene.prototype.add
       window.layers=[]
+      window.sweeps=[]
       Scene.prototype.add=function(...parts){
         for(const m of parts)if(['ms_miyue_CPmj_zf_005','shangsheng','Glow_wenli'].includes(m.name))layers.push(m)
+        for(const m of parts)if(['ms_CPmj_WF_gty_008','chuyingjingshi'].includes(m.name))sweeps.push(m)
         return add.apply(this,parts)
       }
       window.active=()=>layers.filter(m=>m.visible)
+      window.sweep=()=>sweeps.filter(m=>m.visible)
       Match.prototype.tick=function(){
         if(window.g)return
         window.g=this
@@ -53,7 +56,8 @@ async function check(browser,width,height,canvas=false){
     await p.waitForFunction(()=>layers.length>0)
     assert.equal(await p.evaluate(()=>active().length),0)
     assert.equal(await p.evaluate(()=>{const ok=cast();at(20.3);return ok}),true)
-    await p.waitForFunction(()=>active().length===3)
+    await p.waitForFunction(()=>active().length===3&&sweep().length===3)
+    assert.equal(await p.evaluate(()=>new Set(sweep().filter(m=>m.material.alphaMap).map(m=>m.material.alphaMap.offset.y)).size),2)
     const badge=p.locator('#buffs [data-effect=mirrorRevealedUntil]')
     await badge.waitFor()
     assert.match(await badge.getAttribute('aria-label'),/Guardian · Radiance .*Revealed 2s · Slow 38%/)
@@ -71,15 +75,21 @@ async function check(browser,width,height,canvas=false){
     await shot('cleanse')
     if(touch)await hold.up()
     else await p.mouse.move(5,5)
-    await p.evaluate(()=>{caster.x=64;at(21.1)})
+    // The target can see its own mark without revealing a hidden caster.
+    await p.evaluate(()=>{caster.revealed=0;caster.hiddenUntil=22;at(20.45)})
+    await p.waitForFunction(()=>g.concealed(caster,0)&&!sweep().length&&active().length===3)
+    await p.evaluate(()=>{caster.hiddenUntil=0;caster.x=64;at(21.1)})
     await p.waitForFunction(el=>el.getAttribute('aria-label').endsWith('Revealed 1s'),await badge.elementHandle())
     assert.equal(await p.evaluate(()=>active().length),3)
     await shot('mark')
     await p.emulateMedia({reducedMotion:'reduce'})
     await p.waitForFunction(()=>active().length===2&&active().every(m=>!m.material.alphaMap.offset.x))
+    await p.evaluate(()=>{caster.x=55;at(21.2)})
+    await p.waitForFunction(()=>sweep().length===3&&sweep().every(m=>!m.material.alphaMap?.offset.y))
+    assert.equal(await p.evaluate(()=>sweep().find(m=>m.name==='chuyingjingshi').geometry.drawRange.count),6)
     await shot('still')
     await p.evaluate(()=>at(22))
-    await p.waitForFunction(()=>!active().length)
+    await p.waitForFunction(()=>!active().length&&!sweep().length)
     await badge.waitFor({state:'detached'})
     assert.equal(requests.length,1)
     assert.deepEqual(errors,[])

@@ -361,3 +361,25 @@ test('interrupted presses can only cancel their own reserved attack',()=>{
   cancelAttack({buffer},input)
   assert.equal(input.bufferedAttack,null)
 })
+
+test('Shadow drops older tap edges without erasing held aim or a new press in the same tick',()=>{
+  for(const hold of [true,false]){
+    const input={},attack=attackInput(input)
+    const aim=[340,201]
+    attack.record(4,'basic','basic',aim)
+    if(!hold)attack.record(7,null)
+    attack.discardTaps()
+    const action=attack.sample(33,hold?'basic':null,input)
+    assert.equal(input.attack,hold)
+    assert.equal(input.attackPressed,false)
+    if(hold)assert.equal(action.aim,aim)
+    attack.record(41,'basic','basic')
+    attack.record(44,null)
+    attack.discardTaps()
+    attack.record(50,'minion','minion')
+    attack.record(51,null)
+    attack.sample(66,null,input)
+    assert.equal(input.attackPressed,true)
+    assert.equal(input.attackMode,'minion')
+  }
+})

@@ -124,6 +124,7 @@ async function check(browser,width,height,canvas){
         '$& window.barBoxes=targets;window.pickBar=pickBar')
       await route.fulfill({response,body})
     })
+    await require('./flight-fixture.js').serveFlightFixture(page)
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await press('#play')
     await press(vault||cudgel?'.roster button:has-text("Ying")':'.roster button:has-text("Wukong")')
@@ -353,14 +354,14 @@ async function check(browser,width,height,canvas){
       const back=width===740
       await page.evaluate(back=>{
         const a=Object.assign(g.heroes[1],{x:v.x-(back?3:6),y:v.y,ranks:[1,1,1]})
-        Object.assign(v,v.spawn,{aggro:null,hp:2100,moving:false})
+        // Both casts land the last stab. Extra health keeps the return decisive.
+        Object.assign(v,v.spawn,{aggro:null,hp:back?2200:2100,moving:false})
         if(!g.cast(a,2,{x:1,y:0}))throw Error('Starburn')
       },back)
       const name=back?'Starburn return':'Starburn stab'
       await down()
       await cue(name+' → Smite · '+(back?'1.1s':'1.0s'))
       assert.equal(await page.evaluate(()=>incoming.length),1)
-      // The golem chasing the nearer caster slips past the final stab.
       await page.evaluate(n=>step(n),back?32:27)
       await cue(name+' → Smite · 0.03s')
       assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1700&&g.heroes[1].star.hit!=null))
@@ -1031,6 +1032,7 @@ async function check(browser,width,height,canvas){
       if(width===320||width===844){
         await page.evaluate(()=>{
           v.hp=1630
+          u.xp=112
           window.blocker=Object.assign(g.heroes[5],{x:v.x-3,y:v.y})
           step(1)
         })
@@ -1039,7 +1041,7 @@ async function check(browser,width,height,canvas){
         await cue('Volley → Smite · 0.17s')
         assert.ok(await page.evaluate(()=>blocker.hp===1&&v.hp===1630))
         if(process.env.CAPTURE)await page.screenshot({path:'.work/volley-blocker-'+width+'.png'})
-        // The nearby KO grants 160 XP. Level 2 raises Smite to 1700
+        // The nearby level-one KO grants the last 48 XP. Level 2 raises Smite to 1700
         // before the next arrow reaches the monster.
         await page.evaluate(()=>step(1))
         await cue('Smite now',false)
@@ -1519,10 +1521,10 @@ async function check(browser,width,height,canvas){
       await down()
       await cue('150 HP to Smite')
       if(fireNimbus)await page.evaluate(async()=>{
-        const {rideNimbus}=await import('./wukong.js')
+        const {lateFlight}=await import('./flight-fixture.js')
         guard.recall=g.time+5
         guard.spawn={x:guard.x,y:guard.y+45}
-        if(!rideNimbus(guard,g.time-.65))throw Error('Nimbus')
+        lateFlight(guard,g.time,9)
       })
       else if(fireDash)await page.evaluate(()=>{
         const slide=guard.hero.id===117
@@ -1600,18 +1602,25 @@ async function check(browser,width,height,canvas){
       await cue('30 HP to Smite')
       await page.evaluate(()=>step(1))
       await cue('Wish → Smite · 0.13s')
+      const projected=await page.evaluate(async()=>{
+        const {smiteWindow}=await import('./hunt-forecast.js')
+        const {smitePreview}=await import('./common.js')
+        return smiteWindow(g,smitePreview(g,u,{smiteUnit:v})).remaining
+      })
       assert.equal(await page.evaluate(()=>incoming.length),1)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/wish-smite-'+width+'.png'})
       await page.evaluate(()=>v.hp=50)
       await cue('Wish KO · 0.13s',false)
       assert.equal(await page.evaluate(()=>incoming.length),0)
       if(process.env.CAPTURE)await page.screenshot({path:'.work/wish-ko-'+width+'.png'})
-      await page.evaluate(()=>v.hp=1690)
+      // Both parts of the wave land before the first arc. Keep the
+      // monster just above Smite range until that arc connects.
+      await page.evaluate(()=>v.hp=1790)
       await cue('Echo → Smite · 0.23s')
       if(process.env.CAPTURE)await page.screenshot({path:'.work/echo-smite-'+width+'.png'})
       await page.evaluate(()=>step(4))
       await cue('Echo → Smite · 0.10s')
-      assert.ok(await page.evaluate(()=>v.hp>1600&&v.hp<1690))
+      assert.ok(Math.abs(await page.evaluate(()=>v.hp)-(projected+160))<1e-7)
       await page.evaluate(()=>step(2))
       await cue('Echo → Smite · 0.03s')
       await page.evaluate(()=>step(1))

@@ -51,13 +51,13 @@ export function particleBatch(parent,name,map,{additive=false,depthTest=true,cap
   }
   // Adjacent sections share the exact same edge. Interpolate width,
   // colour and opacity at the vertices even when a tail is clipped.
-  function strip(a,b,dx,dz,dy=0){
+  function strip(a,b,dx,dz,dy=0,row=0,rows=1){
     if(count===capacity)reserve(capacity*2)
     const {position,uv,color}=mesh.geometry.attributes
     for(let k=0;k<4;k++){
       const p=k&1?b:a,i=4*count+k,s=(k&2?-1:1)*p.half
       position.setXYZ(i,p.x+dx*s,p.y+dy*s,p.z+dz*s)
-      uv.setXY(i,p.u,1-(k>>1))
+      uv.setXY(i,p.u,1-(row+(k>>1))/rows)
       color.setXYZW(i,p.r,p.g,p.b,p.alpha)
     }
     count++

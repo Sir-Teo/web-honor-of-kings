@@ -47,7 +47,7 @@ async function run(){
         }
       },lane)
       await press('.confirm button')
-      await p.waitForFunction(n=>window.pose?.length===n&&pose.every(a=>a==='Run'),lane===1?8:6)
+      await p.waitForFunction(n=>window.pose?.length===n&&pose.every(a=>a==='Run'),6)
       await p.evaluate(t=>step(t),[29.55,24.8,29.3][lane])
       const hudReady=()=>p.waitForFunction(()=>document.querySelector('#score time')?.textContent===
         [Math.floor(g.time/60),Math.floor(g.time%60)].map(n=>String(n).padStart(2,'0')).join(':'))
@@ -60,9 +60,9 @@ async function run(){
         await press('[data-panel="2"]')
         const report=p.locator('.wave-report')
         await report.scrollIntoViewIfNeeded()
-        assert.deepEqual(await report.locator('td span').allTextContents(),['3 minions','3 minions','4 minions','4 minions','3 minions','3 minions'])
+        assert.deepEqual(await report.locator('td span').allTextContents(),['3 minions','3 minions','3 minions','3 minions','3 minions','3 minions'])
         assert.deepEqual(await report.locator('.waveValue').allTextContents(),
-          ['167g · 211 XP','167g · 211 XP','208g · 210 XP','208g · 210 XP','209g · 145 XP','209g · 145 XP'])
+          ['165g · 230 XP','165g · 230 XP','187g · 188 XP','187g · 188 XP','207g · 150 XP','207g · 150 XP'])
         assert.ok(await report.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.scrollWidth<=el.clientWidth+1))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/wave-income'+width+'.jpg'})
         await press('#resume')

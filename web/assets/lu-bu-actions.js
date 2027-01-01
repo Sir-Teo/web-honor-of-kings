@@ -7,7 +7,18 @@ export const luBuActions={
     "clip": 1066,
     "recovery": 966,
     "radius": 5250,
-    "degrees": 200
+    "degrees": 200,
+    "damage": {
+      "base": 600,
+      "growth": 120,
+      "bonus": 20000
+    },
+    "enchant": 8000,
+    "heal": {
+      "base": 130,
+      "growth": 26,
+      "health": 250
+    }
   },
   "soul": {
     "contact": 0,
@@ -17,7 +28,26 @@ export const luBuActions={
     "recovery": 300,
     "forward": 4000,
     "width": 7000,
-    "depth": 7000
+    "depth": 7000,
+    "damage": {
+      "base": 100,
+      "growth": 20,
+      "bonus": 3500
+    },
+    "slow": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 3000
+    },
+    "shield": {
+      "base": 350,
+      "growth": 70,
+      "health": 700,
+      "duration": 4100,
+      "limit": 3,
+      "spend": 2500,
+      "healing": 5000
+    }
   },
   "leap": {
     "windup": 600,
@@ -28,14 +58,38 @@ export const luBuActions={
     "landing": 1500,
     "follow": 1800,
     "active": 5000,
-    "interval": 100
+    "interval": 100,
+    "defense": {
+      "base": 150,
+      "growth": 75
+    },
+    "rim": {
+      "base": 150,
+      "growth": 75,
+      "bonus": 7500
+    },
+    "slow": {
+      "base": 3000,
+      "growth": 1500,
+      "duration": 2000
+    }
   },
   "sweep": {
     "contact": 300,
     "active": 500,
     "interval": 500,
     "clip": 1000,
-    "echo": 50
+    "echo": 50,
+    "damage": {
+      "base": 650,
+      "growth": 325,
+      "bonus": 24000
+    },
+    "heal": {
+      "base": 130,
+      "growth": 65,
+      "health": 250
+    }
   },
   "sources": [
     {
@@ -85,6 +139,10 @@ export const luBuActions={
     {
       "key": "6d6e58d41fe8a716",
       "sha256": "a02c00adf3c08f56a8fec1526d41d2da3c6b568124772109d1b2c9a972f04a89"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

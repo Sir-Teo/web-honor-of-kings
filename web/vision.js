@@ -1,8 +1,8 @@
 import {advanceTime} from './match-clock.js'
+import {defenseStats} from './assets/defense-stats.js'
 import {movementScale} from './movement.js'
-import {insideFountain} from './fountain.js'
-import {fountains,fountainRadius} from './assets/terrain/fountain.js'
-import {doubleDuration} from './double-motion.js'
+import {inSpringRange,springSites} from './fountain.js'
+import {doubleEnd,shadowDelay} from './double-motion.js'
 import {width,origin,step,spans,edges} from './assets/terrain/brush.js'
 
 // Map 100 browser units onto the 111 m scene. The package stores four
@@ -35,7 +35,7 @@ export function brushEdge(p){
 }
 // Ordinary tower vision reaches beyond the firing ring. Only the inner
 // area can reveal hidden heroes. Observers share these radii with the map.
-const heroSight=1250/movementScale,minionSight=800/movementScale,towerSight=1000/movementScale
+const heroSight=1250/movementScale,minionSight=800/movementScale,towerSight=defenseStats.outer.sight/1000
 export const radius=u=>u.hero?heroSight:u.kind==='minion'?minionSight:u.kind==='tower'?towerSight:u.range
 function within(p,q,r){
   const x=p.x-q.x,y=p.y-q.y
@@ -64,7 +64,7 @@ export function frameSight(g){
     const previous=end
     changed=false
     end=0
-    add(fountains[team],fountainRadius)
+    add(springSites[team],springSites[team].range)
     const units=team<2&&g.laneCount===g.units.length&&g.teamLiving?g.teamLiving[team]:g.units
     for(let i=0;i<units.length;i++){
       const u=units[i]
@@ -126,7 +126,7 @@ export function inSight(g,p,team,observer){
     const dx=px-observer.x,dy=py-observer.y
     if(dx*dx+dy*dy<=r*r)return true
   }
-  if(team<2&&insideFountain(p,team))return true
+  if(team<2&&inSpringRange(p,team))return true
   const units=team<2&&g.laneCount===g.units.length&&g.teamLiving?g.teamLiving[team]:g.units
   for(let i=0;i<units.length;i++){
     const u=units[i]
@@ -194,7 +194,7 @@ export function concealed(g,u,team,view,observer){
           if(dx*dx+dy*dy<=d.range*d.range)return false
         }
       }
-      if(team<2&&insideFountain(u,team))return false
+      if(team<2&&inSpringRange(u,team))return false
       if(stealth)return true
       if(u.exposed>t&&(view?view.sees(u):inSight(g,u,team,observer)))return false
       const scouts=g.scouts
@@ -233,11 +233,11 @@ export function coverStatus(g,u){
   return brushStatus(g,u)
 }
 
-// A body double is a stationary skill effect. Its caster may already have
+// A body double has its own visibility. Its caster may already have
 // moved into brush, or out of allied vision, before the animation finishes.
 export function visibleDouble(g,u,team){
   team=g.visionTeam??team
   const d=u.double
-  return !!d&&u.hp>0&&g.time>=d.start&&g.time<d.start+doubleDuration&&
+  return !!d&&u.hp>0&&g.time>=d.start+(d.contact==null?0:shadowDelay)&&g.time<d.start+doubleEnd(d.contact)&&
     (u.team===team||inSight(g,d,team))
 }

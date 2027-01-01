@@ -167,9 +167,10 @@ function reflectScene(key,caster=166){
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
 
 for(const key of ['execute','smite']){
-  test(key+' resolves a fresh Ice Armor shield before damage on a live dagger mark',()=>{
-    for(const condition of ['active','immunity','expired','spent','old life','cooldown']){
+  test(key+' leaves Sling available and does not trigger Ice Armor through the mark',()=>{
+    for(const condition of ['active','immunity','expired','spent','old life','cooldown','survive']){
       const {p,v,preview,guide,resolve}=reflectScene(key,153)
+      if(condition==='survive')v.hp=1500
       v.dagger={owner:p,life:p.life,until:63,heal:100,triggered:false}
       if(condition==='immunity')v.indomitable=61
       if(condition==='expired')v.dagger.until=60
@@ -177,17 +178,18 @@ for(const key of ['execute','smite']){
       if(condition==='old life')v.dagger.life--
       v.iceReady=condition==='cooldown'?61:60
       const hit=preview(),{risk}=guide()
-      const active=condition==='active'
-      assert.equal(hit.lethal,!active,condition)
-      assert.equal(hit.iceGrant,active?200:undefined)
-      assert.equal(v.dagger.triggered,condition==='spent')
-      if(active){
-        assert.equal(hit.visibleAbsorbed,0)
-        assert.equal(hitOutcome(hit),key==='execute'?'66 HP left':'Shielded')
-        if(key==='execute')near(hit.limit,120/1.16)
-      }
+      const mark=v.dagger
+      assert.equal(hit.lethal,condition!=='survive',condition)
+      assert.equal(hit.iceGrant,undefined)
+      if(key==='execute')near(hit.limit,320/1.16)
+      assert.equal(mark.triggered,condition==='spent')
       near(resolve(),risk?.loss??0)
       near(v.hp,hit.remaining)
+      assert.equal(mark.triggered,condition==='spent')
+      if(v.hp){
+        assert.equal(v.dagger,mark)
+        assert.ok(!v.iceBarrier&&!v.stun)
+      }
     }
   })
 

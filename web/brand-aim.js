@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {controlDuration} from './boots.js'
 import {shape} from './aim.js'
@@ -57,7 +58,7 @@ function follow(g,caster,at){
   // immediately, while the shot keeps its original form.
   const stats=caster.summoning>g.time&&caster.summoning<=at?
     Object.assign(Object.create(caster),{armorUntil:caster.summoning+armorDuration}):caster
-  walkGround(caster,move,walkStep(g,stats,move,at,dt))
+  walkGround(caster,move,walkStep(g,stats,move,at,dt,caster))
 }
 
 // Before a cast or a late Tempest cut, use the last completed walk.
@@ -277,7 +278,7 @@ export function brandAim(g,hidden){
   const {player:u,input:i,time:t}=g
   if(u.hero.id!==193||i.preview&&(i.shape!==shape(u.hero,0)||i.cancel||i.castError)||
      !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
-     !u.ranks[0]||u.mana<u.hero.cost[0]||u.cd[0]>t)return
+     !u.ranks[0]||u.mana<skillCost(u,0)||u.cd[0]>t)return
   const queued=!i.preview&&queuedThrow(g,0)
   const v=i.preview||queued
   if(!v)return

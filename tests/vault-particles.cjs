@@ -7,6 +7,7 @@ async function run(){
     const page=await browser.newPage()
     const errors=[]
     page.on('pageerror',e=>errors.push(e.stack))
+    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
     await page.goto(process.argv[2]||'http://127.0.0.1:4180/')
     const rows=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js')
@@ -65,6 +66,12 @@ async function run(){
       }
       batch.impact(.5,0,.08,0,0,1.25,camera,false)
       capture('end')
+      for(const [key,age,reduced] of [
+        ['before',.03],['finish',.135],['late',.31],['quiet',.135,true],['gone',.5],['rewind',.135]
+      ]){
+        batch.execute(age,0,.08,0,Math.PI/2,1.25,camera,reduced)
+        capture(key)
+      }
       gl.dispose()
       cpu.dispose()
       return rows
@@ -72,7 +79,8 @@ async function run(){
     console.table(rows)
     for(const [key,calls,triangles] of [
       ['dash',1,8],['two',1,16],['intercept',1,4],['reduced',1,4],
-      ['expired',0,0],['impact',3,14],['light',1,2],['end',0,0]
+      ['expired',0,0],['impact',3,14],['light',1,2],['end',0,0],
+      ['before',0,0],['finish',10,2316],['late',7,2292],['quiet',1,2],['gone',0,0]
     ]){
       const r=rows[key]
       assert.deepEqual([r.calls,r.triangles],[calls,triangles],key)
@@ -80,6 +88,7 @@ async function run(){
       if(calls)assert.ok(Math.abs(r.canvas/r.gpu-1)<.2,key+' coverage')
     }
     assert.deepEqual(rows.repeat,rows.dash)
+    assert.deepEqual(rows.finish,rows.rewind)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

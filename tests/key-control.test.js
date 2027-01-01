@@ -25,7 +25,7 @@ test('one Stun earns one shared-fight reward, counted inside gold in the log and
   kill(x)
   assert.equal(p.gold,472)
   assert.match(g.controlHighlight.text,/Key crowd control.*60/)
-  assert.deepEqual(g.combatLog[0].payouts[1],{id:p.hero.id,bonus:0,support:false,gold:172,control:60})
+  assert.deepEqual(g.combatLog[0].payouts[1],{id:p.hero.id,bonus:0,support:false,gold:172,xp:24,control:60})
   kill(y)
   assert.equal(p.gold,547)
   assert.equal(g.combatLog[1].payouts[1].control,undefined)

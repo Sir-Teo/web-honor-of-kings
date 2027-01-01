@@ -151,5 +151,5 @@ test('returning for a held last hit pays the same soldier through the ordinary s
   }
   const early=simulate(false),held=simulate(true)
   assert.equal(held.gold-early.gold,Math.floor(held.reward.gold*1.5))
-  assert.equal(held.xp-early.xp,held.reward.xp)
+  assert.equal(held.xp-early.xp,Math.round(held.reward.xp*1.2))
 })

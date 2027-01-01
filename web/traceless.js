@@ -1,7 +1,7 @@
 import {advanceTime} from './match-clock.js'
 import {restore} from './kits.js'
 
-export const traceDuration=u=>u.hero.range>4?2.5:1.25
+export const traceDuration=u=>u.hero.ranged?2.5:1.25
 export const traceGrace=.5
 
 export function traceless(u,t){

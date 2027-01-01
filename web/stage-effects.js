@@ -2,8 +2,10 @@ import {formationWarning} from './garuda-motion.js'
 import {spinStart,spinTicks} from './mech-timing.js'
 import {stormRelease,stormInterval,stormDuration,meteorHit,windHit} from './qiao-timing.js'
 import {windsDuration} from './traits.js'
-import {arc,lightningPools} from './lightning.js'
+import {devaraActions} from './assets/devara-actions.js'
+import {arc,lightningPools,legacyBatch} from './lightning.js'
 import {thunderHands} from './devara.js'
+import {thunderDuration} from './devara-motion.js'
 import {previewShots} from './shot-stage.js'
 import {contactPools} from './contact-effects.js'
 import {contactLayers} from './contact.js'
@@ -43,7 +45,7 @@ import {oakBow} from './oak-bolt.js'
 
 // The draft can show its roster while this preview code loads with the rig.
 export {shotFraming,arcHeight} from './shot-stage.js'
-export {previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
+export {airPreviewEnd,previewRecast,weaponDuration,hammerPose,garudaHeight} from './weapon-stage.js'
 export {beamSegment,icePreview} from './ranged-stage.js'
 
 const melee={123:halberdPools,129:dianPools,167:wukongPools}
@@ -111,10 +113,11 @@ export function stageFraming(id,slot,t,aspect,pull,remaining,attacking,vertical)
 export async function stageEffects(body,id,quality){
   if(!loaders[id])return
   const option=[169,142,152].includes(id)?quality==='eco':[105,106,109,110,114,117,118,123,129,153,166,167,174,184,193].includes(id)?quality:undefined
-  const [assets,basic,bolts,contacts]=await Promise.all([
+  const [assets,basic,bolts,contacts,link]=await Promise.all([
     loaders[id](body,option),previewProjectile(body,id),
     id===537&&lightningPools(body,true).catch(console.warn),
-    contactLayers(quality)[id]&&contactPools(body,id===166?[id,'valiant']:[id],quality)
+    contactLayers(quality)[id]&&contactPools(body,id===166?[id,'valiant']:[id],quality),
+    id===537&&new T.TextureLoader().loadAsync('assets/devara-link.png').then(map=>legacyBatch(body,null,map)).catch(console.warn)
   ])
   const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const hands=bolts&&[body.base,body.transformed].map(form=>
@@ -360,8 +363,19 @@ export async function stageEffects(body,id,quality){
         const leftHand=attackIndex===4
         const start=joint(hands[form][leftHand?0:1])
         const end={x:(leftHand?1:-1)*Math.min(1,aspect),y:.86,z:1.4+Math.min(1,aspect)}
-        arc(bolts,start,end,(t-frame/30)/(attackIndex===7?.22:.32),'#9ffaff',attackIndex,reduced?.matches)
+        const age=t-frame/30
+        if(form&&attackIndex!==7&&link){
+          // The controller speeds up the pose, but the line uses elapsed seconds.
+          const elapsed=thunderDuration(age,true,attackIndex)
+          link.draw(start,end,elapsed,devaraActions.echo.directLink.duration/1000,reduced?.matches,camera)
+        }
+        else arc(bolts,start,end,age/(attackIndex===7?.22:.32),'#9ffaff',attackIndex,reduced?.matches)
+        if(attackIndex===7&&pools.wish){
+          body.getWorldQuaternion(rotation).invert().multiply(camera.quaternion)
+          pools.wish.draw(form,age,0,0,0,1,pools.weapon,rotation,reduced?.matches,null,.25*Math.min(1,aspect))
+        }
       }
+      link?.finish()
       for(const pool of bolts)pool.finish()
     }
     if(attackIndex!=null){

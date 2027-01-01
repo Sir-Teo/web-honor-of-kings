@@ -265,7 +265,7 @@ function crossingOrb(x,side,{role='self',follow=false,tick=7,id=193}={}){
   const dir={x:0,y:side>=2?-1:1}
   if(id===537)assert.ok(g.cast(blade,0,dir))
   else if(id!==193){
-    const target=g.add(a.team,'minion',{x,y:blade.y+4*dir.y},5000,0,1)
+    const target=g.add(a.team,'minion',{x,y:blade.y+(id===167?3.1:4)*dir.y},5000,0,1)
     if(id===166)blade.charge=g.time+4
     else blade.empowered=g.time+4
     g.attack(blade,target)

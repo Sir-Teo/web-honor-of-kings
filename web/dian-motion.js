@@ -4,6 +4,7 @@ const {outburst,fury,cleave}=dianWeiActions
 export const dianDuration=[0,outburst.clip/1000,fury.clip/1000]
 export const stompTime=outburst.contact/1000,stompRadius=outburst.radius/1000
 export const stompShock=outburst.shock/1000,stompFracture=outburst.fracture/1000
+export const leapReach=fury.reach/1000
 export const leapStart=fury.start/1000,leapRetreat=fury.retreat/1000
 export const leapTime=(fury.dash+fury.travel)/1000,leapOffset=fury.offset/1000
 export const leapImpact=fury.impact/1000,leapHit=leapTime+fury.delay/1000

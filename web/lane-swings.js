@@ -3,7 +3,7 @@ import {steerBefore} from './ground-danger.js'
 import {impactTime,tickRate} from './match-clock.js'
 import {marchPreview} from './march-preview.js'
 import {dist} from './kits.js'
-import {laneRadius,vanguardSpeed} from './waves.js'
+import {laneRadius,maxMarchSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 
 // Follow the whole visible group. Which soldier is in the box changes
@@ -15,7 +15,7 @@ function contactScene(g,u,at,lead,origin){
   const seconds=(end-lead)/tickRate
   if(seconds<=0)return {scene:g}
   const subjects=g.units.filter(v=>v.kind==='minion'&&v.team!==u.team&&v.hp&&v.lane!=null&&
-    (v.speed||v.flight||v.squad)&&dist(v,origin)<=laneRadius+seconds*(v.flight?flightSpeed:vanguardSpeed)&&!g.concealed(v,u.team))
+    (v.speed||v.flight||v.squad)&&dist(v,origin)<=laneRadius+seconds*(v.flight?flightSpeed:maxMarchSpeed)&&!g.concealed(v,u.team))
   if(!subjects.length)return {scene:g}
   const {copies,originals,step}=marchPreview(g,subjects,u.team,end-lead)
   for(let i=lead;i<end;i++)step(i)

@@ -3,47 +3,59 @@ export const meleeActions={
   "timings": {
     "105": {
       "contact": 200,
-      "recovery": 450
+      "recovery": 450,
+      "window": 5000
     },
     "114": {
       "contact": 300,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "117": {
       "contact": 200,
-      "recovery": 350
+      "recovery": 350,
+      "window": 10000
     },
     "123": {
       "contact": 200,
-      "recovery": 500
+      "recovery": 500,
+      "window": 10000,
+      "enchantedThird": 8000
     },
     "129": {
       "contact": 250,
-      "recovery": 350
+      "recovery": 350,
+      "window": 5000
     },
     "153": {
       "contact": 200,
-      "recovery": 400
+      "recovery": 400,
+      "window": 5000
     },
     "166": {
       "contact": 200,
-      "recovery": 500
+      "recovery": 500,
+      "window": 10000
     },
     "167": {
       "contact": 200,
-      "recovery": 380
+      "recovery": 380,
+      "window": 5000
     },
     "193": {
       "contact": 200,
-      "recovery": 400
+      "recovery": 400,
+      "window": 10000
     },
     "538": {
       "contact": 200,
-      "recovery": 400
+      "recovery": 400,
+      "window": 10000
     },
     "hammer": {
       "contact": 462,
-      "recovery": 662
+      "recovery": 662,
+      "window": 5000
     }
   },
   "boxes": {

@@ -18,6 +18,7 @@ async function run(){
           '$& window.barBoxes=targets;window.pickBar=pickBar')
         await route.fulfill({response,body})
       })
+      await require('./flight-fixture.js').serveFlightFixture(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
       await press(width===740?'.roster button:has-text("Wukong")':'.roster button:has-text("Arthur")')
@@ -58,20 +59,20 @@ async function run(){
       }
       await check('Tower shot incoming')
       await check('~0.7s')
-      await check('−512 HP')
+      await check('−513 HP')
       await check('Tower · Next ×1.6 · 1.0s')
-      const remaining=await p.evaluate(()=>g.player.hp-512)
+      const remaining=await p.evaluate(()=>g.player.hp-513)
       assert.equal(await p.locator('canvas[data-layer="ground"]').count(),Number(webgl))
       await capture('near')
       if(width===740){
         // A brief disable leaves the next cooldown and the earlier
         // flying shot visible together. Extending it hides only the next.
         await p.evaluate(()=>{tower.stun=g.time+.4;step(0)})
-        for(const label of ['Disabled · 0.4s','Tower fires in 1.0s','Tower shot incoming','~0.7s','−512 HP'])
+        for(const label of ['Disabled · 0.4s','Tower fires in 1.0s','Tower shot incoming','~0.7s','−513 HP'])
           await check(label)
         await capture('disabled')
         await p.evaluate(()=>{tower.stun=g.time+2;step(0)})
-        for(const label of ['Disabled · 2s','Tower shot incoming','~0.7s','−512 HP'])await check(label)
+        for(const label of ['Disabled · 2s','Tower shot incoming','~0.7s','−513 HP'])await check(label)
         assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower (fires|resumes|· Next)/.test(l))))
         await capture('extended')
         await p.evaluate(()=>{tower.stun=0})
@@ -79,7 +80,7 @@ async function run(){
       // A visible enemy shot can remove enough protection to make the
       // tower lethal. Losing sight must remove the extra warning too.
       await p.evaluate(()=>{
-        const u=g.player,enemy=g.heroes.find(h=>h.team!==u.team&&h.hero.range>4)
+        const u=g.player,enemy=g.heroes.find(h=>h.team!==u.team&&h.hero.ranged)
         window.shooter=enemy
         window.shooterOrigin={x:enemy.x,y:enemy.y,revealed:enemy.revealed,hiddenUntil:enemy.hiddenUntil}
         Object.assign(enemy,{x:u.x+4,y:u.y,revealed:g.time+2})
@@ -120,7 +121,7 @@ async function run(){
       assert.equal(rows['First shot'],'Shielded · 310 HP left')
       assert.equal(rows['Tower · ~0.7s'],'Lethal · 0 HP left')
       assert.equal(rows['Tower targeting you'],'Next ×1.6 · 1.0s')
-      assert.equal(rows['Before reductions'],'819')
+      assert.equal(rows['Before reductions'],'821')
       assert.ok(await stats.evaluate(el=>{
         const label=[...el.querySelectorAll('dt')].find(dt=>dt.textContent==='Tower · ~0.7s')
         return label.parentNode.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom+1
@@ -184,7 +185,7 @@ async function run(){
       await p.evaluate(()=>step(0))
       await check('Leaving tower range')
       await check('~1.0s')
-      await check('−512 HP')
+      await check('−513 HP')
       await p.evaluate(()=>step(0))
       await check('Tower shot incoming')
       assert.ok(!await p.evaluate(()=>labels.some(s=>/^Tower · Next/.test(s))))
@@ -205,17 +206,17 @@ async function run(){
       await p.evaluate(()=>{g.player.shieldUntil=g.time+.5;step(0)})
       await check('Lethal')
       await p.evaluate(()=>{g.player.shield=0;g.player.hp=g.player.max;step(0)})
-      await check('−512 HP')
+      await check('−513 HP')
       await press('#pause')
       await press('.pauseMenu nav button:nth-child(2)')
       assert.match(await p.innerText('.pauseMenu dl'),/First arrival\s*Tower · ~0\.7s/)
       const outcome=await p.locator('.pauseMenu dt',{hasText:'First shot'}).evaluate(el=>el.nextElementSibling.textContent)
-      assert.equal(outcome,'−512 HP · '+remaining+' HP left')
+      assert.equal(outcome,'−513 HP · '+remaining+' HP left')
       await press('#resume')
       await p.evaluate(()=>pan())
       await check('Your hero')
       await check('Tower shot ~0.7s')
-      await check('−512 HP')
+      await check('−513 HP')
       const {x,y}=await p.evaluate(()=>alertAt)
       assert.ok(x>=0&&x+144<=width&&y>=0&&y+44<=height)
       assert.ok(!await p.evaluate(()=>labels.includes('Tower shot incoming')))
@@ -226,7 +227,7 @@ async function run(){
       await p.evaluate(()=>step(6))
       await check('Tower fires in 0.3s')
       assert.equal(await p.evaluate(()=>g.player.hp),remaining)
-      assert.ok(!await p.evaluate(()=>labels.includes('−512 HP')))
+      assert.ok(!await p.evaluate(()=>labels.includes('−513 HP')))
       await p.evaluate(()=>{g.settings.shotWarnings=false;step(9)})
       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
       assert.ok(!await p.evaluate(()=>labels.includes('Your hero')||labels.some(s=>/^−\d+ HP$/.test(s))))
@@ -257,16 +258,16 @@ async function run(){
       else await p.keyboard.up('a')
       if(width===740){
         // Isolate a second encounter. A safe Flash avoids acquisition,
-        // but a bolt that already launched keeps its own countdown.
+        // and a long enough Nimbus ride outlasts a committed shot.
         await p.evaluate(async()=>{
-          const {rideNimbus}=await import('./wukong.js')
+          const {linearFlight}=await import('./flight-fixture.js')
           const {shape}=await import('./aim.js')
           const u=g.player,d=tower,r=Math.hypot(d.x-u.spawn.x,d.y-u.spawn.y)
           for(const other of g.defenses)if(other!==d)other.stun=g.time+10
           g.shots.length=0
           Object.assign(d,{focus:null,next:0,busy:0,chain:0})
           Object.assign(u,{common:'flash',x:d.x+(d.x-u.spawn.x)*11.5/r,y:d.y+(d.y-u.spawn.y)*11.5/r,recall:g.time+5})
-          rideNimbus(u,g.time-.42)
+          linearFlight(u,g.time+.23)
           window.aim=v=>{
             g.input.preview=v
             g.input.shape=v?shape(u.hero,3,'flash'):null
@@ -291,7 +292,13 @@ async function run(){
         await check('Tower fires in 0.3s')
         await p.evaluate(()=>step(25))
         await check('Leaving tower range')
-        await check('Tower shot incoming')
+        const chase=await p.evaluate(async()=>{
+          const {homingArrival}=await import('./homing-arrival.js')
+          const s=g.shots.find(s=>s.u===tower&&s.v===g.player)
+          return {now:g.time,end:s.expires,arrival:homingArrival(s,g.time),warning:labels.includes('Tower shot incoming')}
+        })
+        assert.ok(chase.now<chase.end&&chase.end<chase.arrival)
+        assert.equal(chase.warning,false)
         assert.ok(!await p.evaluate(()=>labels.some(l=>/^Tower · Next/.test(l))))
         await capture('nimbus')
         // The rider is one step from leaving. A nearby arrow can

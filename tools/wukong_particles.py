@@ -1,5 +1,6 @@
 """Double and approach emitters from both mobile tiers of Furious Advance."""
 from apk_fields import fields
+from wukong_finish import finish_particles
 from zlib import crc32
 from export import Image, UnityPy, decode, rig, source, sources
 from level_up import gradient_keys, size_keys
@@ -22,7 +23,8 @@ def components(blob):
     rs=[fields(o) for o in objects if o.type.name=='ParticleSystemRenderer']
     return ({names[p.m_GameObject.path_id]:p for p in ps},
             {names[r['m_GameObject']['m_PathID']]:r for r in rs},
-            {n['name']:n for n in nodes.values()})
+            {n['name']:dict(n,parentName=nodes[n['parent']]['name'] if n['parent']!='0' else None)
+             for n in nodes.values()})
 
 def binding(name,out,check):
     mat,meta,key,file=bindings[name]
@@ -104,8 +106,13 @@ def vault_particles(out,check=False):
                                     speed=p.InitialModule.startSpeed.scalar,
                                     stretch=renderer['m_LengthScale'],velocity=renderer['m_VelocityScale'])
                 layers[name]=data
+        key={3:'1b1441aa294c1754',4:'5c40accc0e1847ba'}[lod]
+        blob=source('wukong/double/execute-lod'+str(lod),key)
+        ps,rs,nodes=components(blob)
+        layers['execute']=finish_particles(out,ps,rs,nodes,check)
+        layers['execute']['start']=activation('ci')
         tiers.append(layers)
-    assert tiers[0]==tiers[1] and set(tiers[0])==set(bindings)|{'mount'}
+    assert tiers[0]==tiers[1] and set(tiers[0])==set(bindings)|{'mount','execute'}
     return tiers[0]
 
 if __name__=='__main__':
@@ -115,4 +122,4 @@ if __name__=='__main__':
     manifest=json.loads((out/'sources.json').read_bytes())
     for key,value in sources.items():
         assert manifest[key]==value,key
-    print(f'Furious Advance verified both mobile tiers, {len(bindings)} textures and {len(sources)} source records')
+    print(f'Furious Advance verified both mobile tiers, {len(bindings)+7} textures and {len(sources)} source records')

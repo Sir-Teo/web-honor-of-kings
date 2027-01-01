@@ -183,7 +183,7 @@ export async function winterEffects(scene,game,camera){
   return (hidden,visible,reduced,flight=game,displayPoint)=>{
     const t=game.time,team=game.player.team
     if(hasWang)for(const shot of flight.shots){
-      if(shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
+      if(shot.spark||shot.launch||shot.u.hero?.id!==152||!visible(shot)||!inSight(game,shot,team))continue
       const point=rangedPoint(shot)
       const dx=shot.v.x-point.x,dy=shot.v.y-point.y,d=Math.hypot(dx,dy)||1
       const offset=(shot.offset||0)*Math.min(.66,d*.27,shot.travel*.42)

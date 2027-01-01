@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {chill,frostPenalty,iceShield} from '../web/zhaojun.js'
+import {chill,frostPenalty,frostAttackPenalty,iceShield} from '../web/zhaojun.js'
 
 function arena(){
   const g=new Match(heroes.find(h=>h.id===152)),u=g.player
@@ -16,10 +16,12 @@ test('chill fades over two seconds and slows both walking and attacking',()=>{
   const {g,u,e}=arena()
   chill(u,e,0)
   g.attack(e,u)
-  assert.equal(e.next,2)
+  assert.ok(Math.abs(e.next-1/.47)<1e-8)
   g.walk(e,{x:-1,y:0},.1)
-  assert.ok(Math.abs(54-e.x-e.speed*.05)<1e-6)
-  assert.equal(frostPenalty(e,1),.25)
+  assert.ok(Math.abs(54-e.x-e.speed*.075)<1e-6)
+  assert.equal(frostPenalty(e,1),.125)
+  assert.equal(frostAttackPenalty(e,1),.265)
+  assert.equal(frostAttackPenalty(e,2),0)
   assert.equal(frostPenalty(e,2),0)
   e.indomitable=5
   chill(u,e,3)
@@ -118,7 +120,8 @@ test('physical hits chill attackers and breaking the ice shield hits nearby unit
   g.hurt(e,u,100,true)
   assert.equal(frostPenalty(e,0),0)
   g.hurt(e,u,1000)
-  assert.equal(frostPenalty(e,0),.5)
+  assert.equal(frostPenalty(e,0),.25)
+  assert.equal(frostAttackPenalty(e,0),.53)
   step(2)
   assert.equal(e.max-e.hp,950)
 })

@@ -1,3 +1,5 @@
+import {garudaActions} from './assets/garuda-actions.js'
+import {effectRate,effectValue,magicDamage} from './effect-values.js'
 import {advanceTime} from './match-clock.js'
 import {scheduleField} from './pulse-fields.js'
 import {wingPassive} from './movement.js'
@@ -7,10 +9,8 @@ import {rangedActions} from './assets/ranged-actions.js'
 import {fieldLift,aimShot,confirmShot,cancelBasicWindup} from './attack-motion.js'
 import {controlDuration} from './boots.js'
 import {basicHit} from './weapons.js'
-import {blockSkill} from './wukong.js'
 import {shape,burst} from './aim.js'
 import {refreshGear} from './equipment.js'
-import {disable} from './rewards.js'
 export {flee} from './ground-motion.js'
 import {formationWarning,goldSchedule,formationFade,goldRecovery,blessingRecovery,
   volleyTime,volleyCount,volleyRelease,volleyDue,volleyDirection,volleyRecovery,forwardArrow,radialArrow,arrowWindow,
@@ -47,17 +47,22 @@ export function featherContact(p,e,reach=p.left){
 export const featherImpact=(rate,d)=>rangedActions.timings[110].release/(1000*rate)+
   Math.max(0,d-featherReach)/featherSpeed
 const structure=e=>e.kind==='tower'||e.kind==='base'
-export const blessingDuration=3
-export const wingShield=u=>300+30*(u.ranks[1]-1)+.55*(u.magic||0)
-export const featherSlow=u=>.15+.03*(u.ranks[0]-1)
+const {gold,blessing,volley:judgment,scatter:burstEffect}=garudaActions
+const spells=[gold,blessing,judgment]
+export const blessingDuration=blessing.duration/1000
+export const volleySpeed=judgment.speed/10000
+export const wingShield=u=>magicDamage(blessing.shield,u.ranks[1]-1,u.magic||0)
+export const featherSlow=u=>effectRate(gold.slow,u.ranks[0]-1)
+export const featherDuration=gold.slow.duration/1000
+export const dreadDuration=burstEffect.suppression/1000
+export const dreadDamage=u=>magicDamage(burstEffect.damage,u.ranks[2]-1,u.magic||0)
 export function wingSpeed(u,t){
   if(u.hero?.id!==110||!u.ranks[1])return 0
-  const rank=u.ranks[1]
-  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*(60+40*rank)/blessingDuration:0)
+  const boost=effectValue(blessing.speed,u.ranks[1]-1)/10
+  return wingPassive(u)+(u.wingSpeed>t?(u.wingSpeed-t)*boost/blessingDuration:0)
 }
 export function garudaDamage(u,i){
-  const rank=u.ranks[i]-1,magic=u.magic||0
-  return [150+30*rank+.3*magic,200+40*rank+.4*magic,54+27*rank+.1*magic][i]
+  return magicDamage(spells[i].damage,u.ranks[i]-1,u.magic||0)
 }
 
 export function clearDread(u){
@@ -77,21 +82,23 @@ export function scatter(g,u){
   // separately at the start of each wave.
   // Preserve the inclusive edge after projecting a diagonal Flash.
   const zone=g.warn(u,null,burst.dread+1e-8,scatterStart,'dread')
-  zone.strike={u,life:u.life,slot:2,power:()=>0,stun:true}
-  zone.scatter={count,power:volley.damage,direction:volley.direction}
+  zone.strike={u,life:u.life,slot:2,power:()=>volley.dread,stun:true}
+  zone.scatter={count,power:volley.damage,dread:volley.dread,direction:volley.direction}
   const start=zone.at
   // Use the remaining ammo once. The APK sends three groups down the
   // twelve bearings, starting at the caster's position on each release.
   let j=0
   for(let wave=0;wave<scatterWaves;wave++){
     const delay=wave*scatterInterval
-    g.later(u,scatterStart+delay,()=>{
+    const launch=()=>{
       if(!u.hp)return
       if(!wave)dread(g,u,volley,zone.radius)
       while(j<count&&scatterWave(j,count)===wave){
         volley.fire(burstDirection(j++,count),Math.min(g.time,start+delay),true)
       }
-    })
+    }
+    if(!wave)launch.dread=zone
+    g.later(u,scatterStart+delay,launch)
   }
   return true
 }
@@ -106,12 +113,13 @@ export function fleeDirection(origin,foe,fallback){
 function dread(g,u,volley,radius){
   g.effect('ring',u,u,'#ffda83',.6,burst.dread).scatter=true
   for(const foe of g.enemies(u,radius)){
-    if(structure(foe)||foe.invulnerable>g.time||foe.indomitable>g.time||blockSkill(g,foe))continue
-    foe.dread=advanceTime(g.time,2)
+    // Both circles share one damage and suppression effect. Resolve it
+    // through the regular skill path before the first arrow moves.
+    if(structure(foe)||!volley.burst(foe)||!foe.hp||!(foe.stun>g.time)||foe.indomitable>g.time)continue
+    foe.dread=advanceTime(g.time,dreadDuration)
     if(foe.hero)refreshGear(foe)
     foe.fleeDir=fleeDirection(u,foe,volley.direction)
     foe.fearUntil=advanceTime(g.time,fearDuration(foe,g.time))
-    disable(g,u,foe,foe.fearUntil,'stun',volley)
   }
 }
 
@@ -131,7 +139,7 @@ export function keenFeathers(g,u,power){
 
 export function slowFeather(g,e,rate){
   if(e.indomitable>g.time||!e.hp)return
-  e.featherSlow=g.time+controlDuration(e,g.time)
+  e.featherSlow=advanceTime(g.time,featherDuration*controlDuration(e,g.time))
   e.featherRate=rate
 }
 
@@ -154,15 +162,16 @@ export function castGaruda(g,u,i,{start,v,range,shift,hit,shield,color}){
   }
   if(i===1){
     u.busy=t+blessingRecovery
-    shield(wingShield(u),blessingDuration)
-    u.wingSpeed=t+blessingDuration
+    shield(wingShield(u),Infinity)
+    u.wingSpeed=advanceTime(t,blessingDuration)
     g.effect('ring',u,u,color,.54,spec.reach).blessing=true
     for(const e of g.enemies(u,spec.reach))hit(e,1,0,0,false,damage)
     return
   }
   u.busy=t+volleyRecovery
   u.wingFinish=null
-  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,damage,life:u.life}
+  const volley=u.volley={direction:v,start:t,end:t+volleyTime,left:volleyCount,damage,life:u.life,dread:dreadDamage(u)}
+  volley.burst=e=>hit(e,1,.5,0,false,volley.dread,true)
   const strike=e=>hit(e,1,0,0,false,damage)
   volley.fire=(direction,release,scatter=false)=>{
     volley.left--

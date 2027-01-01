@@ -1,3 +1,5 @@
+import {crimsonPulse} from './crimson.js'
+import {stormLock} from './tower-risk.js'
 import {halberdPoint,takeoffTick} from './lu-bu.js'
 import {nimbusLanding} from './wukong.js'
 import {projectSpellSequence,utilityThreats} from './team-aid.js'
@@ -25,7 +27,10 @@ function incomingVolley(g){
 function interruption(g,h){
   const first=impactTime(g.time,0)
   if(h.stun>first||h.silence>first)return first
-  return utilityThreats(g,h,h.recall)?.recall
+  const stop=utilityThreats(g,h,h.recall)?.recall
+  if(stop||!h.burn||h.teleportGuards||g.practice?.guard.has(h))return stop
+  // Tower acquisition looks three ticks beyond the utility warning.
+  return crimsonPulse(h,g.time,Math.min(h.recall,g.time+1))?.at
 }
 
 function towerRide(g,h){
@@ -72,15 +77,18 @@ function coverEnd(g,h){
   const t=g.time
   let exit
   if(!h.nimbus&&h.recall>t&&h.recall<=t+1+1e-8&&!interruption(g,h))exit=h.recall
-  if(!g.shots.length||g.practice?.guard.has(h)||h.teleportGuards)return exit
-  const hits=traceBolts(g,h)?.hits
-  if(!hits)return exit
+  if(g.practice?.guard.has(h)||h.teleportGuards)return exit
+  const pulse=crimsonPulse(h,t,t+1)
+  const bolts=g.shots.length?traceBolts(g,h)?.hits:undefined
+  if(!bolts&&!pulse)return exit
   const takeoff=takeoffTick(h,t)
-  const bolts=hits.filter(({at,power,magic,source})=>!(source.expires<at-1e-8)&&at<=t+1+1e-8&&at<takeoff&&power>0&&(magic||!(h.immune>at)))
-  if(!bolts.length)return exit
+  const hits=bolts?.filter(({at,power,magic,source})=>!(source.expires<at-1e-8)&&at<=t+1+1e-8&&at<takeoff&&power>0&&(magic||!(h.immune>at)))??[]
+  // Burn ticks follow projectile impacts and precede tower acquisition.
+  if(pulse)hits.push(pulse)
+  if(!hits.length)return exit
   // Spend Destiny on a private copy. Revive removes the current life
   // from the tower's candidates even though the hero will return.
-  const {events}=projectSpellSequence(g,h,bolts,h.team)
+  const {events}=projectSpellSequence(g,h,hits,h.team)
   for(const {hit,hp,blocked} of events){
     if(blocked)continue
     if(!hp)return hit.at
@@ -117,8 +125,8 @@ function nextThreat(g,d,path,outside){
     if(!leavingDefenseRange(g,d,due,path))return {d,at:due,locked:true}
     if(!u.hammerDash)return
   }
-  // Only warn for imminent acquisition. Do not predict a future
-  // attack that could provoke the tower into changing its target.
+  // Only warn for imminent acquisition. A timed automatic discharge
+  // is independent of a possible future manual attack.
   if(due>t+1+1e-8||!path&&!targetable(u,due))return
   const routes=allyRoutes(g)
   const switching=focus!==u&&focus?.hero&&targetable(focus,t)&&dist(d,focus)<=d.range
@@ -129,10 +137,11 @@ function nextThreat(g,d,path,outside){
   const ready=Math.round((due-t)*tickRate)
   const ticks=path?crossingTick(g,d,ready,path):ready
   if(!ticks)return
+  const stormAt=stormLock(g,u,d,ticks)
   const march=coverMarch(g,d,g.player.team,ticks)
   const positions=march?.copies??(path||routes?new Map():undefined)
-  let lost,lostMinion=false,held=focus
-  for(let i=march||routes||focus===u?1:acquire;i<=ticks;i++){
+  let lost,lostMinion=false,held=focus,storm=false
+  for(let i=march||routes||stormAt||focus===u?1:acquire;i<=ticks;i++){
     const at=advanceTime(t,i/tickRate)
     march?.step(i,at)
     if(path)positions.set(u,path(at))
@@ -143,7 +152,11 @@ function nextThreat(g,d,path,outside){
         lost?.delete(h)
       }else (lost??=new Set()).add(h)
     }
-    if(held&&(lost?.has(held)||!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range))held=null
+    if(at===stormAt&&!held?.hero){held=u;storm=true}
+    if(held&&(lost?.has(held)||!targetable(held,at)||dist(d,positions?.get(held)??held)>d.range)){
+      held=null
+      storm=false
+    }
     if(i<acquire)continue
     // If the tower can fire at another target before the hero
     // arrives, the apparent opening is already taken.
@@ -165,6 +178,7 @@ function nextThreat(g,d,path,outside){
         const {x,y}=positions.get(u)
         route={x,y}
       }
+      if(storm)return {d,at,stormAt,route}
       return {d,at,cover:lostMinion||!!leaving,switching,route}
     }
     if(next)return

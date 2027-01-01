@@ -2,7 +2,7 @@ import {wukongActions} from './assets/wukong-actions.js'
 import {structure,swingBox,axeExtension,meleeBox} from './melee-area.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {actorFrames} from './assets/actor-frames.js'
-import {criticalMultiplier,criticalStep} from './attack-limits.js'
+import {attackBoundary,meleeLockExtra,weaponReach,criticalMultiplier,criticalStep} from './attack-limits.js'
 import {isolatedMultiplier} from './kaizer.js'
 import {chargeContact,chargeRecovery,chargeFrame} from './arthur-timing.js'
 import {staffWindup,staffMark} from './wukong.js'
@@ -37,7 +37,7 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   const delay=staff?staffWindup:s.valiant?chargeContact:timing.contact/(1000*rate)
   if(!staff)u.busy=u.attackAt+(s.valiant?chargeRecovery:timing.recovery/(1000*rate))
   s.meleeAt=u.attackAt+delay
-  s.reach=u.range
+  s.reach=weaponReach(u,u.attackAt,!!s.hammer||u.hammer>u.attackAt)
   const yaw=swingRelease(u,s.meleeAt)
   if(yaw!=null){
     u.swingMotion.melee=true
@@ -65,7 +65,10 @@ export function prepareMelee(s,rate=.5/(s.u.busy-s.u.attackAt)){
   }
 }
 
-export const swingInReach=(s,origin=s.u,v=s.v)=>Math.hypot(origin.x-v.x,origin.y-v.y)<=s.reach+.6
+// Only a previously selected target gets the outer radius. For a lunge,
+// test the weapon from the landing, without counting the dash twice.
+export const swingInReach=(s,origin=s.u,v=s.v)=>
+  Math.hypot(origin.x-v.x,origin.y-v.y)<=attackBoundary(s.reach+meleeLockExtra)
 
 export function swingActive({u,v,life,sourceLife},t){
   return u.hp>0&&u.life===sourceLife&&!(u.stun>t)&&v.hp>0&&v.life===life
@@ -78,7 +81,6 @@ export function meleeReady(s,t){
     return false
   }
   if(t+1e-8<s.meleeAt)return false
-  // Allow a small step at the edge of attack range while the weapon falls.
   if(!swingInReach(s)){
     s.done=true
     return false

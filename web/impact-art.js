@@ -21,7 +21,7 @@ export function impactFrame(enemy,age,reduced=false){
 
 // Both renderers project this layer onto the ground. The six facets
 // rotate inside the exact hit boundary. The frost stays at the detonation.
-export function drawImpact(ctx,frost,x,y,r,aspect,enemy,elapsed,burst,reduced){
+export function drawImpact(ctx,frost,x,y,r,aspect,enemy,elapsed,burst,reduced,inner){
   const {fill,rim}=enemy?impactClip.enemy:impactClip.ally
   const a=impactFrame(enemy,elapsed+(burst?impactDelay:0),reduced)
   const edge=burst?'#b8f2ff':enemy?'#ff6149':'#62d6ff',light=enemy?'#ffdfb3':'#ecffff'
@@ -56,6 +56,15 @@ export function drawImpact(ctx,frost,x,y,r,aspect,enemy,elapsed,burst,reduced){
     ctx.lineWidth=r*.095
     ctx.beginPath()
     ctx.arc(0,0,r*.94,0,turn)
+    ctx.stroke()
+  }
+  if(burst&&alpha>0){
+    // Both item tiers release a second, smaller burst at the same instant.
+    ctx.globalAlpha=alpha*.8
+    ctx.lineWidth=Math.max(1,inner*.055)
+    ctx.strokeStyle=light
+    ctx.beginPath()
+    ctx.arc(0,0,inner,0,turn)
     ctx.stroke()
   }
   if(!burst){

@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {skillCost} from './skill-mana.js'
 import {shape} from './aim.js'
 import {swingWalkStart} from './attack-motion.js'
 import {pursuitPath} from './ground-route.js'
@@ -24,10 +26,10 @@ export function pursuitGuide(g,hidden){
   const slot=preview??order.skill
   if(held&&(i.focus!==target||held.mode!==(i.attackMode??'basic')||
      (i.move.x||i.move.y)&&(!g.settings.chaseWhenMove||!basicReady(u,t))))return
-  if(slot!=null&&(!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||
+  if(slot!=null&&(!u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||
      target.invulnerable>t||dist(u,target)>lockRange))return
   const reach=slot==null?g.attackReach():shape(u.hero,slot).reach
-  if(dist(u,target)<=reach)return
+  if(dist(u,target)<=attackBoundary(reach))return
 
   // Stop at the first point in range. A spell can cross a wall even
   // when the caster needs to walk around a bend to reach that point.

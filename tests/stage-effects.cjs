@@ -43,12 +43,12 @@ async function main(){
               const prop=model.getObjectByName('Bip001 Prop1')
               for(const part of prop.children)if(part.visible)visible.push(part.name)
             }
-            window.splitModel=model.getObjectByName('Split double')
+            window.splitModel=model.getObjectByName('lanlinwang_van_01')
             const double=model.getObjectByName('Furious Advance double')?.visible
             const blade=model.children.find(m=>m.name==='Vortex Brand'&&m.visible)
             window.stageState={sampleTime,recast:recast?.clip,id:pick.id,slot:preview?skillSlot:null,visible,t:pick.id===537&&skillSlot===1?window.effectAge:t,double,height:camera.position.y,
               armored:model.suit?.visible,suitBlade:!!blade&&blade.material.map===model.suit.material.map,
-              fade:model.fadeOpacity,split:model.getObjectByName('Split double')?.visible}
+              fade:model.fadeOpacity,split:model.getObjectByName('lanlinwang_van_01')?.visible}
             window.bounds=()=>{
               const point=model.position.clone(),xs=[],ys=[]
               model.traverseVisible(m=>{
@@ -77,7 +77,7 @@ async function main(){
         ['Wuyan',117,[[.23,'hammer-rocks'],[.88,'hammer-impact'],[1.24,'hammer-rocks']]],
         ['Luban No.7',112,[[.32,'gongshuban_a_0001'],[.72,'liu_van_01'],[.26,'paodan_a_0001']]],
         ['Arthur',166,[[.34,'Chongjibo_xjj_02'],[.71,'yasedun_van_01'],[.69,'yuanxuanze_van_01']]],
-        ['Gao Changgong',153,[[.41,'daoguang_wjf_lanlingwang_01'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
+        ['Gao Changgong',153,[[.4,'lanlinwang_van_01'],[.49,'bishou_lanlingwang_wjf_01'],[.26,'ms_CPgt_wlt_099']]],
         ['Kaizer',193,[[.55,'Vortex Brand'],[.52,'Mokai_a_0001'],[.85,'yuanhuan_cpmj_3g_007']]],
         ['Hou Yi',169,[[.46,'jian_dr_02'],[.83,'houyi_van_01'],[.94,'Burning Sun Arrow']]],
         ['Angela',142,[[.34,'huoqiu_fly_01'],[.99,'MeiLin vortex core'],[.69,'anqila_van_02']]],
@@ -102,6 +102,23 @@ async function main(){
           const poseSlot=id===152&&i!==0?null:i
           await p.waitForFunction(([slot,mesh])=>stageState.slot===slot&&stageState.visible.includes(mesh),[poseSlot,mesh])
             .catch(async e=>{console.error(width,id,i,mesh,await p.evaluate(()=>stageState),errors.slice(0,3));throw e})
+          if(id===142&&i<2||id===169&&i>0||id===184&&i===1||id===193&&i!==1){
+            const [span,release,frameAtRelease,frames]=id===142?[i?1:1.066,.2,6,i?33:34]:
+              id===169?i===1?[1.5,.25,7.5,48]:[1.2,.3,9,48]:
+              id===184?[1.5,.2,6,44]:i===0?[1.2,.1,5,36]:[1.5,1,30,46]
+            for(const [at,frame] of [[release,frameAtRelease],[(span+release)/2,(frames+frameAtRelease)/2],[t,null]]){
+              await p.evaluate(at=>window.sample=at,at)
+              await p.waitForFunction(at=>stageState.t===at,at)
+              if(frame!=null)assert.ok(Math.abs(await p.evaluate(()=>stageState.sampleTime*30)-frame)<1e-6)
+            }
+          }
+          if(id===118&&i!==1){
+            for(const [at,frame] of [[.066,0],[.266,i===0?8:6],[t,null]]){
+              await p.evaluate(at=>window.sample=at,at)
+              await p.waitForFunction(at=>stageState.t===at,at)
+              if(frame!=null)assert.equal(await p.evaluate(()=>stageState.sampleTime*30),frame)
+            }
+          }
           if(id===118&&i===2){
             assert.ok(!await p.evaluate(()=>stageState.visible.includes('sunbin_biao_wjf_001')))
             await p.evaluate(()=>window.sample=1.2)
@@ -237,7 +254,11 @@ async function main(){
               await p.evaluate(()=>window.sample=12.3)
               await p.waitForFunction(()=>stageState.t===12.3&&stageState.visible.includes('paodan_a_0001'))
               await p.evaluate(()=>window.sample=14.1)
-              await p.waitForFunction(()=>stageState.t===14.1&&!stageState.visible.length)
+              await p.waitForFunction(()=>stageState.t===14.1&&stageState.visible.includes('paodan_a_0001')&&!stageState.visible.includes('fazhen'))
+              await p.evaluate(()=>window.sample=14.2)
+              await p.waitForFunction(()=>stageState.t===14.2&&stageState.visible.includes('baozha_van_01'))
+              await p.evaluate(()=>window.sample=14.6)
+              await p.waitForFunction(()=>stageState.t===14.6&&!stageState.visible.length)
             }
           }
           if(id===112&&i===1){
@@ -298,19 +319,20 @@ async function main(){
           if(hasTouch)await press('.skills button[title="Shadow"]')
           else await p.keyboard.press('t')
           await p.waitForFunction(()=>stageState.fade===.36&&!stageState.visible.length&&!stageState.split)
-          await p.evaluate(()=>window.sample=.41)
+          await p.evaluate(()=>window.sample=.32)
           await press('.skills button:first-child')
-          await p.waitForFunction(()=>stageState.fade===1&&stageState.split&&stageState.t===.41)
-          const {tracks,rows}=require('../web/assets/153-atk5.json')
-          assert.ok(await p.evaluate(({tracks,row})=>{
-            let i=0
-            return tracks.every(([key,prop])=>{
-              const value=splitModel.bones[key][prop]
-              const expected=value.clone().fromArray(row,i)
-              i+=value.toArray().length
-              return prop==='quaternion'?value.angleTo(expected.normalize())<.001:value.distanceTo(expected)<.001
-            })
-          },{tracks,row:rows[7]}))
+          await p.waitForFunction(()=>stageState.fade===1&&stageState.split&&stageState.t===.32)
+          const start=await p.evaluate(()=>splitModel.position.x)
+          await p.evaluate(()=>window.sample=.4)
+          await p.waitForFunction(()=>stageState.split&&stageState.t===.4)
+          assert.ok(await p.evaluate(()=>splitModel.position.x)>start)
+          const threshold=await p.evaluate(()=>splitModel.userData.dissolve.x)
+          assert.equal(await p.evaluate(()=>splitModel.geometry.attributes.position.count),434)
+          await p.evaluate(()=>window.sample=.59)
+          await p.waitForFunction(x=>stageState.t===.59&&stageState.split&&splitModel.userData.dissolve.x>x,threshold)
+          await p.evaluate(()=>window.sample=.18)
+          await p.waitForFunction(()=>stageState.t===.18&&!stageState.split&&
+            stageState.visible.includes('daoguang_wjf_lanlingwang_01'))
         }
         if(id===193){
           assert.ok(!await p.evaluate(()=>stageState.visible.includes('other_bo_50_1')))
@@ -321,6 +343,9 @@ async function main(){
           await p.evaluate(()=>window.sample=.6)
           await press('.skills button:first-child')
           await p.waitForFunction(()=>stageState.suitBlade&&stageState.armored)
+          await p.evaluate(()=>window.sample=.8)
+          await p.waitForFunction(()=>stageState.t===.8)
+          assert.ok(Math.abs(await p.evaluate(()=>stageState.sampleTime*30)-24.5)<1e-6)
           if(process.env.CAPTURE)await p.screenshot({path:'.work/suit-blade'+width+'.jpg'})
         }
         if(id===118||id===106){

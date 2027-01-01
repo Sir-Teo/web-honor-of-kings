@@ -5,6 +5,8 @@ export const chargePrime=charge.prime/1000,whirlTrigger=arthurActions.whirl.trig
 export const chargeOffset=charge.offset/1000
 export const chargeWindow=charge.window/1000,chargeDistance=charge.distance/1000
 export const chargeDash=charge.dash/1000,chargeContact=charge.contact/1000,chargeRecovery=charge.recovery/1000
+export const excaliburReach=excalibur.reach/1000
+export const sealLaunch=arthurActions.seal.launch/1000
 export const leapStart=excalibur.start/1000,leapDuration=excalibur.dash/1000,leapOffset=excalibur.offset/1000
 export const excaliburContact=excalibur.contact/1000,excaliburRecovery=excalibur.recovery/1000
 export const excaliburDuration=excalibur.clip/1000,chargeDuration=charge.clip/1000

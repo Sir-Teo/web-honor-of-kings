@@ -1,3 +1,8 @@
+import {advanceMarker,advanceThreshold} from './wukong.js'
+import {curveValue} from './particle-frame.js'
+import {lizardWarning} from './assets/lizard-warning.js'
+import {inSwipe,riverSwipe,lookingAround} from './monster-motion.js'
+import {slingDuration} from './gao.js'
 import {tenthsLeft} from './match-clock.js'
 import {drawAttackTiming} from './attack-timing.js'
 import {barTarget} from './targeting.js'
@@ -12,8 +17,9 @@ import {maxLevel,xpNeeded} from './skill-order.js'
 import {timerPainter,timerHeight,timerHalfWidth} from './charge-timer.js'
 import {recallProgress} from './recall.js'
 import {executeMarker,shieldTotal} from './common.js'
-import {shadowDelay,shadowRemaining} from './gao.js'
-import {threatPoses} from './tower-aim.js'
+import {shadowDelay,shadowRemaining,shadowFade} from './gao.js'
+import {gaoActions} from './assets/gao-actions.js'
+import {threatPoses,pitAlertIcon,pitAlertDuration} from './tower-aim.js'
 import {counterDuration,counterWitnessed} from './countersiege.js'
 import {skyDuration,skyReduction,skyWitnessed} from './sky.js'
 import {moonDuration} from './moonguard.js'
@@ -92,6 +98,12 @@ async function sheet(name){
   return draw
 }
 
+// A living soldier can have less than a pixel of HP left. Reserve
+// the same visible column for painting, stacking and target selection.
+export function unitFillWidth(u,width){
+  return Math.max(u.kind==='minion'&&u.hp>0?2:0,width*Math.min(1,u.hp/u.max))
+}
+
 export function status(u,t){
   const control=controlStatus(u,t)
   if(control)return control
@@ -140,9 +152,32 @@ export function threatIcon(u,player,t){
   const minion=u.kind==='minion'
   if(!minion&&!u.buff)return
   const strike=minion?u.windup:u.monsterStrike
-  const targeting=strike?strike.v===player&&strike.life===player.life:
-    minion?u.focusedLife===player.life:u.aggro===player
+  const targeting=strike&&(strike.locked||riverSwipe(u))?
+    !(player.untargetableUntil>t)&&inSwipe(u,player):
+    strike?strike.v===player&&strike.life===player.life:
+    minion?u.focusedLife===player.life:u.aggro===player&&
+      (!u.holdsGround||Math.hypot(u.x-player.x,u.y-player.y)<=u.range+1e-8)
   if(targeting)return minion?'Battle_MinionHatred':'Battle_MonsterIcon'
+  // The personal strike warning takes priority over the brief pull cue.
+  if((u.aggro&&u.aggro!==player||u.holdsGround&&!u.aggro&&lookingAround(u,t))&&u.alertAt!=null&&t>=u.alertAt&&t+1e-8<u.alertAt+pitAlertDuration)
+    return pitAlertIcon
+}
+
+const barPadX=1,barPadY=2
+
+// A soldier's extra click area can reach the middle of another
+// soldier's strip. Prefer the strip itself and keep the nearest
+// painted layer when both hits are padding or both are on the bar.
+export function barAt(targets,team,x,y){
+  let padding
+  for(let i=targets.length-1;i>=0;i--){
+    const box=targets[i],{u,left,top,right,bottom}=box
+    if(x<left||x>right||y<top||y>bottom||u.team===team)continue
+    if(u.kind!=='minion')return padding??box
+    if(x>=left+barPadX&&x<=right-barPadX&&y>=top+barPadY&&y<=bottom-barPadY)return box
+    padding??=box
+  }
+  return padding
 }
 
 export const barTapMs=350
@@ -230,7 +265,7 @@ export async function healthBars(game,reduced){
   let healing
   function clearBars(){
     const t=game.time,team=game.player.team,heroes=game.heroes
-    let active=false
+    let active=game.campHeals?.some(orb=>orb.v.team===team)
     for(let i=0;i<heroes.length;i++){
       const h=heroes[i]
       if(h.team===team&&h.hp&&(h.link||h.hero.id===184&&(h.songEnd>t||h.tuneEnd>t))){active=true;break}
@@ -241,17 +276,17 @@ export async function healthBars(game,reduced){
     return healing
   }
   function pickBar(x,y,painted=false){
-    for(let i=targets.length-1;i>=0;i--){
-      const {u,life,left,top,right,bottom}=targets[i]
-      if(x<left||x>right||y<top||y>bottom||u.team===game.player.team)continue
-      if(painted)return targets[i].selectable?targets[i]:null
-      return u.life===life&&game.canFocus(u)?u:null
-    }
-    return null
+    const box=barAt(targets,game.player.team,x,y)
+    if(!box)return null
+    if(painted)return box.selectable?box:null
+    const {u,life}=box
+    return u.life===life&&game.canFocus(u)?u:null
   }
   const bonuses={gold:new Image(),xp:new Image()}
   bonuses.gold.src='assets/compare-gold.png'
   bonuses.xp.src='assets/compare-level.png'
+  const question=new Image()
+  question.src='assets/lizard-warning.png'
   const flame=new Image()
   if(game.heroes.some(u=>u.hero.id===167))flame.src='assets/cudgel-mark.png'
   function marks(ctx,u,x,y,size){
@@ -301,7 +336,10 @@ export async function healthBars(game,reduced){
       key==='petrify'||key==='freeze'?'red':'gold'
     const clip=clips[color]
     let current=shown.get(u)
-    const lockStart=key==='silence'?u.silenceStart:color==='red'?u.stunStart:null
+    // Paused practice can advance several ticks before the badge is
+    // first painted. A Sky Dome kill refreshes the timer, not the cast.
+    const lockStart=key==='silence'?u.silenceStart:color==='red'?u.stunStart:
+      key==='unyielding'&&skyWitnessed(u,game.player.team)?u.skyAt:null
     if(current?.key!==key||current.life!==u.life){
       current={key,life:u.life,start:lockStart??t}
       shown.set(u,current)
@@ -314,7 +352,7 @@ export async function healthBars(game,reduced){
     const i=Math.max(0,Math.floor((t-start)*clip.rate))
     return reduced.matches?clip.frames.at(-1):clip.frames[i]||clip.frames.at(-1)
   }
-  function drawControl(ctx,u,state,x,y,t,compact){
+  function drawControl(ctx,u,state,x,y,t,compact,dispelLabel){
     const [scale,label]=badgeFrame(u,state[0],t)
     if(state[0]==='counter'&&compact){
       if(spikes.naturalWidth)ctx.drawImage(spikes,x-8,y-21,16,16)
@@ -322,6 +360,10 @@ export async function healthBars(game,reduced){
       if(label)drawBadge(ctx,'Battle_Wudi_Tag',state[1],x,y)
       const size=label?21:26*scale
       if(spikes.naturalWidth)ctx.drawImage(spikes,x-(label?19:0)-size/2,y-(label?17+size/2:7+size),size,size)
+    }else if(dispelLabel&&label){
+      badge(ctx,state[0],x-25,y-26,50,20)
+      ctx.textAlign='center';ctx.fillStyle='white';ctx.font='bold 10px HoK'
+      ctx.fillText(state[1],x+10,y-13,28)
     }else if(compact||!label){
       const size=(compact?16:26)*scale
       badge(ctx,state[0],x-size/2,y-size-3,size,size,true)
@@ -337,13 +379,13 @@ export async function healthBars(game,reduced){
     const y=b.compact?.y??b.y
     const t=game.time,player=game.player
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
-    const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/3,2)
+    const timer=(left,top,w)=>bar(ctx,u.dagger.triggered?'Battle_whiteHp':'Battle_YellowShieldHp',left,top,w*(u.dagger.until-t)/slingDuration,2)
     if(!u.hero){
       const side=u.team===player.team?'self':'enemy'
       const small=u.kind==='minion'
       const {style,monster,h,scale,highlight,threat,missed,guard,bonus}=b
       const fill=b.finish?'Battle_whiteHp2':style?style.fill+side:'nl_'+monster
-      targets.push({u,life:u.life,left:x-width/2-1,right:x+width/2+1,top:y-2,bottom:y+h+2})
+      targets.push({u,life:u.life,left:x-width/2-barPadX,right:x+width/2+barPadX,top:y-barPadY,bottom:y+h+barPadY})
       if(highlight){
         const w=highlight[2]*scale,height=highlight[3]*scale
         ctx.drawImage(pieces,...highlight,x-w/2,y+(h-height)/2,w,height)
@@ -362,7 +404,7 @@ export async function healthBars(game,reduced){
         }
         ctx.restore()
       }else bar(ctx,'nl_monster_empty',x-width/2-1,y-1,width+2,h+2)
-      const filled=width*Math.min(1,u.hp/u.max)
+      const filled=unitFillWidth(u,width)
       if(fill==='bl_soldier_enemy')ctx.drawImage(pieces,...unitParts[fill],x-width/2,y,filled,h)
       else bar(ctx,fill,x-width/2,y,filled,h)
       if((small||u.buff)&&hit?.remaining<u.hp){
@@ -372,6 +414,7 @@ export async function healthBars(game,reduced){
         bar(ctx,'Battle_redHp_deductionHigh',x-width/2+left,y,filled-left,h)
         ctx.restore()
       }
+      const advance=u.buff&&advanceMarker(game,u)
       if(b.smite&&!b.smite.ally){
         const {damage:limit,lethal,projected}=b.smite
         if(lethal)bar(ctx,'Excute_nl_'+monster,x-width/2,y,filled,h)
@@ -402,12 +445,21 @@ export async function healthBars(game,reduced){
         ctx.fillRect(mark-1,y-2,2,h+4)
         ctx.restore()
       }
-      if((small||u.buff)&&u.stun>t){
+      if(advance){
+        const mark=Math.round(x-width/2+width*advanceThreshold)
+        // Keep the two thresholds distinct even on a cub's narrow bar.
+        const close=b.smite&&Math.abs(b.smite.damage/u.max-advanceThreshold)*width<5
+        bar(ctx,advance,mark-2,close?y-5:y-1,4,close?5:h+2)
+      }
+      if(b.resisting||(small||u.buff)&&u.stun>t){
         // Named monsters already carry a name and HP total above the frame.
         const named=u.buff&&!u.wild?.small
-        const cx=named?x+width/2+15:x,cy=named?y+h/2+11:y-2
+        const entering=b.resisting&&u.campArrival
+        const cx=entering&&!b.threatLeft?x-width/2-15:named?x+width/2+15:x,cy=named?y+h/2+11:y-2
         drawControl(ctx,u,status(u,t),cx,cy,t,true)
-        const remaining=controlProgress(u,t)
+        const start=entering?u.deadUntil:u.attackAt
+        const remaining=b.resisting&&u.indomitable>start?
+          Math.min(1,(u.indomitable-t)/(u.indomitable-start)):controlProgress(u,t)
         if(remaining){
           bar(ctx,'Battle_bgMp',cx-11,cy-3,22,2)
           bar(ctx,'Battle_Img_DurationTimeBar',cx-11,cy-3,22*remaining,2)
@@ -422,10 +474,16 @@ export async function healthBars(game,reduced){
           ctx.drawImage(icon,12,30,44,44,x-width/2-size-4,y+(h-size)/2,size,size)
         }
       }
+      if(u.buff==='lizard'&&question.naturalWidth&&lookingAround(u,t)&&!(u.stun>t)){
+        const phase=reduced.matches?1:(t-u.spellAt)/lizardWarning.life
+        const side=curveValue(lizardWarning.size,phase)*26
+        ctx.drawImage(question,x-side/2,y+h+2,side,side)
+      }
       const pose=threatPose(u,threat,t,reduced.matches)
       if(threat){
         const size=small?13:17,side=size*pose.scale
-        bar(ctx,threat,x+width/2+5+(size-side)/2+pose.dx,y+(h-side)/2+pose.dy,side,side)
+        const left=b.threatLeft?x-width/2-5-size:x+width/2+5
+        bar(ctx,threat,left+(size-side)/2+pose.dx,y+(h-side)/2+pose.dy,side,side)
       }else if(missed){
         const size=Math.min(18,Math.max(15,width*.55))
         const left=x+width/2+4,top=y+(h-size)/2
@@ -478,7 +536,7 @@ export async function healthBars(game,reduced){
     }
     bar(ctx,'Battle_bgHp',-56*k,-17*k,246*k,60*k)
     if(b.rightLevel)ctx.restore()
-    bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
+    if(hp>=1)bar(ctx,'Battle_'+color+'Hp_v44',0,0,hp,16*k)
     // Only shade HP that is at risk from the next defense volley.
     // Leave the live shield pools and pending recovery separately visible.
     if(b.impact?.remaining<u.hp&&b.impact.loss){
@@ -516,6 +574,9 @@ export async function healthBars(game,reduced){
       bar(ctx,'Battle_Hp_recovery',end,0,186*k*preview/total,16*k)
       ctx.globalAlpha=1
     }
+    // A survivor at 1 HP can otherwise look defeated. Preserve the
+    // true shield and damage boundaries and paint one live pixel last.
+    if(hp>0&&hp<1)bar(ctx,'Battle_'+color+'Hp_v44',0,0,1,16*k)
     for(let mark=1000;mark<total;mark+=1000)
       bar(ctx,'Battle_Hpline',Math.round(mark/total*186*k),0,1,16*k)
     // Smite Aura has a single recipient. Show its breakpoint only on that
@@ -532,7 +593,8 @@ export async function healthBars(game,reduced){
     }else if(u.maxMana)bar(ctx,'Battle_BuleMp',0,20*k,186*k*u.mana/u.maxMana,8*k)
     else if(u.hero.id===105)bar(ctx,'Battle_YellowShieldHp',0,20*k,186*k*u.spirit/100,8*k)
     if(marked)timer(0,31*k,186*k)
-    if(b.timing&&!marked&&!casting&&!b.meteors&&!(u.mark?.until>t&&u.mark.left))
+    const gauge=u===player&&(u.hiddenUntil>t||u.fade>t)
+    if(b.timing&&!gauge&&!marked&&!casting&&!b.meteors&&!(u.mark?.until>t&&u.mark.left))
       drawAttackTiming(ctx,b.timing,k)
     let below=(marked?40:32)*k
     if(u.recall>t){
@@ -543,13 +605,13 @@ export async function healthBars(game,reduced){
     if(casting)bar.castTimer(ctx,casting,k,b.timing?.fired)
     if(u.mark)marks(ctx,u,151*k,casting?casting.top+timerHeight*k:31*k,Math.max(11,24*k))
     if(b.meteors)drawMeteors(ctx,b.meteors,93*k)
-    if(u===player&&u.hiddenUntil>t){
-      const left=shadowRemaining(u,t)
-      const step=(u.mark?.until>t?124:186)*k/shadowDelay
-      for(let i=0;i<shadowDelay;i++){
-        bar(ctx,'Battle_bgMp',i*step,below,step-2,4)
-        bar(ctx,'Battle_YellowShieldHp',i*step,below,(step-2)*Math.min(1,left-i),4)
-      }
+    if(gauge){
+      const {backdrop,fill}=gaoActions.stealth
+      const charging=u.fade>t
+      const fraction=charging?1-(u.fade-t)/shadowFade:shadowRemaining(u,t)/shadowDelay
+      const width=(u.mark?.until>t?124:186)*k
+      bar(ctx,backdrop,0,below,width,6)
+      if(fraction>0)bar(ctx,charging?fill:'Battle_YellowShieldHp',1,below+1,(width-2)*fraction,4)
     }
     ctx.textAlign='center';ctx.fillStyle='white'
     ctx.font='bold '+Math.max(10,25*k)+'px HoK'
@@ -570,12 +632,12 @@ export async function healthBars(game,reduced){
     if(frame)bar(ctx,frame,-66*k,-27*k,80*k,80*k)
     ctx.fillText(u.level,b.rightLevel?212*k:-26*k,21*k)
     const channel=game.portal.channel?.u===u?game.portal.channel:u.teleport
-    const state=channel?['transmitting','Teleport']:status(u,t)
+    const state=channel?['transmitting',channel===u.teleport?'Teleport':'Portal']:status(u,t)
     if(!state)shown.delete(u)
     if(state){
       const side=b.sideStatus!=null
       const center=side?b.sideStatus-left:93*k+(b.controlShift||0)
-      const length=paired?186*k:b.smallControl?20:64
+      const length=paired?186*k:b.dispelLabel?44:b.smallControl?20:64
       if(paired||side){
         // Use the settled badge. The opening frame would otherwise grow
         // into the adjacent hero's resource bar.
@@ -587,7 +649,7 @@ export async function healthBars(game,reduced){
       }else if(b.compact?.settled){
         badgeFrame(u,state[0],t)
         drawBadge(ctx,state[0],state[1],center,0)
-      }else drawControl(ctx,u,state,center,0,t,b.smallControl)
+      }else drawControl(ctx,u,state,center,0,t,b.smallControl,b.dispelLabel)
       const remaining=channel?1-portalProgress(channel,t):
         state[0]==='Battle_Wudi_Tag'||state[0]==='Battle_WuliMianYi_Tag'||state[0]==='unyielding'||state[0]==='counter'?
           protectionProgress(u,t,player.team):controlProgress(u,t)
@@ -824,7 +886,7 @@ function underPortrait(hud,x,y,k){
 
 // Anchor bars above their heroes before fitCombatBars handles crowds.
 // Paint allies, then enemies, then the player and the watched hero.
-export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes){
+export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=strip?.width??Infinity,watched=player,hud=[],attributes,units){
   const priority=({u,selection})=>u===watched?0:u===player?1:u.team===player.team?4:selection?2:3
   // Draw the selection over other enemies so a second tap on the same
   // bar unlocks it. Other bars still follow camera depth.
@@ -836,6 +898,7 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.readout=null
     bar.lockPlate=null
     bar.smallControl=false
+    bar.dispelLabel=false
     bar.sideStatus=null
     bar.statusDrop=0
     bar.controlShift=0
@@ -845,13 +908,14 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     const level=!control&&!trace&&!bar.selection&&leveling(u,player,t)
     bar.levelBanner=level
     bar.levelHeight=level?38:0
-    const a=attributes?.prepare(bar,player,t,screenWidth)
+    const a=attributes?.prepare(bar,player,t,screenWidth,false,entries,blockers,units)
     if(attributes)bar.attribute=a
     // Measure everything attached to the strip so damage numbers, team
     // signals and field markers can keep clear of the painted group.
     const marked=u.dagger?.until>t&&(u.dagger.owner===player||u===player)
+    bar.slingTimer=marked
     const belowMana=(marked?40:32)*k
-    const gauge=u===player&&u.hiddenUntil>t?belowMana+(u.recall>t?7:0)+4:0
+    const gauge=u===player&&(u.hiddenUntil>t||u.fade>t)?belowMana+(u.recall>t?7:0)+6:0
     const {casting}=bar
     const recall=u.recall>t?belowMana+5:0
     if(casting)casting.top=recall?recall+2:belowMana
@@ -896,8 +960,10 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.bounds=box
     bar.compact=null
     bar.rightLevel=null
+    // Sling's two-pixel strip ends inside the level dial even on the
+    // smallest row. Only keep its extra clearance for a second timer.
     const eligible=u!==player&&u!==watched&&!bar.attribute&&
-      !bar.warningSize&&!bar.meteors&&!marks&&!marked&&!protectedLevel
+      !bar.warningSize&&!bar.meteors&&!marks&&!(marked&&lower)&&!protectedLevel
     const movableGroup=eligible&&!bar.timer
     bar.castingAlly=movableGroup&&!!casting?.track&&!bar.will&&!recall&&!badge&&u.team===player.team
     const free=movableGroup&&!casting
@@ -930,6 +996,8 @@ export function placeBars(entries,player,t,placed=[],names,strip,screenWidth=str
     bar.underPortrait=enemy&&!recall&&(!badge||selectedOnly)&&anchor>=0&&anchor<=screenWidth&&
       underPortrait(hud,Math.min(screenWidth-97*k-2,Math.max(left+2,anchor)),bar.y,k)
     bar.primary=u===player||u===watched
+    bar.primaryControl=bar.primary&&!!control
+    bar.primaryDispel=bar.primary&&control?.[0]==='unyielding'
     bar.clearResource=!lower&&!a&&!marked&&!bar.timing&&!bar.selection
     if(bar.selection&&u.team!==player.team&&!trace&&!bar.timer&&!bar.will&&!bar.warningSize)
       selected={bar,box,control}

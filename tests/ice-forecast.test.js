@@ -81,12 +81,12 @@ test('queued ice accounts for protection expiring between the immediate and dela
 test('opening winter hits cover two different circles, including the exact edges',()=>{
   const {g,u,a,b,c,aim,hidden,preview,step}=setup(2,9)
   hidden.delete(b);hidden.delete(c)
-  a.x=45;b.x=55;c.x=64
+  a.x=45;b.x=55;c.x=63.5
   const hits=preview()
   assert.deepEqual(hits.map(iceCaption),['Burst · −950 HP','Burst + 1st · −1420 HP','1st hit · −470 HP'])
   b.x+=.01;c.x+=.01
   assert.deepEqual(preview().map(iceCaption),['Burst · −950 HP','1st hit · −470 HP'])
-  b.x=55;c.x=64
+  b.x=55;c.x=63.5
   assert.ok(g.cast(u,2,aim))
   step(5)
   assert.equal(a.hp,a.max)
@@ -337,6 +337,16 @@ test('untargetability is checked independently on the shield burst and opening s
   }
 })
 
+test('ice skill details use caster level for Chill and prison rank for the bonus',()=>{
+  const {u}=setup()
+  assert.deepEqual(skillDetails(u,0,0),['800 damage','Move speed −25%','Attack speed −53%'])
+  assert.deepEqual(skillDetails(u,1,0),['600 damage','2.5s freeze','340 extra damage per hit while frozen'])
+  u.level=8
+  u.ranks[1]=1
+  assert.equal(skillDetails(u,0,0)[2],'Attack speed −39%')
+  assert.equal(skillDetails(u,1,0)[2],'190 extra damage per hit while frozen')
+})
+
 test('Winter tracks different arrival times, Shroud and the last entry on scan 50',()=>{
   const {g,u,a,b,c,aim,hidden,step}=setup()
   hidden.delete(b)
@@ -370,7 +380,7 @@ test('Winter tracks different arrival times, Shroud and the last entry on scan 5
 })
 
 test('the shield burst slows a runner before storm entry and chill fades between scans',()=>{
-  for(const [offset,tick] of [[-5.2,30],[-4.7,27],[-4.5,24],[3.8,21]]){
+  for(const [offset,tick] of [[-5.2,30],[-4.9,27],[-4.7,24],[-4.5,24],[3.8,21]]){
     const g=new Match(hero(152),{leadAim:true},null,heroes,null,'Standard',null,hero(166))
     assert.ok(placeTargets(g,'solo','strafe'))
     const [u,v]=g.heroes
@@ -575,7 +585,7 @@ test('lead taps and bot casts only follow a landing that the ice spell can reach
   assert.equal(inPosition(u,v,5,1,u.range,g.time),false)
   assert.equal(combatAim(g,u,v,1,5),null)
   step(1)
-  assert.equal(g.resolveCast(u,1,null).range,9)
+  assert.equal(g.resolveCast(u,1,null).range,8.5)
   assert.equal(combatAim(g,u,v,1,5).distance,9)
   assert.equal(guide().contacts.length,0) // Manual placement stays at the launch point.
   g.settings.leadAim=false

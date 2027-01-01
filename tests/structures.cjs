@@ -101,6 +101,7 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/edgeSiege'+width+'.jpg'})
       await p.evaluate(()=>{
         d.stun=game.time+2
+        d.shield=450;d.decayAt=game.time+1
         window.warning=null
         window.edgeRing=false
       })
@@ -114,6 +115,11 @@ async function run(){
       assert.match(await table.innerText(),/2 in range · −28.75% damage/)
       assert.match(await table.innerText(),/50% \/ 100% \/ 100%/)
       assert.match(await table.innerText(),/\+55 HP\/s/)
+      assert.match(await table.innerText(),/200 armor · 200 magic defense/)
+      assert.match(await table.innerText(),/3750 \/ 7500 HP/)
+      assert.equal(await table.locator('.structureHP').count(),8)
+      assert.deepEqual(await table.locator('.structureReward').allTextContents(),['50g · 120 XP','62g · 132 XP','50g · 120 XP'])
+      assert.equal(await table.locator('.structurePlate').innerText(),'+450 shield')
       assert.ok(await table.evaluate(e=>e.getBoundingClientRect().right<=innerWidth&&e.scrollWidth<=e.clientWidth+1))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/defenses'+width+'.jpg'})
       const call=async label=>{

@@ -2,7 +2,7 @@ import {halberdPosition} from './lu-bu.js'
 import {strikeDash} from './strike-motion.js'
 import {lianRelease,ramFrames,ramHit,ramMotion,lianContacts} from './lian-po-release.js'
 import {magmaRadius,magmaContact} from './lian-po-timing.js'
-import {magmaScale,magmaSlow} from './lian-po.js'
+import {magmaLabel,magmaScale,magmaSlow} from './lian-po.js'
 import {advanceTime,impactTime,impactCountdown,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 import {projectileStride} from './stride.js'
@@ -68,7 +68,7 @@ function forecast(g,v,plan,frames,wave){
   const inside=enemyDistance(u,v,origin,magmaRadius,at,point)>=0
   const scale=magmaScale(dist(point,origin))
   const safe=g.practice?.guard.has(v)?'Guarded':v.invulnerable>at||v.immune>at?'Immune':blocked?'Shroud':null
-  const label=safe||(scale===2?'Center · 2×':scale===1.5?'Middle · 1.5×':'Edge · 1×')
+  const label=safe||((scale===2?'Center':scale===1.5?'Middle':'Edge')+' · '+magmaLabel(scale))
   return {reset,inside,point:track||motion&&point!==v?point:undefined,label,color:safe?'#b5d9ec':scale===2?'#ffda72':'#9ffff7'}
 }
 

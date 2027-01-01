@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {chargeMotion} from './assets/arthur-motion.js'
 import {attackDashRoute,chargeRoute,thunderRoute} from './attack-dash.js'
 import {chargeDash,chargeWindow} from './arthur-timing.js'
@@ -62,7 +63,7 @@ export function aimedRiverMotion(g,guide){
   if(slot==null||!i.preview||i.cancel||i.castError||i.shape!==shape(u.hero,slot)||
     !u.ranks[slot]||u.teleport||skillDelay(g,slot)||guide?.stop)return
   if(id===123){
-    if(u.cd[2]>t||u.mana<u.hero.cost[2])return
+    if(u.cd[2]>t||u.mana<skillCost(u,2))return
     const to=areaLanding(u,i.shape,i.preview)
     return {...leap({x:u.x,y:u.y,halberd:{start:t,to}}),guardUntil:advanceTime(t,landing)}
   }

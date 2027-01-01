@@ -1,6 +1,8 @@
+import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {slingBurst} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {advanceTime} from './match-clock.js'
+import {effectDamage,effectValue,healthValue} from './effect-values.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {gaoRecovery,splitStart,splitSelect,splitRadius,slingRelease,strikeLaunch,strikeTravel,
   slingAlong,strikePoint,strikeRetreat,strikeReach,strikeActive,strikeBox,strikeStep,advanceCursor} from './gao-motion.js'
@@ -8,7 +10,7 @@ import {piercingTargets} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
 import {castPoint,open} from './nav.js'
 import {targetable,enemyDistance} from './targeting.js'
-import {splitContact} from './double-motion.js'
+import {shadowLaunch,seekShadow,shadowPose} from './double-motion.js'
 import {contactOrder,daggerSpeed} from './projectiles.js'
 import {destination} from './lu-bu.js'
 import {shape} from './aim.js'
@@ -27,16 +29,74 @@ export function slingPoint(p,tip){
   return {x:grip.x-v.x*offset,y:grip.y-v.y*offset,height:grip.height}
 }
 
-export const shadowDamage=(rank,attack,i)=>[400+80*rank+1.35*attack,200+40*rank+.9*attack,750+375*rank+2.55*attack][i]
+const {sling,split,strike}=gaoActions
+const damageRows=[split.damage,sling.damage,strike.damage]
+export const shadowDamage=(rank,attack,i)=>effectDamage(damageRows[i],rank,attack)
+export const slingHeal=(u,rank)=>healthValue(sling.heal,rank,u)
+export const slingBase=rank=>effectValue(sling.burst,rank)
+export const slingRate=attack=>(sling.burst.missing+sling.burst.perAttack*attack)/10000
+export const slingStun=sling.stun/1000,slingDuration=sling.duration/1000
+const slowTime=sling.slow.duration/1000,slowStep=sling.slow.interval/1000
+// Resistance cuts the deadline. Keep the opening slow at full strength
+// and use elapsed time for the subsequent half-second reductions.
+export function slingSlow(u,t){
+  if(!(u.daggerSlow>t))return 0
+  const elapsed=t-(u.daggerSlowAt??u.daggerSlow-slowTime)
+  const step=Math.max(0,Math.floor(elapsed/slowStep+1e-8))
+  return Math.max(0,1-step*slowStep/slowTime)*sling.slow.base/10000
+}
 
 export const shadowRank=u=>1+u.ranks[2]
-export const shadowCooldown=u=>24-2*(shadowRank(u)-1)
-export const shadowRadius=5,shadowDelay=3
+const shadowSkill=heroSkillStats.heroes[153][3]
+export const shadowBase=shadowSkill.cooldown/1000
+export const shadowCooldown=u=>shadowBase+shadowSkill.change*(shadowRank(u)-1)/1000
+const stealth=gaoActions.stealth
+export const shadowRadius=stealth.detection/1000,shadowDelay=stealth.drain/1000
+export const shadowFade=stealth.fade/1000,shadowBoost=stealth.exitBoost/1000
+const shadowRefill=stealth.refill/1000
+
+// Store the spent portion in seconds of detection. The two clocks run
+// at different rates. Preserve the fraction across every transition.
+function shadowCost(u,t){
+  const spent=u.shadowSpent||0
+  if(u.detected)return spent+Math.max(0,t-u.detected)
+  if(!u.shadowRefill)return spent
+  return Math.max(0,spent-Math.max(0,t-u.shadowRefill)*shadowDelay/shadowRefill)
+}
+
+export function shadowBreakAt(u){
+  return u.detected?advanceTime(u.detected,shadowDelay-(u.shadowSpent||0)):Infinity
+}
 
 export function shadowRemaining(u,t){
   if(!u.hp||!(u.hiddenUntil>t))return 0
-  const proximity=u.detected?Math.max(0,advanceTime(u.detected,shadowDelay)-t):shadowDelay
-  return Math.min(proximity,u.hiddenUntil-t)
+  return Math.min(Math.max(0,shadowDelay-shadowCost(u,t)),u.hiddenUntil-t)
+}
+
+export function resetDetection(u){
+  u.detected=u.shadowSpent=u.shadowRefill=0
+}
+
+export function advanceShadow(g,u){
+  const t=g.time
+  if(u.fade&&t+1e-8>=u.fade){
+    resetDetection(u)
+    u.fade=0
+    u.hiddenUntil=advanceTime(t,stealth.duration/1000)
+    u.fadeSpeed=advanceTime(t,stealth.entryBoost/1000)
+  }
+  if(!u.hiddenUntil)return
+  if(t+1e-8>=u.hiddenUntil||t+1e-8>=shadowBreakAt(u))return g.reveal(u)
+  const near=g.enemies(u,shadowRadius).some(e=>e.hero)
+  if(near&&!u.detected){
+    u.shadowSpent=shadowCost(u,t)
+    u.shadowRefill=0
+    u.detected=t
+  }else if(!near&&u.detected){
+    u.shadowSpent=shadowCost(u,t)
+    u.detected=0
+    u.shadowRefill=advanceTime(t,stealth.pause/1000)
+  }else if(u.shadowRefill&&shadowCost(u,t)<=1e-8)resetDetection(u)
 }
 
 export function strikePath(start,v,reach){
@@ -85,23 +145,25 @@ export function splitHero(list,health){
   return first
 }
 
-export function splitFields(center,t,power){
+export function splitFields(center,t,power,face){
   const until=t+splitStart+gaoActions.split.active/1000
   const selectionEnd=t+splitSelect+gaoActions.split.window/1000
   const field={kind:'split',center,power,until,seen:new Set()}
-  const shadow={kind:'shadow',field,select:t+splitSelect,until:selectionEnd}
+  const shadow={kind:'shadow',field,face,select:t+splitSelect,until:selectionEnd}
   return {field,shadow}
 }
 
-export function castGao(g,u,i,{start,v,shift,hit}){
+export function castGao(g,u,i,{start,v,hit}){
   const rank=u.ranks[i]-1,attack=u.bonus?.attack||0
   const damage=shadowDamage(rank,attack,i)
   const strike=e=>!(e.immune>g.time)&&hit(e,1,0,0,false,damage)
   const t=g.time
-  u.busy=t+gaoRecovery[i]
+  u.busy=advanceTime(t,gaoRecovery[i])
   if(!i){
-    g.effect('ring',u,u,'#84bcff',.35,splitRadius).gao='split'
-    const {field,shadow}=splitFields(start,t,damage)
+    const {field,shadow}=splitFields(start,t,damage,v.x||v.y?v:u.face)
+    const ring=g.effect('ring',u,u,'#84bcff',.5,splitRadius)
+    ring.gao='split'
+    ring.yaw=Math.atan2(shadow.face.x,shadow.face.y)
     const {until}=field,{until:selectionEnd}=shadow
     const open=()=>contactField(g,u,start,splitRadius,until,splitUnit,strike,field)
     open.field=field
@@ -117,17 +179,23 @@ export function castGao(g,u,i,{start,v,shift,hit}){
         if(g.time<selectionEnd)g.later(u,0,retry)
         return
       }
-      const dx=start.x-target.x,dy=start.y-target.y,d=Math.hypot(dx,dy)||1
-      const face={x:dx/d,y:dy/d}
-      u.double={...shift(target,face,-1.5),start:at,v:face}
-      const life=target.life
-      const follow=()=>{if(targetable(target,g.time,life))strike(target)}
+      const flight=shadow.flight=shadowLaunch(start,shadow.face,at)
       shadow.target=target
-      shadow.life=life
+      shadow.life=target.life
+      function follow(){
+        if(!target.hp||target.retired||target.life!==shadow.life||u.retired){
+          if(u.double?.start===at)u.double=null
+          return
+        }
+        const reached=seekShadow(flight,target,g.time)
+        u.double=shadowPose(flight,target,reached)
+        if(reached){
+          if(targetable(target,g.time,shadow.life))strike(target)
+        }else if(g.time<flight.end)g.later(u,0,follow)
+        else u.double=null
+      }
       follow.field=shadow
-      const delay=at+splitContact-g.time
-      if(delay>1e-8)g.later(u,delay,follow)
-      else follow()
+      follow()
     }
     const choose=()=>select(shadow.select)
     choose.field=retry.field=shadow
@@ -137,8 +205,7 @@ export function castGao(g,u,i,{start,v,shift,hit}){
   if(i===1){
     const {reach,width,front}=shape(u.hero,i)
     const path={...start,u,v,width,front,seen:new Set(),strike,left:reach}
-    const mark={owner:u,life:u.life,heal:350+70*rank+.1*(u.bonus?.health||0),
-      base:140+28*rank,rate:.12+.01*Math.floor(attack/50)}
+    const mark={owner:u,life:u.life,heal:slingHeal(u,rank),base:slingBase(rank),rate:slingRate(attack)}
     g.daggers.push(prepareShot(g,{...path,mark,damage},slingRelease))
     return
   }
@@ -176,8 +243,11 @@ function sweep(g,p,length){
   for(const e of targets){
     p.seen.add(e)
     if(p.strike(e)&&e.hp&&p.mark){
-      e.dagger={...p.mark,until:advanceTime(g.time,3)}
-      if(!(e.indomitable>g.time))e.daggerSlow=g.time+2*controlDuration(e,g.time)
+      e.dagger={...p.mark,until:advanceTime(g.time,slingDuration)}
+      if(!(e.indomitable>g.time)){
+        e.daggerSlowAt=g.time
+        e.daggerSlow=advanceTime(g.time,slowTime*controlDuration(e,g.time))
+      }
     }
     if(p.mark&&e.hero)return false
   }
@@ -236,4 +306,4 @@ export function advanceGao(g,dt){
   }
 }
 
-export const shadowInfo='Fade for 1.5s, then hide for 30s. Gain 5s of movement speed on entry and 5s of attack speed on exit. Enemies see a warning as you approach. Stealth ends when you attack, cast or spend 3s with an enemy in the gold ring.'
+export const shadowInfo='Fade for 1.5s, then hide for 30s. Gain 15–30% movement speed on entry and 30–60% attack speed on exit. Both bonuses last 5s and scale with your level. Enemies see a warning as you approach. Stealth ends on attack, cast or an empty meter. Nearby heroes drain it in 3s. Outside the ring it pauses for 0.3s, then refills over 8s.'

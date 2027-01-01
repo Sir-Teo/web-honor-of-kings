@@ -117,18 +117,18 @@ test('first-pulse estimates follow the cast radius, health cap, healing modifier
   u.magic=100
   u.ranks=[2,1,2]
   const preview=slot=>songPreview(g,u,slot).map(({target,amount})=>[target.hero.id,amount])
-  assert.deepEqual(preview(0),[[184,0],[b.hero.id,20],[169,46]])
-  assert.deepEqual(preview(2),[[169,90]])
+  assert.deepEqual(preview(0),[[184,0],[b.hero.id,20],[169,9]])
+  assert.deepEqual(preview(2),[[169,18]])
   assert.ok(g.cast(u,0))
   step(1)
-  assert.equal(a.hp,1646)
+  assert.equal(a.hp,1609.2)
   assert.equal(b.hp,4000)
   a.x=55
   assert.deepEqual(preview(0),[[184,0],[b.hero.id,0]])
-  assert.deepEqual(preview(2),[[169,90]])
+  assert.deepEqual(preview(2),[[169,18]])
   assert.ok(g.cast(u,2))
   step(1)
-  assert.equal(a.hp,1736)
+  assert.equal(a.hp,1627.2)
   assert.equal(u.recipient,a)
   a.x-=.001
   assert.deepEqual(preview(2),[[184,0]])

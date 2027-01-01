@@ -37,11 +37,21 @@ async function check(browser,width,height,id){
   assert.ok(await p.isChecked(attack))
   assert.match(await p.textContent('.castNotes small'),/one basic attack/i)
   assert.ok(await p.evaluate(()=>document.querySelector('dialog[open]').scrollWidth<=document.querySelector('dialog[open]').clientWidth+1))
+  if(!arthur)assert.match(await p.textContent('.castNotes small'),/Staff range 5 · Move 0\.7 units closer/)
   await capture('menu')
   await press('.castMenu .gold')
   await p.waitForSelector('#training.casting')
   const step=n=>p.evaluate(n=>{while(n-->0)document.querySelector('#practiceStep').click()},n)
-  await step(30)
+  if(arthur)await step(30)
+  else{
+    // Close the initial 5.66-unit gap during the one-second countdown.
+    const walk=await require('./skill-gesture.cjs')(p,p.locator('#stick'),touch)
+    await walk.down()
+    await walk.move(34,-34)
+    await step(10)
+    await walk.up()
+    await step(20)
+  }
   await p.waitForFunction(()=>document.querySelector('#training time').textContent==='ATK')
   const button=p.locator('.spell.s1')
   assert.equal(await button.getAttribute('data-block'),null)

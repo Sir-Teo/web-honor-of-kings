@@ -124,6 +124,40 @@ test('overkill, distance and shields on either hero limit the reflected HP loss'
   assert.equal(v.hp,0)
 })
 
+test('Firstlight uses the live wearer and six-unit search in both attack forecasts',()=>{
+  for(const distance of [6,6.001]){
+    const {g,u,v,step}=scene(169,true)
+    const ally=g.heroes[1]
+    Object.assign(ally,{hero:u.hero,x:u.x,y:u.y+distance})
+    assert.ok(purchase(u,indexOf(1353)))
+    startCountersiege(g,v)
+    u.atk=2400
+    const before=u.hp,risk=counterRisk(g,u,v)
+    near(counterRisk(g,u,v,true)?.loss??0,risk?.loss??0)
+    assert.equal(ally.lightSource,undefined)
+    g.attack(u,v)
+    step(30)
+    assert.equal(ally.lightSource===u,distance===6)
+    near(before-u.hp,risk?.loss??0)
+    assert.equal(u.hp<before,distance===6)
+  }
+})
+
+test('a stronger Firstlight at contact prevents replacement even if it expires on the return tick',()=>{
+  const {g,u,v,step}=scene()
+  assert.ok(purchase(u,indexOf(1353)))
+  Object.assign(u,{lightShield:999,lightUntil:14/30})
+  startCountersiege(g,v)
+  const before=u.hp,risk=counterRisk(g,u,v)
+  g.attack(u,v)
+  step(13)
+  assert.ok(u.lightReady>g.time)
+  assert.equal(u.lightUntil,14/30)
+  step()
+  assert.ok(before>u.hp)
+  near(risk.loss,before-u.hp)
+})
+
 test('Firstlight procs before the queued return and no reflection chain can start',()=>{
   const {g,u,v,step}=scene()
   assert.ok(purchase(u,indexOf(1353)))
@@ -243,6 +277,32 @@ test('melee and ranged bots make space on a dangerous swing and resume when safe
     g.time=v.counterUntil
     g.bot(u,dt)
     assert.equal(u.attackAt,g.time)
+  }
+})
+
+test('Sling pays its heal and triggers Ice Armor before Spikemail returns damage',()=>{
+  for(const armor of [false,true]){
+    const {g,u,v,step}=scene(153)
+    startCountersiege(g,v)
+    u.hp=1
+    v.iceArmor=armor
+    v.dagger={owner:u,life:u.life,until:3,heal:250,base:140,rate:.12}
+    const mark=v.dagger
+    for(const tap of [false,true]){
+      mark.triggered=true
+      assert.ok(counterRisk(g,u,v,tap)?.lethal)
+      mark.triggered=false
+      const risk=counterRisk(g,u,v,tap)
+      if(armor)assert.equal(risk,undefined)
+      else assert.ok(risk&&!risk.lethal)
+      assert.equal(mark.triggered,false)
+      assert.equal(u.hp,1)
+    }
+    const reflected=counterRisk(g,u,v)?.loss??0
+    g.attack(u,v)
+    step(23)
+    assert.ok(mark.triggered)
+    near(u.hp,251-reflected)
   }
 })
 

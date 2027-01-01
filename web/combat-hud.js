@@ -2,7 +2,7 @@ import {secondsLeft,impactCountdown} from './match-clock.js'
 import {dispelPlan} from './dispel.js'
 import {shroudThreat,windsThreat,moonThreat} from './defensive-skills.js'
 import {recastHint} from './skill-form.js'
-import {manaHint} from './skill-cooldown.js'
+import {manaHint} from './skill-mana.js'
 import {cooldownText} from './hud-text.js'
 import {commonSkills,commonCooldown,canUseCommon,executeTargets,hitOutcome,smiteDamage,smitePreview} from './common.js'
 import {actives} from './item-skills.js'
@@ -164,7 +164,7 @@ function itemHint(g,button,describe){
       if(clear)hint=clear+' · Clear now · '+wait+' left'
       else{
         const cause=hit.structure?(hit.u.kind==='tower'?'Tower':'Crystal'):
-          hit.item||hit.u.hero.skills[hit.slot]?.[0]||hit.u.hero.name
+          hit.storm?'Storm Awakening':hit.item||hit.u.hero.skills[hit.slot]?.[0]||hit.u.hero.name
         if(outcome){
           const lock=control?(control.silence?'Silence':'Stun')+' in '+wait+' · ':''
           hint='Guard now · '+lock+cause+' · '+outcome+' in '+impactCountdown(hit.at,g.time)
@@ -333,8 +333,8 @@ function commonControl(g,button,describe,ring){
 // A hold takes longer than the prediction window. Warn on the idle
 // buttons as well, without changing their hit regions or blocking casts.
 export function utilityWarnings(g,recall,recovery,describe){
-  function mark(button,risk){
-    const hint=risk?'Incoming hit may interrupt '+button.id:undefined
+  function mark(button,risk,gust){
+    const hint=risk?(gust?'Fire Falcon gust':'Incoming hit')+' may interrupt '+button.id:undefined
     if(button.dataset.interrupt===hint)return
     if(hint)button.dataset.interrupt=hint
     else delete button.dataset.interrupt
@@ -346,7 +346,7 @@ export function utilityWarnings(g,recall,recovery,describe){
     const canReturn=enabled&&g.canRecall(p)
     const canHeal=enabled&&(p.hp<p.max||p.mana<p.maxMana)&&g.canRecover(p)
     const danger=canReturn||canHeal?utilityThreats(g,p):null
-    mark(recall,canReturn&&danger?.recall)
+    mark(recall,canReturn&&danger?.recall,danger?.gust)
     mark(recovery,canHeal&&danger?.recovery)
   }
 }
@@ -376,7 +376,7 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},des
   const recoveryRing=timer(recovery),paint=readout(recovery,recovery.firstChild)
   const recovering=flag(recovery,'active'),channel=flag(recall,'channel')
   const state={effectsChanged:false,recallChanged:false,canFly:false}
-  let guard,active,charges,progress=null,recallLabel,keys,aidButton
+  let guard,active,charges,progress=null,recallLabel,keys,aidButton,lastStorm,lastReign
   function updateAid(){
     const plan=p.hero.id===118||p.common==='heal'||p.roam?.skill?teamAid(g,p):null
     const item=plan?.skill==='Rescue'?p.roam.id:plan?.item
@@ -404,7 +404,13 @@ export function utilityHud(g,{commonButton,moon,roam,recovery,recall,skills},des
   }
   return (desktop,bindings,smiteAim,acc,finish)=>{
     const t=g.time
-    state.effectsChanged=updateCommon(smiteAim,acc,finish)
+    // Bolt readiness can change between ordinary 100 ms HUD refreshes.
+    // Compare the active countdown, including the final tick and expiry.
+    const storm=p.stormUntil>t+1e-8?Math.max(0,Math.ceil((p.stormBolt-t-1e-8)*10)):null
+    const reign=p.reign>t+1e-8?Math.max(0,Math.ceil((p.boltReady-t-1e-8)*10)):null
+    state.effectsChanged=updateCommon(smiteAim,acc,finish)||storm!==lastStorm||reign!==lastReign
+    lastStorm=storm
+    lastReign=reign
     if(guard!==p.activeItem){
       guard=p.activeItem
       moon.hidden=!guard

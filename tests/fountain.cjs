@@ -77,7 +77,7 @@ async function main(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-blue-'+width+'.jpg'})
       await p.evaluate(()=>{
         visibleArt.clear()
-        Object.assign(game.player,{x:92,y:8})
+        Object.assign(game.player,{x:94,y:6})
       })
       await p.waitForFunction(()=>warnings.has('Enemy fountain')&&
         (drawn.has(game.bases[1])||visibleArt.has('notify-crystal-red.png')))
@@ -88,7 +88,14 @@ async function main(){
       })
       await p.waitForFunction(()=>warnings.has('Fountain shot incoming')&&visibleArt.has('platform'))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/fountain-red-'+width+'.jpg'})
-      assert.equal(await p.evaluate(()=>{step(24);return game.lastRecap.hits.at(-1).source}),'Fountain')
+      assert.equal(await p.evaluate(()=>{
+        const guard=game.springs[1],v=game.player
+        const ticks=Math.ceil(Math.hypot(guard.x-v.x,guard.y-v.y)*60/12-1e-8)
+        step(ticks-3)
+        if(!v.hp)throw Error('Fountain hit before the expected flight ended')
+        step(1)
+        return game.lastRecap.hits.at(-1).source
+      }),'Fountain')
       if(quality)assert.deepEqual(downloaded.filter(f=>/\.(webp|bin)$/.test(f)).sort(),
         quality==='eco'?['battlefield-low.webp']:['battlefield.webp','heights.bin'])
       else assert.ok(downloaded.includes('ground.webp'))

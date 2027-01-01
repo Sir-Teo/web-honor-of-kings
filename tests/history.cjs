@@ -119,6 +119,7 @@ async function main(){
       await press('[data-panel="3"]')
       assert.match(await p.textContent('.combat-log'),/First Blood/)
       assert.match(await p.textContent('.combat-log .payouts'),/225g/)
+      assert.equal(await p.innerText('.combat-log .rewardXP'),'+58 XP')
       await press('.combat-log time')
       assert.equal(await p.innerText('.fightRow.own b'),playerDamage)
       await p.selectOption('.fightTools select','all')

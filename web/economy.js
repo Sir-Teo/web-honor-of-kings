@@ -2,10 +2,7 @@ import {matchSecond} from './match-clock.js'
 import {maxLevel,xpNeeded} from './skill-order.js'
 import {exactWealth} from './equipment.js'
 
-// The first payout is at 0:30. Count full-second boundaries once even
-// when 30 simulation steps sum to just under a second.
-const incomeTicks=t=>Math.max(0,matchSecond(t)-29)
-export const passiveGold=(start,end)=>3*(incomeTicks(end)-incomeTicks(start))
+export {passiveGold} from './passive-income.js'
 
 // Round only the final payout. A 30 Hz clock can leave the roaming
 // multiplier a few trillionths short of a whole coin or half XP.

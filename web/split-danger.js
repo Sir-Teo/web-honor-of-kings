@@ -6,7 +6,7 @@ import {splitRadius} from './gao-motion.js'
 import {projectIncoming} from './team-aid.js'
 import {slingMark,slingExpiry} from './contact-control.js'
 import {curtainReady} from './weapons.js'
-import {splitContact} from './double-motion.js'
+import {shadowLaunch,shadowArrival} from './double-motion.js'
 
 // Match.tick may resume from a partial step. Advance the same way it
 // does so an expiring guard is compared on the exact same frame.
@@ -53,9 +53,16 @@ export function splitPath(g,job,h,source){
   let at=tick(g.time),n=1
   while(at+1e-8<job.at){at=tick(at);n++}
   if(source.target){
-    if(source.target!==h||!targetable(h,at,source.life))return
+    if(source.target!==h||source.life!==h.life)return
+    at=shadowArrival(g.time,source.flight,h)
+    if(!Number.isFinite(at)||!targetable(h,at,source.life))return
+    n=Math.round((at-g.time)*tickRate)
     frames.push({at,n,point:u})
     path.locked=true
+    path.arrival=point=>{
+      const at=shadowArrival(g.time,source.flight,point)
+      return {...frames[0],at,n:Math.round((at-g.time)*tickRate)}
+    }
     return path
   }
   const x=h.x-origin.x,y=h.y-origin.y,d=Math.hypot(x,y)
@@ -74,9 +81,14 @@ export function splitPath(g,job,h,source){
     // The initial selection keeps its authored start time. A retry
     // starts on its actual scan tick.
     const start=first&&source.select!=null?source.select:at
-    let hit=at
-    while(hit+1e-8<start+splitContact)hit=tick(hit)
-    frames.push({...ring,n,chooseAt:at,at:hit})
+    const p=shadowLaunch(origin,source.face,start)
+    // Flash can land inside the ring and still change which side of
+    // a protection deadline the hit falls on. Keep n at selection for
+    // walking routes, and use the landing point for the flight only.
+    path.arrival=point=>({...ring,n,chooseAt:at,at:Math.max(at,shadowArrival(g.time,p,point))})
+    const frame=path.arrival(h)
+    if(!Number.isFinite(frame.at))return
+    frames.push(frame)
     break
   }
   if(frames.length)return path

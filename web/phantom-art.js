@@ -1,6 +1,6 @@
 import {phantomClip} from './assets/phantom-clip.js'
 import {linearValue,particleFrame} from './particle-frame.js'
-import {furyDuration} from './defensive-actives.js'
+import {phantomDuration,phantomInterval} from './defensive-actives.js'
 
 const turn=Math.PI*2
 const {trail,glow,dissolve}=phantomClip
@@ -52,12 +52,11 @@ export function drawPhantomHit(ctx,x,y,scale,age){
   ctx.restore()
 }
 
-// The bright arc fills over one second. Four diamonds count down the
-// remaining strikes even when motion is reduced or warnings are off.
-export function drawPhantom(ctx,x,y,r,aspect,enemy,left,reduced){
-  const remaining=Math.min(furyDuration,Math.ceil(left-1e-8))
-  if(remaining<=0||r<=0)return
-  const progress=Math.max(0,remaining-left)
+// The arc tracks the field lifetime. Only show diamonds for an actual
+// recipient, because moving into the ring starts a personal repeat clock.
+export function drawPhantom(ctx,x,y,r,aspect,enemy,left,reduced,remaining){
+  if(left<=0||r<=0)return
+  const progress=Math.min(1,left/phantomDuration)
   const rim=enemy?'#ff6451':'#5adfff',hot=enemy?'#ffe4ac':'#e6ffff'
   ctx.save()
   ctx.translate(x,y)
@@ -83,9 +82,10 @@ export function drawPhantom(ctx,x,y,r,aspect,enemy,left,reduced){
     ctx.stroke()
   }
   const d=Math.min(5,Math.max(3,r*.055))
-  for(let i=0;i<furyDuration;i++){
+  const count=remaining==null?0:Math.ceil(phantomDuration/phantomInterval)
+  for(let i=0;i<count;i++){
     ctx.save()
-    ctx.rotate((i-1.5)*d*3.2/r)
+    ctx.rotate((i-(count-1)*.5)*d*3.2/r)
     ctx.translate(0,r)
     ctx.rotate(turn/8)
     ctx.fillStyle=i<remaining?hot:'#251d35'

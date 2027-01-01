@@ -90,6 +90,22 @@ test('Afterglow releases after 250 ms and applies damage 500 ms later with a wea
   assert.ok(sounds.includes('169-afterglow'))
 })
 
+test('ranked skill details use both Afterglow circles and the arrow blast effects',()=>{
+  const {g,p,e,step}=duel()
+  p.ranks=[6,6,3]
+  p.bonus={attack:100}
+  assert.deepEqual(skillDetails(p,1,g.time),['1070 center damage','50% center slow for 2s',
+    '535 rim damage','25% rim slow for 2s'])
+  assert.deepEqual(skillDetails(p,2,g.time),['1720 damage','0.75–3.5s stun on first hero','60% slow for 1s'])
+  Object.assign(e,{boots:1422})
+  g.cast(p,2,east)
+  step(18)
+  assert.equal(e.hp,8280)
+  assert.equal(e.sunRate,.6)
+  assert.ok(Math.abs(e.sunSlow-g.time-.75)<1e-8)
+  assert.ok(Math.abs(e.stun-g.time-.75)<1e-8)
+})
+
 test('Burning Sun Arrow travels past minions, can be intercepted and splashes without a second stun',()=>{
   const {g,p,e,step,sounds}=duel()
   e.x=50
@@ -275,9 +291,9 @@ test('a point-blank hero can intercept at frame nine, never before the draw comp
 test('the Daybreak boost extends all three Volley targets for its five-second duration',()=>{
   for(const id of [1141,1156]){
     const {g,p,e,step}=duel()
-    const a=g.add(1,'minion',{x:29,y:50},2000,1,1)
-    const b=g.add(1,'minion',{x:29.5,y:50},2000,1,1)
-    const c=g.add(1,'minion',{x:29.51,y:50},2000,1,1)
+    const a=g.add(1,'minion',{x:28.9,y:50},2000,1,1)
+    const b=g.add(1,'minion',{x:29,y:50},2000,1,1)
+    const c=g.add(1,'minion',{x:29.01,y:50},2000,1,1)
     Object.assign(p,{chastise:3,chastiseUntil:3,activeItem:id,face:{x:-1,y:0}})
     g.input.hover=e
     assert.ok(g.cast(p,0))
@@ -289,9 +305,9 @@ test('the Daybreak boost extends all three Volley targets for its five-second du
     g.attack(p,e)
     assert.deepEqual(g.shots.map(s=>s.v),[e,a,b])
     p.daybreakUntil=g.time
-    c.x=23
     assert.deepEqual(targetMarker(g).volley,[a,b])
     step(19)
+    c.x=23
     assert.ok(a.hp<2000&&b.hp<2000)
     assert.equal(c.hp,2000)
     assert.deepEqual(targetMarker(g).volley,[c])
@@ -318,7 +334,7 @@ test('volley rings respect precision, fog, death, protected buildings and exclus
   g.input.aiming=false
   g.attack(p,e)
   assert.deepEqual(g.shots.map(s=>s.v),[e,a,b])
-  a.life++
+  a.hp=0
   assert.deepEqual(targetMarker(g).volley,[b])
   b.hp=0
   assert.equal(targetMarker(g).volley,undefined)
@@ -351,18 +367,18 @@ test('the three shafts share one release but independently advance critical char
   g.attack(p,e)
   assert.equal(p.critCharge,45)
   assert.equal(g.shots.length,1)
-  assert.equal(g.shots[0].damage,320)
+  assert.equal(g.shots[0].damage,308)
   // The passive expires before the arrow lands. Launch state still wins.
   p.bonus.crit=p.atk=0
   step(14)
-  assert.equal(e.hp,9680)
-  assert.equal(p.hp,1064)
+  assert.equal(e.hp,9692)
+  assert.equal(p.hp,1061.6)
   assert.equal(stacks(p,g.time),1)
   assert.ok(p.stormStrike>g.time)
   assert.equal(sounds.filter(key=>key==='169-hit').length,1)
   assert.equal(g.fx.filter(f=>f.kind==='bowHit').length,1)
   const numbers=g.fx.filter(f=>f.kind==='number'&&f.target===e)
-  assert.deepEqual(numbers.map(f=>[f.key,f.amount]),[['physical',160],['physicalCrit',160]])
+  assert.deepEqual(numbers.map(f=>[f.key,f.amount]),[['physical',160],['physicalCrit',148]])
 })
 
 test('a lethal first arrow pays once and cannot earn Storm Strike from a later shaft',()=>{
@@ -383,7 +399,7 @@ test('three arrow previews preserve charge, cross half HP and exclude tower crit
   const m=g.add(1,'minion',{x:24,y:50},1000,1,1)
   m.hp=550
   Object.assign(p,{atk:200,bonus:{crit:40},critCharge:25,chastise:3,chastiseUntil:3,weapons:new Set([1138])})
-  const expected=80+1.3*(160+80)
+  const expected=376.4 // 80, then a 148 crit and 80, both boosted by 30%
   assert.equal(lastHitDamage(g,m),expected)
   assert.equal(p.critCharge,25)
   g.attack(p,m)
@@ -487,7 +503,7 @@ test('a secondary arrow cannot refresh Chastising Shot before the next Volley',(
   assert.equal(stacks(p,g.time),0)
 })
 
-test('Volley projects the forward half-circle and ranks moving soldiers at windup',()=>{
+test('Volley aims at windup and ranks moving soldiers at release',()=>{
   const {g,p,e,a,b}=volleyScene()
   const m=g.add(1,'minion',{x:25,y:50},2000,1,1)
   p.next=11/30
@@ -510,17 +526,183 @@ test('Volley projects the forward half-circle and ranks moving soldiers at windu
   g.attack(p,e)
   assert.deepEqual(g.shots.slice(1).map(s=>s.v),preview.volley)
   m.x=15;b.x=32
-  assert.deepEqual(targetMarker(g).volley,[m,b])
+  assert.equal(targetMarker(g).volley,undefined)
 })
 
-test('a lost Volley copy never reappears when vision returns before release',()=>{
+test('Volley checks vision at release and never acquires a new lock in flight',()=>{
+  for(const returns of [false,true]){
+    const {g,p,e,a,b,step}=volleyScene()
+    a.x=23
+    g.attack(p,e)
+    assert.deepEqual(targetMarker(g).volley,[a,b])
+    const visible=g.concealed.bind(g)
+    g.concealed=(unit,...args)=>unit===a||visible(unit,...args)
+    step(1)
+    assert.deepEqual(targetMarker(g).volley,[b])
+    assert.ok(!g.shots.some(s=>s.v===a))
+    if(returns)g.concealed=visible
+    assert.deepEqual(targetMarker(g).volley,returns?[a,b]:[b])
+    step(5)
+    g.concealed=visible
+    assert.equal(g.shots.some(s=>s.v===a&&!s.launch),returns)
+    step(12)
+    assert.equal(a.hp<a.max,returns)
+    assert.ok(b.hp<b.max)
+  }
+})
+
+test('the Volley sector still launches when every initial lock disappears during the draw',()=>{
+  for(const change of ['fog','fallen','empty','late','stun','death','life']){
+    const {g,p,e,a,b,step}=volleyScene()
+    a.x=change==='empty'?32:24
+    b.x=33
+    Object.assign(p,{critCharge:35,bonus:{crit:65}})
+    g.attack(p,e)
+    const burst=g.shots[0],charge=p.critCharge,life=p.life
+    const at=burst.launch.at
+    const hp=e.hp
+    if(change==='fallen')e.hp=0
+    else e.hiddenUntil=1
+    a.x=32
+    step(2)
+    assert.equal(g.shots.length,0,change)
+    if(change==='stun')p.stun=g.time+1/30+.001
+    if(change==='death')p.hp=0
+    if(change==='life')p.life++
+    step(3)
+    assert.ok(g.time<at)
+    if(change!=='late')b.x=25
+    step(1)
+    assert.ok(g.time>=at)
+    const fires=['fog','fallen','empty'].includes(change)
+    assert.equal(g.shots.length,+fires,change)
+    if(fires){
+      const [copy]=g.shots
+      assert.equal(copy.v,b)
+      assert.equal(copy.secondary,true)
+      assert.equal(copy.launch,null)
+      assert.equal(copy.sourceLife,life)
+      assert.deepEqual(copy.arrows,burst.arrows.map(v=>({...v,damage:v.damage/2})))
+      assert.equal(p.critCharge,charge)
+    }
+    b.x=25
+    e.hiddenUntil=0
+    step(12)
+    if(change!=='fallen')assert.equal(e.hp,hp)
+    assert.equal(b.hp<b.max,fires,change)
+    assert.equal(a.hp,a.max,change)
+    assert.equal(g.shots.length,0)
+  }
+})
+
+test('the 200° sector includes both edges and starts a quarter unit behind Hou Yi',()=>{
+  for(const heading of [0,1.3,Math.PI])for(const [angle,radius,inside] of [
+    [100,5,true],[-100,5,true],[100.01,5,false],[-100.01,5,false],[0,8,true],[0,8.001,false]
+  ]){
+    const {g,p,e,a,b,step}=volleyScene()
+    b.hp=0
+    const dx=Math.cos(heading),dy=Math.sin(heading),theta=heading+angle*Math.PI/180
+    Object.assign(e,{x:p.x+5*dx,y:p.y+5*dy,revealed:10})
+    Object.assign(a,{x:p.x-.25*dx+radius*Math.cos(theta),y:p.y-.25*dy+radius*Math.sin(theta)})
+    assert.equal(!!targetMarker(g).volley?.includes(a),inside)
+    g.attack(p,e)
+    step(22)
+    assert.equal(a.hp<a.max,inside)
+  }
+})
+
+test('a new Volley target inherits the snapshotted critical arrows without rerolling',()=>{
   const {g,p,e,a,b,step}=volleyScene()
+  Object.assign(p,{critCharge:40,bonus:{crit:65}})
+  b.x=32
   g.attack(p,e)
-  assert.deepEqual(targetMarker(g).volley,[a,b])
-  const visible=g.concealed.bind(g)
-  g.concealed=(unit,...args)=>unit===a||visible(unit,...args)
-  step(1)
-  g.concealed=visible
-  assert.ok(!g.shots.some(s=>s.v===a))
+  const copy=g.shots.find(s=>s.secondary)
+  const charge=p.critCharge
+  step(5)
+  assert.ok(copy.launch)
+  a.x=32;b.x=25
+  p.bonus.crit=0
   assert.deepEqual(targetMarker(g).volley,[b])
+  step(1)
+  const released=g.shots.filter(s=>s.secondary)
+  assert.equal(released.length,1)
+  assert.equal(released[0].v,b)
+  assert.equal(released[0].launch,null)
+  assert.deepEqual(released[0].arrows,copy.arrows)
+  assert.equal(p.critCharge,charge)
+  a.x=22;b.x=30
+  step(21)
+  assert.equal(a.hp,a.max)
+  assert.ok(b.hp<b.max)
+})
+
+test('the windup guide shows a walker crossing the sector edge before the release tick',()=>{
+  for(const enters of [false,true]){
+    const {g,p,e,a,b,step}=volleyScene()
+    b.hp=0
+    p.x=40;e.x=47;e.revealed=5
+    a.x=enters?48.25:47.25
+    const dx=enters?-1:1
+    g.settings.leadAim=true
+    a.observed={x:a.x,y:a.y,dx,dy:0,at:g.time,speed:6,life:a.life}
+    g.walkSpeed=()=>6
+    g.bot=v=>{if(v===a)g.walk(a,{x:dx,y:0},1/30)}
+    g.attack(p,e)
+    const marker=targetMarker(g)
+    assert.equal(!!marker.volley?.includes(a),enters)
+    step(5)
+    if(enters)assert.ok(Math.abs(marker.bow.trails[0].p.x-a.x)<1e-6)
+    step(1)
+    assert.equal(g.shots.some(s=>s.secondary&&s.v===a&&!s.launch),enters)
+    step(16)
+    assert.equal(a.hp<a.max,enters)
+  }
+})
+
+test('a returning sector keeps its place between two other draws and never revives the primary',()=>{
+  const {g,p,e,a,b,step}=volleyScene()
+  const others=[1,2].map(i=>{
+    const hero=g.makeHero(p.hero,p.team,i)
+    Object.assign(hero,{x:20,y:50,ranks:[1,1,1],multi:4,chastise:3,chastiseUntil:3})
+    g.heroes.push(hero)
+    g.units.push(hero)
+    return hero
+  })
+  a.x=32
+  b.x=15
+  g.attack(others[0],b)
+  g.attack(p,e)
+  g.attack(others[1],b)
+  e.hiddenUntil=1
+  step(2)
+  assert.deepEqual(g.shots.map(s=>s.u),others)
+  e.hiddenUntil=0
+  a.x=25
+  step(1)
+  assert.deepEqual(g.shots.map(s=>s.u),[others[0],p,others[1]])
+  assert.deepEqual(g.shots.map(s=>s.v),[b,a,b])
+  assert.ok(g.shots[1].secondary&&g.shots[1].launch)
+  step(3)
+  assert.ok(g.shots.every(s=>!s.launch))
+  step(15)
+  assert.ok(a.hp<a.max&&b.hp<b.max)
+  assert.equal(e.hp,e.max)
+  assert.equal(p.chastiseUntil,3)
+})
+
+test('simultaneous Volleys can exchange secondary targets without reordering impacts',()=>{
+  const {g,p,e,a,b,step}=volleyScene()
+  const ally=g.makeHero(p.hero,p.team,1)
+  Object.assign(ally,{x:34,y:50,ranks:[1,1,1],multi:4,chastise:3,chastiseUntil:3})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  a.x=24;b.x=25
+  g.attack(p,e)
+  g.attack(ally,e)
+  assert.deepEqual(g.shots.map(s=>s.v),[e,a,b,e])
+  a.x=30;b.x=29
+  step(6)
+  assert.deepEqual(g.shots.map(s=>s.v),[e,e,a,b])
+  assert.deepEqual(g.shots.map(s=>s.u),[p,ally,ally,ally])
+  assert.deepEqual(p.lastStrike.volley,[])
 })

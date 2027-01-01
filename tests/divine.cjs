@@ -4,13 +4,22 @@ const assert=require('node:assert/strict')
 const {fist,ring}=require('../web/assets/divine.json')
 const {dart}=require('../web/assets/feathers.json')
 async function run(){
-  const browser=await launchBrowser()
+  const browser=await launchBrowser(),canvas=process.env.CANVAS==='1'
   try{
     for(const [width,height] of [[1280,720],[390,844],[740,320]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
-      p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+      p.on('console',m=>{
+        if(canvas&&m.text().includes('Error creating WebGL context'))return
+        if(m.type()==='error')errors.push(m.text())
+      })
+      if(canvas)await p.addInitScript(()=>{
+        const get=HTMLCanvasElement.prototype.getContext
+        HTMLCanvasElement.prototype.getContext=function(kind,...args){
+          return kind.includes('webgl')?null:get.call(this,kind,...args)
+        }
+      })
       p.setDefaultTimeout(12000)
       const press=s=>touch?p.tap(s):p.click(s)
       await p.route('**/heroes.js',async route=>{
@@ -50,7 +59,8 @@ async function run(){
         }
       },[fist.name,ring.name])
       await press('.confirm button')
-      await p.waitForFunction(()=>window.stage&&window.game)
+      await p.waitForFunction(name=>window.stage?.getObjectByName(name)&&window.game,dart.name)
+      await p.waitForFunction(()=>stage.getObjectByName('Legacy lightning'))
       assert.equal(await p.evaluate(()=>visible().length),0)
       await p.evaluate(()=>step(game.feathers[0].release-game.time))
       await p.waitForFunction(name=>visible().some(m=>m.name===name),ring.name)
@@ -60,17 +70,49 @@ async function run(){
         return ring.position.distanceTo(ring.position.clone().fromArray(origin))
       },[dart.name,ring.name])
       assert.ok(separation<1e-5,'feather detached from its release ring')
-      await p.evaluate(()=>step(10.28-game.time))
-      await p.waitForFunction(name=>visible().some(m=>m.name===name),fist.name)
+      // Time the formation from the actual release, independent of attack speed.
+      await p.evaluate(()=>{
+        const u=game.heroes.find(h=>h.hero.id===537)
+        step((u.thunderWindup?.at??game.thunderWaves[0].at)+.13-game.time)
+      })
+      const formation=(bolts,cracks)=>p.waitForFunction(([a,b])=>{
+        const light=stage.getObjectByName('Wish lightning'),ground=stage.getObjectByName('Wish cracks')
+        return light?.geometry.drawRange.count===6*a&&ground?.geometry.drawRange.count===6*b
+      },[bolts,cracks])
+      await formation(1,1)
       await p.waitForFunction(names=>stage.children.some(m=>names.includes(m.name)&&m.visible),ribbons)
       assert.ok(await p.evaluate(()=>visible().every(m=>m.matrixWorld.elements.every(Number.isFinite))))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/divine'+width+'.jpg'})
-      const x=await p.evaluate(name=>stage.getObjectByName(name).position.x,fist.name)
-      await p.evaluate(()=>step(.09))
-      await p.waitForFunction(([name,x])=>stage.getObjectByName(name).position.x>x+2,[fist.name,x])
-      await p.evaluate(()=>step(.3))
+      await p.evaluate(()=>step(.15))
+      await formation(3,3)
+      await p.evaluate(()=>step(.13))
+      await formation(5,6)
+      assert.equal(await p.evaluate(name=>stage.getObjectByName(name).visible,fist.name),false)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/wish-end-'+(canvas?'canvas-':'')+width+'.jpg'})
+      await p.evaluate(()=>step(.23))
+      await formation(0,6)
+      assert.equal(await p.evaluate(()=>game.thunderWaves.length),0)
+      await p.evaluate(()=>step(.7))
+      await formation(0,0)
       await p.waitForFunction(()=>!visible().length)
       await p.waitForFunction(names=>stage.children.every(m=>!names.includes(m.name)||!m.visible),ribbons)
+      await p.evaluate(()=>{
+        const u=game.heroes.find(h=>h.hero.id===537)
+        for(const e of game.units)if(e.kind==='minion')e.hp=0
+        Object.assign(u,{x:47.6,y:50.5,next:game.time,busy:game.time,legacyUntil:game.time+5,thunderHit:0})
+        const target=game.add(1,'minion',{x:52.4,y:50.5},5000,0,0)
+        const relay=game.add(1,'minion',{x:52.4,y:48},5000,0,0)
+        target.skin=relay.skin='warrior1'
+        target.revealed=relay.revealed=game.time+10
+        game.attack(u,target)
+        step(u.thunderWindup.at-game.time)
+      })
+      await p.waitForFunction(()=>stage.getObjectByName('Legacy lightning')?.geometry.drawRange.count===12)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/legacy-link-'+width+'.jpg'})
+      await p.evaluate(()=>step(.21))
+      await p.waitForFunction(()=>stage.getObjectByName('Legacy lightning').geometry.drawRange.count===6)
+      await p.evaluate(()=>step(.4))
+      await p.waitForFunction(()=>!stage.getObjectByName('Legacy lightning').visible)
       await p.evaluate(()=>{
         for(const [x,y,color] of [[48,49,'#ffda83'],[49,51,'#e0b4ff'],[52,50,'#9ffaff']])
           game.effect('bolt',game.player,{x,y},color,.32)
@@ -82,8 +124,18 @@ async function run(){
       if(process.env.CAPTURE)await p.screenshot({path:'.work/arcs'+width+'.jpg'})
       await p.evaluate(()=>step(.4))
       await p.waitForFunction(names=>stage.children.every(m=>!names.includes(m.name)||!m.visible),ribbons)
+      await p.evaluate(()=>{
+        const u=game.heroes.find(h=>h.hero.id===537)
+        const v=game.units.find(e=>e.kind==='minion'&&e.hp)
+        Object.assign(v,{x:u.x+2,y:u.y})
+        Object.assign(u,{next:game.time,busy:game.time,thunderHit:game.time+3})
+        game.attack(u,v)
+        step(u.thunderWindup.at-game.time)
+      })
+      await p.waitForFunction(name=>stage.getObjectByName(name)?.visible,fist.name)
+      await formation(0,0)
       assert.deepEqual(errors,[])
-      console.log(width,height,'Garuda feather ring and transformed Devara fist OK')
+      console.log(width,height,canvas?'Canvas':'WebGL','Garuda feather ring, Legacy formation and lightning links OK')
       await p.close()
     }
   }finally{await browser.close()}

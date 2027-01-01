@@ -1,7 +1,9 @@
 import {active,planRecovery} from './heal-plans.js'
 import {soulConversion} from './lu-bu.js'
 export {planRecovery}
-import {tuneInterval} from './song-timing.js'
+import {wardDuration} from './song-timing.js'
+import {caiYanActions} from './assets/cai-yan-actions.js'
+import {magicDamage} from './effect-values.js'
 import {recoveryRate,restore} from './kits.js'
 import {linkGrant} from './starburst.js'
 import {lowestHealth,pulseOrder,teamEvents} from './song-flow.js'
@@ -9,14 +11,14 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {spiritTick} from './lian-po.js'
 import {nextRegenAt,regenerate,regenCount} from './regeneration.js'
 import {insideFountain,springRecovery} from './fountain.js'
-import {bladeRested} from './movement.js'
+import {bladeRecovery} from './movement.js'
 import {vanguardHeal} from './arthur.js'
 import {itemFlow,healingItems} from './item-healing.js'
 import {fluxHealing} from './sun-bin.js'
 
 export const recoveryDuration=5
 const count=recoveryDuration
-export const hymnHeal=u=>250+20*(u.level-1)+.5*(u.magic||0)
+export const hymnHeal=u=>magicDamage(caiYanActions.passive.heal,u.level-1,u.magic||0)
 const hpPulse=(u,plan)=>plan.key==='hymn'?hymnHeal(u):plan.health??u.max*.03
 const mpPulse=(u,plan)=>plan.mana??u.maxMana*.03
 
@@ -108,9 +110,10 @@ function before(a,at){
       u.armorHealth=0
       u.hp=Math.min(u.max,u.hp)
     }
-    if(u.hero.id===193&&bladeRested(u,t)){
-      u.hp=Math.min(u.max,u.hp+dt*u.max*.01*recoveryRate(u,t))
-      u.mana=Math.min(u.maxMana,u.mana+dt*u.maxMana*.01)
+    const fraction=u.hero.id===193&&bladeRecovery(u,t,dt)
+    if(fraction){
+      u.hp=Math.min(u.max,u.hp+u.max*fraction*recoveryRate(u,t))
+      u.mana=Math.min(u.maxMana,u.mana+u.maxMana*fraction)
     }
     const ticks=regenCount(t-dt,t)
     const gain=regenerate(u,t,dt,ticks)
@@ -196,7 +199,7 @@ function starburst(a,{key,u,at}){
 function song(a,{key,pulse,at}){
   if(key==='tune'){
     a.ward=pulse.defense
-    a.wardEnd=advanceTime(at,tuneInterval)
+    a.wardEnd=advanceTime(at,wardDuration)
   }
   const gain=projectHeal(a,pulse.amount*recoveryRate(a.u,at,a.hp))
   if(!gain)return
@@ -210,11 +213,12 @@ function song(a,{key,pulse,at}){
   row.end=at
 }
 
-function teamQueue(g,events,{focus,extras,watch=focus,replaceFluxAt}){
+function teamQueue(g,events,{focus,extras,watch=focus,include,replaceFluxAt}){
   const members=new Map()
   // Collect all candidates before appending their personal events.
   for(const e of events)for(const u of e.targets)members.set(u,null)
   if(watch)members.set(watch,null)
+  if(include)for(const u of include)members.set(u,null)
   for(const u of members.keys())members.set(u,patient(u,g.time,events,extras?.get(u),u===focus,u===focus?replaceFluxAt:undefined))
   events.sort(pulseOrder)
   let i=0
@@ -235,6 +239,27 @@ function teamQueue(g,events,{focus,extras,watch=focus,replaceFluxAt}){
       }else for(const a of candidates)if(a.hp)song(a,e)
     }
   }
+}
+
+// A prospective opening pulse is registered after all current jobs.
+// Resolve their actual HP gains before choosing Tune's lowest percentage.
+// Recasting a song replaces its remaining jobs after the release tick.
+export function openingSong(g,u,slot,targets,at,amount,position){
+  const key=slot===2?'tune':'song'
+  const events=teamEvents(g,u.team,u.team,at,{caster:u,position})?.filter(e=>
+    e.u!==u||e.key!==key||e.at<at-1e-8)??[]
+  const queue=teamQueue(g,events,{include:targets})
+  while(queue.next<=at+1e-8)queue.step()
+  const patients=targets.map(target=>queue.members.get(target))
+  for(const a of patients)before(a,at)
+  const recipient=slot===2&&lowestHealth(patients)
+  const rows=[]
+  for(const [i,a] of patients.entries()){
+    if(!a.hp||slot===2&&a!==recipient)continue
+    const gain=projectHeal(a,amount*recoveryRate(a.u,at,a.hp))
+    rows.push({target:targets[i],amount:Math.round(gain)})
+  }
+  return rows
 }
 
 // One pass for the entire team's health bars, also used when recording.

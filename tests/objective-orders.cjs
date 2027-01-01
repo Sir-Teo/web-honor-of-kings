@@ -59,7 +59,8 @@ async function run(){
         g.bosses[1].hp=3500
         g.falcon.hp=g.falcon.max
         g.falcon.revealed=300
-        g.sprite.deadUntil=270
+        g.sprite.hp=g.sprite.max
+        g.sprite.revealed=300
       })
       await open()
       const row=list.locator('[data-buff=azure]')

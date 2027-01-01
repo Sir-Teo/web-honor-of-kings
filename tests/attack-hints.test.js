@@ -397,7 +397,7 @@ test('the jungle share changes between a projectile and its queued item hit, but
     u.jungle={tier:1}
     if(id===114)u.slam=245
     m.speed=0
-    m.x=id===537?51:53
+    m.x=id===537?51:id===114?52.5:53
     const n=laneContacts(g,u,m,m.x-u.x).at[0]
     g.time=240-(n+2)/30
     const gold=id===114||id===537?36:73

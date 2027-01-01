@@ -1,10 +1,12 @@
+import {zhaojunActions} from './assets/zhaojun-actions.js'
+import {magicDamage} from './effect-values.js'
 import {advanceTime} from './match-clock.js'
 import {enemyDistance,objectiveMonster,targetable} from './targeting.js'
-import {movementScale} from './movement.js'
+import {commonActions} from './assets/common-actions.js'
 import {bossMultiplier} from './river-rewards.js'
 import {bootScale} from './boots.js'
 import {open,clearLine} from './nav.js'
-import {canPetrify,iceArmorGrant,slingMark,visibleIceAbsorption} from './contact-control.js'
+import {canPetrify,iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
 import {controlLock} from './control.js'
 import {dist,shieldTotal} from './kits.js'
 import {curtainReady} from './weapons.js'
@@ -12,15 +14,15 @@ import {sanctuaryReady} from './sanctuary.js'
 const executeText=seconds=>`Deal 16% of nearby enemy heroes’ missing HP as true damage. A kill cuts the cooldown to ${seconds}s.`
 const teleportText=seconds=>`Select an allied minion, tower, ruin or crystal. Protect it for 2s, then arrive beside it. Cancel or cast within 30s of portal travel for a ${seconds}s cooldown.`
 export const commonSkills={
-  flash:{reach:400/movementScale,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to use your Flash direction setting.'},
+  flash:{reach:commonActions.flash.reach/1000,arrival:commonActions.flash.arrival/1000,audio:true,name:'Flash',cd:120,description:'Blink a short distance. Drag to aim, or tap to use your Flash direction setting.'},
   smite:{timer:'smiteSpeed',duration:2,radius:7,audio:true,name:'Smite',cd:30,description:'Deal 1,500–2,200 true damage to a nearby monster or minion and stun non-bosses for 1s. Hunting Knife upgrades it to Smite Aura, which can also steal speed from heroes.'},
-  heal:{radius:9,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
-  execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:5,description:executeText(6)},
+  heal:{radius:commonActions.heal.radius/1000,audio:true,name:'Heal',cd:120,description:'Restore 15% max health to yourself and nearby allied heroes. Gain 15% movement speed for 2 seconds.'},
+  execute:{audio:true,name:'Execute',cd:60,reducedCd:6,radius:commonActions.execute.radius/1000,description:executeText(6)},
   sprint:{timer:'sprintUntil',duration:10,audio:true,name:'Sprint',cd:90,radius:2,description:'Clear slows. Gain 30% speed for 10s and halve new slows. Gain another 20% speed out of combat.'},
-  stun:{audio:true,name:'Stun',cd:90,radius:5,duration:.75,slow:1,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
+  stun:{audio:true,name:'Stun',cd:90,radius:commonActions.stun.radius/1000,duration:.75,slow:1,description:'Stun nearby enemies for 0.75s and slow them for 1s.'},
   frenzy:{timer:'rageUntil',duration:7,audio:true,name:'Frenzy',cd:60,radius:2,description:'Gain 10% damage, 15% control resistance, 20% physical and 30% magical lifesteal for 7s.'},
-  intimidate:{audio:true,name:'Intimidate',cd:90,radius:6,duration:4,repeat:5,penalty:.25,
-    description:'For 4s, take 20% less damage and reduce nearby enemies’ damage by 25%. A repeat hit within 5s replaces their penalty with 12.5%.'},
+  intimidate:{audio:true,name:'Intimidate',cd:90,radius:commonActions.intimidate.radius/1000,duration:commonActions.intimidate.active/1000,repeat:5,penalty:.25,
+    description:'Take 20% less damage for 4s. Enemies caught in your moving circle deal 25% less damage until it ends. A repeat cast within 5s reduces the penalty to 12.5%.'},
   disrupt:{name:'Disrupt',cd:90,radius:10,description:'Silence a nearby enemy structure for 2–5s, or protect an allied one and double its attack speed for 4s.'},
   cleanse:{timer:'purifyUntil',duration:1.5,audio:true,name:'Purify',cd:120,description:'Clear debuffs and gain crowd control immunity for 1.5 seconds. Can be used while stunned.'},
   teleport:{name:'Teleport',cd:75,reducedCd:50,radius:0,description:teleportText(50)}
@@ -141,7 +143,8 @@ export function canUseCommon(g,u){
 
 const executeRate=.16
 export const executeDamage=v=>executeRate*(v.max-v.hp)
-export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?120+30*u.ranks[1]+.2*(u.magic||0):0
+export const prisonBonus=(rank,ap)=>magicDamage(zhaojunActions.prison.bonus,rank,ap)
+export const frozenBonus=(u,v,t)=>u.hero?.id===152&&v.frozen>t&&u.ranks[1]?prisonBonus(u.ranks[1]-1,u.magic||0):0
 export const smiteThreshold=(u,v,t)=>smiteDamage(u,v)*bossMultiplier(u,v,t)+frozenBonus(u,v,t)
 
 // True damage bypasses magic-only shields. Destiny clamps the hit
@@ -164,14 +167,13 @@ function resolveHit(target,damage,t,shield){
 function heroHit(u,target,damage,t){
   const shield=shieldTotal(target,t)
   const grant=iceArmorGrant(target,t)
-  const marked=grant&&!(target.indomitable>t)&&slingMark(u,target,t)
-  if(!marked&&!(grant&&canPetrify(u,target,t)))return resolveHit(target,damage,t,shield)
+  if(!(grant&&canPetrify(u,target,t)))return resolveHit(target,damage,t,shield)
   const previous=target.iceUntil>t?target.iceBarrier:0
   const total=shield+grant-previous
   const hit=resolveHit(target,damage,t,total)
   hit.iceGrant=grant
   hit.visibleAbsorbed=visibleIceAbsorption(target,t,grant,damage,hit.absorbed)
-  if(!marked)hit.withoutIce=resolveHit(target,damage,t,shield)
+  hit.withoutIce=resolveHit(target,damage,t,shield)
   return hit
 }
 
@@ -204,8 +206,7 @@ export function areaImmune(key,v,t){
 
 // Area damage may catch concealed units. Only expose visible recipients
 // while aiming, without changing which units get hit on release.
-export function areaTargets(g,u,preview=false){
-  const key=u.common
+export function areaTargets(g,u,preview=false,key=u.common){
   return g.enemies(u,commonSkills[key].radius).filter(v=>{
     if(v.kind==='tower'||v.kind==='base'||areaImmune(key,v,g.time))return false
     if(preview&&g.concealed(v,u.team))return false

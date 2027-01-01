@@ -1,3 +1,4 @@
+import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {basicAttacks,nextSwing} from './heroes.js'
 import {targetable} from './targeting.js'
 import {markLaunch} from './control.js'
@@ -10,17 +11,21 @@ import {slowed} from './traits.js'
 import {reach,shape} from './aim.js'
 import {destination} from './lu-bu.js'
 import {advanceTime,impactTime} from './match-clock.js'
-import {chargePrime,whirlTrigger,chargeOffset,chargeWindow,chargeDash,chargeDistance,whirl,seal,launchWindow,leapStart,leapDuration,leapOffset,
+import {chargePrime,whirlTrigger,chargeOffset,chargeWindow,chargeDash,chargeDistance,whirl,seal,sealLaunch,launchWindow,leapStart,leapDuration,leapOffset,
   excaliburContact,excaliburRecovery} from './arthur-timing.js'
+import {arthurActions} from './assets/arthur-actions.js'
+import {effectValue,effectDamage} from './effect-values.js'
 
-export const whirlDamage=(rank,u)=>145+18*rank+.8*u.atk
-export const sealBurn=rank=>85+20*rank
-export const sealRate=(rank)=>.16+.04*rank
+const {charge,excalibur}=arthurActions
+const whirlPower=arthurActions.whirl.damage
+export const whirlDamage=(rank,u)=>effectValue(whirlPower,rank)+whirlPower.attack/10000*u.atk
+export const sealBurn=rank=>effectValue(arthurActions.seal.burn,rank)
+export const sealRate=rank=>effectValue(excalibur.maxHpPercent,rank)/100
 export {chargeWindow,excaliburContact}
 
 const structure=v=>v.kind==='tower'||v.kind==='base'
 const gold='#ffdf87'
-export const chargeReach=7
+export const chargeReach=heroSkillStats.attacks[166].empowered.reach/1000
 export function chargeCandidate(g,u,e){
   return !g.concealed(e,u.team)&&!(structure(e)&&g.locked(e))
 }
@@ -106,7 +111,7 @@ export function advanceCharge(g,u){
   }
 }
 
-export const chargeDamage=u=>325+65*(u.ranks[0]-1)+(u.bonus?.attack||0)
+export const chargeDamage=u=>effectDamage(charge.damage,u.ranks[0]-1,u.bonus?.attack||0)
 export function chargeLanding(u,v){
   const d=dist(u,v)
   if(d<=chargeOffset)return
@@ -126,7 +131,7 @@ export function chargeStrike(g,shot){
 
 export function chargeImpact(g,u,v){
   if(!v.hp||structure(v))return
-  if(!(v.indomitable>g.time))disable(g,u,v,g.time+1.25*controlDuration(v,g.time),'silence')
+  if(!(v.indomitable>g.time))disable(g,u,v,g.time+charge.silence/1000*controlDuration(v,g.time),'silence')
   if(v.hero)v.holyMark={owner:u,until:g.time+5}
   g.effect('ring',v,v,gold,.3,2).arthur='impact'
 }
@@ -252,10 +257,10 @@ export function castArthur(g,u,i,{aim,target,v,hit}){
     contacts(g,u,center,seal,start,(e,age,first)=>{
       if(first&&age<launchWindow){
         if(e===target&&locked&&age===0){
-          if(!hit(e,1,.5,0,false,sealRate(rank)*e.max,true))return
+          if(!hit(e,1,sealLaunch,0,false,sealRate(rank)*e.max,true))return
           markedHit(g,u,e)
-        }else if(!hit(e,1,.5,0,false,0))return
-        markLaunch(e,g.time,.5)
+        }else if(!hit(e,1,sealLaunch,0,false,0))return
+        markLaunch(e,g.time,sealLaunch)
       }
       if(e.hp&&hit(e,1,0,0,false,sealBurn(rank),true))markedHit(g,u,e)
     },{kind:'seal',slot:2,power:sealBurn(rank)})

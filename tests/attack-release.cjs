@@ -48,10 +48,14 @@ async function run(){
       const step=n=>page.evaluate(n=>{
         advance(n)
         const b=document.querySelector('#attack'),u=game.player
-        const recharging=u.next>game.time+1e-8
+        // A grenade also holds Attack for 300 ms after the basic ring ends.
+        const grenade=window.grenadeStart!=null&&game.time+1e-8<window.grenadeStart+.3
+        const due=grenade?window.grenadeStart+.3:u.next
+        const start=grenade?window.grenadeStart:u.attackAt
+        const recharging=due>game.time+1e-8
         if(b.classList.contains('recharging')!==recharging)throw Error('Stale attack ring at '+game.time)
         const progress=b.style.getPropertyValue('--progress')
-        const expected=100*(game.time-u.attackAt)/(u.next-u.attackAt)
+        const expected=100*(game.time-start)/(due-start)
         if(recharging?!(Math.abs(parseFloat(progress)-expected)<.01):!!progress)
           throw Error('Incorrect attack ring at '+game.time+' '+progress+' / '+expected)
         return {hot:b.classList.contains('empowered'),name:b.getAttribute('aria-label'),
@@ -117,6 +121,7 @@ async function run(){
         assert.doesNotMatch(await hint()||'',/rounds? remaining/)
         assert.ok(await page.evaluate(()=>{
           game.player.ranks[0]=1
+          window.grenadeStart=game.time
           return game.cast(game.player,0,{x:-1,y:0})
         }))
         assert.ok((await step(1)).hot)
@@ -135,7 +140,31 @@ async function run(){
         assert.ok(expired.effects.includes('Barrage 0/4'))
         assert.equal(await timer(),'')
       }
-      if(!luban)await waitForNext(used)
+      if(!luban){
+        const timer=()=>page.getAttribute('[data-effect="heart"]','data-timer')
+        assert.equal(await timer(),'')
+        await waitForNext(used)
+        // Prime a fresh volley on two real releases and leave it unused.
+        for(let i=0;i<2;i++){
+          await attack()
+          await step(1)
+          const shot=await step(6)
+          assert.equal(await timer(),'5s')
+          assert.equal(shot.hot,i===1)
+          if(!i)await waitForNext(shot)
+        }
+        const remaining=await page.evaluate(()=>Math.round((game.player.icicleUntil-game.time)*30))
+        for(let i=remaining-1;i>0;i-=6)await step(Math.min(6,i))
+        assert.equal(await timer(),'1s')
+        assert.ok((await step(0)).effects.includes('Icicles ready · 1s'))
+        if(process.env.CAPTURE)await page.screenshot({path:'.work/icicles-timer-'+width+'-'+(process.env.WEBKIT||0)+'.jpg'})
+        const expired=await step(1)
+        assert.equal(expired.hits,0)
+        assert.equal(expired.hot,false)
+        assert.equal(expired.name,'Attack')
+        assert.equal(await timer(),'')
+        assert.ok(!expired.effects.includes('Icicles ready'))
+      }
       // Hold the stick away from a locked enemy, then tap at the edge
       // of range. Luban must release his opening round before moving on.
       const send=touch&&await require('./send-touch.cjs')(page)

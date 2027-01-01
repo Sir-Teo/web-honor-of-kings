@@ -122,7 +122,7 @@ export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=thunderInterr
   if(wave){
     const seen=new Set([v])
     let last=0
-    for(let n=Math.ceil((release+wave.launch/1000)*tickRate-1e-8);last+1e-6<wave.launch+wave.span;n++){
+    for(let n=Math.ceil((release+wave.launch/1000)*tickRate-1e-8);last+1e-6<wave.end;n++){
       const at=advanceTime(t,n/tickRate),age=(at-(t+release))*1000
       while(next!=null&&(next<at||next===at&&from!==v))bounce()
       thunderSlices(wave,last,age,(lo,hi,width)=>{
@@ -142,7 +142,7 @@ export function thunderHits(g,u,v,plan,hidden,forecast,interrupted=thunderInterr
 }
 
 export function thunderPreview(g,u,v,plan,hidden,point){
-  const forecast=point&&{point,main:plan.legacy?thunderArrival(g,u,v,plan.t+plan.release,point):plan.main}
+  const forecast=point&&{point,main:plan.legacy&&plan.wave?thunderArrival(g,u,v,plan.t+plan.release,point):plan.main}
   const interrupted=thunderInterrupt(g,u,plan,hidden)??false
   const hits=thunderHits(g,u,v,plan,hidden,forecast,interrupted)
   const wave=new Set(),targets=new Set(),chain=[],trails=[],landings=new Map()
@@ -156,7 +156,8 @@ export function thunderPreview(g,u,v,plan,hidden,point){
       const n=chain.length+1
       const step=wave.has(target)?n+' · Wave':n
       const landing=target.halberd&&position!==target
-      chain.push(landing?{target,step:step+' · Landing',position}:{target,step})
+      // The shared bounce guide labels the landing from its position.
+      chain.push(landing?{target,step,position}:{target,step})
     }
   }
   // One marker per hero at the first contact, even on a double hit.

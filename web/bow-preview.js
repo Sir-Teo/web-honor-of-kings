@@ -1,9 +1,9 @@
-import {stacks,chastiseDuration,volleyFan} from './hou-yi.js'
-import {basicDeadline} from './attack-speed.js'
+import {stacks,chastiseDuration,volleyFan,volleyAim,volleyRelease} from './hou-yi.js'
+import {basicDeadline,attackRate} from './attack-speed.js'
 import {rangedContact} from './ranged.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,tickRate,impactTime} from './match-clock.js'
 import {maxStrideSpeed} from './stride.js'
-import {attackPositions,visibleMotion} from './attack-positions.js'
+import {attackPositions} from './attack-positions.js'
 import {dist} from './kits.js'
 
 // A primary hit earns a stack before player input on the same tick.
@@ -29,6 +29,11 @@ export function volleyReady(g,u,start,point,hidden){
 
 export function bowPreview(g,u,target,strike,hidden){
   if(strike?.volley){
+    const draw=g.shots.find(s=>s.u===u&&s.launch&&s.fan?.target===target&&!s.done)
+    if(draw){
+      const {point}=attackPositions(g,u,g.settings.leadAim)
+      return fanPreview(g,u,draw.fan,hidden,impactTime(g.time,draw.launch.at-g.time),point,true)
+    }
     const targets=strike.volley.filter(lock=>lock.v.life===lock.life&&g.canFocus(lock.v,hidden)&&
       g.shots.some(s=>s.volleyLock===lock&&!s.done)).map(lock=>lock.v)
     if(targets.length)return {targets,draw:true}
@@ -41,17 +46,24 @@ export function bowPreview(g,u,target,strike,hidden){
   if(!(u.multi>start)||u.stun>start||u.moonUntil>start||u.recall>g.time||
     dist(u,target)>g.attackReach(u)||!volleyReady(g,u,start,point,hidden))return
 
-  const lead=ticks>1||visibleMotion(g,hidden)
-  const position=e=>lead?point(e,start):e
-  const p=position(target)
+  const p=point(target,start)
   if(dist(u,p)>g.attackReach(u,start))
     return {targets:[],warning:'Leaving range',trails:[{target,p,inside:false}]}
-  const targets=volleyFan(g,u,target,hidden,start,lead&&position,lead?maxStrideSpeed*(ticks-1)/tickRate:0)
+  // A primary still in flight can grant the final stack on this tick.
+  const actor=stacks(u,start)===3?u:Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity})
+  const release=volleyRelease(start,attackRate(actor,start))
+  const preview=fanPreview(g,u,volleyAim(u,target,start,p),hidden,release,point,false)
+  if(preview&&target.hero&&p!==target)preview.trails.unshift({target,p,inside:true})
+  return preview
+}
+
+function fanPreview(g,u,fan,hidden,release,point,draw){
+  const targets=volleyFan(g,u,fan,hidden,release,point,maxStrideSpeed*(release-g.time))
   if(!targets.length)return
   const trails=[]
-  for(const e of [target,...targets]){
-    const p=position(e)
+  for(const e of targets){
+    const p=point(e,release)
     if(e.hero&&p!==e)trails.push({target:e,p,inside:true})
   }
-  return {targets,trails}
+  return {targets,trails,draw}
 }

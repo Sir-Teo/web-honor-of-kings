@@ -10,7 +10,7 @@ import {dist} from './kits.js'
 import {visibleField,fieldContact,cudgelContact,nextScan,scanEnd,groundPulse,insidePulse} from './pulse-fields.js'
 import {inSight,visibleWarning} from './vision.js'
 import {physicalSpinThreats,spinThreats} from './spin-contacts.js'
-import {arrowThreats,dreadPath,oakThreat,projectileImpact} from './piercing-danger.js'
+import {arrowThreats,dreadPath,oakThreat,projectileImpact,projectileThreat} from './piercing-danger.js'
 import {defenseMotion} from './homing-arrival.js'
 import {strafeThreats} from './strafe-danger.js'
 import {shotContact,exposedToShot} from './shot-danger.js'
@@ -20,14 +20,14 @@ import {fanDefenseMotion} from './fan-motion.js'
 import {fanTrace,fanPath} from './fan-contacts.js'
 import {meteorContact} from './meteor-contacts.js'
 import {risingContacts} from './echo-contacts.js'
-import {waveContact,echoContact} from './thunder-contacts.js'
+import {waveContact,waveHits,echoContact} from './thunder-contacts.js'
 import {judgmentImpact} from './judgment.js'
 import {barrageFlight} from './barrage-contacts.js'
 import {cinderContact,cinderFrames,inCinders} from './cinder-contacts.js'
 import {stepHeart} from './daji-contacts.js'
 import {shroudGuardEnd} from './wukong.js'
 import {repeatRate} from './cai-yan.js'
-import {fieldDamage,fieldBlast,bombHit} from './sun-bin.js'
+import {fieldDamage,fieldBlast,bombHit,bombDamage} from './sun-bin.js'
 import {vaultImpact} from './vault-danger.js'
 import {delayedBlast,guidedBlast,insideBlast,steering,steeringPath} from './ground-steering.js'
 import {arenaRadius,halberdPoint} from './lu-bu.js'
@@ -195,7 +195,15 @@ export function skillThreats(g,h,add,groundAt){
   // Keep supplied Flash and shield routes independent of that movement.
   const blastPath=groundAt||(ground&&blastMotion(g,h))||walk
   if(g.pulseFields.length)for(const f of g.pulseFields){
-    if(f.kind==='phantom'||!visibleField(g,h,f)||hidden.has(f.u))continue
+    if(f.kind==='phantom'||!visibleField(g,h,f))continue
+    if(f.item){
+      const path=h.halberd?at=>halberdPoint(h,at):blastPath
+      if(!path&&!insidePulse(f,h))continue
+      const at=fieldContact(h,f,0,path,t+horizon)
+      if(at!=null)add({at,u:f.u,power:f.power,magic:true,secondary:true,source:f,item:f.item})
+      continue
+    }
+    if(hidden.has(f.u))continue
     if(f.kind==='cudgel'){
       const strike=cudgelForecast(g,h,f,groundAt,true)
       if(strike)add({at:strike.at,u:f.u,source:f,slot:f.slot,spell:true,power:f.power,stun:true})
@@ -246,9 +254,8 @@ export function skillThreats(g,h,add,groundAt){
       continue
     }
     if(w.magma?w.team===h.team||!visibleWarning(g,w,h):!visible(w,s.u))continue
-    // Dread makes no damage contact and cannot spend a spell block
-    // while the target is immune to control.
-    if(w.kind==='dread'&&(!s.u.hp||h.indomitable>impactTime(t,w.at-t)))continue
+    // Control immunity prevents flight but the magic hit still lands.
+    if(w.kind==='dread'&&!s.u.hp)continue
     hit(s,w.at-t,s.power(groundTarget),s.slot,{stun:s.stun})
   }
   // The stationary rim checks after the moving sweep on a shared tick.
@@ -280,7 +287,7 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.thunderWaves.length)for(const p of g.thunderWaves){
     const contact=waveContact(g,h,p,visible,groundAt||walk||h)
-    if(contact)add(contact)
+    if(contact)for(const hit of waveHits(contact))add(hit)
   }
   if(g.judgments.length)for(const p of g.judgments){
     if(!visible(p))continue
@@ -348,10 +355,11 @@ export function skillThreats(g,h,add,groundAt){
   }
   if(g.timeShots.length)for(const p of g.timeShots){
     if(hidden.has(p.u))continue
-    const at=projectileImpact(g,h,p,p.ultimate?'lapse':'bomb',groundAt)
-    if(at==null)continue
+    const contact=projectileThreat(g,h,p,p.ultimate?'lapse':'bomb',groundAt)
+    if(!contact)continue
+    const {at,splash}=contact
     if(p.ultimate)hit(p,at-t,fieldDamage(p),2,{silence:true})
-    else hit(p,at-t,bombHit(p.rank,p.magic),0)
+    else hit(p,at-t,(splash?bombDamage:bombHit)(p.rank,p.magic),0)
   }
   if(g.strafes.length)strafeThreats(g,h,add,trajectory)
   if(g.rockets.length)for(const p of g.rockets){

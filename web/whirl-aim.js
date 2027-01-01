@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {meleeRoute} from './support-motion.js'
 import {shape} from './aim.js'
 import {whirl} from './arthur-timing.js'
@@ -55,7 +56,7 @@ export function whirlAim(g,hidden){
   const {player:u,input:i,time:t}=g
   if(u.hero.id!==166||!i.preview||i.shape!==shape(u.hero,1)||i.cancel||i.castError||
     !u.hp||g.replay||g.botPlayer||g.winner!=null||u.teleport||u.moonUntil>t||
-    !u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+    !u.ranks[1]||u.cd[1]>t||u.mana<skillCost(u,1))return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const n=delay?.ticks??0,at=advanceTime(t,n/tickRate)

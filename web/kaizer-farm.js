@@ -8,7 +8,7 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {strikeDash,orderedStrikePoint,strikeDashPoint} from './strike-motion.js'
 import {shotSchedule,advanceLaneItems,advanceLaneShots} from './lane-projectiles.js'
 import {marchPreview} from './march-preview.js'
-import {vanguardSpeed} from './waves.js'
+import {maxMarchSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {dist} from './kits.js'
 import {coversStrike} from './strike-shapes.js'
@@ -133,7 +133,7 @@ function traceBlades(g,team,limit,record){
   const moving=[]
   for(const {target:m} of frame.units){
     if(m.kind!=='minion'||m.lane==null||!(m.speed||m.flight||m.squad))continue
-    const reach=seconds*(m.flight?flightSpeed:vanguardSpeed)
+    const reach=seconds*(m.flight?flightSpeed:maxMarchSpeed)
     if(zones.some(z=>dist(m,z.center)<=z.radius+reach+1e-8))moving.push(m)
   }
   // Pursuit follows Kaizer's own dash. Use the very same copies for

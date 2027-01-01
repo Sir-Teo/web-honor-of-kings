@@ -47,7 +47,7 @@ async function run(){
       }else await p.keyboard.down('g')
       const covered='#allies .teammate[data-coverage=Heal]'
       await p.waitForFunction(s=>document.querySelectorAll(s).length===2,covered)
-      assert.deepEqual(await p.locator('#allies .allyGain').allTextContents(),['+600','+300','',''])
+      assert.deepEqual(await p.locator('#allies .allyGain').allTextContents(),['+600','+60','',''])
       assert.ok(await p.locator(covered+' .avatarGold').first().isHidden())
       if(process.env.CAPTURE)await p.screenshot({path:'.work/healing-aim'+width+'.jpg'})
       if(hasTouch)await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
@@ -55,7 +55,7 @@ async function run(){
       await p.waitForFunction(()=>count(cross)===3&&clock===game.time&&game.time-game.fx.find(f=>f.source==='heal').start>=.28)
       await p.waitForFunction(()=>document.querySelector('#buffs').textContent.includes('+15% speed'))
       assert.equal(await p.locator(covered).count(),0)
-      assert.deepEqual(await p.evaluate(()=>game.heroes.slice(0,4).map(u=>u.hp)),[1600,1600,1300,1000])
+      assert.deepEqual(await p.evaluate(()=>game.heroes.slice(0,4).map(u=>u.hp)),[1600,1600,1060,1000])
       assert.ok(await p.locator('#allies .avatarGold').first().isVisible())
       assert.equal(await p.evaluate(()=>count('LX_CPxs_zcw_002')),reduced?0:3)
       assert.equal(await p.evaluate(()=>count('xuanzeyuanhuan_van_01')),3)

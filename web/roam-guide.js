@@ -1,4 +1,4 @@
-import {canUseRoam,linkTarget,mirrorRange,rescueDuration,rescueShield,roamAllies,roamRange,rallyPeak,rallyRamp,rallyDuration} from './roaming.js'
+import {canUseRoam,linkTarget,mirrorRange,mirrorTarget,mirrorSlow,rescueDuration,rescueShield,roamAllies,roamRange,rallyPeak,rallyRamp,rallyDuration} from './roaming.js'
 import {linkEnd,linkInterval,linkWarning,startLink} from './starburst.js'
 import {teamHealing,pulseEstimate} from './recovery.js'
 import {dist} from './kits.js'
@@ -14,8 +14,10 @@ export function roamAim(g){
   if(name==='Mirror Domain'){
     // The real wave may uncover brush. Its preview never scouts.
     const targets=[]
-    for(const h of g.heroes)if(h.hp&&h.team!==u.team&&!g.concealed(h,u.team)&&
-      !(h.invulnerable>g.time)&&dist(u,h)<=mirrorRange)targets.push({target:h})
+    for(const h of g.heroes)if(!g.concealed(h,u.team)&&mirrorTarget(u,h,g.time)){
+      const caption=h.indomitable>g.time?'Reveal':'Slow '+Math.round(100*mirrorSlow(u))+'%'
+      targets.push({target:h,caption})
+    }
     return {name,targets,reach:mirrorRange,color:'#9eeaff'}
   }
   const allies=roamAllies(g,u)

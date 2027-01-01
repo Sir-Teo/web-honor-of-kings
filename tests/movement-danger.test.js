@@ -90,7 +90,7 @@ test('a dash can cross a tower and leave it again, including on the pullback bef
 
 test('a wall can expose a vault mid-approach or let a sweep skip the exposed ground entirely',()=>{
   for(const [id,slot,lane,n,k,danger] of [[167,1,1,160,46,true],[167,1,2,100,34,true],
-      [105,0,1,0,14,false],[538,1,1,0,14,false],[105,2,1,160,46,false]]){
+      [105,0,1,0,14,false],[538,1,1,0,14,false],[105,2,1,152,40,false]]){
     const {g,u,tower,preview,cast,aim}=edge(id,slot,n,k,lane,2)
     const hint=preview(aim),path=skillPath(g)
     assert.ok(dist(u,tower)>tower.range&&dist(path.end,tower)>tower.range)

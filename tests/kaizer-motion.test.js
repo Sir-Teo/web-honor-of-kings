@@ -5,7 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {attackFraction} from '../web/attack-motion.js'
 import {castPose} from '../web/cast-motion.js'
-import {animate,instantiate} from '../web/models.js'
+import {animate,instantiate,playableClip} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
 
 const load=name=>JSON.parse(readFileSync('web/assets/193'+name+'.json'))
@@ -19,7 +19,7 @@ function cast(i,armored=false){
   Object.assign(g.heroes[5],{x:54,y:50})
   assert.ok(g.cast(u,i,{x:1,y:0}))
   const name=u.action+(armored?'_Suit':'')
-  const clip=load('-'+name.toLowerCase())
+  const clip=playableClip(193,name,load('-'+name.toLowerCase()))
   const model=instantiate(nodes,parts,null,{},null,true)
   model.clips={[name]:clip}
   const pose=t=>castPose(u,model,t<u.busy?name:'Idle',t)
@@ -68,12 +68,15 @@ for(const armored of [false,true]){
       assert.ok(project(pose(tick).elapsed)>peak*.8)
     }
     let previous=-1
-    const duration=(clip.rows.length-1)/clip.rate
+    const length=(clip.rows.length-1)/clip.rate
+    const duration=(armored?[1.5,1.9]:[1.2,1.3])[slot]
+    assert.equal(u.castMotion.duration,duration)
     for(let t=0;t<duration;t+=1/120){
       const p=pose(t)
-      assert.ok(p.elapsed>previous&&p.elapsed<=duration)
+      assert.ok(p.elapsed>previous&&p.elapsed<=length)
       previous=p.elapsed
     }
+    assert.ok(Math.abs(pose(duration-.000001).elapsed-length)<.00001)
     assert.equal(pose(duration-.05).base,armored?'Idle_Suit':'Idle')
     assert.equal(pose(duration),undefined)
   })
@@ -93,8 +96,10 @@ test('Invincible Warrior finishes through armor activation and can yield immedia
   const {g,u,pose}=cast(2)
   for(let j=0;j<32;j++)g.tick(1/30)
   assert.ok(u.armorUntil>g.time)
-  assert.equal(pose(g.time).elapsed,g.time)
-  assert.equal(pose(1.5).base,'Idle_Suit')
+  assert.equal(pose(1).elapsed,1)
+  assert.equal(pose(1.25).elapsed,1+8/30)
+  assert.equal(pose(1.45).base,'Idle_Suit')
+  assert.equal(pose(1.5),undefined)
   g.heroes[5].x=52
   g.attack(u,g.heroes[5])
   assert.ok(u.action.startsWith('Atk'))

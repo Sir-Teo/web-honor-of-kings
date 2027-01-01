@@ -46,7 +46,7 @@ function scene(skill,id,y,{delay=0,leadAim=false,x,reverse=false,spin=false}={})
     assert.ok(g.cast(v,0,south))
     assert.ok(v.lightningDash)
   }else{
-    target=g.add(0,'minion',{x:v.x,y:v.y+5.5},5000,1,1)
+    target=g.add(0,'minion',{x:v.x,y:v.y+(id===167?4.6:5.5)},5000,1,1)
     if(id===167)v.empowered=g.time+4
     else v.charge=g.time+4
     g.attack(v,target)

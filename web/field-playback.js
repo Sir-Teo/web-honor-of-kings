@@ -24,10 +24,18 @@ function troop(a){
     siege:vanguard||/^(ballista|cannon|siege)/.test(a.skin),super:/^(super|siege)/.test(a.skin)}
 }
 
+// Older field recordings stored sparse anchors against a continuous
+// income curve. Retain that curve for seeks between those anchors.
+function legacyXP(start,end){
+  const span=at=>Math.max(0,end-Math.max(at,start))
+  return span(30)*1.9+span(60)*1.1+span(240)*1.05+span(420)+span(600)*.53+span(780)*1.045
+}
+
 // Playback owns its own units and never ticks bots, accepts commands or
 // mutates the report. The same figure instances survive changes of camera.
 export function fieldPlayback(report,track,settings={}){
   const {actors,events,version,shots}=track
+  const incomeXP=track.incomeTicks?passiveXP:legacyXP
   if(version!==1)throw Error('Unknown field recording')
   const heroes=report.heroes.map(h=>h.hero)
   const game=new Match(heroes[0],{...settings,edgeAlerts:false,visionRange:false,lastHitHints:false},
@@ -47,6 +55,9 @@ export function fieldPlayback(report,track,settings={}){
     // Preserve constructor defaults before the first change, even if we
     // already visited the last frame and the match then restarted.
     if(u.hero)u.replaySteps=a
+    // Older recordings used a larger crystal ring. Preserve the same
+    // range already used by the overhead replay's sight circles.
+    if(a.kind==='base'&&a.range>0)u.range=a.range
     const channels=Object.entries(a.changes).map(([key,rows])=>({key,rows,initial:u[key]}))
     return {a,u,channels,from:Infinity,until:-Infinity}
   })
@@ -68,7 +79,7 @@ export function fieldPlayback(report,track,settings={}){
         continue
       }
       // Discrete properties hold between events, including during a reverse
-      // seek. Position, stride and experience still interpolate every draw.
+      // seek. Check position, stride and the XP clock on every draw.
       if(t<actor.from||t>=actor.until){
         let from=-Infinity,until=Infinity
         for(const {key,rows,initial} of channels){
@@ -92,7 +103,7 @@ export function fieldPlayback(report,track,settings={}){
       }
       move(u,a,t)
       if(u.hero?.id===538)u.cloudPath=u.chargingAt!=null?recordedCharge(a,u.chargingAt,t):null
-      if(u.replayXP)u.xp=u.replayXP.xp+withCatchUp(passiveXP(u.replayXP.at,t),u.replayXP.xpBonus)
+      if(u.replayXP)u.xp=u.replayXP.xp+withCatchUp(incomeXP(u.replayXP.at,t),u.replayXP.xpBonus)
       game.units.push(u)
     }
     restorePortals(game,track,units,t)
@@ -125,6 +136,7 @@ export function fieldPlayback(report,track,settings={}){
     if(reordered)game.fx.sort((a,b)=>a.order-b.order)
     else game.fx.reverse()
     game.shots=[]
+    game.campHeals=[]
     seekSpells(t)
     // Packed shot times use float32. Round the query on the same grid
     // so an exact tick cannot fall on the wrong side of the trail cutoff.
@@ -135,7 +147,8 @@ export function fieldPlayback(report,track,settings={}){
       const p=path.points,j=Math.max(0,floor(p,sampleTime,5)),span=p[j+5]-p[j]
       const f=span>0&&sampleTime!==p[j]?(t-p[j])/span:0
       const at=k=>f?p[j+k]+(p[j+k+5]-p[j+k])*f:p[j+k]
-      const shot={...path.props,u:units[path.from].u,v:units[path.to].u,
+      const source=path.spring==null?units[path.from].u:game.springs[path.spring]
+      const shot={...path.props,u:source,v:units[path.to].u,
         x:at(1),y:at(2),height:at(3),travel:at(4)}
       if(shot.bowHeight!=null){
         const history={...shot}
@@ -145,7 +158,7 @@ export function fieldPlayback(report,track,settings={}){
         }
         shot.vaultTrail=history.vaultTrail
       }
-      if(shot.towerAt!=null){
+      if(shot.towerAt!=null||shot.stationBolt){
         // The basic shot track already holds every homing turn. Rebuild
         // just the visible tail, even on the first frame after a seek.
         shot.towerPath=[]
@@ -155,7 +168,13 @@ export function fieldPlayback(report,track,settings={}){
           shot.towerPath.push({t:p[k],x:p[k+1],y:p[k+3],z:p[k+2]})
         }
       }
-      game.shots.push(shot)
+      if(shot.campHeal){
+        shot.sampledAt=t
+        shot.trail=[]
+        for(let k=Math.max(0,floor(p,sampleTime-1,5));k<=j&&p[k]<sampleTime;k+=5)
+          shot.trail.push({t:p[k],x:p[k+1],y:p[k+2]})
+        game.campHeals.push(shot)
+      }else game.shots.push(shot)
     }
     const follow=game.heroes[index]
     const lost=game.concealed(follow)

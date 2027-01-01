@@ -54,17 +54,19 @@ async function run(){
         assert.ok(await p.locator('dialog[open]').evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1))
       }
       await guide()
+      assert.match(await p.innerText('.campInfo'),/Try a [\d,]+ HP shield and lightning for 90s/)
       await capture('guide')
       await press('[data-awakening]')
       await p.waitForSelector('#buffs .stormUntil')
       await p.waitForFunction(()=>window.boltArc)
+      assert.match(await p.getAttribute('#buffs .stormUntil','aria-label'),/Storm .*Bolt in/)
       const finger=touch&&await sendTouch(p)
       if(touch){
         const {x,y,width:w,height:h}=await p.locator('#buffs .stormUntil').boundingBox()
         await finger('touchStart',{id:1,x:x+w/2,y:y+h/2})
       }else await p.hover('#buffs .stormUntil')
       await p.waitForFunction(()=>!!window.rangeAt)
-      assert.match(await p.textContent('#effectInfo'),/Shield \d+ HP.*Lightning.*20%/)
+      assert.match(await p.textContent('#effectInfo'),/Shield \d+ HP.*Lightning.*2% of max HP.*20%/)
       await capture('info')
       const box=await p.locator('#effectInfo').evaluate(el=>{
         const r=el.getBoundingClientRect()

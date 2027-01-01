@@ -74,7 +74,7 @@ test('Breeze keeps the pair placement and cast damage until both targets launch 
 })
 
 test('an exiting runner, a late entry and a miss use the positions before each walk',()=>{
-  for(const [offset,frame] of [[2.45,17],[-2.65,20],[-3.1,0]]){
+  for(const [offset,frame] of [[2.45,17],[-2.65,20],[-3.1,22],[-3.5,0]]){
     const {u,v,guide,hold,release,step}=practice('solo','strafe')
     step(6)
     const {dx,dy,speed}=v.observed,reach=windHit*speed-offset

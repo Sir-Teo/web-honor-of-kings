@@ -1,3 +1,4 @@
+import {attackScene} from './attack-landing.js'
 import {blastSlot} from './area-aim.js'
 import {combatRegions,attackFeedback,attackSlide} from './attack-buttons.js'
 import {attackInput,cancelAttack} from './attack-input.js'
@@ -45,7 +46,7 @@ import {allyKeys,allyPortraits} from './allies.js'
 import {openingSignalIcons,signalPanel} from './signal-ui.js'
 import {breakdown,bindRecaps} from './recap-ui.js'
 import {bindRecapGear} from './recap-gear.js'
-import {respawnClock,awaitingSpawn,routeOrder} from './respawn.js'
+import {respawnClock,respawnSeconds,awaitingSpawn,routeOrder} from './respawn.js'
 import {respawnReadout} from './respawn-hud.js'
 import {recordMatch} from './history.js'
 import {beginRecording,captureFrame} from './map-recording.js'
@@ -60,9 +61,9 @@ import {reportIcon} from './score-signals.js'
 import {chatIcon,skillReports} from './skill-report-ui.js'
 import {wheelRadius,wheelSkin,aimBuffer,sizeAimBuffer,skillTapRadius,minimapWheel,pointerDrag,wheelOrigin,wheelStart,movedFromPress,cancelGuard,cancelRadius,castStyle,castFilters,skillFeedback} from './skill-wheel.js'
 import {skillFlashes} from './skill-flash.js'
-import {manaHint} from './skill-cooldown.js'
+import {manaHint} from './skill-mana.js'
 import {skillReady} from './skill-ready.js'
-import {unaimedSkill,shape,burst,indicatorSlot,targetedLeap,pendingSkillTarget} from './aim.js'
+import {instantBuff,unaimedSkill,shape,burst,indicatorSlot,targetedLeap,pendingSkillTarget} from './aim.js'
 import {loading,scoreboard,scoreDisplay,time as matchTime} from './match-ui.js'
 import {scoreInput} from './score-input.js'
 import {healingForecast} from './recovery.js'
@@ -82,14 +83,14 @@ import {equipment,warmShop} from './shop.js'
 import {barrageReady} from './luban.js'
 import {iciclesReady} from './zhaojun.js'
 import {stacks as bowStacks} from './hou-yi.js'
-import {nextBasicAt} from './attack-speed.js'
+import {nextBasicAt,basicDeadline,skillRecoveryStart,attackTapWindow} from './attack-speed.js'
 import {useActive} from './active-items.js'
 import {activateRoam} from './roaming.js'
 import {linkPartner} from './starburst.js'
 import {summonMarkup,vanguardControls} from './vanguard-ui.js'
 import {Match,unit} from './game.js'
 import {recallDuration} from './recall.js'
-import {recallReadout} from './recall-hud.js'
+import {recallReadout,channelStyle} from './recall-hud.js'
 import {travelReadout} from './travel-hud.js'
 import {field,crystalStart} from './field.js'
 import {art,skillImage} from './heroes.js'
@@ -162,7 +163,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       <div class="resource"><span></span></div></div></div>
     ${combatMarkup(pick,common,settings.advanced)}
     <div id="keys"><b></b> Move<br><span class="keyModes"><span><b>Right-click</b> Move / attack<br><b>X</b> Stop &nbsp; <b>Esc</b> Menu</span><span><b>Right-click</b> Cancel aim<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span><span><b>Right-click</b> Cancel cast<br><b>X</b> Stop &nbsp; <b>Esc</b> Cancel</span></span><span id="openingHint" hidden><br><b>End</b> <span>Follow guide</span></span><span id="cycleHint"><br><b>L</b> Cycle target</span><span id="watchKeys"><b>&#96;</b> Auto view<br><b>7 8 9 0</b> Watch ally<br><b>← →</b> Cycle allies<br><b>K</b> Death recap</span></div>
-    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spawnRoute" aria-controls="signalMap">Route</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
+    </div><div id="announcement" role="status" aria-live="polite"></div><div id="status" style="${channelStyle}"><span></span><small id="scoreMessage" aria-live="polite" hidden><img hidden alt=""><b></b></small><small id="watchInfo"></small><div><button hidden id="deathRecap">Death recap</button><button hidden id="spawnRoute" aria-controls="signalMap">Route</button><button hidden id="spectate" aria-keyshortcuts="&#96;">Auto view</button></div></div><div id="buffs" role="group" aria-label="Active effects" aria-keyshortcuts="F3"></div>
     <aside id="effectInfo" hidden role="tooltip"><img alt=""><strong></strong><b></b><p></p><small></small></aside>
     </div>
     ${loading(g)}`
@@ -527,7 +528,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     if(banners.firstElementChild?.classList.contains('teamAlert'))announce(null)
     statuses.close()
     tip.hide()
-    g.input.bufferedSkill=g.input.bufferedAttack=null
+    g.input.bufferedSkill=null
+    if(!instantBuff(pick,i))g.input.bufferedAttack=null
     cancelPursuit()
     previewSlot=i
     heldRecast=i===2&&(g.canRecast(p,i)||recastOpening(p,i,g.time)!=null)
@@ -1043,7 +1045,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   let roamHover=false
   roam.addEventListener('pointerenter',e=>{roamHover=e.pointerType==='mouse'},{signal})
   roam.addEventListener('pointerleave',()=>{roamHover=false},{signal})
-  if(shadow)bindUtility(shadow,'t',()=>g.shadow(p))
+  if(shadow)bindUtility(shadow,'t',()=>{
+    if(g.shadow(p))attacks.discardTaps()
+  })
   function startChannel(){
     // Due ticks have already run. Discard any older unsampled flick or
     // attack tap only after the channel starts successfully.
@@ -1810,7 +1814,8 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       case 117:if(p.hammer>g.time)name='Storm and Stress';break
       case 105:if(heavyReady(p))name='Heavy strike';break
       case 112:if(barrageReady(p,g.time))name='Suppressive Fire';break
-      case 152:if(iciclesReady(p))name='Three icicles';break
+      case 152:if(iciclesReady(p,g.time))name='Three icicles';break
+      case 174:if(p.nextBolt>g.time)name='Extra bolt';break
       case 169:{
         const triple=hits===3,volley=p.multi>g.time
         if(triple)name=volley?'Triple Shot and Arrow Volley':'Triple Shot'
@@ -1827,7 +1832,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       shownForm=index
       basic.style.backgroundImage=index?'url("'+attackIcons[index].src+'")':''
     }
-    const glow=!!name&&!p.hurricane
+    const glow=!!name&&(!p.hurricane||basicDeadline(p)<=g.time+attackTapWindow+1e-8)
     if(glow!==attackGlow){
       attackGlow=glow
       basic.classList.toggle('empowered',glow)
@@ -2411,7 +2416,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
   const vote=bindVote($('#vote'),g,reducedMotion,signal)
   let shownHits
   let lastLinkCount=0,lastStretch=false
-  let lastSecond=-1,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton,lastTravel
+  let lastSecond=-1,lastRespawn=null,nextHud=0,endingAt=null,banner,lastRecast=0,lastChargeTick=null,lastApproach,approachButton,lastTravel
   function describeApproach(plan){
     const button=plan?.mode?attackButtons[plan.mode]??basic:skills[plan?.slot]
     if(approachButton&&approachButton!==button){
@@ -2866,8 +2871,10 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     }
     // The shared attack ring, empowered glow and status row follow the
     // simulation tick that releases a shot or consumes an enhancement.
-    const due=p.hp?nextBasicAt(p):0
-    attackRing(due-g.time,due-p.attackAt)
+    const actor=p.sweepDash?.attackPose?attackScene(g).player:p
+    const recovery=p.hp?skillRecoveryStart(actor,g.time):undefined
+    const due=!p.hp?0:recovery!=null?basicDeadline(actor):nextBasicAt(actor)
+    attackRing(due-g.time,due-(recovery??p.attackAt))
     updateAttackTiming(timing)
     stopRoute.update(mouse)
     updateSkills(acc,queued,mouse)
@@ -2990,7 +2997,9 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     destinations.draw()
     // The normal HUD interval spans three combat ticks. Refresh the
     // effect strip on each charge tick and once more on release or cancel.
-    const chargeTick=p.oak||p.chargingAt!=null||p.rising>g.time?g.time:null
+    // Shadow's reveal can move by a fraction of a second on re-entry.
+    // Its timer and the bar must agree even when Practice pauses mid-step.
+    const chargeTick=p.oak||p.chargingAt!=null||p.rising>g.time||p.detected||p.shadowRefill?g.time:null
     const approaching=g.input.cancel?null:g.input.skillIndicator?.approach??(g.input.order?.skill!=null?g.input.order:null)
     if(now>=nextHud||effectsChanged||attackChanged||chargeTick!==lastChargeTick||approaching!==lastApproach||promptChanged){
       lastChargeTick=chargeTick
@@ -3041,11 +3050,14 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
       recallPrompt=prompt
     }
     const travel=channeling||(g.travelHint?.until>g.time?g.travelHint:null)
-    const preciseClock=!p.hp&&p.deadUntil-g.time<=3+1e-8
+    // A fractional deadline can change the countdown between HUD
+    // updates, even when the match clock still shows the same second.
+    const remaining=p.hp?null:respawnSeconds(p.deadUntil,g.time)
+    const preciseClock=remaining!==null&&remaining<=3
     // Report a lost target on the same paint that removes the check,
     // and retire the caption as soon as the next tap is accepted.
     const pursuit=!g.input.order&&g.pursuitHint?.until>g.time?g.pursuitHint.text:''
-    const refresh=now>=nextHud||lastSecond!==second||aimForecast!==lastShotHint||
+    const refresh=now>=nextHud||lastSecond!==second||remaining!==lastRespawn||aimForecast!==lastShotHint||
       pursuit!==lastPursuit||travel!==lastTravel||!!((channeling||preciseClock)&&steps)
     lastPursuit=pursuit
     lastTravel=travel
@@ -3057,6 +3069,7 @@ export async function start(root,dialog,pick,leave,common,pool,home,botSpells,le
     showRecommendation(recommendation,g.time,acc,recommendation&&autoSkills(settings,p.hero.id)?p.autoAt:null)
     if(!refresh)return afterCaption?.()
     lastSecond=second
+    lastRespawn=remaining
     nextHud=now+100
     warnUtilities()
     vote.update()

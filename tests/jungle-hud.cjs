@@ -1,7 +1,7 @@
-const {launchChrome}=require('./launch-browser.cjs')
+const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 async function main(){
-  const browser=await launchChrome()
+  const browser=await launch()
   try{
     for(const [width,height,hasTouch] of [[1280,720,false],[390,844,true],[844,390,true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
@@ -13,20 +13,41 @@ async function main(){
       if(width===390)await p.emulateMedia({reducedMotion:'reduce'})
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
+      await press('.roster button:has-text("Wukong")')
       await press('#commonPick')
       await press('[data-common="smite"]')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
+        const {advanceCampHeals}=await import('./jungle.js')
+        window.fly=n=>{
+          while(n-->0){game.time+=1/30;advanceCampHeals(game,1/30)}
+        }
         const bars=await fetch('assets/bars.json').then(r=>r.json())
+        const {controlled_immunity:[resistX,resistY]}=await fetch('assets/status.json').then(r=>r.json())
         const proto=CanvasRenderingContext2D.prototype
         const draw=proto.drawImage,fill=proto.fillText,ellipse=proto.ellipse
         proto.ellipse=function(...args){
           if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&window.camp&&
              Math.abs(args[6]-args[5]-2*Math.acos(camp.sector.cos))<1e-6)window.sectorShown=true
+          if(window.lizard&&Math.abs(args[6]-args[5]-2*Math.acos(lizard.sector.cos))<1e-6)drawn.add('lizardSector')
           return ellipse.apply(this,args)
         }
         window.drawn=new Set()
+        const gradient=proto.createRadialGradient
+        proto.createRadialGradient=function(...args){
+          const light=gradient.apply(this,args)
+          if(this.canvas.id==='overlay'&&window.game?.campHeals.length){
+            const stop=light.addColorStop
+            light.addColorStop=function(at,color){
+              if(at===.32&&color==='rgb(148,255,193)')drawn.add('campHeal')
+              return stop.call(this,at,color)
+            }
+          }
+          return light
+        }
         proto.drawImage=function(image,x,y,...rest){
+          if(image.src?.endsWith('/status.png')&&x===resistX+19&&y===resistY)drawn.add('resist')
+          if(image.src?.endsWith('/lizard-warning.png'))drawn.add('question')
           if(this.canvas.id==='overlay'&&image.src?.endsWith('/bars.png')){
             if(window.resetBox&&x===bars.Battle_bgHp[0]&&y===bars.Battle_bgHp[1]){
               const [,,dx,dy,w,h]=rest,m=this.getTransform(),b=window.resetBox
@@ -80,6 +101,9 @@ async function main(){
         archer.hp=0
         game.player.x=51.1
         game.golem(camp,0)
+        if(!camp.search||camp.returning)throw Error('Missed target retry')
+        game.time+=1/30
+        game.golem(camp,0)
       })
       await p.waitForFunction(()=>drawn.has('Resetting')&&!document.querySelector('#common.empowered'))
       for(const key of ['Battle_MinionHatred','Battle_MonsterIcon','Excute_nl_bigmonster'])
@@ -102,8 +126,67 @@ async function main(){
       await p.waitForFunction(()=>document.querySelector('#common.empowered')?.textContent==='750')
       await p.evaluate(()=>game.time=261)
       await p.waitForFunction(()=>document.querySelector('#common').textContent==='1500')
+      await p.evaluate(()=>{
+        window.lizard=game.camps.find(c=>c.buff==='lizard')
+        game.golem(lizard,0)
+        game.input.camera={...lizard.spawn}
+        Object.assign(game.player,lizard.spawn,{x:lizard.x+6})
+        game.hurt(game.player,lizard,10,false,true)
+        for(let i=0;i<5;i++){
+          game.time+=1/30
+          game.golem(lizard,1/30)
+        }
+        drawn.clear()
+      })
+      await p.waitForFunction(()=>drawn.has('Battle_EnemyInGrass')&&drawn.has('question')&&
+        drawn.has('lizardSector')&&drawn.has('Excute_bl_killunable'))
+      assert.ok(await p.evaluate(()=>!lizard.moving&&!lizard.aggro&&!lizard.monsterStrike&&
+        lizard.x===lizard.spawn.x&&lizard.y===lizard.spawn.y&&!drawn.has('Battle_MonsterIcon')))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/lizard-warning'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.player.x=lizard.x+4
+        game.hurt(game.player,lizard,10,false,true)
+        game.golem(lizard,1/30)
+        game.time+=.1
+        drawn.clear()
+      })
+      await p.waitForFunction(()=>drawn.has('Battle_MonsterIcon'))
+      assert.ok(await p.evaluate(()=>lizard.monsterStrike?.v===game.player&&!drawn.has('Battle_EnemyInGrass')&&!drawn.has('question')))
+      await p.evaluate(()=>{
+        lizard.hp=lizard.max*.15-1
+        drawn.clear()
+      })
+      await p.waitForFunction(()=>drawn.has('Excute_bl_killable')&&drawn.has('Excute_nl_monster'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/lizard-execute'+width+'.jpg'})
+      await p.evaluate(()=>{
+        game.player.hp=game.player.max-500
+        game.hurt(game.player,lizard,lizard.max,false,true)
+        fly(6)
+      })
+      await p.waitForFunction(()=>drawn.has('campHeal'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/lizard-orb'+width+'.jpg'})
+      assert.ok(await p.evaluate(()=>{
+        const before=game.player.hp
+        fly(6)
+        return game.player.hp===before+225&&!game.campHeals.length
+      }))
+      await p.evaluate(()=>{
+        window.red=game.camps[1]
+        red.deadUntil=game.time
+        game.spawnCamp(red)
+        game.input.camera={...red.spawn}
+        Object.assign(game.player,red.spawn,{x:red.x-3})
+        game.hurt(game.player,red,10,false,true)
+        game.time+=.5
+        drawn.clear()
+      })
+      await p.waitForFunction(()=>drawn.has('resist')&&drawn.has('Battle_MonsterIcon'))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/golem-resist'+width+'.jpg'})
+      await p.evaluate(()=>{game.time=red.indomitable;drawn.clear()})
+      await p.waitForFunction(()=>drawn.has('Battle_MonsterIcon'))
+      assert.ok(!await p.evaluate(()=>drawn.has('resist')))
       assert.deepEqual(errors,[])
-      console.log(width,height,'camp reset, boss bars and live Smite threshold OK')
+      console.log(width,height,'camp reset, boss bars, pursuit, Advance, Smite, healing and spawn resistance OK')
       await p.close()
     }
   }finally{await browser.close()}

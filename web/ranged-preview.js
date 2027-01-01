@@ -10,7 +10,7 @@ export function rangedTimes(g,u,v,start,p,until,point,all,onArrival){
   const yaw=p.x===u.x&&p.y===u.y?Math.atan2(u.face.x,u.face.y):Math.atan2(p.x-u.x,p.y-u.y)
   const duration=rangedTiming[id].recovery/(1000*attackRate(u,start))
   const index=id===174&&u.nextBolt>start?3:0
-  const ice=id===152&&iciclesReady(u)
+  const ice=id===152&&iciclesReady(u,start)
   const count=ice?icicles.length:index===3&&all?2:1
   const times=[]
   for(let i=0;i<count;i++){

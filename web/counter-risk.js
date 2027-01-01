@@ -1,17 +1,20 @@
+import {attackBoundary} from './attack-limits.js'
 import {gearHealth} from './equipment.js'
 import {attributes} from './progression.js'
-import {awardXP,heroDefeatXP} from './experience.js'
+import {awardXP} from './experience.js'
+import {projectedKillXP} from './rewards.js'
 import {recipients,waveReward} from './farming.js'
 import {roundReward} from './economy.js'
 import {maxLevel,passiveXP,xpNeeded} from './skill-order.js'
-import {spearCount,spearHeal,spearShield} from './ying.js'
+import {spearCount} from './ying.js'
+import {spearShield,spearShieldTime} from './ying-stats.js'
 import {enhancedHeal} from './devara.js'
 import {laneContacts} from './lane-impact.js'
 import {breakStealth} from './traceless.js'
 import {reflectedDamage} from './countersiege.js'
 import {basicReady} from './attack-speed.js'
-import {dist,recoveryRate} from './kits.js'
-import {canPetrify,iceArmorGrant,slingMark} from './contact-control.js'
+import {dist} from './kits.js'
+import {canPetrify,iceArmorGrant} from './contact-control.js'
 import {frozenBonus} from './common.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
@@ -25,7 +28,7 @@ import {basicBlocked} from './strikes.js'
 import {iciclesReady} from './zhaojun.js'
 import {projectSequence} from './team-aid.js'
 import {attackDrain,magicDrain,curtainReady,lightningRecovery} from './weapons.js'
-import {firstlightShield} from './item-effects.js'
+import {firstlightAlly,firstlightShield} from './firstlight.js'
 import {sanctuaryReady} from './sanctuary.js'
 import {basicRecovery} from './lu-bu.js'
 import {outburstHeal} from './dian-wei.js'
@@ -40,10 +43,8 @@ export function counterRisk(g,u,v,tap=false){
     const pending=tap&&u.hero.id===169&&u.multi>t
     if(!pending&&!canSpread(u,t)||!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>t))return
   }
-  // A later icicle can land when immunity expires between releases.
-  const icicles=u.hero.id===152&&iciclesReady(u)
   let d=dist(u,v)
-  if(d>g.attackReach(u)||g.concealed(v,u.team))return
+  if(d>attackBoundary(g.attackReach(u))||g.concealed(v,u.team))return
   // The HUD reads the field before the next input step. Idle swings
   // already have a start tick and can still precede the defender's walk.
   let path
@@ -69,7 +70,9 @@ export function counterRisk(g,u,v,tap=false){
     const flight=defensePath(g,u,false)
     if(flight.tracks(v))path=flight
   }
-  if((!icicles&&basicBlocked(u,v,t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,g.time))return
+  // A tap starts on the next input tick, possibly after the icicles expire.
+  const icicles=u.hero.id===152&&iciclesReady(u,g.time)
+  if((!icicles&&basicBlocked(u,v,u.hero.id===152?g.time:t)||g.practice?.guard.has(v))&&!spreadsWithoutContact(u,g.time))return
   const normal=projectAttack(g,u,v,d,path,t)
   if(u.hero.id!==174||u.nextBolt>g.time)return normal
   // Dryad's Blessing can add a bolt. Evaluate both branches without
@@ -103,7 +106,7 @@ function projectGrowth(g,u,returns,kills){
     if(passive)awardXP(g,stats,passive)
     while(index<kills.length&&kills[index].at<=end){
       const {at,target}=kills[index++]
-      if(target.hero)awardXP(g,stats,heroDefeatXP)
+      if(target.hero)awardXP(g,stats,projectedKillXP(target,u,at))
       else if(target.kind==='minion'){
         const share=recipients({heroes:g.heroes,time:at},u,target,true).find(s=>s.hero===u)
         const reward=target.reward||waveReward(target.vanguard?'vanguard':'warrior',target.lane,at)
@@ -125,13 +128,14 @@ function projectAttack(g,u,v,d,path,observedAt){
   let first=true,granted=false,source,drain,pass
   const aim=path?path.point(v,t):v
   const forecast=path&&movingContacts(g,u,v,aim,path)
-  let landings
+  let landings,firstWave
   for(const {hit,target,origin,reflect,hpLoss,hp} of counterContacts(g,u,v,d,forecast,observedAt)){
+    if(hit.source==='Wave')firstWave??=hit.at
     // The first damaging contact interrupts Nimbus even if a shield
     // absorbs the entire hit. Later returns use the same landing.
     if(path&&target.nimbus&&!landings?.has(target))
       (landings??=new Map()).set(target,nimbusLanding(path.clock,target,hit.at))
-    let restored=0,light
+    let restored=hit.slingHeal||0,light,thrust
     const saved=!hp&&target.hero&&curtainReady(target,hit.at)
     if(!hp&&!saved&&!sanctuaryReady(target,hit.at))kills.push({at:hit.at,target})
     const dealt=saved?Math.max(0,hpLoss-1):hpLoss
@@ -144,7 +148,7 @@ function projectAttack(g,u,v,d,path,observedAt){
     }
     if(dealt&&hit.spearPass!=null&&pass!==hit.spearPass){
       pass=hit.spearPass
-      restored+=spearHeal(u)
+      thrust=pass
     }
     if(hit.part==='basic'||hit.part==='strafe'){
       if(u.enchant>hit.at)restored+=basicRecovery(u)
@@ -152,12 +156,12 @@ function projectAttack(g,u,v,d,path,observedAt){
       if(first)restored+=lightningRecovery(u)
       first=false
       if(dealt&&hit.part==='basic'&&target.hero&&!granted&&u.defenseItems?.has(1353)&&!(u.lightReady>hit.at)){
-        const shared=g.heroes.some(a=>a.hero!==u.hero&&a.team===u.team&&a.hp&&dist(a,u)<=8)
+        const shared=firstlightAlly(g,u,origin??positionAtHit(g,u,aim,hit.at)??u)
         light=firstlightShield(u,shared)
         granted=true
       }
     }
-    if(restored||light)benefits.push({at:hit.at,restored,light})
+    if(restored||light||thrust!=null)benefits.push({at:hit.at,restored,light,thrust})
     if(!dealt||!reflect)continue
     const position=landings?.get(target)??forecast?.point?.(target,hit.at)??target
     const distance=dist(origin??positionAtHit(g,u,aim,hit.at)??u,position)
@@ -169,22 +173,24 @@ function projectAttack(g,u,v,d,path,observedAt){
   if(drain)benefits.push(drain)
   if(u.hero.id===537&&u.thunderHit>t){
     const at=forecast?forecast.main:advanceTime(t,laneContacts(g,u,v,d).at[0]/tickRate)
-    if(at!=null)benefits.push({at,restored:enhancedHeal(u)})
+    const contact=Math.min(at??Infinity,firstWave??Infinity)
+    if(Number.isFinite(contact))benefits.push({at:contact,restored:enhancedHeal(u)})
   }
   // Finish all impacts on the same tick before applying any returns.
   // A closer arrow can come back before the main shot provides a shield.
-  for(const {at,restored,light} of benefits){
+  for(const {at,restored,light,thrust} of benefits){
     const next=returns.find(r=>r.at>at)
     if(!next)continue
     next.counterHeal=(next.counterHeal||0)+restored
-    if(light)next.counterShield=light
+    if(thrust!=null)(next.thrusts??=[]).push({pass:thrust,at})
+    if(light)next.counterShield={at,amount:light}
   }
   const shield=u.hero.id===538&&spearCount(u,t)===1
   const receiver=shield||u.traceUntil>t?Object.create(u):u
   if(u.traceUntil>t)breakStealth(receiver,t)
   if(shield){
     receiver.shield=Math.max(u.shield,spearShield(u))
-    receiver.shieldUntil=Math.max(u.shieldUntil,t+1.5)
+    receiver.shieldUntil=Math.max(u.shieldUntil,advanceTime(t,spearShieldTime))
   }
   return projectedReturn(g,receiver,returns,source)
 }
@@ -219,19 +225,16 @@ export function finisherRisk(g,u,hits){
   for(const hit of hits){
     const v=hit.target
     if(!v.hero||hit.protection==='Guarded'||g.concealed(v,u.team))continue
-    const mark=slingMark(u,v,t)
-    if(mark)receiver.hp=Math.min(u.max,receiver.hp+mark.heal*recoveryRate(u,t,receiver.hp))
     if(!(v.counterUntil>t))continue
     const dealt=v.hp-hit.remaining
     const maxDealt=hit.withoutIce?v.hp-hit.withoutIce.remaining:dealt
     if(maxDealt<=0)continue
     const range=dist(u,v)
-    const stun=!!slingMark(v,u,at)&&hit.remaining>0
-    const roll=!stun&&iceArmorGrant(u,at)&&canPetrify(v,u,at)
-    const bolt={at,u:v,pure:true,secondary:true,stun}
+    const roll=iceArmorGrant(u,at)&&canPetrify(v,u,at)
+    const bolt={at,u:v,pure:true,secondary:true}
     const bonus=frozenBonus(v,u,at)
     high.push({...bolt,power:reflectedDamage(maxDealt,range)+bonus})
-    if(dealt>0)low.push({...bolt,stun:stun||!!roll,power:reflectedDamage(dealt,range)+bonus})
+    if(dealt>0)low.push({...bolt,stun:!!roll,power:reflectedDamage(dealt,range)+bonus})
     if(roll||maxDealt!==dealt)variable=true
   }
   if(!high.length)return

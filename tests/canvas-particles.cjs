@@ -156,13 +156,20 @@ async function main(){
       const seen=()=>true
       function check(label){
         const render=crop=>{
-          let area=0,passes=0
+          // One blend pass can upload several disconnected dirty rectangles.
+          let area=0,passes=0,rectangles=0,previous
+          const modes=[]
           ctx.clearRect(0,0,w,h)
           stage.render(scene,camera,(layer,light,x=0,y=0,width=w,height=h)=>{
             ctx.globalCompositeOperation=light?'lighter':'source-over'
             ctx.drawImage(layer,x,y,width,height,x,y,width,height)
             area+=width*height
-            passes++
+            rectangles++
+            if(previous!==light){
+              previous=light
+              modes.push(light?'light':'base')
+              passes++
+            }
           },crop)
           const pixels=ctx.getImageData(0,0,w,h).data
           let left=0,right=0
@@ -170,7 +177,7 @@ async function main(){
             if(j/4%w<w/2)left++
             else right++
           }
-          return {area,passes,left,right,pixels}
+          return {area,passes,rectangles,modes:modes.join('+'),left,right,pixels}
         }
         const reference=render(false),first=render(true),{pixels,...row}=render(true)
         const identical=reference.pixels.every((x,i)=>x===first.pixels[i]&&x===pixels[i])
@@ -237,6 +244,18 @@ async function main(){
       }
       lanes(()=>false)
       check('offscreen')
+      const {tyrantEffects}=await import('./tyrant-effects.js')
+      g.bosses=[0,1].map(swing=>({buff:'tyrant',hp:1,action:'Atk1',attackAt:4.9,next:6.9,swing,
+        x:swing?54:46,y:50,face:{x:0,y:1}}))
+      g.settings={quality:'standard'}
+      const claws=await tyrantEffects(scene,g,camera)
+      claws(seen,false,new Set())
+      check('claw trails')
+      g.time=5.2
+      claws(seen,false,new Set())
+      check('claw impact')
+      claws(seen,true,new Set())
+      check('reduced')
       // Isolate the solid meshes from the additive halo. Both use a
       // crop inside the pink center of a sprite with transparent edges.
       const pools=await dajiPools(scene,'standard')
@@ -306,8 +325,14 @@ async function main(){
       }
     }
     assert.equal(rows.find(r=>r.label==='opaque then additive').passes,2)
-    for(const label of ['archer','ballista','cannon','siege'])
-      assert.equal(rows.find(r=>r.label===label).passes,2,label)
+    for(const label of ['archer','ballista','cannon','siege']){
+      const row=rows.find(r=>r.label===label)
+      assert.equal(row.modes,'base+light',label)
+      assert.equal(row.passes,2,label)
+      assert.equal(row.rectangles,4,label+' separates both projectiles in each pass')
+    }
+    for(const label of ['claw trails','claw impact'])
+      assert.equal(rows.find(r=>r.label===label).modes,'base+light',label)
     assert.deepEqual(errors,[])
   }finally{await browser.close()}
 }

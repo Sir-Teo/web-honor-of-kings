@@ -1,3 +1,5 @@
+import {crimsonHit} from './crimson.js'
+import {frostbiteSlow} from './item-effects.js'
 import {supportDash} from './support-motion.js'
 import {gainSpinStack,hammerPulseAt,spinPulses} from './wuyan.js'
 import {attackDashRoute} from './attack-dash.js'
@@ -5,18 +7,19 @@ import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {windBonus} from './boots.js'
 import {homingWait} from './projectiles.js'
 import {projectilePoint} from './kaizer.js'
-import {nimbusPoint,advanceSupport,leapPoint,vaultDuration} from './wukong.js'
+import {nimbusPoint,advanceSupport,leapPoint,vaultDuration,vaultSpeedEnd} from './wukong.js'
 import {steering,steeringPath} from './ground-steering.js'
 import {inSight} from './vision.js'
 import {chill} from './zhaojun.js'
-import {dryadHit} from './traits.js'
+import {dryadHit,slowFromCamp,slowFromVanguard} from './traits.js'
 
 // Structure fire is known to its victim. Other homing shots need a
-// visible shooter and projectile, and a hand or lane weapon release.
+// visible shooter and projectile. Quills and venom only enter the
+// shot list once they have detached from the monster.
 export function visibleBolt(g,h,s,includeWave){
   const u=s.u
   const wave=includeWave&&u.kind==='minion'&&s.laneType&&s.flightDistance>0
-  return !s.launch&&!u.retired&&s.meleeAt==null&&(wave||u.hero&&(s.handX!=null||s.yuBolt))&&
+  return !s.launch&&!u.retired&&s.meleeAt==null&&(wave||s.venom||s.quill||u.hero&&(s.handX!=null||s.yuBolt))&&
     !g.concealed(u,h.team)&&inSight(g,s,h.team,h)
 }
 
@@ -30,7 +33,7 @@ export function boltHits(s,at,add){
   }
   if(s.thunder&&s.enhanced)add({at,u,power:s.bonus,magic:true,secondary:true,source:s})
   const structure=u.kind==='tower'||u.kind==='base'
-  add({at,u,power:s.damage,magic:!!s.ice,secondary:s.secondary,structure,source:s})
+  add({at,u,power:s.damage,magic:!!(s.ice||s.spark),secondary:s.secondary,structure,source:s})
 }
 
 // One forecast can contain several bolts. Share positions, but never
@@ -85,7 +88,7 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   const to=vault?leapPoint(vault,end):dash(end)
   const runner={...u,x:to.x,y:to.y,tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null,
     leap:null,sweepDash:null,hammerDash:null,dianMotion:null,star:null,walkFrom:to===u?u.walkFrom:end}
-  if(vault)runner.leapSpeed=vault.start+1
+  if(vault)runner.leapSpeed=vaultSpeedEnd(vault.start)
   const scene=Object.assign(Object.create(g),{player:runner})
   const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
   if(!walk)return dash
@@ -99,7 +102,21 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
 // An absorbed hit starts combat before the walk on its tick. Immunity
 // and a lost target lock leave the out-of-combat speed intact.
 export const combatSpeed=(u,t)=>u.sprintUntil>t||windBonus(u)>0||u.hero?.id===193
-export const volleySpeed=(g,u)=>combatSpeed(u,g.time)||g.shots.some(s=>s.v===u&&(s.ice||s.dryad))
+export const slowingBolt=(s,t)=>s.u.vanguard||s.ice||s.dryad||s.venom||s.quill&&s.u.buff==='boar'||!s.secondary&&
+  (s.u.crimson>t||s.u.weapons?.has(1128)||s.u.magicItems?.has(1234))
+export const volleySpeed=(g,u)=>combatSpeed(u,g.time)||g.shots.some(s=>s.v===u&&slowingBolt(s,g.time))
+
+// One contact per projectile, including a multi-shaft attack. Dryad's
+// off hand applies its own slow but cannot refresh Crimson or Frostbite.
+export function boltSlowContact(u,body,s,at){
+  if(u.vanguard)return slowFromVanguard(body,at)
+  if(s.venom||s.quill)return slowFromCamp(u,body,at)
+  if(s.ice)chill(u,body,at)
+  if(s.dryad)dryadHit({time:at},u,body)
+  if(s.secondary||s.dryad)return
+  if(u.weapons?.has(1128)||u.magicItems?.has(1234))frostbiteSlow(u,body,at)
+  if(u.crimson>at)crimsonHit(u,body,at)
+}
 
 // Reuse the live slow rules on a private runner. Each new forecast
 // starts with the player's current frost and Dryad stacks.
@@ -110,8 +127,7 @@ export function boltWalker(slows){
     const body=Object.create(actor)
     for(const {at,source} of slows){
       if(at>t)break
-      if(source.ice)chill(source.u,body,at)
-      if(source.dryad)dryadHit({time:at},source.u,body)
+      boltSlowContact(source.u,body,source,at)
     }
     return body
   }
@@ -121,7 +137,8 @@ export function retimeVolley(g,u,hits,flight){
   const t=g.time
   if(u.teleportGuards||g.practice?.guard.has(u)||u.untargetableUntil>impactTime(t,0))return
   const contacts=hit=>!(u.invulnerable>hit.at||!hit.magic&&u.immune>hit.at||hit.source.expires<hit.at-1e-8)
-  const slowsAt=hit=>(hit.source.ice||hit.source.dryad)&&!(u.indomitable>hit.at)&&contacts(hit)
+  const slowsAt=hit=>(!hit.secondary||hit.source.dryad)&&slowingBolt(hit.source,hit.at)&&
+    !(u.indomitable>hit.at)&&contacts(hit)
   // Resolve one change of speed at a time. All shots on that tick
   // see the same pose. A later icicle can refresh the fading slow.
   let first,slows,through=t

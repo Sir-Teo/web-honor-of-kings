@@ -1,6 +1,7 @@
 import {supportDash} from './support-motion.js'
 import {linkEvents} from './starburst.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
+import {campActions} from './assets/camp-actions.js'
 import {hymnInterval,hymnRadius,tuneInterval,tuneRadius} from './song-timing.js'
 import {trackedStride,strideSamples} from './stride.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
@@ -37,13 +38,13 @@ export function supportPath(g,h,steps,viewer=h.team){
 export function teamEvents(g,team,viewer=team,until=Infinity,trial){
   if(!g?.heroes||g.replay)return
   const t=g.time
-  let events,links
+  let events,targeted
   for(const u of g.heroes){
     if(u.team!==team||!u.hp)continue
     const link=trial?.u===u?trial.link:u.link
     const active=u.hero?.id===184&&(u.songEnd>t||u.tuneEnd>t)
     if(!link&&!active||viewer!==team&&g.concealed(u,viewer))continue
-    if(link)linkEvents(g,u,link,viewer,until,links??=[],trial?.u===u)
+    if(link)linkEvents(g,u,link,viewer,until,targeted??=[],trial?.u===u)
     if(!active)continue
     function add(key,pulse,end,interval,radius){
       if(!(end>t&&pulse?.left))return
@@ -59,12 +60,24 @@ export function teamEvents(g,team,viewer=team,until=Infinity,trial){
     add('song',u.song,u.songEnd,hymnInterval,hymnRadius)
     add('tune',u.tune,u.tuneEnd,tuneInterval,tuneRadius)
   }
-  if(!events)return links?.length?links:undefined
+  // A kill has already released the orb. Estimate its arrival at the
+  // recipient's current position and update as the two move. The heal
+  // runs after queued spells, before natural regeneration on that tick.
+  if(team===viewer&&g.campHeals?.length)for(const orb of g.campHeals){
+    const {v,life,speed,expires}=orb
+    if(v.team!==team||!v.hp||v.life!==life)continue
+    const travel=Math.hypot(v.x-orb.x,v.y-orb.y)/speed
+    const at=impactTime(t,travel)
+    if(at>until+1e-8||t+travel>expires+1e-8)continue
+    targeted??=[]
+    targeted.push({key:'campHeal',u:v,targets:[v],at,order:Infinity,pulse:{amount:campActions.behavior.healing.amount}})
+  }
+  if(!events)return targeted?.length?targeted:undefined
   events.sort(pulseOrder)
   const paths=new Map()
   for(const h of g.heroes){
     if(h.team!==team||!h.hp||viewer!==team&&g.concealed(h,viewer))continue
-    paths.set(h,supportPath(g,h,events,viewer))
+    paths.set(h,trial?.caster===h?events.map(trial.position):supportPath(g,h,events,viewer))
   }
   for(const [i,event] of events.entries()){
     const {u,radius,at}=event
@@ -76,7 +89,7 @@ export function teamEvents(g,team,viewer=team,until=Infinity,trial){
       if(Math.hypot(origin.x-p.x,origin.y-p.y)<=radius+1e-8)event.targets.push(a)
     }
   }
-  return links?events.concat(links):events
+  return targeted?events.concat(targeted):events
 }
 
 export const pulseOrder=(a,b)=>a.at-b.at||(a.order||0)-(b.order||0)

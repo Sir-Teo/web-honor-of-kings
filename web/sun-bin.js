@@ -1,3 +1,5 @@
+import {sunBinActions} from './assets/sun-bin-actions.js'
+import {effectRate,effectValue,magicDamage} from './effect-values.js'
 import {advanceTime,healingOrder} from './match-clock.js'
 import {timeRange,trajectory} from './time-aim.js'
 export {timePreview} from './time-aim.js'
@@ -8,17 +10,20 @@ import {restore} from './kits.js'
 import {timeOrigins} from './assets/shot-origins.js'
 import {prepareShot,releaseShot,launchPoint} from './global-shot.js'
 
-export const bombHit=(rank,magic)=>200+40*rank+.2*magic
-export const bombDamage=(rank,magic)=>575+115*rank+.6*magic
-export const bombSlow=rank=>.15+.03*rank
-export const fluxSpeed=rank=>130+26*rank
-export const fluxRate=rank=>(25+5*rank)/100
+const {bomb,buff,lapse,passive}=sunBinActions
+export const bombHit=(rank,magic)=>magicDamage(bomb.hit,rank,magic)
+export const bombDamage=(rank,magic)=>magicDamage(bomb.blast,rank,magic)
+export const bombSlow=rank=>effectRate(bomb.slow,rank)
+export const lapseRate=effectRate(lapse.slow,0)
+export const fluxSpeed=rank=>effectValue(buff.speed,rank)/10
+export const fluxRate=rank=>effectRate(buff.recovery,rank)
+export const fluxDuration=buff.recovery.duration/1000
 export const fluxCovers=(u,a,point=a)=>a.hp>0&&a.team===u.team&&Math.hypot(point.x-u.x,point.y-u.y)<=timeFluxRadius
 // Record the rank at cast time. Older recordings always returned 25%.
 export const fluxHealing=flux=>(flux.damage??0)*(flux.rate??fluxRate(0))
-export const bombDelay=3,lapseDelay=5
-export const fieldDamage=(b)=>500+125*b.rank+.45*b.magic
-export const fieldBlast=(b)=>1500+375*b.rank+1.35*b.magic
+export const bombDelay=bomb.delay/1000,lapseDelay=lapse.delay/1000
+export const fieldDamage=b=>magicDamage(lapse.hit,b.rank,b.magic)
+export const fieldBlast=b=>magicDamage(lapse.blast,b.rank,b.magic)
 export const timeRelease=i=>i===1?0:(i===2?timeLapse:timeBomb).release
 
 // Replays save the release point with the flight. Old ones only know the
@@ -36,10 +41,11 @@ export function timePoint(s){
 
 export function timeReduction(u){
   if(u.hero.id!==118||!u.ranks[1])return 0
-  return .075+.015*(u.ranks[1]-1)
+  return effectRate(buff.reduction,u.ranks[1]-1)
 }
 
-export const hourglassSpeed=u=>65+65*(u.level-1)/14
+const boostDuration=passive.duration/1000
+export const hourglassSpeed=u=>(passive.base+passive.increase*(u.level-1)/passive.levels)/10
 export function timeSpeed(u,t){
   const passive=u.hourglass>t?hourglassSpeed(u):0
   return passive+(u.flux?.until>t?u.flux.speed:0)
@@ -47,13 +53,13 @@ export function timeSpeed(u,t){
 
 export function castTime(g,u,i,{start,v,hit,color}){
   const rank=u.ranks[i]-1
-  u.hourglass=advanceTime(g.time,2)
   if(i===1){
+    u.hourglass=advanceTime(g.time,boostDuration)
     g.effect('ring',u,u,color,.4,timeFluxRadius).timeSpell='flux'
     for(const a of g.heroes){
       if(!fluxCovers(u,a))continue
-      const flux=a.flux={order:healingOrder(g),damage:0,until:u.hourglass,speed:fluxSpeed(rank),rate:fluxRate(rank)}
-      g.later(a,2,()=>{
+      const flux=a.flux={order:healingOrder(g),damage:0,until:advanceTime(g.time,fluxDuration),speed:fluxSpeed(rank),rate:fluxRate(rank)}
+      g.later(a,fluxDuration,()=>{
         if(a.flux!==flux)return
         restore(g,a,fluxHealing(flux),u)
         a.flux=null
@@ -62,8 +68,12 @@ export function castTime(g,u,i,{start,v,hit,color}){
     return
   }
   const path=i===2?timeLapse:timeBomb
-  g.timeShots.push(prepareShot(g,{...trajectory(u,start,v,path),
-    rank,hit,color,ultimate:i===2,magic:u.magic||0},timeRelease(i)))
+  const shot=prepareShot(g,{...trajectory(u,start,v,path),
+    rank,hit,color,ultimate:i===2,magic:u.magic||0,
+    boostAt:advanceTime(g.time,(i===2?lapse:bomb).start/1000)},timeRelease(i))
+  // Neither throw has a separate attack recovery after the draw.
+  u.busy=shot.release
+  g.timeShots.push(shot)
 }
 
 // Keep diagonal points on the outer rim inside both field pulses.
@@ -73,13 +83,14 @@ export function timeTargets(g,u,center,radius,ultimate){
 
 export function timeSlow(e,t,ultimate,slow){
   if(!e.hp||!slow||e.indomitable>t)return
-  const duration=(ultimate?1:2)*controlDuration(e,t)
-  if(ultimate)e.lapseSlow=t+duration
+  const duration=(ultimate?lapse.slow:bomb.slow).duration/1000*controlDuration(e,t)
+  const until=advanceTime(t,duration)
+  if(ultimate)e.lapseSlow=until
   else{
-    e.timeSlow=t+duration
+    e.timeSlow=until
     e.timeRate=slow
   }
-  return t+duration
+  return until
 }
 
 function affect(g,b,center,radius,damage,slow=0){
@@ -135,6 +146,12 @@ export function advanceTimeShots(g,dt){
     if(b.drawing){
       elapsed=releaseShot(g,b,dt)
       if(elapsed===null)return false
+      // The throw grants Hourglass when its pose starts. Earlier
+      // interruption cancels the grant. A later one leaves it running.
+      if(b.boostAt!=null&&g.time+1e-8>=b.boostAt){
+        b.u.hourglass=advanceTime(b.boostAt,boostDuration)
+        b.boostAt=null
+      }
       if(b.drawing)return true
       // Displacement during the throw can change the distance to the edge.
       b.origin={x:b.x,y:b.y}

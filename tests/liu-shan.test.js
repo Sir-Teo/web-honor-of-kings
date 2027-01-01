@@ -1,7 +1,9 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
+import {statusList} from '../web/status-list.js'
 import {rideNimbus} from '../web/wukong.js'
 import {protectingWinds} from '../web/traits.js'
 import {heroes} from '../web/heroes.js'
@@ -223,6 +225,47 @@ test('a protected hero inside Robo Smash gets one block in the recap and none du
   }
 })
 
+test('Overcharge reports shield loss separately from speed, the slam window and the last spin pulse',()=>{
+  const {g,u,e,frames}=scene()
+  const status=key=>statusList(g).find(s=>s.key===key)
+  assert.ok(g.cast(u,0))
+  assert.deepEqual(status('overcharge').label,['Speed +100%','Shield 1340'])
+  assert.ok(g.cast(u,2))
+  assert.match(status('mechSpin').detail,/next pulse slows/)
+  frames(18)
+  g.hurt(e,u,1340,false,true)
+  assert.equal(status('overcharge').label,'Speed +80%')
+  assert.match(status('mechSpin').detail,/damage only/)
+  frames(72)
+  assert.equal(status('overcharge'),undefined)
+  assert.equal(status('slam').end,5.5)
+  frames(3)
+  assert.match(status('mechSpin').detail,/All pulses sent/)
+  frames(14)
+  assert.equal(status('mechSpin').timer,'0.03s')
+  frames(1)
+  assert.equal(status('mechSpin'),undefined)
+})
+
+test('a slam and pulse landing together share one weapon hit across the visible group',()=>{
+  const {g,u,e,frames}=scene(),second=g.heroes[6]
+  u.weapons=new Set([1141])
+  for(const v of [e,second])Object.assign(v,{x:52,y:50,hp:14000,max:14000})
+  assert.ok(g.cast(u,2))
+  frames(18)
+  assert.ok(g.cast(u,0))
+  g.attack(u,e)
+  const roll=u.mechJump.roll
+  const view=mechGuide(g,new Set())
+  assert.equal(view.contacts.get(e).count,2)
+  assert.equal(view.contacts.get(second).count,2)
+  assert.equal(view.contacts.get(e).remaining,e.hp-1063.6-870-25)
+  assert.ok(!roll.used)
+  frames(15)
+  assert.equal(roll.used,true)
+  for(const v of [e,second])assert.equal(view.contacts.get(v).remaining,v.hp)
+})
+
 test('the spin guide follows six contacts and the slow ends exactly at the next pulse',()=>{
   // The first hit is on tick 25. Adding 0.5 directly leaves the slow
   // active on tick 40 because 25/30 + 0.5 rounds above 40/30.
@@ -256,7 +299,7 @@ test('the spin guide follows six contacts and the slow ends exactly at the next 
   assert.equal(u.mechSpin,null)
 })
 
-test('spin checks physical immunity before Shroud and waits for tied strikes',()=>{
+test('spin checks physical immunity before Shroud and resolves both tied strikes',()=>{
   const {g,u,e,frames}=scene()
   const guide=()=>mechSpinGuide(g,new Set())
   Object.assign(e,{immune:1,shroud:2})
@@ -265,7 +308,7 @@ test('spin checks physical immunity before Shroud and waits for tied strikes',()
   assert.equal(e.shroud,2)
   frames(9)
   assert.ok(g.cast(u,1,{x:1,y:0}))
-  assert.equal(guide().contacts.size,0)
+  assert.equal(guide().contacts.get(e).label,'Pulse · Immune')
   frames(9)
   assert.equal(e.shroud,2)
   assert.equal(guide().contacts.get(e).label,'Pulse · Shroud')
@@ -420,7 +463,78 @@ test('Smash checks immunity, Shroud and the stun barrier in contact order',()=>{
   assert.equal(e.shield,300)
 })
 
-test('a queued Smash needs a live heading and waits for earlier but not tied pulses',()=>{
+test('a spinning claw spends the shield once and only counts pulses covering each visible hero',()=>{
+  for(const start of [9,11,17]){
+    const {g,u,e,frames}=scene()
+    const edge=Object.assign(g.heroes[6],{x:54.25,y:50,hp:9000,max:9000})
+    Object.assign(e,{shield:900,shieldUntil:10})
+    assert.ok(g.cast(u,2))
+    frames(start)
+    const face={x:1,y:0}
+    Object.assign(g.input,{shape:shape(u.hero,1),preview:face})
+    const before=()=>[g.seed,g.time,e.shield,e.hp,e.stun,u.mechSpin.count,u.claw]
+    const snapshot=before()
+    const shown=mechGuide(g,new Set()),both=shown.contacts.get(e),single=shown.contacts.get(edge)
+    assert.equal(both.label,'2 hits · Stun 1s · −1150 HP')
+    assert.equal(both.absorbed,900)
+    assert.equal(single.label,'Stun 1s · −1180 HP')
+    assert.ok(!mechGuide(g,new Set([e])).contacts.has(e))
+    assert.deepEqual(before(),snapshot)
+    g.input.preview=null
+    assert.ok(g.cast(u,1,face))
+    assert.equal(mechGuide(g,new Set()).contacts.get(e).remaining,both.remaining)
+    frames(9)
+    assert.equal(e.hp,both.remaining)
+    assert.equal(edge.hp,single.remaining)
+    assert.equal(e.shield,0)
+    assert.equal(u.mechSpin.count,1)
+  }
+})
+
+test('a spin slow keeps a visible runner in the claw while an unstoppable runner escapes',()=>{
+  for(const immune of [false,true]){
+    const {g,u,e,frames}=scene()
+    assert.ok(g.cast(u,2))
+    frames(16)
+    const move={x:0,y:1}
+    g.settings.leadAim=true
+    Object.assign(e,{y:50.73,revealed:5,indomitable:immune?2:0})
+    e.observed={x:e.x,y:e.y,life:e.life,dx:0,dy:1,speed:g.walkSpeed(e,move),at:g.time}
+    g.bot=(hero,dt)=>{if(hero===e)g.walk(e,move,dt)}
+    assert.ok(g.cast(u,1,{x:1,y:0}))
+    const shown=mechGuide(g,new Set()),path=shown.trails.find(r=>r.target===e)
+    assert.equal(path.inside,!immune)
+    assert.equal(shown.contacts.has(e),!immune)
+    assert.ok(!e.mechSlow)
+    frames(8)
+    assert.ok(Math.abs(path.p.y-e.y)<1e-8)
+    frames(1)
+    assert.equal(e.hp,immune?e.max-870:shown.contacts.get(e).remaining)
+    assert.equal(e.stun>g.time,!immune)
+  }
+})
+
+test('the opening pulse spends Shroud before Smash and never slows through the block',()=>{
+  for(const start of [9,10,15,17]){
+    const {g,u,e,frames}=scene()
+    Object.assign(e,{shroud:2,ranks:[1,1,1],atk:100})
+    assert.ok(g.cast(u,2))
+    frames(start)
+    assert.ok(g.cast(u,1,{x:1,y:0}))
+    const shown=mechGuide(g,new Set()).contacts.get(e)
+    assert.equal(shown.remaining,start<15?e.max:e.max-530)
+    assert.equal(shown.stun,start<15?0:1)
+    assert.equal(shown.absorbed,0)
+    assert.equal(e.shroud,2)
+    frames(9)
+    assert.equal(e.hp,shown.remaining)
+    assert.equal(e.shroud,0)
+    assert.equal(e.stun>g.time,!!shown.stun)
+    assert.ok(!e.mechSlow)
+  }
+})
+
+test('a queued Smash needs a live heading and includes both earlier and tied pulses',()=>{
   const {g,u,e}=scene()
   u.silence=.2
   const guide=()=>mechGuide(g,new Set())
@@ -432,9 +546,9 @@ test('a queued Smash needs a live heading and waits for earlier but not tied pul
   assert.equal(guide(),undefined)
   q.until=.5
   u.mechSpin={start:-.1,count:0,damage:870}
-  assert.ok(guide().contacts.has(e))
+  assert.equal(guide().contacts.get(e).label,'2 hits · Stun 1s · −2050 HP')
   u.mechSpin.start=-.2
-  assert.ok(!guide().contacts.has(e))
+  assert.equal(guide().contacts.get(e).remaining,e.hp-2050)
 })
 
 function runner(){
@@ -525,7 +639,7 @@ test('Smash and the next spin pulse follow Nimbus into and out of reach with eit
     g.settings.leadAim=lead
     u.y=48
     Object.assign(e,{x,y,recall:6,revealed:10})
-    assert.ok(rideNimbus(e,g.time-.65))
+    lateFlight(e,g.time,slot===1?7:16)
     const face={x:1,y:0}
     Object.assign(g.input,{shape:shape(u.hero,slot),preview:face})
     const view=mechGuide(g,new Set())

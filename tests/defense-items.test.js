@@ -1,3 +1,4 @@
+import {capeTick} from '../web/blazing-cape.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -22,15 +23,15 @@ test('Blazing Cape burns once a second, doubles against minions and cuts healing
   const {g,p,e}=duel(1331,1331)
   const minion=g.add(1,'minion',{x:51,y:50},5000,0,0)
   g.time=.9
-  defenseTick(g,p,.9)
+  capeTick(g,p,.9)
   assert.equal(e.hp,e.max)
   g.time=1
-  defenseTick(g,p,.1)
+  capeTick(g,p,.1)
   near(e.max-e.hp,.015*p.max)
   near(5000-minion.hp,.03*p.max)
   near(restore(g,e,100),65)
   e.wounded=3
-  near(restore(g,e,20),10)
+  near(restore(g,e,20),2)
   g.time=4
   near(restore(g,e,5),5)
 })
@@ -73,7 +74,7 @@ test('Bloodline uses missing HP before each heal including wounded healing',()=>
   p.hp=.5*p.max
   near(restore(g,p,100),125)
   p.wounded=1
-  near(restore(g,p,100),60)
+  near(restore(g,p,100),12)
 })
 
 test('Mist Veil converts defense and absorbs only magic, without a free refresh on repurchase',()=>{
@@ -105,16 +106,18 @@ test('Frost Shock triggers on a single large HP loss, respects shields and canno
   assert.ok(!p.shockReady)
   p.shield=0
   g.hurt(e,p,p.hp*.12,false,true)
-  g.tick(.01)
+  for(let i=0;i<3;i++)g.tick(1/30)
+  assert.equal(e.hp,e.max)
+  g.tick(1/30)
   near(e.max-e.hp,130)
-  assert.equal(e.shockUntil,2.01)
+  assert.equal(e.shockUntil,64/30)
   g.hurt(e,p,p.hp*.12,false,true)
   g.tick(.01)
   near(e.max-e.hp,130)
   const bursts=g.fx.filter(f=>f.frostItem==='shock')
   assert.equal(bursts.length,1)
-  assert.equal(bursts[0].r,5)
-  assert.deepEqual(bursts[0].p,{x:p.x,y:p.y})
+  assert.equal(bursts[0].r,3)
+  assert.deepEqual(bursts[0].p,{x:e.x,y:e.y})
 })
 
 test('Fearless gains two stacks per hero hit and increases outgoing damage and speed for three seconds',()=>{

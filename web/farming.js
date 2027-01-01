@@ -4,25 +4,12 @@ import {matchSecond} from './match-clock.js'
 import {dist} from './kits.js'
 import {dropGold,roamShare} from './roaming.js'
 
-// Base rewards before the last hit. Fix them when the wave spawns so a
-// surviving early caster keeps the lane bonus displayed over its health.
-// The measured four-unit Mid opener pays 46 per melee last hit and
-// 58 per caster. With the 50% bonus rounded down, the bases are 31/39.
-const midGold={warrior:31,archer:39,wizard:39}
-const casters=[[35,73,'xp'],null,[49,40,'gold']]
-const rewards={
-  warrior:[42,65],archer:[35,40],wizard:[35,40],ballista:[65,90],
-  cannon:[65,90],super:[75,110],siege:[75,110]
-}
-export function waveReward(type,lane,time,paired=true){
-  if(type==='vanguard')return {gold:120,xp:195}
-  const second=matchSecond(time)
-  const enhanced=second<240&&lane!==1&&(type==='archer'||type==='wizard')
-  const [base,xp,bonus]=enhanced?casters[lane]:rewards[type]
-  const gold=paired&&lane===1&&second<240?midGold[type]??base:base
-  // Nineteen growth steps from the first minute through ten minutes.
-  const steps=Math.max(0,Math.min(19,Math.floor(second/30)-1))
-  return {gold:Math.floor(gold*(95+2*steps)/95),xp,bonus}
+import {farmRules} from './assets/match-progression.js'
+import {laneUnit,rewardAt} from './lane-data.js'
+
+// A reward is fixed on deployment, including the opening lane bonus.
+export function waveReward(type,lane,time,breach=false){
+  return rewardAt(laneUnit(type,lane,time,breach),time)
 }
 
 // Value of the whole formation before sharing, gear or catch-up.
@@ -30,17 +17,20 @@ export function waveReward(type,lane,time,paired=true){
 export function soloWave(types,lane,time){
   let gold=0,xp=0
   for(const type of types){
-    const reward=waveReward(type,lane,time,types.length===4)
-    gold+=floorReward(reward.gold*1.5)
-    xp+=reward.xp
+    const reward=waveReward(type,lane,time,types.includes('super'))
+    gold+=floorReward(reward.gold*soloGoldScale)
+    xp+=roundReward(reward.xp*soloXPScale)
   }
   return {gold,xp}
 }
 
-const fractions=[0,1,.8,.55,.43,.37]
-// Collection distances are estimates independent of spell range.
-export const laneShareRadius=10
-export const campRadius=7
+// The lane and camp pairs use the same collection radius and bonuses.
+export const laneShareRadius=farmRules.radius/1000
+export const campRadius=laneShareRadius
+const fractions=farmRules.gold.map(rate=>rate/10000)
+const lastGold=farmRules.lastGold/10000,lastXP=farmRules.lastXP/10000
+export const soloGoldScale=1+lastGold
+const soloXPScale=1+lastXP
 export const jungleShareEnd=240,jungleDamageEnd=600
 const earlyJungle=(u,t)=>u.jungle?.tier<3&&matchSecond(t)<jungleShareEnd
 
@@ -81,8 +71,8 @@ export function outsideCampShare(g,m){
   return d>campRadius&&d<=16&&!g.concealed(m,p.team)
 }
 
-// Nearby ordinary earners share the base. The last hit adds half the
-// unsplit base. Roam income and early jungle compensation are separate.
+// Ordinary earners use headcount rates for gold but divide XP equally.
+// Both last-hit bonuses use the original reward before sharing.
 export function recipients(g,killer,target,lane){
   const eligible=g.heroes.filter(h=>h.team===killer.team&&
     (h===killer||h.hp&&dist(h,target)<=(lane?laneShareRadius:campRadius)))
@@ -92,23 +82,24 @@ export function recipients(g,killer,target,lane){
 // The camp map can price a solo clear without consulting hidden units.
 export function rewardShares(g,killer,eligible,lane){
   const regular=eligible.filter(h=>!h.roam&&!(lane&&earlyJungle(h,g.time)))
-  const base=fractions[regular.length]
-  const transfer=killer.hero&&regular.length&&!regular.includes(killer)
+  const count=regular.length
+  const transfer=killer.hero&&count&&!regular.includes(killer)
   return eligible.map(hero=>{
     const last=hero===killer
     if(lane&&earlyJungle(hero,g.time)){
       // Roam gear pays separately. A regular laner gets the last-hit
       // bonus instead of also paying the jungler for a solo finish.
-      const solo=last&&!regular.length
-      return {hero,gold:solo ? .75 : 0,xp:solo ? .5 : 0}
+      const solo=last&&!count
+      return {hero,gold:solo?soloGoldScale/2:0,xp:solo?soloXPScale/2:0}
     }
     if(hero.roam){
-      const xp=roamShare(g.time)
-      return {hero,gold:xp*(!lane||last&&!transfer?1.5:1),xp}
+      const rate=roamShare(g.time)
+      const extra=last&&!transfer
+      return {hero,gold:rate*(!lane||extra?soloGoldScale:1),xp:rate*(extra?soloXPScale:1)}
     }
     // Divide a support's last hit among the ordinary earners.
-    const bonus=transfer ? .5/regular.length : last ? .5 : 0
-    return {hero,gold:base+bonus,xp:base}
+    const bonus=transfer?1/count:last?1:0
+    return {hero,gold:fractions[count-1]+lastGold*bonus,xp:1/count+lastXP*bonus}
   })
 }
 
@@ -138,13 +129,14 @@ const minionReward=(g,m)=>m.reward||waveReward(m.vanguard?'vanguard':'warrior',m
 // split can end between two projectiles in the same burst.
 export function lastHitGold(g,m,time=g.time){
   const scene={time,heroes:g.heroes}
-  const share=recipients(scene,g.player,m,true).find(s=>s.hero===g.player)
+  const killer=g.livePlayer??g.player
+  const share=recipients(scene,killer,m,true).find(s=>s.hero===killer)
   return floorReward(minionReward(scene,m).gold*share.gold)
 }
 
 export function rewardMinion(g,killer,m){
   const reward=minionReward(g,m)
-  if(killer.flight)return shareVanguard(g,killer,m,reward.gold*1.5)
+  if(killer.flight)return shareVanguard(g,killer,m,reward.gold*soloGoldScale)
   const shares=recipients(g,killer,m,true)
   // An ordinary Overlord Vanguard does not earn a hero last-hit bonus.
   // Nearby heroes retain the usual lane split, including roaming gear.

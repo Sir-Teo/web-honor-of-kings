@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {shape,pendingSkillTarget} from './aim.js'
 import {vaultApproach,vaultContact,vaultReach,vaultTracks} from './yu-timing.js'
 import {previewMark,queuedSkill,skillDelay} from './skill-buffer.js'
@@ -19,7 +20,7 @@ export function vaultPlan(g,hidden){
   const held=i.preview&&i.shape===shape(u.hero,2)&&!i.cancel&&!i.castError&&i.skillIndicator?.approach==null
   const v=held?i.castTarget:queuedSkill(g,2)&&pendingSkillTarget(g,hidden)
   if(!v?.hero||v.retired||
-     !u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2]||u.teleport||u.moonUntil>t||
+     !u.ranks[2]||u.cd[2]>t||u.mana<skillCost(u,2)||u.teleport||u.moonUntil>t||
      v.invulnerable>t||!g.canFocus(v,hidden)||dist(u,v)>vaultReach)return
   const delay=skillDelay(g,2)
   if(delay&&(!delay.queue||!delay.ticks))return

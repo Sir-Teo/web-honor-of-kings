@@ -1,9 +1,16 @@
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {barAction} from '../web/bar-picker.js'
+import {precisionHint} from '../web/precision.js'
+import {swingGuide} from '../web/swing-preview.js'
+import {attackTiming} from '../web/attack-timing.js'
+import {targetMarker} from '../web/target-rings.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {spinSpeed} from '../web/wuyan.js'
+import {projectSequence} from '../web/team-aid.js'
+import {statusList} from '../web/status-list.js'
 import {shape,areaLanding} from '../web/aim.js'
 import {skillDetails} from '../web/skill-details.js'
 import {warningClips} from '../web/assets/wuyan-warning.js'
@@ -15,6 +22,7 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {open} from '../web/nav.js'
 import {castPose} from '../web/cast-motion.js'
+import {playableClip} from '../web/models.js'
 
 function scene(){
   const g=new Match(heroes.find(h=>h.id===117)),u=g.player,e=g.heroes[5]
@@ -26,6 +34,90 @@ function scene(){
   const frames=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
   return {g,u,e,frames}
 }
+
+test('Hurricane Hammer rolls once for the hero and never petrifies nearby soldiers',()=>{
+  const {g,u,e,frames}=scene()
+  const m=g.add(1,'minion',{x:52,y:50},5000,0,1)
+  let rolls=0
+  g.sample=values=>{
+    if(values[0]===true&&values[1]===false)rolls++
+    return values[0]
+  }
+  assert.ok(g.cast(u,2))
+  frames(24)
+  assert.equal(m.hp,3600)
+  assert.equal(e.hp,e.max-1400)
+  assert.equal(rolls,1)
+  assert.equal(e.stoneUntil,8.4)
+  assert.equal(e.petrifiedUntil,1.15)
+  assert.ok(!m.stoneUntil&&!m.petrifiedUntil)
+})
+
+test('Earth refills repeat across a long attack sequence, after shots on the boundary tick',()=>{
+  const {g,u,e,frames}=scene()
+  frames(1)
+  assert.equal(u.earth,91/30)
+  const hits=[{at:1},{at:91/30},{at:91/30,afterTurn:true},{at:181/30},
+    {at:181/30,afterTurn:true},{at:361/30},{at:361/30,afterTurn:true}]
+    .map(hit=>({u:e,pure:true,power:600,...hit}))
+  const state=()=>[g.time,u.earth,u.shield,u.hp,g.seed]
+  const before=state()
+  const forecast=projectSequence(g,u,hits)
+  assert.deepEqual(state(),before)
+  assert.deepEqual(forecast.map(row=>row.hpLoss),[0,560,0,560,0,0,0])
+  for(const [i,hit] of hits.entries()){
+    const until=Math.round((hit.at-g.time)*30)
+    let loss
+    function strike(){
+      const hp=u.hp
+      g.hurt(e,u,hit.power,false,true)
+      loss=hp-u.hp
+    }
+    if(hit.afterTurn)strike()
+    else{
+      g.later(e,until/30,strike)
+      frames(until)
+    }
+    assert.equal(loss,forecast[i].hpLoss)
+  }
+})
+
+test('the final spin shield still absorbs a shot but expires before a later monster swing on the same tick',()=>{
+  const {g,u,e,frames}=scene()
+  assert.ok(g.cast(u,2))
+  frames(95)
+  const hit={u:e,at:u.hurricane.end,pure:true,power:700}
+  const events=projectSequence(g,u,[{...hit,afterTurn:true},hit])
+  assert.deepEqual(events.map(row=>row.hpLoss),[0,60])
+  const hp=u.hp
+  g.later(e,1/30,()=>g.hurt(e,u,700,false,true))
+  frames(1)
+  assert.equal(u.hp,hp)
+  assert.equal(u.shield,640)
+  g.hurt(e,u,700,false,true)
+  assert.equal(hp-u.hp,60)
+})
+
+test('Wuyan shows the two shield pools separately through absorption, refill and spin expiry',()=>{
+  const {g,u,e,frames}=scene()
+  const status=key=>statusList(g).find(s=>s.key===key)
+  assert.ok(g.cast(u,2))
+  frames(12)
+  assert.equal(status('earth').label,'Earth shield 640')
+  assert.deepEqual(status('hurricane').label,['Speed +25%','Spin shield 175'])
+  assert.match(status('hurricane').detail,/1 of 4 stacks/)
+  g.hurt(e,u,200,false,true)
+  assert.equal(status('earth').label,'Earth shield 615 · 2.7s')
+  assert.equal(status('hurricane').label[1],'Spin shield 0')
+  frames(78)
+  assert.equal(status('earth').timer,'0.03s')
+  frames(1)
+  assert.equal(status('earth').label,'Earth shield 640')
+  assert.equal(status('hurricane').label[1],'Spin shield 525')
+  frames(5)
+  assert.equal(status('hurricane'),undefined)
+  assert.equal(status('earth').label,'Earth shield 640')
+})
 
 test('Hurricane Hammer runs eight revolutions, caps four stacks and keeps the passive shield independent',()=>{
   const {g,u,e,frames}=scene()
@@ -138,6 +230,144 @@ test('Storm and Stress advances over time and empowers one area hit with a clean
   assert.equal(e.hammerSlow,0)
 })
 
+function dashTap(g,mode='basic',hover,direct){
+  Object.assign(g.input,{attack:true,attackMode:mode,attackPressed:true,tapReleased:true,hover})
+  g.tick(1/30,direct)
+  Object.assign(g.input,{attack:false,attackMode:null,hover:null})
+}
+
+test('Storm and Stress queues only in the tap window, then uses the landing for the empowered strike',()=>{
+  for(const source of ['button','hero','portrait','bar','direct']){
+    const {g,u,e,frames}=scene()
+    g.settings.tapHealthBars=true
+    e.x=56.8
+    const other=g.add(1,'minion',{x:56.5,y:50},4000,0,1)
+    g.cast(u,0,{x:1,y:0})
+    frames(2)
+    assert.equal(g.canTapAttack(e),false)
+    dashTap(g,'basic',e)
+    assert.ok(!g.input.bufferedAttack)
+    assert.equal(attackTiming(g)?.phase,'tap')
+    assert.ok(g.canTapAttack(e))
+    assert.match(barAction(g,e,true).text,/Queue/)
+    g.input.precision={target:e}
+    assert.match(precisionHint(g),/Release to queue/)
+    g.input.precision=null
+    assert.ok(e.x-u.x>g.attackReach())
+    if(source==='portrait'||source==='bar'){
+      assert.ok(g.tapHero(e,source))
+      frames(1)
+    }else{
+      const direct=source==='direct'?{target:e,life:e.life,lock:g.input.lock}:null
+      dashTap(g,source==='hero'?'hero':'basic',source==='direct'?other:e,direct)
+    }
+    assert.equal(g.input.bufferedAttack?.target,e,source)
+    assert.equal(attackTiming(g)?.phase,'queued',source)
+    const marker=targetMarker(g,g.lockedTarget())
+    assert.equal(marker.target,e)
+    assert.equal(marker.sweep.plan.kind,'hammer')
+    assert.ok(marker.sweep.targets.includes(other))
+    const [guide]=swingGuide(g,marker,x=>x)
+    assert.equal(guide.name,'line')
+    assert.ok(guide.point.x>53.5)
+    assert.ok(Math.abs(marker.sweep.plan.origin.x-53.5)<1e-7)
+    assert.ok(u.x<52)
+    g.input.hover=other
+    frames(3)
+    assert.equal(u.attackAt,undefined)
+    frames(1)
+    assert.equal(u.action,'Atk3')
+    assert.equal(u.lastStrike.target,e)
+    assert.equal(u.attackAt,8/30)
+    assert.equal(u.hammer,0)
+    assert.ok(!g.input.bufferedAttack)
+    while(g.time+1/30<marker.sweep.at-1e-8)frames(1)
+    assert.equal(e.hp,e.max)
+    frames(1)
+    assert.equal(g.time,marker.sweep.at)
+    assert.equal(e.max-e.hp,u.atk+550)
+    assert.equal(other.max-other.hp,550)
+    assert.ok(e.hammerSlow>g.time&&other.hammerSlow>g.time)
+    frames(40)
+    assert.equal(u.attackAt,8/30)
+  }
+})
+
+test('a queued hammer tracks a wall slide and Last Hit ignores the saved hero lock',()=>{
+  const {g,u,e,frames}=scene()
+  Object.assign(u,{x:44,y:41})
+  g.settings.advanced=true
+  const dir={x:1,y:0}
+  const {end}=dashGuide(g,u,0,dir,true)
+  assert.ok(Math.abs(end.x-47.5)>.1)
+  const m=g.add(1,'minion',{x:end.x-3.45,y:end.y},4000,0,1)
+  Object.assign(e,{x:end.x,y:end.y+1})
+  assert.ok(g.lockHero(e))
+  assert.ok(g.cast(u,0,dir))
+  frames(3)
+  dashTap(g,'minion')
+  assert.equal(attackTiming(g)?.owner,'minion')
+  assert.equal(g.input.bufferedAttack?.target,m)
+  assert.equal(g.lockedTarget(),e)
+  const marker=targetMarker(g,e)
+  assert.equal(marker.engagement.target,m)
+  assert.ok(Math.abs(marker.sweep.plan.origin.x-end.x)<1e-7)
+  frames(4)
+  assert.equal(u.action,'Atk3')
+  assert.equal(u.lastStrike.target,m)
+  assert.equal(g.lockedTarget(),e)
+})
+
+test('a tower tap waits for prior recovery and leaves the empowered hammer available',()=>{
+  const {g,u,frames}=scene()
+  const tower=g.defenses.find(d=>d.team===1&&d.lane===1&&d.tier===3)
+  Object.assign(tower,{x:56.8,y:50,hp:tower.max})
+  g.settings.advanced=true
+  u.next=.35
+  g.cast(u,0,{x:1,y:0})
+  frames(5)
+  dashTap(g,'tower')
+  assert.equal(attackTiming(g)?.owner,'tower')
+  frames(4)
+  assert.ok(!u.hammerDash&&!u.attackAt)
+  assert.equal(g.input.bufferedAttack?.target,tower)
+  frames(1)
+  assert.equal(u.attackAt,11/30)
+  assert.equal(u.lastStrike.target,tower)
+  assert.equal(u.hammer,4)
+  frames(7)
+  assert.ok(tower.hp<tower.max)
+})
+
+test('a lost dash reservation cannot switch to another target or resume on re-entry',()=>{
+  for(const reason of ['stun','life','range','concealed','skill','unlock','spin','cooldown']){
+    const {g,u,e,frames}=scene()
+    e.x=56.5
+    if(reason==='spin')g.cast(u,2)
+    g.cast(u,0,{x:1,y:0})
+    if(reason==='cooldown')u.next=.9
+    frames(reason==='spin'?8:3)
+    if(reason==='unlock')g.lockHero(e)
+    dashTap(g,'basic',e)
+    const blocked=reason==='spin'||reason==='cooldown'
+    assert.equal(!!g.input.bufferedAttack,!blocked,reason)
+    if(reason==='stun')u.stun=g.time+.1
+    if(reason==='life')e.life++
+    if(reason==='range')e.x=58
+    if(reason==='concealed')e.hiddenUntil=1
+    if(reason==='skill')assert.ok(requestSkill(g,1,{x:1,y:0}))
+    if(reason==='unlock')g.lockHero(null)
+    frames(1)
+    assert.ok(!g.input.bufferedAttack,reason)
+    Object.assign(g.heroes[6],{x:54,y:50})
+    Object.assign(e,{x:55,hiddenUntil:0})
+    frames(12)
+    assert.equal(u.attackAt,undefined,reason)
+    assert.ok(u.hammer>g.time)
+    if(reason==='skill')assert.ok(u.quake)
+  }
+})
+
 test('Wuyan can dash during Hurricane Hammer without replacing the spin or attacking',()=>{
   const {g,u,e,frames}=scene()
   g.cast(u,2);frames(24)
@@ -227,7 +457,10 @@ test('a smart slam finds an enemy in reach of the landing point while the dash i
 test('the hammer follows the cast clock through recovery and yields to a subsequent slam',()=>{
   const {g,u,frames}=scene(),aim={x:1,y:0}
   const clips={}
-  for(const name of ['Spell1','Spell2'])clips[name]=JSON.parse(readFileSync('web/assets/117-'+name.toLowerCase()+'.json'))
+  for(const name of ['Spell1','Spell2']){
+    const raw=JSON.parse(readFileSync('web/assets/117-'+name.toLowerCase()+'.json'))
+    clips[name]=playableClip(117,name,raw)
+  }
   assert.ok(g.cast(u,0,aim))
   frames(10)
   const dash=castPose(u,{clips},'Idle',g.time)

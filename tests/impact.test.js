@@ -6,6 +6,7 @@ import {indexOf,purchase} from '../web/equipment.js'
 import {useActive} from '../web/active-items.js'
 import {statusList} from '../web/status-list.js'
 import {impactFrame} from '../web/impact-art.js'
+import {impactInner} from '../web/defensive-actives.js'
 import {flashLanding} from '../web/common.js'
 import {groundWarning,spellLanding,flashZones} from '../web/ground-danger.js'
 import {evadeSpell} from '../web/bot-combat.js'
@@ -29,6 +30,24 @@ function setup(item=1341,gap=3.5,attacker=166,target=169){
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
   return {g,u,a,step}
 }
+
+test('Impact slows only on cast and the inner and outer circles share one freeze hit',()=>{
+  for(const [item,radius,inner] of [[1341,4.5,2.25],[1351,6,3]]){
+    assert.equal(impactInner(item===1351),inner)
+    const {g,u,a,step}=setup(item,radius+.001)
+    assert.ok(!u.impactSlow)
+    u.x=a.x+inner
+    step(12)
+    assert.ok(!u.impactSlow)
+    const hit=incomingFire(g,u)
+    const before=u.hp
+    assert.ok(hit.hpLoss>0)
+    step(11)
+    assert.ok(!u.impactSlow)
+    assert.equal(u.frozen,g.time+.75)
+    near(before-u.hp,hit.hpLoss)
+  }
+})
 
 test('the warning and damage track Impact until the freeze, including a blink on the final legal tick',()=>{
   for(const [item,r] of [[1341,4.5],[1351,6]]){

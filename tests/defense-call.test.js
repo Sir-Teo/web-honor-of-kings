@@ -17,6 +17,23 @@ function setup(){
   return {g,p,a,b,c,d,tower}
 }
 
+test('tower estimates follow the player, nearby allies, XP bonus and next exposed tier',()=>{
+  const {g,p,a}=setup()
+  const front=g.defenses.find(d=>d.team&&d.lane===1&&d.tier===3)
+  const rewards=()=>[...structureReport(g).matchAll(/class="structureReward">([^<]+)/g)].map(m=>m[1])
+  assert.deepEqual(rewards(),Array(3).fill('50g · 120 XP'))
+  Object.assign(p,{x:front.x,y:front.y})
+  assert.equal(rewards()[1],'75g · 144 XP')
+  Object.assign(a,{x:p.x,y:p.y,level:2})
+  assert.equal(rewards()[1],'62g · 145.2 XP')
+  p.hp=0
+  assert.equal(rewards()[1],'50g · 132 XP')
+  front.hp=0
+  assert.equal(rewards()[1],'65g · 176 XP')
+  p.level=15
+  assert.equal(rewards()[1],'65g')
+})
+
 test('the defense reply and held portrait use the same arrival zone and different lifetimes',()=>{
   const {g,a,b,c,tower}=setup()
   assert.ok(sendSignal(g,'objective',tower))

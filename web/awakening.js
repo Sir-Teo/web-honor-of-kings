@@ -1,12 +1,18 @@
+import {riverActions} from './assets/river-actions.js'
 import {enemyDistance} from './targeting.js'
 import {advanceTime,matchSecond,tenthsLeft} from './match-clock.js'
-import {stormSpawn} from './river-clock.js'
 
-export const boltRange=8,boltInterval=3,shieldDelay=5
+const strike=riverActions.awakening
+// The action's scan period checks for targets. The cooldown between
+// discharges is still an estimate, independent of that scan.
+export const boltRange=strike.radius/1000,boltInterval=3,shieldDelay=strike.refill/1000
+export const awakeningDuration=strike.lifetime/1000
 export const awakened=(u,t)=>u.stormUntil>t+1e-8
 export function stormCapacity(u,t){
-  const growth=Math.max(0,matchSecond(t-stormSpawn))
-  return Math.round(u.max*Math.min(.5,.2+.015*Math.floor(growth/30)))
+  const {start,step,base,growth,maximum}=strike.shield
+  const elapsed=Math.max(0,matchSecond(t)*1000-start)
+  const rate=Math.min(maximum,base+growth*Math.floor(elapsed/step))
+  return Math.round(u.max*rate/10000)
 }
 
 function replenish(u,t){
@@ -15,9 +21,14 @@ function replenish(u,t){
 }
 
 export function awaken(u,t){
-  u.stormUntil=advanceTime(t,90)
+  u.stormUntil=advanceTime(t,awakeningDuration)
   u.stormBolt=t
   replenish(u,t)
+}
+
+export const stormDamage=e=>e.max*(e.hero?strike.hero:strike.other)
+export function stormTarget(g,u,e,t,origin=u,point=e){
+  return (e.hero||e.kind==='minion'||e.buff)&&enemyDistance(u,e,origin,boltRange,t,point)>=0&&!g.concealed(e,u.team)
 }
 
 export function stormTick(g,u){
@@ -35,7 +46,7 @@ export function stormTick(g,u){
   // Snapshot before damage can change vision. No allocation on idle ticks.
   let enemies
   for(const e of g.units){
-    if(enemyDistance(u,e,u,boltRange,t)<0||!(e.hero||e.kind==='minion'||e.buff)||g.concealed(e,u.team))continue
+    if(!stormTarget(g,u,e,t))continue
     enemies??=[]
     enemies.push(e)
   }
@@ -43,9 +54,12 @@ export function stormTick(g,u){
   u.stormBolt=advanceTime(t,boltInterval)
   g.cue(u,'reign')
   for(const e of enemies){
-    g.effect('bolt',u,e,'#99eaff',.32,.55)
-    if(!(e.indomitable>t)&&!g.damageBlocked(e,false))e.slow=Math.max(e.slow,t+1)
-    g.hurt(u,e,e.max*(e.hero?.05:.2),false,true,true,'Storm Awakening')
+    const fx=g.effect('bolt',e,e,'#99eaff',strike.span/1000,.55)
+    fx.awakening=true
+    fx.target=e
+    fx.targetLife=e.life
+    fx.height=strike.height/1000
+    g.hurt(u,e,stormDamage(e),false,true,true,'Storm Awakening')
   }
 }
 
@@ -55,6 +69,9 @@ export function awakeningStatus(u,t){
   const pending=u.refreshStorm>t+1e-8&&u.stormShield<stormCapacity(u,u.refreshStorm)
   const returns=pending&&u.refreshStorm+1e-8<u.stormUntil
   const shield=amount+' HP'+(returns?' · Refill in '+tenthsLeft(u.refreshStorm,t)+'s':pending?' · No refill':'')
-  const bolt=u.stormBolt>t+1e-8?(u.stormBolt+1e-8<u.stormUntil?'In '+tenthsLeft(u.stormBolt,t)+'s':'No more strikes'):'Ready'
-  return {amount,shield,bolt}
+  const ready=!(u.stormBolt>t+1e-8)
+  const wait=!ready&&u.stormBolt+1e-8<u.stormUntil?tenthsLeft(u.stormBolt,t)+'s':''
+  const bolt=ready?'Ready':wait?'In '+wait:'No more strikes'
+  const label=ready?'Bolt ready':wait?'Bolt in '+wait:'Bolt spent'
+  return {amount,shield,bolt,label}
 }

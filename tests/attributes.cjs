@@ -41,8 +41,11 @@ async function main(){
       assert.deepEqual(await row('Speed out of combat'),[])
       await p.focus('#heroLevel')
       assert.deepEqual(await row('Physical attack'),['175','—','175'])
+      assert.deepEqual(await row('Critical damage'),['185%','—','185%'])
       if(hasTouch)await press('[aria-label="Next level"]')
       else await p.keyboard.press('ArrowRight')
+      assert.deepEqual(await row('HP per 5s'),['59','+50','109'])
+      assert.deepEqual(await row('MP per 5s'),[])
       assert.deepEqual(await row('Max HP'),['3945','+1187','5132'])
       await press('.maxLevel')
       assert.deepEqual(await row('Physical defense'),['423','+23','446'])
@@ -55,7 +58,8 @@ async function main(){
       await press('[data-save]')
       await press('#heroStats')
       await press('.maxLevel')
-      assert.deepEqual(await row('HP per 5s'),['47','+50','97'])
+      assert.deepEqual(await row('HP per 5s'),['77','+50','127'])
+      assert.deepEqual(await row('MP per 5s'),['32','—','32'])
       assert.deepEqual(await row('Max HP'),['6071','+1187','7258'])
       assert.deepEqual(await row('Max mana'),['1280','—','1280'])
       assert.deepEqual(await row('Physical defense'),['360','+23','383'])
@@ -70,7 +74,13 @@ async function main(){
       assert.deepEqual(await row('Attack speed bonus'),['36%','24%'])
       assert.ok(await p.locator('.attributeScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
       assert.deepEqual(await row('Move speed'),['378','404.25'])
-      assert.deepEqual(await row('HP per 5s'),['97','105'])
+      await p.selectOption(compare,'109')
+      assert.deepEqual(await row('Attack range'),['650','600'])
+      await p.selectOption(compare,'537')
+      assert.deepEqual(await row('Attack range'),['650','600'])
+      await p.selectOption(compare,'166')
+      assert.deepEqual(await row('HP per 5s'),['127','156'])
+      assert.deepEqual(await row('MP per 5s'),['32','—'])
       assert.deepEqual(await row('Cooldown reduction'),['5%','5%'])
       await snap('compare')
       await press('[aria-label="Previous level"]')
@@ -109,7 +119,7 @@ async function main(){
             u.combatUntil=g.time+5
             for(const [name,n] of Object.entries({
               'Max HP':u.max,'Physical attack':u.atk,'Move speed':g.walkSpeed(u)*100,'Attack range':100*h.range,
-              'Attack speed bonus':100*((u.hero.id===169?.95:u.hero.id===152?.8:1)/u.interval-1),
+              'Attack speed bonus':100*((({112:.8,129:1.05,152:.8,169:.95})[u.hero.id]??1)/u.interval-1),
               'Physical defense':u.baseDefense.armor+(u.bonus.armor||0),
               'Magic defense':u.baseDefense.resist+(u.bonus.resist||0)
             }))if(!(Math.abs(values[name]-n)<.01))failures.push([h.name,name,n,values[name]])

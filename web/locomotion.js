@@ -127,7 +127,7 @@ export function travelPose(u,m,action,t,reduced,distance){
     const pose=variedPose(m,id,action,groundRun(u,action)?runSeconds(u,distance):t)
     if(pose)return pose
   }
-  if(action==='Run'&&!u.recall&&((id===153&&u.fadeSpeed>t)||(id===129&&u.rush>t)))
+  if(action==='Run'&&!u.recall&&((id===153&&u.hiddenUntil>t)||(id===129&&u.rush>t)))
     return {name:'Run2'}
 }
 

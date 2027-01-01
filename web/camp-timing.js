@@ -9,7 +9,7 @@ const countdown=20
 function openingAttack(g,c,desktop,hidden){
   const {player:p,time:t,input:i}=g
   if(t<30||t>=36||p.hero.lane!=='Jungle'||p.team!==c.side||c.buff!=='azure'||
-     hidden.has(c)||c.life!==1||c.aggro||c.returning||c.hp!==c.max||
+     hidden.has(c)||c.life!==1||c.aggro||c.search||c.returning||c.hp!==c.max||
      i.lock||i.order||i.bufferedAttack||i.autoTarget||i.move.x||i.move.y||p.moving||
      p.stun>t||!basicReady(p,t)||g.attackTarget()!==c)return
   const precise=g.settings.preciseAttack&&g.settings.preciseAttack!=='off'

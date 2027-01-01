@@ -52,7 +52,7 @@ test('Furious Advance executes a low health minion but only boosts damage agains
     Object.assign(target,{x:52,y:50,max:10000,hp:1400})
     g.cast(u,1,east)
     g.tick(.072)
-    assert.equal(target.hp,boss?1000:0)
+    assert.equal(target.hp,boss?1400-400*600/810:0)
     assert.equal(u.double.execute,!boss)
   }
 })
@@ -68,7 +68,7 @@ test('A staff attack or a skill interrupts a vault, an unavailable skill does no
     const x=u.x
     assert.equal(u.leap,null)
     g.tick(.3)
-    assert.equal(u.x,attack?52.5:x)
+    assert.equal(u.x,attack?53.4:x)
   }
 })
 test('Critical rate stacks with equipment while Cudgel marks stay outside critical damage',()=>{
@@ -106,6 +106,22 @@ test('empowered attacks scale with hero level in the last-hit preview and the re
     assert.equal(lastHitDamage(g,minion),u.atk)
   }
 })
+test('the double shows regular and boss damage at every rank and checks the victim at contact',()=>{
+  for(let rank=1;rank<=6;rank++)for(const boss of [false,true]){
+    const {g,u}=setup()
+    u.ranks[1]=rank
+    u.bonus={attack:80}
+    const target=boss?g.bosses[0]:g.add(1,'minion',{x:52,y:50},10000,0,1)
+    Object.assign(target,{x:52,y:50,max:10000,hp:9000})
+    const base=400+64*(rank-1),boosted=base*(120+5*rank)/100
+    assert.deepEqual(skillDetails(u,1,0),[base+' damage',Math.round(boosted)+' vs bosses'])
+    g.cast(u,1,east)
+    g.tick(.072)
+    const expected=boss?boosted*600/810:base
+    assert.ok(Math.abs(9000-target.hp-expected)<1e-6)
+  }
+})
+
 test('Golden Cudgel details and the mark match at each rank with equipment',()=>{
   for(const [rank,damage,bonus] of [[1,330,305],[2,455,425],[3,580,545]]){
     const {g,u,v}=setup()
@@ -140,11 +156,14 @@ test('Nimbus travels to the fountain with a second press and preserves a late re
     assert.ok(g.toggleRecall(u))
     const end=u.recall
     assert.ok(end<=7)
-    if(delay<1)assert.ok(end<3)
+    const distance=Math.hypot(50-u.spawn.x,50-u.spawn.y)
+    const travel=(Math.sqrt(25+6*distance)-5)/3
+    assert.ok(Math.abs(end-Math.min(7,delay+travel))<1e-8)
     const n=u.nimbus
-    g.tick((n.launch+n.duration)/2)
-    assert.ok(Math.abs(u.x-(50+u.spawn.x)/2)<.001)
-    assert.ok(Math.abs(u.y-(50+u.spawn.y)/2)<.001)
+    g.tick(n.duration/2)
+    const moved=5*travel/2+1.5*(travel/2)**2
+    assert.ok(Math.abs(Math.hypot(50-u.x,50-u.y)-moved)<1e-6)
+    assert.ok(moved<distance/2)
     g.tick(end-g.time+.01)
     assert.equal(u.recall,0)
     assert.equal(u.nimbus,null)
@@ -314,14 +333,14 @@ test('the staff stops at frame 11 until the real hit tick, even when the target 
   for(const offset of [1/120,1/60,1/40]){
     view.prepare(offset)
     const f=Math.min(1,(g.time+offset)/staffTravel)
-    assert.ok(Math.abs(view.point(u).x-50-2.5*f*f*(3-2*f))<1e-7)
+    assert.ok(Math.abs(view.point(u).x-50-3.4*f*f*(3-2*f))<1e-7)
     assert.equal(u.x,x)
     assert.equal(v.hp,9000)
   }
   view.prepare(1/60,false)
   assert.equal(view.point(u),u)
   for(let i=0;i<5;i++)g.tick(1/30)
-  assert.equal(u.x,52.5)
+  assert.equal(u.x,53.4)
   assert.ok(v.hp<9000)
 })
 
@@ -396,19 +415,19 @@ test('the staff guide follows attack-move past idle camps without losing a dista
   camp.aggro=u
   assert.equal(staffGuide(g).target,camp)
   assert.equal(g.lockedTarget(),v)
-  v.x=56
+  v.x=55
   assert.equal(staffGuide(g).target,v)
 })
 
-test('staff guidance stops at seven units, expiry and lost sight, including brush',()=>{
+test('staff guidance stops at five units, expiry and lost sight, including brush',()=>{
   const {g,u,v}=setup()
   u.empowered=5
-  v.x=57
+  v.x=55
   g.input.order={target:v,life:v.life}
   u.next=4.99
   assert.equal(staffGuide(g),undefined)
   u.next=0
-  assert.deepEqual(staffGuide(g).landing,{x:55.5,y:50})
+  assert.deepEqual(staffGuide(g).landing,{x:54.4,y:50})
   v.x+=.01
   assert.equal(staffGuide(g),undefined)
   Object.assign(u,{x:46,y:44})
@@ -422,16 +441,16 @@ test('staff guidance stops at seven units, expiry and lost sight, including brus
 })
 
 test('a close target keeps Wukong in place and an obstructed staff landing still connects',()=>{
-  for(const [x,y,d] of [[50,50,1],[42,40,7]]){
+  for(const [x,y,d] of [[50,50,.6],[44,40,5]]){
     const {g,u,v}=setup()
     Object.assign(u,{x,y,empowered:5})
     Object.assign(v,{x:x+d,y,revealed:5})
-    if(d===7)assert.ok(!open(x+5.5,y))
+    if(d===5)assert.ok(!open(x+4.4,y))
     g.input.hover=v
     const {target,landing}=staffGuide(g),hp=v.hp
     assert.equal(target,v)
     g.attack(u,v)
-    if(d===1){
+    if(d===.6){
       assert.deepEqual(landing,{x,y})
       assert.ok(!u.staffDash)
     }else{
@@ -456,7 +475,7 @@ test('empowered staff lands before contact for all three swings',()=>{
   for(let combo=0;combo<3;combo++){
     const {g,u,v}=setup()
     Object.assign(u,{empowered:5,staffCombo:combo})
-    v.x=56
+    v.x=55
     const guide=staffGuide(g)
     g.attack(u,v)
     assert.deepEqual(u.staffDash.to,guide.landing)
@@ -465,11 +484,11 @@ test('empowered staff lands before contact for all three swings',()=>{
     assert.equal(u.x,50)
     assert.equal(shot.meleeAt,.3)
     g.tick(.132)
-    assert.ok(Math.abs(u.x-52.25)<1e-6)
+    assert.ok(Math.abs(u.x-52.2)<1e-6)
     assert.equal(v.hp,9000)
     assert.equal(g.cast(u,0),false)
     g.tick(.132)
-    assert.equal(u.x,54.5)
+    assert.equal(u.x,54.4)
     assert.equal(u.staffDash,null)
     assert.equal(v.hp,9000)
     g.tick(.036)
@@ -490,7 +509,7 @@ test('interrupting an empowered staff dash stops it, and a sidestep can evade it
     if(change==='sidestep')v.y+=6
     g.tick(.25)
     assert.equal(u.staffDash,null)
-    assert.equal(u.x,change==='sidestep'?52.5:x)
+    assert.equal(u.x,change==='sidestep'?53.4:x)
     assert.equal(v.hp,9000)
   }
 })
@@ -608,7 +627,7 @@ test('a follow-up stays queued through staff contact at close and long range',()
 
 test('the empowered swing hits the long edge of its own box and releases walking at 396 ms',()=>{
   const {g,u,v}=setup()
-  v.x=51
+  v.x=50.5
   const edge=g.add(1,'minion',{x:54.6,y:51.5},3000,0,1)
   const side=g.add(1,'minion',{x:51,y:51.51},3000,0,1)
   u.empowered=5
@@ -632,8 +651,8 @@ test('all three casts grant seven seconds of staff reach, including the last pla
     assert.ok(g.cast(u,i,east))
     assert.equal(u.empowered,211/30)
     for(let j=0;j<209;j++)g.tick(1/30)
-    v.x=u.x+6
-    assert.equal(g.attackReach(),7)
+    v.x=u.x+5
+    assert.equal(g.attackReach(),5)
     assert.equal(staffGuide(g).target,v)
     g.tick(1/30)
     assert.equal(g.time,211/30)

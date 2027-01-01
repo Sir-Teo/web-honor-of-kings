@@ -1,8 +1,10 @@
+import {campPenalty} from './slow-status.js'
+export {campPenalty,slowed,clearSlows,windsDuration,windsProtection,protectingWinds} from './slow-status.js'
 import {chaseBonus} from './attack-speed.js'
 export {chaseBonus,windSpeed,yuSpeed} from './attack-speed.js'
 import {controlDuration} from './boots.js'
 import {rangedShot,boltDelay} from './ranged.js'
-import {dist} from './kits.js'
+import {dryadPower,dryadSlow,dryadDuration} from './yu-timing.js'
 
 export function pursuit(g,u,v){
   const heroes=g.heroes
@@ -17,12 +19,14 @@ export function pursuit(g,u,v){
   return 1
 }
 
-const slows=['smiteSlow','scarSlow','impactSlow','maimSlow','freezeSlow','cinderSlow','dianSlow','brandSlow','daggerSlow','mechSlow','hammerSlow','lapseSlow','timeSlow',
-  'coldUntil','shockUntil','bombSlow','grenadeSlow','mirrorUntil','vaultSlow','dryadSlow','slamSlow','slow','frostEnd',
-  'halberdSlow','chill','featherSlow','siegeSlow','sunSlow']
-// The large boar and lizard refresh one slow. A cleanse removes every
-// stack together and gives Dian Wei one control break for this effect.
-export const campPenalty=(u,t)=>u.campSlow>t+1e-8?.05*u.campStacks:0
+// Vanguard basics and their forecasts share a one-second slow. A
+// shorter application must never cancel a longer slow from a skill.
+export const vanguardPenalty=.45
+export function slowFromVanguard(v,t){
+  if(v.kind==='tower'||v.kind==='base'||v.indomitable>t)return
+  v.vanguardSlow=Math.max(v.vanguardSlow||0,t+controlDuration(v,t))
+}
+
 export function slowFromCamp(m,v,t){
   if(!v.hero||!v.hp||v.indomitable>t||m.buff!=='boar'&&m.buff!=='lizard')return
   v.campStacks=campPenalty(v,t)?Math.min(3,v.campStacks+1):1
@@ -30,34 +34,8 @@ export function slowFromCamp(m,v,t){
   v.campSource=m.buff
 }
 
-// Sprint, cleanses and passives must all recognize the same active slows.
-export const slowed=(u,t)=>u.campSlow>t+1e-8||u.smiteSlow>t||u.scarSlow>t||u.impactSlow>t||u.maimSlow>t||
-  u.freezeSlow>t||u.cinderSlow>t||u.dianSlow>t||u.brandSlow>t||u.daggerSlow>t||u.mechSlow>t||u.hammerSlow>t||
-  u.lapseSlow>t||u.timeSlow>t||u.coldUntil>t||u.shockUntil>t||u.bombSlow>t||u.grenadeSlow>t||u.mirrorUntil>t||
-  u.vaultSlow>t||u.dryadSlow>t||u.slamSlow>t||u.slow>t||u.frostEnd>t||u.halberdSlow>t||u.chill>t||
-  u.featherSlow>t||u.siegeSlow>t||u.sunSlow>t
-export function clearSlows(u,t=Infinity){
-  let active=Number(campPenalty(u,t)>0)
-  if(u.campSlow)u.campSlow=u.campStacks=0
-  for(const key of slows){
-    if(u[key]>t)active++
-    u[key]=0
-  }
-  return active
-}
-
-export const windsDuration=2
-export function windsProtection(u,t){
-  return {immune:t+windsDuration,indomitable:Math.max(u.indomitable||0,t+.25)}
-}
-export function protectingWinds(g,u){
-  clearSlows(u)
-  Object.assign(u,windsProtection(u,g.time))
-  u.winds=u.immune
-  u.nextBolt=g.time+5
-}
-export const boltPower=u=>90+Math.round(90*(u.level-1)/14)+.12*u.atk
-export const boltSlow=u=>.1+.1*(u.level-1)/14
+export const boltPower=u=>dryadPower(u.level,u.atk)
+export const boltSlow=u=>dryadSlow(u.level)
 export function dryadAttack(g,u,v){
   const t=g.time
   if(v.kind==='tower'||v.kind==='base')return
@@ -73,5 +51,5 @@ export function dryadHit(g,u,v){
   if(!v.hp||v.indomitable>g.time||v.boss)return
   v.dryadStacks=v.dryadSlow>g.time?2:1
   v.dryadRate=v.dryadStacks*boltSlow(u)
-  v.dryadSlow=g.time+2*controlDuration(v,g.time)
+  v.dryadSlow=g.time+dryadDuration*controlDuration(v,g.time)
 }

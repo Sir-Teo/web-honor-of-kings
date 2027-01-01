@@ -533,3 +533,27 @@ test('the signal preview updates a rally countdown but cannot inherit a differen
   boss.deadUntil++
   assert.equal(aim.read(),undefined)
 })
+
+test('an unseen Tyrant chase and reset keep the public icon, aim and rally at the pit',async()=>{
+  const {riverTick}=await import('../web/river.js')
+  const {knownPit}=await import('../web/river-clock.js')
+  const {objectiveOrder}=await import('../web/signals.js')
+  const {g,p}=setup(),b=g.bosses[1]
+  g.time=240
+  riverTick(g,b,0)
+  Object.assign(b,{x:b.x+3,y:b.y-3,moving:true,returning:true})
+  assert.ok(g.concealed(b,p.team))
+  assert.ok(knownPit(g,b)===b.spawn)
+  assert.ok(objectiveOrder(g,b))
+  const aim=signalAim(g,'field',b.spawn,null,320)
+  assert.ok(aim.read().site===b.spawn)
+  assert.ok(mapSignal(g,b,true).objective!==b)
+  assert.ok(sendSignal(g,'objective',b))
+  assert.equal(dist(g.call,b.spawn),0)
+  Object.assign(p,b.spawn)
+  assert.ok(knownPit(g,b)===b)
+  assert.equal(objectiveOrder(g,b),null)
+  assert.equal(aim.read(),undefined)
+  b.returning=false
+  assert.ok(mapSignal(g,b,true).site===b)
+})

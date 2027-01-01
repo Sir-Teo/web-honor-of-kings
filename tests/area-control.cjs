@@ -115,6 +115,14 @@ async function check(browser,width,height,canvas=false,eco=false){
         await p.waitForFunction(n=>active().length===n,eco?1:3)
         assert.ok(await p.evaluate(()=>a.weakness===.25&&a.weakenedUntil===me.guardUntil))
         await shot('guard')
+        assert.ok(await p.evaluate(()=>{
+          b.x=me.x+4.501;b.y=me.y
+          step()
+          if(b.weakenedUntil>g.time)return false
+          me.x+=.001
+          step()
+          return b.weakness===.25&&b.weakenedUntil===me.guardUntil
+        }))
         await p.emulateMedia({reducedMotion:'reduce'})
         await p.waitForFunction(()=>active().length===1&&active()[0].material.map.offset.y===0)
         await p.evaluate(()=>{g.time=me.guardUntil})

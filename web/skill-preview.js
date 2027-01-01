@@ -1,3 +1,4 @@
+import {rankCost,skillCost} from './skill-mana.js'
 import {rankLevel,skillOrder} from './skill-order.js'
 import {skillCooldown} from './skill-cooldown.js'
 import {skillDetails,skillRanks} from './skill-details.js'
@@ -74,7 +75,7 @@ export function rankInfo(hero,i,row){
     if(i===2&&row.unlock>first)return 'Unlocks at Lv. '+first+' · Planned Lv. '+row.unlock
     return 'Unlocks at Lv. '+row.unlock
   }
-  const cost=hero.cost[i]?' · '+hero.cost[i]+' MP':''
+  const cost=hero.cost[i]?' · '+rankCost(hero,i,row.rank)+' MP':''
   return `Rank ${row.rank} · ${+row.cooldown.toFixed(2)}s${cost}`
 }
 
@@ -97,7 +98,7 @@ export function previewRanks(hero,settings,withArcana=true){
     u.level=step+1
     u.ranks[i]++
     refreshGear(u)
-    rows[i].push({level:u.level,rank:u.ranks[i],cooldown:skillCooldown(u,i,0),details:skillDetails(u,i,0)})
+    rows[i].push({level:u.level,rank:u.ranks[i],cooldown:skillCooldown(u,i,0),cost:skillCost(u,i),details:skillDetails(u,i,0)})
   }
   // Shadow is learned automatically and scales with the ultimate.
   if(hero.id===153){

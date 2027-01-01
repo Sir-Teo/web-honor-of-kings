@@ -5,10 +5,15 @@ import {arrivalAt} from './travel-time.js'
 import {speedToward} from './movement.js'
 import {falconBusy} from './falcon.js'
 import {nearestContender} from './river.js'
+import {soloGoldScale} from './farming.js'
 import {monsterReward} from './hunting.js'
 import {endRecall} from './wukong.js'
 import {dist} from './kits.js'
 import {open} from './nav.js'
+import {sideAnchors,escapeDistance,portalRadius} from './side-sites.js'
+import {sideSites} from './assets/terrain/camps.js'
+import {combatTables} from './assets/combat-tables.js'
+import {baseReward,statsAt} from './unit-growth.js'
 import {heroVoice} from './voices.js'
 import {inSight} from './vision.js'
 import {portalTowerLoss} from './portal-impact.js'
@@ -16,33 +21,38 @@ import {shotContact,exposedToShot} from './shot-danger.js'
 
 // Personal rewards share normally. The Falcon team grant is independent
 // of gear, last hit, position and whether a hero is waiting to respawn.
-export const sideRewards={
-  falcon:{gold:55,xp:90,teamGold:20},
-  sprite:{gold:63,xp:100,teamGold:0}
+export function sideReward(unit,time){
+  const {gold,xp}=baseReward(combatTables.objectives[unit.buff],time)
+  return {gold:gold*soloGoldScale,xp,teamGold:unit.buff==='falcon'?20:0}
 }
 
 export function setupPortal(g){
-  function objective(buff,name,x,y,base,first){
-    const spawn={x,y},unit=g.add(2,'neutral',spawn,base,0,0)
+  function objective(buff,name){
+    const spawn={...sideAnchors[buff]},row=combatTables.objectives[buff]
+    const first=sideSites[buff].start
+    const {hp,attack}=statsAt(row,first)
+    const unit=g.add(2,'neutral',spawn,hp,attack,0)
     return Object.assign(unit,{buff,spawn,hp:0,deadUntil:first,sideObjective:true,
-      wild:{base,name,pack:[unit]},speed:4.8})
+      wild:{base:row.hp,name,pack:[unit]},speed:row.speed/1000})
   }
-  g.falcon=objective('falcon','Fire Falcon',76,79,2100,30)
-  g.sprite=objective('sprite','Teleportation Sprite',12,12,1900,60)
+  g.falcon=objective('falcon','Fire Falcon')
+  g.sprite=objective('sprite','Teleportation Sprite')
   g.portal={open:false,ready:0,owner:null,channel:null}
 }
 
 export function claimSide(g,u,v){
   v.aggro=null
   g.objectives.push({time:g.time,team:u.team,name:v.wild.name,by:u.hero.name})
-  const {gold,xp,teamGold}=sideRewards[v.buff]
+  const {gold,xp,teamGold}=sideReward(v,g.time)
   monsterReward(g,u,v,gold,xp,teamGold)
   if(v===g.falcon){
     v.impact=null
     v.deadUntil=Infinity
     g.notice((u.team?'Red':'Blue')+' claimed Fire Falcon · +'+teamGold+'g each')
   }else{
-    v.deadUntil=advanceTime(g.time,60)
+    // InvalidTime ends the spawner without retiring a living Sprite.
+    const next=advanceTime(g.time,sideSites.sprite.respawn)
+    v.deadUntil=next<sideSites.sprite.until?next:Infinity
     g.portal.open=g.time<600
     g.notice('Clash Lane portal open')
   }
@@ -62,8 +72,8 @@ function prepareSide(g,u){
   }
   if(!u.hp){
     if(g.time<u.deadUntil)return
-    u.max=u.wild.base+150*Math.floor(g.time/60)
-    Object.assign(u,u.spawn,{hp:u.max,defeat:null,aggro:null})
+    const {hp,attack,armor,resist}=statsAt(combatTables.objectives[u.buff],u.deadUntil)
+    Object.assign(u,u.spawn,{hp,max:hp,atk:attack,baseDefense:{armor,resist},defeat:null,aggro:null})
     if(u===g.sprite)g.portal.open=false
   }
 }
@@ -75,12 +85,16 @@ export function sideTick(g,u,dt){
   const attacker=u.aggro
   if(attacker&&(!attacker.hp||dist(attacker,u.spawn)>13))u.aggro=null
   if(falconBusy(g,u))return
-  if(u.aggro&&dist(u,attacker)<8&&dist(u,u.spawn)<3){
+  if(u.aggro&&dist(u,attacker)<8){
     const d=dist(u,attacker)||1
-    g.walk(u,{x:(u.x-attacker.x)/d,y:(u.y-attacker.y)/d},dt)
+    const away={x:(u.x-attacker.x)/d,y:(u.y-attacker.y)/d}
+    const limit=escapeDistance(u,away)
+    if(limit>1e-8)g.walk(u,away,dt,limit)
   }else if(!u.aggro&&dist(u,u.spawn)>.4){
     g.walkTo(u,u.spawn,dt)
   }
+  // Once a stride interrupts recovery, don't resume the old wing beat.
+  if(u.moving&&u.action==='Spell1')u.action='Run'
 }
 
 export function destination(u,v){
@@ -92,7 +106,7 @@ export const portalProgress=(channel,t)=>Math.max(0,Math.min(1,1-(channel.end-t)
 export function beginPortal(g,u,v){
   const p=g.portal
   if(!p.open||p.owner!==u||p.channel||u.teleport||g.time<p.ready||g.time>=600||!u.hp||
-    u.stun>g.time||u.busy>g.time||u.beam>g.time||dist(u,g.sprite.spawn)>3||
+    u.stun>g.time||u.busy>g.time||u.beam>g.time||dist(u,g.sprite.spawn)>portalRadius||
     !g.units.includes(v)||!destination(u,v))return false
   if(u===g.player){
     g.input.order=g.input.bufferedAttack=null
@@ -189,7 +203,7 @@ export function portalTick(g){
     p.owner=null
     return
   }
-  if(!p.owner?.hp||dist(p.owner,g.sprite.spawn)>3)p.owner=nearestContender(g,g.sprite.spawn,3)
+  if(!p.owner?.hp||dist(p.owner,g.sprite.spawn)>portalRadius)p.owner=nearestContender(g,g.sprite.spawn,portalRadius)
   const c=p.channel
   if(!c)return
   const {u,v}=c
@@ -298,7 +312,7 @@ export function portalReach(g,u){
   if(!p.open||p.channel||p.owner&&p.owner!==u||g.time<p.ready||u.portalRotation||
     u.hp<u.max*.45||u.retreat||u.recall||u.stun>g.time||u.beam>g.time)return false
   const d=dist(u,g.sprite.spawn)
-  return d<=10&&g.time+channelDuration+Math.max(0,d-3)/speedToward(g,u,g.sprite.spawn)<Math.min(600,g.sprite.deadUntil)&&
+  return d<=10&&g.time+channelDuration+Math.max(0,d-portalRadius)/speedToward(g,u,g.sprite.spawn)<Math.min(600,g.sprite.deadUntil)&&
     !threatened(g,u,11)
 }
 
@@ -307,7 +321,7 @@ export function portalReach(g,u){
 export function portalArrival(g,u,next=0){
   const t=g.time,spawn=g.sprite.spawn
   const ticks=seconds=>Math.ceil(seconds*tickRate-1e-8)
-  const walk=dist(u,spawn)>3?ticks(arrivalAt(g,u,spawn,3)-t):g.portal.owner===u?0:1
+  const walk=dist(u,spawn)>portalRadius?ticks(arrivalAt(g,u,spawn,portalRadius)-t):g.portal.owner===u?0:1
   const start=Math.max(walk+next,ticks(Math.max(u.busy||0,u.moonUntil||0,u.shotReady||0)-t))
   return advanceTime(t,channelDuration+start/tickRate)
 }
@@ -325,7 +339,7 @@ export function botPortal(g,u,dt=0,call=null){
   if(end>=Math.min(600,g.sprite.deadUntil))return false
   const target=choices.find(v=>!portalTowerLoss(g,v,end))
   if(!target)return false
-  if(dist(u,g.sprite.spawn)>3)g.walkTo(u,g.sprite.spawn,dt)
+  if(dist(u,g.sprite.spawn)>portalRadius)g.walkTo(u,g.sprite.spawn,dt)
   else if(g.portal.owner===u&&!(u.busy>g.time))return beginPortal(g,u,target)
   return true
 }

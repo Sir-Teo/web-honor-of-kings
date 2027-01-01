@@ -32,7 +32,7 @@ export function noteFlight(g,notes,bodies,frame,hit,clock,pack){
   function land({time:at},n,b,elapsed,count){
     const e=b.original,rate=noteRate(count),power=n.damage*rate
     if(e.kind==='minion'||pack?.includes(b))
-      return hit(n.u,b,power,'note',{stun:noteStun*rate,repeat:!!count,bounce:n.contacts>0})
+      return hit(n.u,b,power,'note',{stun:noteStun(count),repeat:!!count,bounce:n.contacts>0})
     // Heroes and monsters can also carry a return, die or stop the chain.
     if(b.invulnerable>at||b.shroud>at)return hit(n.u,b,power,'note')
     if(e.hero){

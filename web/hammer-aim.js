@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {hammerDamage,hammerLanding,hammerPoint,hammerPulseAt,hurricaneHammer,initialSpinSpeed,spinPulses} from './wuyan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
@@ -5,7 +6,7 @@ import {skillDelay} from './skill-buffer.js'
 
 function release(g,slot){
   const {player:u,input:i,time:t}=g,q=i.bufferedSkill
-  if(!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.teleport||u.recall)return
+  if(!u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||u.teleport||u.recall)return
   const delay=skillDelay(g,slot)
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)

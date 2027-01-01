@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {heroes,attackClips} from '../web/heroes.js'
+import {heroes,attackClips,basicAttacks,nextSwing} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 
 test('Every basic attack track resolves against its selected APK skeleton',()=>{
@@ -38,8 +38,14 @@ test('Repeated attacks chain, reset after a break and leave special shots availa
       assert.equal(u.action,'Atk'+n,u.hero.name)
       advance(30)
     }
-    // Hou Yi's stacks last three seconds from impact, including travel.
-    advance(90)
+    // Angela retains the next hand at four seconds. Arthur's first
+    // swipe lasts ten seconds, independent of his current cooldown.
+    if(id===142){
+      advance(90)
+      g.attack(u,enemy)
+      assert.equal(u.action,'Atk2')
+      advance(150)
+    }else advance(id===166?270:90)
     g.attack(u,enemy)
     assert.equal(u.action,'Atk1')
   }
@@ -57,4 +63,27 @@ test('named previews point at the same powered attacks as the battlefield',async
   }
   assert.equal(previewsPassive(152,'Atk3',true),true)
   assert.equal(previewsPassive(152,'Atk4',true),false)
+})
+
+test('each ordinary hero attack retains its next pose until the APK replacement expires',()=>{
+  for(const h of heroes){
+    if([112,152,537].includes(h.id))continue
+    const g=new Match(h),u=g.player
+    const window=[117,123,166,174,193,538].includes(h.id)?10:5
+    g.attack(u,g.heroes[5])
+    assert.equal(u.comboUntil,window,h.name)
+    assert.equal(nextSwing(u,window-.001),1%basicAttacks(h.id).length,h.name)
+    assert.equal(nextSwing(u,window),0,h.name)
+  }
+})
+
+test('the hammer slam and enchanted third strike have their own replacement timers',()=>{
+  for(const id of [117,123]){
+    const g=new Match(heroes.find(h=>h.id===id)),u=g.player
+    if(id===117)u.hammer=1
+    else Object.assign(u,{attackAt:-1,swing:1,comboUntil:9,enchant:2})
+    g.attack(u,g.heroes[5])
+    assert.equal(u.action,'Atk3')
+    assert.equal(u.comboUntil,id===117?5:8)
+  }
 })

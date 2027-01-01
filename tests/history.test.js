@@ -129,35 +129,36 @@ test('XP lead tracks cumulative progress, including fractional rewards, through 
   b.xp=.4
   g.time=10
   sampleEconomy(g)
-  assert.deepEqual(g.trend.at(-1).slice(3),[141,0])
+  assert.deepEqual(g.trend.at(-1).slice(3),[161,0])
   a.xp-=xpNeeded(a.level++)
   g.time=20
   sampleEconomy(g)
-  assert.deepEqual(g.trend.at(-1).slice(3),[141,0])
+  assert.deepEqual(g.trend.at(-1).slice(3),[161,0])
   g.heroes[5].level=maxLevel
   g.heroes[5].xp=123
   g.time=30
   sampleEconomy(g)
   let cap=0
   for(let i=1;i<maxLevel;i++)cap+=xpNeeded(i)
-  assert.deepEqual(g.trend.at(-1).slice(3),[141,cap])
+  assert.deepEqual(g.trend.at(-1).slice(3),[161,cap])
 })
 
-test('XP lead rounds away passive clock drift only after summing both teams separately',()=>{
+test('XP lead rounds fractional awards only after summing both teams separately',()=>{
   const g=new Match(heroes[0])
   g.wave=Infinity
   g.bot=g.playerActions=g.defend=()=>{}
   g.time=30
+  for(const h of g.heroes)h.xp=.4
   for(let i=0;i<180;i++)g.tick(1/30)
-  // Five heroes each earned 11.4 XP. A combat event at 0:36 saves
+  // Five heroes each have 12.4 XP. A combat event at 0:36 saves
   // this sample even though it is between the ten-second checkpoints.
   g.objectives.push({time:g.time,team:0,name:'Fire Falcon',by:g.player.hero.name})
   sampleEconomy(g)
-  assert.deepEqual(g.trend.at(-1).slice(3),[57,57])
+  assert.deepEqual(g.trend.at(-1).slice(3),[62,62])
   g.player.xp-=.00001
   g.time=40
   sampleEconomy(g)
-  assert.deepEqual(g.trend.at(-1).slice(3),[56,57])
+  assert.deepEqual(g.trend.at(-1).slice(3),[61,62])
 })
 
 test('gold lead samples capture purchases, payouts and a lead change without recording every frame',()=>{

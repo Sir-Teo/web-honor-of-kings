@@ -68,6 +68,7 @@ async function run(){
         await route.fulfill({response,body})
       })
       const press=s=>touch?p.tap(s):p.click(s)
+      await require('./flight-fixture.js').serveFlightFixture(p)
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       if(crossing){
         await press('#solo')
@@ -108,9 +109,9 @@ async function run(){
         assert.deepEqual(clear.flagged,['attack'])
         assert.equal(clear.desc,'Last hit ready · 73 gold')
         await p.evaluate(async()=>{
-          const {rideNimbus}=await import('./wukong.js')
+          const {linearFlight}=await import('./flight-fixture.js')
           defender.recall=game.time+6
-          if(!rideNimbus(defender,game.time-.5))throw Error('Nimbus')
+          linearFlight(defender,game.time+.15)
         })
         const risk=await step(1)
         assert.ok(risk.cover)

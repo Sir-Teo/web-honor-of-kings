@@ -30,7 +30,7 @@ test('Daybreak shows only the active reach and yields to the player’s aim',()=
     assert.ok(useActive(g,u))
     g.time=13124/30
     assert.equal(buff(g).timer,'4.7s')
-    const ranged=u.hero.range>4
+    const ranged=u.hero.ranged
     assert.equal(buff(g).label[1],ranged?'+20% move · +125 range':'+20% move')
     const expected=u.range+(ranged?1.25:0)
     assert.equal(g.attackReach(),expected)

@@ -29,7 +29,7 @@ for(const team of [0,1])test('Ace preserves Penta Kill and expires when the firs
   const event=next()
   assert.equal(event.title,'Penta Kill')
   assert.equal(event.aceTeam,team)
-  assert.equal(firstRespawn(g,team),424.1)
+  assert.equal(firstRespawn(g,team),426.4)
   g.time+=1.7
   const view=next()
   assert.equal(view.event,event)

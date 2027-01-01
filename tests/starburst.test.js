@@ -218,7 +218,7 @@ test('Starburst checks dashes before the pulse on the same tick and drops a canc
     else{
       if(id===166)a.charge=27
       else a.empowered=27
-      g.attack(a,g.add(1,'minion',{x:a.x+3,y:a.y},5000,1,1))
+      g.attack(a,g.add(1,'minion',{x:a.x+(id===167?2.1:3),y:a.y},5000,1,1))
     }
     const ticks=id===537?1:id===167?4:5
     u.link.next=23+ticks/30

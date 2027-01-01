@@ -1,9 +1,12 @@
+import {stormThreat} from './storm-forecast.js'
+import {mirrorContacts} from './mirror-contacts.js'
+import {capeFrame,capeContact} from './cape-contacts.js'
 import {risingContacts} from './echo-contacts.js'
 import {vaultRisk} from './vault-danger.js'
 import {excaliburImpact} from './excalibur-danger.js'
 import {flashDash} from './dash-danger.js'
 import {meleeLanding} from './melee-threats.js'
-import {waveContact,echoContact,thunderBoltArrival} from './thunder-contacts.js'
+import {waveContact,echoContact,thunderBoltArrival,pendingLegacy} from './thunder-contacts.js'
 import {homingWait} from './projectiles.js'
 import {targetable} from './targeting.js'
 import {flashShot} from './shot-danger.js'
@@ -33,6 +36,12 @@ function flashThunder(g,h,point,consider,compare){
     compare('Echo','In Echo chain',first(),first(point))
   }
   for(const u of g.heroes){
+    const link=u.thunderWindup?.legacy&&pendingLegacy(g,u,h)
+    if(link&&visible(u,u)){
+      if(link.v!==h)chain(link,link.at)
+      else if(!(h.invulnerable>link.at||h.immune>link.at))
+        consider({label:'Still targeted',locked:true,at:link.at,clear:false})
+    }
     if(!(u.rising>t)||!visible(u,u))continue
     const before=risingContacts(g,h,u)?.first
     const after=risingContacts(g,h,u,Infinity,()=>point)?.first
@@ -84,6 +93,15 @@ function movingSpells(g,h,point,consider){
   }
   for(const u of g.heroes){
     if(u.team===h.team||!u.hp||u.retired)continue
+    if(u.mirror)compare('Mirror Domain','In Mirror Domain',
+      mirrorContacts(g,u,h,u.mirror.end),mirrorContacts(g,u,h,u.mirror.end,null,point))
+    if(u.stormUntil>t)compare('Storm','In Storm',
+      stormThreat(g,u,h)?.at,stormThreat(g,u,h,undefined,point)?.at)
+    if(u.capeAt!=null){
+      const frame=capeFrame(g,u,h)
+      if(frame)compare('Conflagration','In Conflagration',capeContact(g,h,frame)?frame.at:undefined,
+        capeContact(g,h,frame,point)?frame.at:undefined)
+    }
     if(u.excalibur){
       const before=excaliburImpact(g,u,h),after=excaliburImpact(g,u,h,point)
       const exposed=impact=>impact&&!(h.shroud>impact.at)?impact.at:undefined

@@ -11,7 +11,7 @@ const number=n=>Math.floor(n).toLocaleString('en-US')
 
 export function keyEquipment(g){
   if(!g||g.practice)return []
-  const p=g.player,h=p.hero,caster=magic(h),tank=h.role==='Tank',ranged=h.range>4
+  const p=g.player,h=p.hero,caster=magic(h),tank=h.role==='Tank',ranged=h.ranged
   const enemies=g.heroes.filter(u=>u.team!==p.team)
   const results=[]
   function add(id,enemy,reason){

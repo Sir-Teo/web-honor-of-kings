@@ -90,7 +90,7 @@ test('Frozen Breath respects indomitable and all remaining item/buff/mech slows 
     ['Frozen Breath',(g,u,v)=>{u.magicItems=new Set([1234]);magicHit(g,u,v,'Basic attack')},'freezeSlow'],
     ['Frostspear',(g,u,v)=>{u.weapons=new Set([1128]);gearHit(g,u,v,'Basic attack')},'freezeSlow'],
     ['Ominous Premonition',(g,u,v)=>{v.defenseItems=new Set([1333]);defenseHit(g,v,u,50)},'coldUntil',true],
-    ['Glacial Buckler',(g,u,v)=>{u.defenseItems=new Set([1336]);defenseHit(g,u,v,u.max*.2);g.tick(1/30)},'shockUntil'],
+    ['Glacial Buckler',(g,u,v)=>{u.defenseItems=new Set([1336]);defenseHit(g,u,v,u.max*.2);for(let i=0;i<3;i++)g.tick(1/30)},'shockUntil'],
     ['Maim',(g,u,v)=>{u.weapons=new Set([11311]);maim(u,v,g.time,u.hero.skills[0][0])},'maimSlow'],
     ['Frostscar',(g,u,v)=>{u.defenseItems=new Set([13310]);u.master={until:g.time+5,scar:true};weaponHit(g,u,v,{used:false,life:u.life,master:u.master})},'scarSlow'],
     ['Crimson buff',(g,u,v)=>{u.crimson=g.time+10;crimsonHit(u,v,g.time)},'chill'],

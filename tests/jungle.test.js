@@ -5,7 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes,teamFor} from '../web/heroes.js'
 import {open} from '../web/nav.js'
 import {campSites} from '../web/assets/terrain/camps.js'
-import {wouldReset} from '../web/jungle.js'
+import {advanceCampHeals,wouldReset} from '../web/jungle.js'
 import {inPosition} from '../web/bot-combat.js'
 import {riverTick} from '../web/river.js'
 
@@ -60,18 +60,55 @@ test('every pick has all five roles, and both bot junglers can clear all eight c
     assert.deepEqual(remaining,[0,0])
   }
 })
+test('both sides use the opening monster stats and each skill’s targeting distance',()=>{
+  const g=new Match(heroes[0])
+  g.time=30
+  const opening={
+    azure:[6300,190,3],crimson:[6300,190,3],cheetah:[2772,135,2.5],cub:[1848,90,2.5],
+    lizard:[3570,150,5],spiketail:[3927,200,2.5],boar:[2218,100,8],piglet:[961,50,9],
+    firebeak:[3927,135,2.5],bear:[3927,140,2.5]
+  }
+  for(const m of g.camps){
+    g.golem(m,0)
+    assert.deepEqual([m.hp,m.atk,m.range],opening[m.buff],m.buff)
+    assert.equal(m.speed,m.buff==='lizard'?6:3)
+  }
+})
+
+test('a leash reset preserves the current camp, a new life reads the current growth row',()=>{
+  const g=new Match(heroes[0])
+  const c=g.camps[0]
+  g.time=30
+  g.golem(c,0)
+  c.hp=100
+  c.returning=true
+  g.time=90
+  g.golem(c,0)
+  assert.deepEqual([c.hp,c.max,c.atk],[6300,6300,190])
+  for(const [time,hp,attack] of [[89.99,6300,190],[90,7477,200],[120,7977,205],[600,15000,285],[1500,15000,285]]){
+    const match=new Match(heroes[0])
+    match.time=time
+    const enemy=match.camps[3]
+    match.golem(enemy,0)
+    assert.deepEqual([enemy.hp,enemy.atk],[hp,attack])
+  }
+})
+
 test('camp spawn, rewards, cooldowns, transfer and respawn',()=>{
   const g=new Match(heroes[0]),p=g.player,c=g.camps[0],enemy=g.heroes[5]
   assert.equal(c.hp,0)
   g.time=30;g.golem(c,0)
   assert.equal(c.hp,c.max)
+  Object.assign(p,c.spawn,{x:c.x+3})
   p.hp-=500
   g.hurt(p,c,c.max,false,true)
-  assert.equal(p.gold,402)
-  assert.equal(p.hp,p.max-275)
+  assert.equal(p.gold,407)
+  assert.equal(p.hp,p.max-500)
   assert.equal(p.azure,100)
   assert.ok(g.cast(p,1))
   assert.equal(p.cd[1],30+p.hero.skills[1][1]*.8)
+  g.time=30.3;advanceCampHeals(g,.3)
+  assert.equal(p.hp,p.max-275)
   g.time=42;g.hurt(enemy,p,p.hp)
   assert.equal(p.azure,0)
   assert.equal(enemy.azure,112)
@@ -81,19 +118,30 @@ test('camp spawn, rewards, cooldowns, transfer and respawn',()=>{
 test('golems return when pulled too far and cannot grant a third team points',()=>{
   const g=new Match(heroes[0]),p=g.player,c=g.camps[1]
   g.time=30;g.golem(c,0);g.hurt(p,c,300);g.golem(c,.1)
+  assert.ok(c.search&&c.hp<c.max)
+  g.time+=1/30;g.golem(c,1/30)
   assert.equal(c.hp,c.max)
   assert.equal(c.aggro,null)
   g.hurt(c,p,p.hp)
   assert.deepEqual(g.score,[0,0])
 })
-test('crimson attacks stack slow twice and burn for two ticks',()=>{
+test('crimson burns through spawn resistance and stacks slow twice after it expires',()=>{
   const g=new Match(heroes[0]),p=g.player,c=g.camps[0]
   g.time=30;g.golem(c,0);Object.assign(p,c.spawn)
   p.crimson=100
+  g.attack(p,c);g.tick(.2)
+  assert.ok(!c.chillStacks&&c.burn?.left===2)
+  g.time=31
   for(let i=1;i<=2;i++){
     p.busy=p.next=0;g.attack(p,c);g.tick(.2)
     assert.equal(c.chillStacks,i)
   }
+  // The second strike stacks the slow but lands inside the 500 ms
+  // refresh delay. A later strike buys two pulses again.
+  assert.equal(c.burn.left,1)
+  for(let i=0;i<10;i++)g.tick(1/30)
+  p.busy=p.next=0;g.attack(p,c);g.tick(.2)
+  assert.equal(c.burn.left,2)
   const before=c.hp
   for(let i=0;i<62;i++)g.tick(1/30)
   assert.equal(c.hp,before-120)
@@ -131,14 +179,14 @@ test('ordinary camps share aggression and respawn only after the last member fal
   Object.assign(p,a.spawn)
   const gold=p.gold
   g.hurt(p,b,b.hp,false,true)
-  assert.equal(p.gold,gold+19)
+  assert.equal(p.gold,gold+21)
   assert.equal(a.aggro,p)
   assert.equal(p.piglet,undefined)
   assert.equal(b.deadUntil,Infinity)
   g.time=109;g.golem(b,0)
   assert.equal(b.hp,0)
   g.hurt(p,a,a.hp,false,true)
-  assert.equal(p.gold,gold+19+41)
+  assert.equal(p.gold,gold+21+47)
   assert.deepEqual(g.score,[0,0])
   for(const u of [a,b]){
     assert.equal(u.deadUntil,179)
@@ -197,18 +245,21 @@ test('camp warnings and reset use the same hero and monster boundaries',async()=
   Object.assign(c,{returning:false,aggro:p,x:55})
   p.x=62.1
   g.golem(c,0)
+  assert.ok(!c.returning&&c.search)
+  g.time+=1/30
+  g.golem(c,0)
   assert.equal(c.returning,true)
   assert.equal(leashRemaining(g.bosses[0]),Infinity)
 })
 
-test('equally distant ranged pulls can be safe or lead the lizard across a flank',()=>{
+test('a Lizard holds its firing position on both flanks',()=>{
   const g=new Match(heroes[0]),c=g.camps.find(m=>m.buff==='lizard')
   g.time=30
   g.golem(c,0)
   const d=6.8
   const side={x:c.x+d,y:c.y},along={x:c.x+d/Math.SQRT2,y:c.y+d/Math.SQRT2}
   assert.ok(open(side.x,side.y)&&open(along.x,along.y))
-  assert.equal(wouldReset(c,side),true)
+  assert.equal(wouldReset(c,side),false)
   assert.equal(wouldReset(c,along),false)
   assert.equal(wouldReset(g.bosses[0],side),false)
 })

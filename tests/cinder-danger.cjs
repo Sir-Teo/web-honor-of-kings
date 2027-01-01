@@ -165,7 +165,8 @@ async function check(browser,width,height,mode=''){
     }
     const aim=await step(0)
     await capture('aim')
-    for(const part of ['next','last','Stun · 6 hits'])assert.ok(aim.includes(part),aim.join(', '))
+    for(const part of ['next','last'])assert.ok(aim.includes(part),aim.join(', '))
+    assert.ok(aim.some(label=>/^Stun · 6 hits · −\d+ HP$/.test(label)),aim.join(', '))
     await release()
     assert.deepEqual(await step(1),[])
   }else{
@@ -183,6 +184,9 @@ async function check(browser,width,height,mode=''){
     await capture('hit')
     assert.ok(hit.includes('Vortex · 5 hits'),hit.join(', '))
     assert.equal(hit.includes('exit'),touch)
+    const slow=p.locator('#buffs [data-effect="cinderSlow"]')
+    if(touch)assert.equal(await slow.count(),0)
+    else assert.match(await slow.getAttribute('aria-label'),/Chaos Cinders · Slow −[0-9]+% · 1.5s/)
     const last=await step(60)
     assert.ok(last.includes('Vortex · 1 hit'),last.join(', '))
     assert.ok(last.includes('next')&&!last.includes('last'))

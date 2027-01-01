@@ -4,7 +4,17 @@ export const wuyanActions={
     "distance": 3500,
     "travel": 264,
     "lock": 198,
-    "empower": 4000
+    "empower": 4000,
+    "damage": {
+      "base": 250,
+      "growth": 50,
+      "bonus": 5000
+    },
+    "slow": {
+      "base": 2500,
+      "growth": 500,
+      "duration": 2000
+    }
   },
   "spinDash": {
     "distance": 3500,
@@ -18,13 +28,55 @@ export const wuyanActions={
     "recovery": 924,
     "forward": 2500,
     "radius": 4000,
-    "center": 1500
+    "center": 1500,
+    "damage": {
+      "base": 700,
+      "growth": 140,
+      "bonus": 20000
+    },
+    "bonus": {
+      "base": 350,
+      "growth": 70,
+      "bonus": 10000
+    }
   },
   "spin": {
     "duration": 3200,
     "interval": 400,
     "stacks": 4,
-    "radius": 3500
+    "radius": 3500,
+    "damage": {
+      "base": 300,
+      "growth": 150,
+      "bonus": 10000
+    },
+    "bonus": {
+      "base": 150,
+      "growth": 75,
+      "bonus": 5000
+    },
+    "shield": {
+      "base": 80,
+      "growth": 40,
+      "health": 300,
+      "duration": 1600
+    },
+    "boost": 500,
+    "speed": {
+      "base": 1000,
+      "growth": 500
+    }
+  },
+  "passive": {
+    "shield": {
+      "base": 300,
+      "growth": 0,
+      "health": 800,
+      "duration": 10000
+    },
+    "interval": 3000,
+    "petrify": 750,
+    "lockout": 8000
   },
   "sources": [
     {
@@ -62,6 +114,30 @@ export const wuyanActions={
     {
       "key": "f7cdde53451aac59",
       "sha256": "64f583b6bcee45f4a529ed26884314bff3ca3831a834d125671e5656646c858a"
+    },
+    {
+      "key": "722859b100f958fa",
+      "sha256": "a86bf45fc995a5abb1ff6382aa8f190a1ccb8ffcc733d6f8d8c97b634381ac42"
+    },
+    {
+      "key": "3f5c53f40daf7312",
+      "sha256": "c4d1ab5eb6c09c50c2f476cb0c4ecd9e77dfb34ddc8ef17e5ee00ff0647795cd"
+    },
+    {
+      "key": "3f1d030a8dc5b112",
+      "sha256": "a9478c72b378aa3c5b189c329530eeb1a5f962faabef1aa0df65ecff51ee9802"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
+    },
+    {
+      "key": "cc02015efe411ace",
+      "sha256": "6a780c758d9140ad3eaf661188bfef4659777d4d3b70dcaedab8456ac97fbccc"
+    },
+    {
+      "key": "2b8f5fba199b2ce9",
+      "sha256": "bd1dac32cb6506f653cd97275a0c29a4fccdef69390a48d7064c5ccb3b53992c"
     }
   ]
 }

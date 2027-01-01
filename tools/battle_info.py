@@ -2,12 +2,15 @@
 from hashlib import sha256
 import json
 
-from export import export_args, package_records, out
+from export import export_args, package_records, out, Image, UnityPy, texture2ddecoder
 from joystick import CONVENIENCE, COMMON, TEXTURE, SETTINGS, SETTING_PIXELS, ENGLISH, LANGUAGE, slider_geometry
 from skill_controls import ATLAS, PIXELS, SCHEMAS, atlas_sprites, lookup
 from unpack import values
 
 BATTLE = '148ebd4a86362259'
+# The prefab references the standalone sprite by path ID. Its detached
+# ETC2 stream is the visual match among the four 5440-byte candidates.
+RETURN, RETURN_PIXELS = '063b6598d48ad83c', '19d0db6aab8bc499'
 ALLY = '6ff76328dde205ee'
 INFO = '3a68cb2628aa5e7f'
 BASE = 'BattleInfoSetting/ScrollRect/Content/'
@@ -226,8 +229,63 @@ def teammate_art(battle, one, emit, manifest):
                 death=text('reviveTimeText', 5), revive=text('reviveTimeTextWhite'))
 
 
+def recall_art(records, battle, emit, check, manifest=None):
+    root = 'Form_Battle/Center/GoBackProcessBar'
+    resolution = battle('Form_Battle', 'MonoBehaviour', 'm_referenceResolution')['m_referenceResolution']
+    assert resolution == {'x': 1136, 'y': 640}
+    assert battle('Form_Battle', 'MonoBehaviour', 'm_MatchWidthOrHeight')['m_MatchWidthOrHeight'] == 1
+
+    def box(part):
+        data = battle(root+'/'+part, 'RectTransform')
+        assert data['m_AnchorMin'] == data['m_AnchorMax'] == data['m_Pivot'] == {'x': .5, 'y': .5}
+        return [round(data[k][axis], 3) for k in ('m_AnchoredPosition', 'm_SizeDelta') for axis in 'xy']
+
+    def image(part):
+        return battle(root+'/'+part, 'MonoBehaviour', 'uilodComp')
+
+    frame, fill, label = box('BG'), box('GoBackTime'), box('Text')
+    assert frame[1] == fill[1] and frame[3] == fill[3]
+    parent = battle(root, 'RectTransform')
+    assert parent['m_SizeDelta']['y'] == -5.5
+    center = resolution['y']/2-parent['m_AnchoredPosition']['y']
+    assert image('BG')['m_Type'] == 1
+    sprite = emit(image('BG'), 'return-frame.png', manifest)
+    edges = sprite.m_Border
+    assert edges.x == edges.z == 3 and edges.y == edges.w == 4
+    title = battle(root+'/Text', 'MonoBehaviour', 'm_Text')
+    assert title['m_Text'] == '回城' and title['m_FontData']['m_Alignment'] == 7
+    color = '#' + ''.join(format(round(title['m_Color'][i]*255), '02x') for i in 'rgb')
+
+    bar = image('GoBackTime')
+    assert (bar['m_Type'], bar['m_FillMethod'], bar['m_FillOrigin']) == (3, 0, 0)
+    objects = UnityPy.load(records[RETURN]).objects
+    icon, = (o for o in objects if o.type.name == 'Sprite')
+    texture, = (o for o in objects if o.type.name == 'Texture2D')
+    assert icon.path_id == bar['m_Sprite']['m_PathID']
+    icon, tex = icon.read(), texture.read()
+    assert icon.m_RD.texture.path_id == texture.path_id
+    assert tex.m_Name == icon.m_Name == 'Battle_BackBar'
+    assert bar['uilodComp']['sourceImagePath'].endswith('/'+tex.m_Name+'.png')
+    w, h = tex.m_Width, tex.m_Height
+    assert [w, h] == fill[2:] == [icon.m_Rect.width, icon.m_Rect.height]
+    assert tex.m_TextureFormat == 47 and tex.m_StreamData.size == len(records[RETURN_PIXELS]) == w*h
+    pixels = texture2ddecoder.decode_etc2a8(records[RETURN_PIXELS], w, h)
+    strip = Image.frombytes('RGBA', (w, h), pixels, 'raw', 'BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    file = out/'return-fill.png'
+    if check:
+        with Image.open(file) as actual:
+            assert actual.size == strip.size and actual.convert('RGBA').tobytes() == strip.tobytes(), file
+    else:
+        strip.save(file)
+    if manifest is not None:
+        manifest[file.name] = dict(key=RETURN_PIXELS, sha256=sha256(records[RETURN_PIXELS]).hexdigest(),
+                                   match='visual', texture=tex.m_Name)
+    return dict(height=resolution['y'], center=center, frame=frame, fill=fill, label=label,
+                size=title['m_FontData']['m_FontSize'], color=color)
+
+
 def export_info(apk, check, manifest=None):
-    keys = {BATTLE, ALLY, INFO, CONVENIENCE, SCHEMAS, ATLAS, PIXELS, SETTINGS, SETTING_PIXELS, COMMON, TEXTURE}
+    keys = {BATTLE, RETURN, RETURN_PIXELS, ALLY, INFO, CONVENIENCE, SCHEMAS, ATLAS, PIXELS, SETTINGS, SETTING_PIXELS, COMMON, TEXTURE}
     packages = {'0': keys, LANGUAGE: {ENGLISH}}
     records = package_records(packages, apk)
     schemas = {key: bytes(data) for key, data in values(records[SCHEMAS])}
@@ -269,6 +327,7 @@ def export_info(apk, check, manifest=None):
         assert badge['uilodComp']['sourceImagePath'].endswith('/'+sprite+'.png')
         if check or name == 'invade':
             emit(badge, 'signal-'+name+'.png', manifest)
+    recall = recall_art(records, battle, emit, check, manifest)
     panel = target_art(battle, emit)
     ally = teammate_art(battle, lookup(records, ALLY, schemas), emit, manifest)
     options['scoreGesture'] = score_controls(lookup(records, CONVENIENCE, schemas), battle, records[ENGLISH], emit, common)
@@ -277,7 +336,8 @@ def export_info(apk, check, manifest=None):
     sources = {key: sha256(records[key]).hexdigest() for key in sorted(records)}
     file = out/'battle-info.js'
     body = '// Extracted by tools/battle_info.py from 12.1.1.10. Panel dimensions in prefab units.\n'
-    for name, data in [('infoControls', options), ('infoPanel', panel), ('allyPanel', ally), ('infoSources', sources)]:
+    for name, data in [('infoControls', options), ('infoPanel', panel), ('allyPanel', ally), ('recallPanel', recall),
+                       ('infoSources', sources)]:
         body += 'export const '+name+'='+json.dumps(data, separators=(',', ':'))+'\n'
     if check:
         assert file.read_text() == body, f'Stale {file}'
@@ -288,4 +348,4 @@ def export_info(apk, check, manifest=None):
 if __name__ == '__main__':
     args = export_args(__doc__)
     export_info(args.apk, args.check)
-    print('Verified the battle info settings, score and menu gestures, preview art, quick reports, defensive item controls, scouting and Smite signals, teammate portraits and the target panel')
+    print('Verified the battle info settings, score and menu gestures, preview art, quick reports, defensive item controls, scouting and Smite signals, teammate portraits, Recall bar and target panel')

@@ -3,6 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
+import {manaHint} from '../web/skill-mana.js'
 
 const play=id=>new Match(heroes.find(h=>h.id===id))
 
@@ -27,13 +28,33 @@ test('Azure increases regeneration and the fountain refills mana',()=>{
   assert.equal(p.mana,.32)
   p.azure=30
   g.tick(.1)
-  assert.ok(Math.abs(p.mana-2.56)<1e-6)
+  assert.ok(Math.abs(p.mana-.64)<1e-6)
+  g.tick(.8)
+  assert.ok(Math.abs(p.mana-22.4)<1e-6)
   Object.assign(p,p.spawn)
   g.tick(.1)
   assert.ok(p.mana>16)
   p.mana=p.maxMana
   g.tick(.1)
   assert.equal(p.mana,p.maxMana)
+})
+
+test('the exact frame that restores 40 MP clears the deficit and permits a cast',()=>{
+  for(const shortage of [0,.00001]){
+    const g=play(538),p=g.player
+    g.wave=Infinity
+    g.bot=g.defend=()=>{}
+    p.ranks[0]=1
+    Object.assign(p,{x:50,y:50,mana:25.5-shortage})
+    for(let i=0;i<149;i++)g.tick(1/30)
+    assert.equal(manaHint(p,0),'Need 1 more MP')
+    assert.equal(g.cast(p,0),false)
+    g.tick(1/30)
+    assert.equal(manaHint(p,0),shortage?'Need 1 more MP':'')
+    assert.equal(!!g.cast(p,0),!shortage)
+    if(!shortage)assert.equal(p.mana,0)
+    else assert.ok(Math.abs(p.mana-(40-shortage))<1e-9)
+  }
 })
 
 test('mana grows with levels and refills on respawn',()=>{
@@ -66,7 +87,7 @@ test('skill points gate casting and higher ranks shorten cooldowns',()=>{
   const g=play(142),p=g.player
   assert.equal(g.cast(p,1),false)
   assert.equal(g.upgrade(p,1),false)
-  p.xp=140
+  p.xp=160
   g.tick(.01)
   assert.equal(p.points,1)
   assert.equal(g.upgrade(p,0),false)
@@ -100,8 +121,8 @@ test('automatic allocation spends fifteen points with ultimate at levels 4, 8 an
 test('player settings affect targeting and manual allocation only for the player',()=>{
   const g=new Match(heroes[0],{target:'weak',auto:false})
   const p=g.player,near=g.heroes[5],weak=g.heroes[6]
-  Object.assign(p,{x:50,y:50,xp:140})
-  Object.assign(near,{x:51,y:50,xp:140})
+  Object.assign(p,{x:50,y:50,xp:160})
+  Object.assign(near,{x:51,y:50,xp:160})
   Object.assign(weak,{x:56,y:50,hp:150})
   assert.equal(g.target(p,10),weak)
   g.settings.target='near'

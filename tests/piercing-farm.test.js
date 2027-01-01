@@ -1,4 +1,4 @@
-import {rideNimbus} from '../web/wukong.js'
+import {lateFlight} from './flight-fixture.js'
 import {waveFlight} from '../web/lane-projectiles.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -10,7 +10,7 @@ import {laneForecast,lastHitHint,laneContacts} from '../web/lane-impact.js'
 import {lanePlan} from '../web/bot-lane.js'
 import {laneSpellContacts} from '../web/lane-spells.js'
 import {lastHitGuide} from '../web/attack-hints.js'
-import {lastHitDamage} from '../web/strikes.js'
+import {lastHitDamage,minionSpellDamage} from '../web/strikes.js'
 import {tickRate,advanceTime} from '../web/match-clock.js'
 const hero=id=>heroes.find(h=>h.id===id)
 function scene(id=110,player=169,d=6,forward=6){
@@ -238,6 +238,26 @@ test('Volley removes a weak blocker before tracing the next released arrow',()=>
   assert.equal(m.hp,0)
 })
 
+test('Dread warns of a lane kill before any arrows launch and uses the recast power',()=>{
+  const {g,u,a,m,step,forecast}=scene()
+  Object.assign(a,{x:m.x-4,y:m.y,magic:100})
+  a.ranks[2]=2
+  assert.ok(g.cast(a,2,{x:0,y:-1}))
+  step(30)
+  assert.ok(g.cast(a,2))
+  step(14)
+  a.magic=900
+  const hit=laneSpellContacts(g,u.team,1).get(m)
+  assert.equal(hit.length,1)
+  assert.equal(hit[0].power,255)
+  assert.equal(hit[0].tick,1)
+  assert.equal(m.hp,36)
+  assert.ok(forecast().hp<=0)
+  assert.notEqual(lastHitGuide(g)?.unit,m)
+  step()
+  assert.equal(m.hp,0)
+})
+
 test('Burst counts only released waves and retires arrows with their caster life',()=>{
   const {g,u,a,m,step,forecast}=scene()
   a.ranks[2]=1
@@ -266,6 +286,10 @@ function releaseBolt({g,a,step},target,enhanced,legacy){
   g.attack(a,target)
   for(let i=0;i<15&&a.thunderWindup;i++)step()
   const shot=g.shots.find(s=>s.thunder)
+  if(legacy&&!enhanced){
+    assert.ok(!shot&&g.fx.some(f=>f.legacyLink&&f.target===target))
+    return
+  }
   assert.ok(shot)
   return shot
 }
@@ -313,16 +337,61 @@ test('the Legacy wave widens on schedule and cannot sweep a target twice or hit 
   }
 })
 
+test('the stopped Wish wave still changes last-hit priority until its last contact tick',()=>{
+  for(const legacy of [false,true])for(const late of [false,true]){
+    const state=scene(537,169,5)
+    const {g,a,m,other,minion,forecast,step}=state
+    const primary=minion(55,50,5000)
+    Object.assign(m,{x:a.x+7.75,y:a.y+3})
+    releaseBolt(state,primary,true,legacy)
+    primary.life++
+    step(late?16:11)
+    const wave=g.thunderWaves[0]
+    assert.ok(wave.age>266&&wave.age<566)
+    m.y=a.y+(legacy?2.5:1.4)
+    const hp=forecast().hp
+    assert.equal(hp<=0,!late)
+    assert.equal(wave.seen.size,1)
+    if(!late)assert.equal(lastHitGuide(g).unit,other)
+    step()
+    assert.equal(m.hp===0,!late)
+    assert.equal(wave.seen.has(m),!late)
+  }
+})
+
+test('Legacy windup predicts the release and immediate arc before any projectile exists',()=>{
+  for(const interrupt of [false,true]){
+    const state=scene(537,169,5)
+    const {g,u,a,m,other,minion,step,forecast}=state
+    other.hp=0
+    a.legacyUntil=5
+    const v=minion(55.5,50,5000)
+    g.attack(a,v)
+    const ticks=Math.ceil(a.thunderWindup.at*tickRate)
+    assert.equal(g.shots.length,0)
+    const read=()=>laneSpellContacts(g,u.team,12)
+    assert.equal(read().get(v)[0].tick,ticks)
+    assert.equal(read().get(m)[0].tick,ticks)
+    assert.equal(m.hp,36)
+    assert.equal(g.queue.length,0)
+    if(interrupt)a.stun=1
+    assert.equal(forecast().hp<=0,!interrupt)
+    step(ticks-1)
+    assert.equal(m.hp,36)
+    step()
+    assert.equal(m.hp,interrupt?36:0)
+    assert.ok(!g.shots.some(s=>s.thunder))
+  }
+})
+
 test('Legacy keeps its next link after the bolt disappears and releases it on cancellation',()=>{
   const state=scene(537,169,5)
   const {g,m,other,a,minion,step,forecast}=state
+  // Leave a safe last hit beyond the final jump.
+  other.x=46
   const primary=minion(55.6,50,5000),first=minion(55.5,50,5000)
-  const s=releaseBolt(state,primary,false,true)
+  releaseBolt(state,primary,false,true)
   assert.equal(lastHitGuide(g).unit,other)
-  s.life++
-  assert.equal(forecast().hp,m.hp)
-  s.life--
-  for(let i=0;i<10&&g.shots.includes(s);i++)step()
   const job=g.queue.find(j=>j.fn.echo)
   assert.equal(job.fn.echo.from,first)
   assert.equal(lastHitGuide(g).unit,other)
@@ -334,7 +403,7 @@ test('Legacy keeps its next link after the bolt disappears and releases it on ca
   assert.equal(forecast().hp,m.hp)
   g.concealed=concealed
   assert.equal(job.fn.echo.seen.size,2)
-  step(3)
+  step()
   assert.equal(m.hp,36)
   step()
   assert.equal(m.hp,0)
@@ -1955,6 +2024,12 @@ test('a Legacy bolt pursues Blade Tempest before deciding whether to bounce to a
     Object.assign(a,{x:e.x-6,y:e.y})
     const shot=releaseBolt(state,e,enhanced,true)
     assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
+    if(!enhanced){
+      assert.equal(m.hp,0)
+      step(10)
+      assert.equal(m.hp,0)
+      continue
+    }
     const read=()=>laneSpellContacts(g,u.team,12).get(m)?.map(h=>[h.kind,h.tick])??[]
     const snapshot=()=>[shot.x,shot.y,e.x,e.y,e.hp,g.seed,g.queue.length]
     const before=snapshot()
@@ -1977,19 +2052,22 @@ test('a Legacy bolt pursues Blade Tempest before deciding whether to bounce to a
   }
 })
 
-test('the final queued Legacy jump follows its moving anchor across the five-unit boundary',()=>{
+test('the final queued Legacy jump follows its moving anchor across the six-unit boundary',()=>{
   for(const toward of [false,true]){
     const state=scene(537,169,5)
     const {g,u,a,m,other,minion,step}=state
     other.hp=0
     const primary=minion(m.x,m.y+8,5000),first=minion(m.x,m.y+7,5000)
     const e=Object.assign(g.makeHero(hero(193),1,1),{
-      x:m.x,y:m.y+(toward?5.3:4.7),ranks:[1,1,1],revealed:10,nextShop:100
+      x:m.x,y:m.y+(toward?6.3:5.7),ranks:[1,1,1],revealed:10,nextShop:100
     })
     g.heroes.push(e)
     g.units.push(e)
     Object.assign(a,{x:primary.x-6,y:primary.y})
     releaseBolt(state,primary,false,true)
+    // Start the dash on the first hit. The third jump now samples
+    // its travel after two consecutive two-tick delays.
+    assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
     let arc
     for(let n=0;n<20;n++){
       step()
@@ -1997,12 +2075,11 @@ test('the final queued Legacy jump follows its moving anchor across the five-uni
       if(arc?.from===e)break
     }
     assert.ok(arc?.from===e)
-    assert.ok(g.cast(e,1,{x:0,y:toward?-1:1}))
     const hits=laneSpellContacts(g,u.team,6).get(m)??[]
-    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),toward?[['echo',4]]:[])
+    assert.deepEqual(hits.map(h=>[h.kind,h.tick]),toward?[['echo',2]]:[])
     assert.equal(lastHitHint(g,m),!toward)
     assert.deepEqual([...arc.seen],[primary,first,e])
-    step(3)
+    step()
     assert.equal(m.hp,36)
     step()
     assert.equal(arc.seen.has(m),toward)
@@ -2017,8 +2094,8 @@ test('Legacy measures the bounce radius from both soldiers at bolt impact',()=>{
     Object.assign(other,{x:37,y:62})
     a.y=u.y=51
     const primary=minion(55,51,5000)
-    const shot=releaseBolt(state,primary,false,true)
-    m.y=primary.y+5+(toward?.25:-.25)
+    const shot=releaseBolt(state,primary,true,true)
+    m.y=primary.y+6+(toward?.25:-.25)
     m.hp=3000
     marchTo(g,u,moveSource?primary:m,toward!==moveSource?-4:4)
     const x=shot.x,y=shot.y
@@ -2064,21 +2141,20 @@ test('a Legacy arc can jump from a fallen relay while a hidden relay does not re
   Object.assign(other,{x:38,y:62})
   m.hp=3000
   const primary=minion(55.6,50,5000),first=minion(55.5,50,1)
-  const s=releaseBolt(state,primary,false,true)
-  for(let n=0;n<15&&g.shots.includes(s);n++)step()
+  releaseBolt(state,primary,false,true)
   const arc=g.queue.find(j=>j.fn.echo).fn.echo
   assert.equal(first.hp,0)
   assert.equal(arc.from,first)
   const seen=[...arc.seen]
   const [jump]=laneSpellContacts(g,u.team,10).get(m)
   assert.equal(jump.kind,'echo')
-  assert.equal(jump.tick,4)
+  assert.equal(jump.tick,2)
   const concealed=g.concealed.bind(g)
   g.concealed=(e,team)=>e===first||concealed(e,team)
   assert.ok(!laneSpellContacts(g,u.team,10).has(m))
   g.concealed=concealed
   assert.deepEqual([...arc.seen],seen)
-  step(3)
+  step()
   assert.equal(m.hp,3000)
   step()
   assert.ok(m.hp<3000)
@@ -2089,9 +2165,10 @@ test('a shot that defeats the primary on the same tick suppresses only a later L
     const state=scene(537,169,5)
     const {g,u,m,other,minion,step,forecast}=state
     m.hp=3000
+    m.y+=4
     other.x=40
     const primary=minion(55.5,50,1)
-    const s=releaseBolt(state,primary,false,true)
+    const s=releaseBolt(state,primary,true,true)
     const arrow={u,v:primary,life:primary.life,handX:0,x:s.x,y:s.y,speed:s.speed,flyAt:s.flyAt,damage:100}
     if(first)g.shots.unshift(arrow)
     else g.shots.push(arrow)
@@ -2469,8 +2546,9 @@ test('the shadow does not spend a random roll and follows only its selected visi
   assert.equal(lastHitHint(g,m),false)
   assert.equal(g.attackTarget(),other)
   assert.equal(lanePlan(g,u,m).target,other)
-  m.x=a.x+5
   assert.deepEqual(hits(m).map(h=>h.tick),[5])
+  m.x=a.x+5
+  assert.deepEqual(hits(m).map(h=>h.tick),[4])
   const concealed=g.concealed
   g.concealed=e=>e===m
   assert.equal(hits(m).length,0)
@@ -2482,7 +2560,9 @@ test('the shadow does not spend a random roll and follows only its selected visi
     assert.equal(hits(m).length,0,key)
     obj[key]=old
   }
-  step(5)
+  step(3)
+  assert.equal(m.hp,expected)
+  step()
   assert.equal(m.hp,0)
 })
 
@@ -3307,7 +3387,7 @@ function wildfireLane(distance=10){
 }
 
 test('released Wildfire switches Last Hit through the first soldier even after a stun',()=>{
-  for(const [distance,ticks] of [[7,2],[10,6],[12,9]]){
+  for(const [distance,ticks] of [[7,2],[10,6],[11.5,8]]){
     const {g,u,a,m,other,fire,release,forecast,step}=wildfireLane(distance)
     assert.equal(forecast().hp,m.hp)
     release()
@@ -3353,7 +3433,7 @@ test('Wildfire spends a crit step on a blocked body and uses remaining HP after 
 })
 
 test('Wildfire respects the final strip edge and drops stale or canceled attacks',()=>{
-  const {g,a,m,fire,release,forecast,step}=wildfireLane(12)
+  const {g,a,m,fire,release,forecast,step}=wildfireLane(11.5)
   release()
   for(const [key,value] of [['life',a.life+1],['retired',true],['team',1-a.team],['hp',0]]){
     const prev=a[key]
@@ -3569,7 +3649,7 @@ test('Wuyan uses the inner Shock and Awe bonus and the outer Hurricane bonus at 
   }
 })
 
-test('Wuyan never spends a random petrification roll to predict subsequent moving targets',()=>{
+test('Hurricane follows moving soldiers through later pulses without rolling petrification',()=>{
   for(const protectedTarget of [false,true]){
     const {g,u,m,step}=hammerLane(2,0)
     step(11)
@@ -3578,7 +3658,13 @@ test('Wuyan never spends a random petrification roll to predict subsequent movin
     let rolls=0
     g.sample=()=>{rolls++;return false}
     const hits=laneSpellContacts(g,u.team,13).get(m)
-    assert.deepEqual(hits.map(h=>h.tick),protectedTarget?[1,13]:[1])
+    assert.deepEqual(hits.map(h=>h.tick),[1,13])
+    assert.equal(rolls,0)
+    const hp=hits.reduce((hp,h)=>hp-minionSpellDamage(g,h.a,m,h.power,
+      advanceTime(g.time,h.tick/tickRate),h.magic,hp,h.point),m.hp)
+    step(13)
+    assert.ok(Math.abs(hp-m.hp)<1e-7)
+    assert.equal(m.stoneUntil,protectedTarget?5:0)
     assert.equal(rolls,0)
   }
 })
@@ -3843,11 +3929,12 @@ test('Lian Po keeps all three Magma Slam rings at the planted point after Burst 
     const {g,u,a,m,step}=magmaLane(d)
     m.indomitable=2
     assert.ok(g.cast(a,0,{x:-1,y:0}))
-    const center=a.magma,base=325+.85*(a.bonus?.attack||0)
+    const center=a.magma,bonus=a.bonus?.attack||0
+    const power=325+.85*bonus+(scale-1)*2*(162+.425*bonus)
     step(20)
     assert.ok(a.x<center.x)
     const hits=laneSpellContacts(g,u.team,10).get(m)??[]
-    assert.deepEqual(hits.map(h=>[h.tick,h.power]),scale?[[10,base*scale]]:[])
+    assert.deepEqual(hits.map(h=>[h.tick,h.power]),scale?[[10,power]]:[])
     step(10)
     assert.equal(m.hp===0,!!scale)
   }
@@ -4161,7 +4248,7 @@ test('Millennium Echo spends each visible bolt at the live radius and redirects 
 })
 
 test('Millennium Echo rechecks hero priority after lethal and protected bolts, then scans the landing independently',()=>{
-  for(const [hp,expected] of [[1,9],[2000,45]]){
+  for(const [hp,expected] of [[1,8],[2000,45]]){
     const {g,u,a,m,step,hits,cast}=millenniumLane()
     const e=Object.assign(g.makeHero(hero(169),1-u.team,1),{x:a.x+4,y:a.y,hp,revealed:5})
     g.heroes.push(e)
@@ -4171,7 +4258,7 @@ test('Millennium Echo rechecks hero priority after lethal and protected bolts, t
     assert.equal(cast.struck.size,0)
     step(expected-1)
     assert.equal(m.hp,36)
-    assert.deepEqual(hits().map(h=>[h.tick,h.power]),[[1,expected===9?cast.bolt:cast.blast]])
+    assert.deepEqual(hits().map(h=>[h.tick,h.power]),[[1,expected===8?cast.bolt:cast.blast]])
     assert.equal(lastHitHint(g,m),false)
     step()
     assert.equal(m.hp,0)
@@ -4182,17 +4269,17 @@ test('Millennium Echo retains live visits across previews and rotates away from 
   const {m,step,hits,cast,minion}=millenniumLane()
   const second=minion(m.x-1,m.y,36)
   m.invulnerable=.1
-  assert.deepEqual(hits().map(h=>h.tick),[18])
-  assert.deepEqual(hits(second).map(h=>h.tick),[9])
+  assert.deepEqual(hits().map(h=>h.tick),[15])
+  assert.deepEqual(hits(second).map(h=>h.tick),[8])
   step()
   assert.ok(cast.struck.has(m))
-  assert.deepEqual(hits().map(h=>h.tick),[17])
-  assert.deepEqual(hits(second).map(h=>h.tick),[8])
+  assert.deepEqual(hits().map(h=>h.tick),[14])
+  assert.deepEqual(hits(second).map(h=>h.tick),[7])
   assert.equal(cast.struck.size,1)
-  step(8)
+  step(7)
   assert.equal(second.hp,0)
   assert.equal(m.hp,36)
-  step(9)
+  step(7)
   assert.equal(m.hp,0)
 })
 
@@ -4214,14 +4301,14 @@ test('Millennium Echo releases a soldier from competition with a fallen camp on 
   const camp=g.camps[0]
   Object.assign(camp,{x:a.x,y:a.y,hp:1,revealed:5})
   m.hp=150
-  assert.deepEqual(hits().map(h=>h.tick),[9,18])
+  assert.deepEqual(hits().map(h=>h.tick),[8,15])
   assert.deepEqual(hits(camp),[])
   assert.equal(camp.hp,1)
   step()
   assert.equal(camp.hp,0)
-  step(8)
+  step(7)
   assert.ok(m.hp>0&&m.hp<150)
-  step(9)
+  step(7)
   assert.equal(m.hp,0)
 })
 
@@ -4232,7 +4319,7 @@ function sweepBlocker(g,a,id,offset,early){
   const y=offset>1?-1:1
   if(id===537||id===193)assert.ok(g.cast(e,id===537?0:1,{x:0,y}))
   else{
-    const target=g.add(0,'minion',{x:e.x,y:e.y+5.5*y},5000,1,1)
+    const target=g.add(0,'minion',{x:e.x,y:e.y+(id===167?4.6:5.5)*y},5000,1,1)
     if(id===167)e.empowered=g.time+4
     else e.charge=g.time+4
     g.attack(e,target)
@@ -4793,7 +4880,7 @@ test('Last Hit tracks a Nimbus rider before each detached arrow and stops the fl
     e.spawn={x:e.x,y:e.y+(offset?-45:45)}
     g.heroes.push(e)
     g.units.push(e)
-    assert.ok(rideNimbus(e,g.time-age))
+    lateFlight(e,g.time+.65-age)
     const n=e.nimbus,state=()=>[e.x,e.y,e.hp,e.shield,e.recall,n.safe.x,n.safe.y,g.seed]
     const before=state()
     assert.equal(lastHitHint(g,m),blocked)

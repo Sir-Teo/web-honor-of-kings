@@ -137,7 +137,7 @@ test('mana equipment survives a level and selling health does not revive',()=>{
   const g=new Match(heroes[1]),p=g.player
   p.gold=2000
   purchase(p,indexOf(1212))
-  p.xp=140;g.tick(.01)
+  p.xp=160;g.tick(.01)
   assert.equal(p.maxMana,Math.round(640*15/14)+400)
   sell(p,0)
   assert.equal(p.maxMana,Math.round(640*15/14))

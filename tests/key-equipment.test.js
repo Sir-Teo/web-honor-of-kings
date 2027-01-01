@@ -1,10 +1,10 @@
+import {capeTick} from '../web/blazing-cape.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {items,purchase,indexOf} from '../web/equipment.js'
 import {keyEquipment} from '../web/key-equipment.js'
-import {defenseTick} from '../web/defense-items.js'
 import {restore} from '../web/kits.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -23,7 +23,7 @@ test('the suggested anti-healing item works through each combat path',()=>{
     assert.equal(pick.hero,e.hero)
     assert.equal(items[pick.i].id,gear)
     assert.ok(purchase(p,pick.i))
-    if(gear===1331)defenseTick(g,p,1)
+    if(gear===1331)capeTick(g,p,1)
     else g.hurt(p,e,150,gear===12211,false,false,p.hero.skills[0][0])
     assert.equal(restore(g,e,100),65)
     g.time+=2.5

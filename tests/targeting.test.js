@@ -109,12 +109,12 @@ test('last hit bonus goes only to the hero who kills the minion',()=>{
   const {g,p,small,large}=setup(),ally=g.heroes.find(u=>u!==p&&!u.team)
   Object.assign(ally,{x:p.x,y:p.y})
   g.hurt(p,small,2000)
-  assert.equal(p.gold,354)
-  assert.equal(ally.gold,333)
+  assert.equal(p.gold,353)
+  assert.equal(ally.gold,332)
   g.hurt(ally,large,2000)
-  assert.equal(p.gold,387)
-  assert.equal(ally.gold,387)
-  assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),['+54g','+33g'])
+  assert.equal(p.gold,385)
+  assert.equal(ally.gold,385)
+  assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>f.text),['+53g','+32g'])
 })
 
 test('portrait lock takes priority over hover without changing tower and minion attacks',()=>{
@@ -184,10 +184,11 @@ test('targeted skills respect range and allow one cast at a different portrait',
   g.tick(.001)
   assert.equal(b.stun,g.time+1.5)
   assert.equal(g.lockedHero(),a)
-  a.x=58.001;u.cd[1]=0
+  a.x=57.501;u.cd[1]=0
   assert.equal(g.cast(u,1),false)
-  a.x=58
+  a.x=57.5
   assert.ok(g.cast(u,1))
+  a.x=58
   g.tick(.3)
   g.tick(.50)
   assert.equal(a.stun,0)

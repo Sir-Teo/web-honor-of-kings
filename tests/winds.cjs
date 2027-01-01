@@ -50,12 +50,13 @@ async function run(){
           this.wave=Infinity
           this.defend=()=>{}
           Object.assign(caster,{x:42,y:50,ranks:[1,1,1]})
-          Object.assign(me,{x:50,y:50,hp:2200})
+          Object.assign(me,{x:id===109?49.5:50,y:50,hp:2200})
           if(id===166){
             const tower=this.defenses.find(d=>d.team===1&&d.kind==='tower')
             Object.assign(tower,{x:56,y:50,atk:800})
             this.attack(tower,me)
           }else if(!this.cast(caster,id===169?2:1,{x:1,y:0,distance:8}))throw Error('Cast failed')
+          if(id===109)me.x=50
           window.step=n=>{for(let i=0;i<n;i++)tick.call(game,1/30)}
         }
       })

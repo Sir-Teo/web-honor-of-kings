@@ -9,7 +9,7 @@ import {travel} from './nav.js'
 import {combatRunner,walkStep} from './ground-steering.js'
 import {marchPreview} from './march-preview.js'
 import {flightSpeed} from './shadow.js'
-import {vanguardSpeed} from './waves.js'
+import {maxMarchSpeed} from './waves.js'
 import {arrowWindow} from './garuda-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {contactOrder} from './projectiles.js'
@@ -159,7 +159,7 @@ function crossings(g,u,rays,ticks,ride,basics){
     const moving=e.kind==='minion'&&e.lane!=null&&(e.speed||e.squad||e.flight)
     const sample=e.hero&&!e.recall&&g.coverTracks?.get(e)
     const track=sample&&trackedStride(g,u,e,sample,sample.slide??sample.turn??sample)
-    const maxSpeed=track?8:moving?(e.flight?flightSpeed:Math.max(e.speed||0,vanguardSpeed)):0
+    const maxSpeed=track?8:moving?(e.flight?flightSpeed:Math.max(e.speed||0,maxMarchSpeed)):0
     const margin=maxSpeed*ticks/tickRate
     let troop,shots
     for(const f of rays){

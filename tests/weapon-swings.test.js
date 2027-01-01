@@ -44,7 +44,8 @@ test('each staff, axe, blade, sword and hammer attack links its mobile prefab, m
     const {data}=setup(id,tier)
     const name={117:'zhongwuyan',129:'DianWei',153:'LanLingWang',166:'XiangYu',167:'Wukong'}[id]
     for(const [i,layers] of data.layers.entries()){
-      keys.add(sources[`swings/${name}_attack_0${i+1}_LOD${tier}/prefab`].key)
+      const effect=id===153&&i===2?4:i+1
+      keys.add(sources[`swings/${name}_attack_0${effect}_LOD${tier}/prefab`].key)
       for(const layer of layers){
         for(const role of ['Material','Texture2D'])assert.ok(sources['swings/'+layer.name+'/'+role])
         assert.equal(sources[layer.file].match,'visual')
@@ -59,7 +60,7 @@ test('each staff, axe, blade, sword and hammer attack links its mobile prefab, m
     }
   }
   assert.equal(keys.size,28)
-  assert.equal(textures.size,18)
+  assert.equal(textures.size,20)
 })
 
 test('Arthur’s two arcs follow the sword tip in previews and at variable attack speeds',()=>{
@@ -136,22 +137,35 @@ test('Gao keeps the blade fade on Low and adds two layers to each swing on Stand
   }
 })
 
-test('Gao’s third attack follows its emission rate and can seek without stale streaks',()=>{
+test('Gao’s third thrust plays attack_04 once and seeks across independent fades',()=>{
   for(const tier of [3,4]){
     const {data,fx,finish}=setup(153,tier)
-    const [ray]=data.layers[2]
-    assert.equal(ray.rate,tier===3?25:10)
-    assert.equal(ray.duration,.5)
+    const layers=data.layers[2]
+    const high=tier===3
+    const names=high?['shadow-flare','shadow-ray','shadow-trail']:['shadow-ray']
+    assert.deepEqual(layers.map(l=>l.name),names)
+    assert.ok(layers.every(l=>l.count===1&&l.delay===.2))
+    if(high)assert.equal(layers[2].file,'sling-trail.png')
     const sample=t=>{
       fx.draw(2,t,point)
-      return finish().map(m=>m.matrix.toArray())
+      return finish().map(m=>[m.name.slice(6),m.matrix.toArray()])
     }
+    assert.deepEqual(sample(.19),[])
     const atContact=sample(.3)
-    assert.equal(atContact.length,tier===3?2:1)
-    assert.ok(atContact.flat().every(Number.isFinite))
-    assert.deepEqual(sample(.9),[])
+    assert.deepEqual(atContact.map(x=>x[0]).sort(),names)
+    const [,matrix]=atContact.find(x=>x[0]==='shadow-ray')
+    // The ray changes width but holds its length at 0.4 × 9 units.
+    near(Math.hypot(...matrix.slice(0,3)),3.6)
+    near(matrix[14],point.y-.911+1+1.8)
+    assert.deepEqual(sample(.36).map(x=>x[0]).sort(),high?['shadow-flare','shadow-trail']:[])
+    assert.deepEqual(sample(.46).map(x=>x[0]),high?['shadow-flare']:[])
+    assert.deepEqual(sample(.51),[])
     assert.deepEqual(sample(.3),atContact)
-    assert.deepEqual(sample(.2),[])
+    for(const duration of [.25,.5,1]){
+      const {u,t}=attack(153,2,duration)
+      fx.battle(u,t,t,point)
+      assert.deepEqual(finish().map(m=>m.name.slice(6)).sort(),names)
+    }
   }
 })
 

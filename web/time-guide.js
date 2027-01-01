@@ -12,24 +12,25 @@ import {impactTime} from './match-clock.js'
 
 // The field can be left before its second pulse. Only predict the opening
 // hit. An attached bomb follows its carrier, so include its delayed blast.
-function contacts(g,u,plan,pending=false){
+function contacts(u,e,plan,pending=false){
   const {at,ultimate,shot}=plan
   const rank=shot?.rank??u.ranks[ultimate?2:0]-1,magic=shot?.magic??u.magic??0
-  const hit={u,at,spell:true,magic:true,pending}
-  return ultimate?[{...hit,power:fieldDamage({rank,magic})}]:[
-    {...hit,power:bombHit(rank,magic)},
-    {...hit,power:bombDamage(rank,magic),burst:true,at:impactTime(at,bombDelay)}
-  ]
+  const hit={u,at,spell:true,magic:true,pending,slot:ultimate?2:0}
+  if(ultimate)return [{...hit,power:fieldDamage({rank,magic}),silence:true}]
+  const direct={...hit,power:bombHit(rank,magic)}
+  const blast={...hit,power:bombDamage(rank,magic),slowAfterDamage:true}
+  if(plan.instant)return e===plan.target?[direct]:[{...blast,splash:true}]
+  return [direct,{...blast,burst:true,at:impactTime(at,bombDelay)}]
 }
 
 function forecast(g,u,e,plan,earlier){
   if(e.teleportGuards||g.practice?.guard.has(e))return {protection:'Immune'}
-  const hits=contacts(g,u,plan)
+  const hits=contacts(u,e,plan)
   for(const p of earlier)if(p.victims.some(v=>v.target===e))
-    hits.unshift(...contacts(g,u,p,true))
+    hits.unshift(...contacts(u,e,p,true))
   if(e.bomb?.owner===u&&plan.ultimate)
     hits.unshift({u,at:e.bomb.until,spell:true,magic:true,power:e.bomb.damage,pending:true})
-  let loss=0,burst=false,blocked,lethal=false
+  let loss=0,burst=false,blocked,lethal=false,silence=false,splash=false
   for(const event of projectSequence(g,e,hits)){
     const {hit,hp}=event
     if(hit.pending){
@@ -42,6 +43,8 @@ function forecast(g,u,e,plan,earlier){
     }
     loss+=event.hpLoss
     burst=!!hit.burst
+    splash=!!hit.splash
+    silence=!!hit.silence&&hp>0&&!event.controlImmune&&!event.cleansed
     if(!hp){
       if(curtainReady(e,hit.at))return {protection:'Destiny'}
       if(sanctuaryReady(e,hit.at))return {protection:'Revive'}
@@ -49,13 +52,12 @@ function forecast(g,u,e,plan,earlier){
     }
   }
   if(!loss&&blocked)return {protection:blocked}
-  const silence=plan.ultimate&&!lethal&&!(e.indomitable>plan.at)
-  return {loss,lethal,silence,burst}
+  return {loss,lethal,silence,burst,splash}
 }
 
 export function timeCaption(hit){
   if(hit.protection)return hit.protection
-  const label=hit.silence?'Silence':hit.burst?'Hit + blast':'Hit'
+  const label=hit.silence?'Silence':hit.splash?'Blast':hit.burst?'Hit + blast':'Hit'
   const outcome=hit.lethal?'KO':hit.loss?'−'+Math.round(hit.loss)+' HP':'Shielded'
   return label+' · '+outcome
 }
@@ -69,7 +71,7 @@ function describe(g,plan){
   const carrier=target&&(target.hero?.name??(target.kind==='minion'?'Minion':'Monster'))
   const parts=[]
   if(ultimate)parts.push('Field in '+delay)
-  else if(carrier)parts.push('Bomb in '+delay)
+  else if(carrier)parts.push((plan.instant?'Blast in ':'Bomb in ')+delay)
   if(carrier)parts.push(carrier)
   if(victims.length>1)parts.push(victims.length+' heroes')
   if(victims.some(h=>halberdLandingPoint(h.target,at)))parts.push('Landing')

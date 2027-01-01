@@ -135,8 +135,9 @@ test('a freeze on the final portal tick still lands, one tick later the hero has
   for(const tied of [true,false]){
     const {g,u,e,step,cast}=arena(152)
     g.time=90
-    Object.assign(u,{x:12,y:14,revealed:100})
-    Object.assign(e,{x:5,y:14,revealed:100})
+    const {x,y}=g.sprite.spawn
+    Object.assign(u,{x:x+2,y:y+2,revealed:100})
+    Object.assign(e,{x:u.x-7,y:u.y,revealed:100})
     Object.assign(g.portal,{open:true,owner:u})
     g.sprite.deadUntil=150
     const tower=g.defenses.find(d=>d.team===u.team&&d.lane===1&&d.tier===2)

@@ -19,10 +19,10 @@ test('Ally healing counts health actually restored to friendly heroes and surviv
   m.hp=80
   g.cast(p,0)
   g.tick(.1)
-  assert.equal(p.healing,10+30)
+  assert.equal(p.healing,10+6)
   assert.equal(m.hp,110)
   g.useCommon(p)
-  assert.ok(Math.abs(p.healing-40-.075*b.max)<1e-8)
+  assert.ok(Math.abs(p.healing-16-.015*b.max)<1e-8)
   g.winner=0
   const report=snapshot(g)
   assert.equal(restoreReport(report).player.healing,p.healing)
@@ -34,6 +34,7 @@ test('Heal aim follows the exact range, penalties, Bloodline and missing HP of t
   const g=new Match(heroes.find(h=>h.id===184)),[p,a,b,c,d]=g.heroes
   for(const [i,h] of [p,a,b,c,d].entries())
     Object.assign(h,{x:50+3*i,y:50,hp:1000,max:4000})
+  c.x=58;d.x=58.001
   p.hp=3900
   b.defenseItems=new Set([1334])
   c.wounded=1
@@ -41,13 +42,13 @@ test('Heal aim follows the exact range, penalties, Bloodline and missing HP of t
   const before=g.heroes.map(h=>h.hp)
   const plan=aim()
   assert.equal(plan.name,'Heal')
-  assert.deepEqual(plan.targets.map(h=>h.amount),[100,600,810,300])
+  assert.deepEqual(plan.targets.map(h=>h.amount),[100,600,810,60])
   assert.deepEqual(before,g.heroes.map(h=>h.hp))
   g.input.cancel=true
   assert.equal(aim(),undefined)
   g.input.cancel=false
   assert.ok(g.useCommon(p))
-  assert.deepEqual(g.heroes.slice(0,5).map((u,i)=>Math.round(u.hp-before[i])),[100,600,810,300,0])
+  assert.deepEqual(g.heroes.slice(0,5).map((u,i)=>Math.round(u.hp-before[i])),[100,600,810,60,0])
 })
 
 test('Hymn and Tune keep full-health recipients, switch by HP fraction and clear on a failed aim',()=>{
@@ -79,6 +80,86 @@ function openingPulse(id,d,leadAim,caster=184){
   const step=n=>{while(n-->0)g.tick(1/30)}
   return {g,p,ally,step}
 }
+
+test('Tune redirects after an earlier Hymn pulse on the same tick and shows the actual defense grant',()=>{
+  for(const delay of [0,5]){
+    const {g,p,ally,step}=openingPulse(169,3,false)
+    const other=Object.assign(g.heroes[1],{x:54.5,y:50,hp:530,max:4000})
+    assert.ok(g.cast(p,0))
+    if(delay){
+      step(9)
+      ally.hp=500
+      p.stun=14/30
+      assert.ok(requestSkill(g,2))
+    }
+    const aim=()=>delay?queuedHealAim(g):healAim(g,shape(p.hero,2))
+    const before=[ally.hp,other.hp,p.song.left,p.mana,g.healingOrder,g.queue.length]
+    for(let j=0;j<3;j++){
+      const [row]=aim().targets
+      assert.equal(row.target===other,true)
+      assert.equal(row.amount,90)
+      assert.equal(row.defense,200)
+      assert.match(row.detail,/90 HP.*200 both defenses/)
+    }
+    assert.deepEqual([ally.hp,other.hp,p.song.left,p.mana,g.healingOrder,g.queue.length],before)
+    if(!delay)assert.ok(g.cast(p,2))
+    step(1+delay)
+    assert.equal(p.recipient===other,true)
+    assert.equal(ally.hp,560)
+    assert.equal(other.hp,620)
+    assert.equal(other.ward,200)
+  }
+})
+
+test('Hymn shares the HP cap with a pending Tune and preserves full-health coverage',()=>{
+  const {g,p,ally,step}=openingPulse(169,3,false)
+  ally.hp=3895
+  assert.ok(g.cast(p,2))
+  const aim=()=>healAim(g,shape(p.hero,0)).targets.find(r=>r.target===ally)
+  assert.equal(aim().amount,15)
+  ally.hp=3950
+  assert.equal(aim().amount,0)
+  assert.ok(g.cast(p,0))
+  step(1)
+  assert.equal(ally.hp,4000)
+  assert.equal(p.healing,50)
+})
+
+test('Tune still previews its ward at full health and uses both resistance values at maximum rank',()=>{
+  const {g,p,ally,step}=openingPulse(169,3,false)
+  ally.hp=ally.max
+  p.magic=240
+  p.ranks[2]=3
+  const [row]=healAim(g,shape(p.hero,2)).targets
+  assert.equal(row.target===p,true)
+  assert.equal(row.amount,0)
+  assert.equal(row.defense,472)
+  assert.equal(row.detail,'+472 both defenses on first pulse')
+  assert.ok(g.cast(p,2))
+  step(1)
+  assert.equal(p.ward,472)
+  assert.equal(p.wardEnd,16/30)
+})
+
+test('a pending passive heal can hand Tune to a teammate without consuming the passive during aim',()=>{
+  const {g,p,ally,step}=openingPulse(169,3,false)
+  g.hurt(g.heroes[5],p,300,false,true)
+  step(29)
+  p.hp=450
+  p.max=4000
+  const {next,left}=p.healPlans[0]
+  const [row]=healAim(g,shape(p.hero,2)).targets
+  assert.equal(row.target===ally,true)
+  assert.equal(row.amount,90)
+  assert.equal(p.hp,450)
+  assert.equal(p.healPlans[0].left,left)
+  assert.equal(p.healPlans[0].next,next)
+  assert.ok(g.cast(p,2))
+  step(1)
+  assert.equal(p.recipient===ally,true)
+  assert.equal(ally.hp,590)
+  assert.equal(p.hp,700)
+})
 
 test('queued songs select allies after the dash step on the opening pulse, even with Lead off',()=>{
   for(const lead of [false,true])for(const slot of [0,2])for(const mode of ['in','out','interrupted']){
@@ -145,9 +226,9 @@ test('a queued Tune can protect a teammate mid-leap at the airborne position',()
 
 test('Hymn reaches a Nimbus rider before the pulse tick’s flight step',()=>{
   for(const ticks of [3,4]){
-    const {g,p,ally,step}=openingPulse(167,8,false)
+    const {g,p,ally,step}=openingPulse(167,4.6,false)
     Object.assign(ally,{recall:5,spawn:{x:0,y:50}})
-    assert.ok(rideNimbus(ally,-.65))
+    assert.ok(rideNimbus(ally,0))
     const before=structuredClone(ally.nimbus)
     p.stun=ticks/30
     const row=healAim(g,shape(p.hero,0)).targets.find(r=>r.target===ally)

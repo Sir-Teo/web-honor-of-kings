@@ -75,7 +75,7 @@ test('Recovery has five pulses, separate cooldown and respects reduced healing',
   assert.equal(p.commonReady,30)
   assert.equal(g.recover(p),false)
   step(151)
-  assert.ok(Math.abs(p.hp-(1500+p.max*.075+p.hero.regen*.5))<.01)
+  assert.ok(Math.abs(p.hp-(1500+p.max*.015+p.hero.regen*.1))<.01)
   assert.ok(Math.abs(p.mana-p.maxMana*(.15+.005*g.time))<.01)
   assert.deepEqual(cues,['recovery'])
   g.time=60
@@ -294,8 +294,8 @@ test('a bolt arriving during boarding warns even after the player switches to fl
   assert.equal(recallThreat(g),.2)
   g.toggleRecall(p)
   assert.ok(p.nimbus)
-  assert.equal(recallThreat(g),.2)
-  assert.match(recallReadout(g,'Flight').text,/Hit in 0.2s/)
+  assert.equal(recallThreat(g),8/30)
+  assert.match(recallReadout(g,'Flight').text,/Hit in 0.3s/)
   assert.ok(recallReadout(g,'Flight').progress<1e-6)
   g.hurt(e,p,5)
   assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
@@ -355,14 +355,14 @@ test('an airborne rider sees only homing shots that can interrupt the flight',()
     const v=toward?6:-6,d=dist(p,p.spawn)
     const x=p.x+(p.spawn.x-p.x)*v/d,y=p.y+(p.spawn.y-p.y)*v/d
     Object.assign(e,{x,y,revealed:10})
-    const s={u:e,v:p,life:p.life,x,y,handX:x,speed:18,hitRadius:.3,damage:250}
+    const s={u:e,v:p,life:p.life,x,y,handX:x,speed:toward?18:6,hitRadius:.3,damage:250}
     g.shots.push(s)
     const before=JSON.stringify(p.nimbus)
     const at=recallThreat(g)
     assert.equal(JSON.stringify(p.nimbus),before)
     assert.deepEqual([s.x,s.y],[x,y])
     if(toward){
-      assert.equal(at,26/30)
+      assert.equal(at,29/30)
       g.settings.shotWarnings=false
       assert.equal(recallThreat(g),undefined)
       g.settings.shotWarnings=true
@@ -372,7 +372,7 @@ test('an airborne rider sees only homing shots that can interrupt the flight',()
       s.expires=at-.01
       assert.equal(recallThreat(g),undefined)
       delete s.expires
-      step(4)
+      step(7)
       assert.equal(recallThreat(g),at)
       step(1)
       assert.equal(recallReadout(g).text,'Flight interrupted · Hit')

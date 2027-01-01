@@ -40,7 +40,7 @@ async function check(browser,width,height){
     const send=touch&&await sendTouch(page)
     const down=async(key='q')=>{
       if(!touch)return page.keyboard.down(key)
-      const b=await page.locator(key==='q'?'.spell.s0':'#common').boundingBox()
+      const b=await page.locator(key==='q'?'.spell.s0':key==='e'?'.spell.s1':'#common').boundingBox()
       await send('touchStart',{id:1,x:b.x+b.width/2,y:b.y+b.height/2})
     }
     const up=(key='q')=>touch?send('touchEnd'):page.keyboard.up(key)
@@ -133,6 +133,24 @@ async function check(browser,width,height){
     await paint()
     assert.ok(await page.locator('#skillTip').isHidden())
     assert.equal(await page.evaluate(()=>game.player.cd[0]),0)
+    // A higher skill rank can make a previously affordable cast fail.
+    await page.evaluate(()=>{
+      game.settings.holdSkillInfo=false
+      Object.assign(game.player,{level:15,ranks:[6,6,3]})
+      draw(63,109.75)
+    })
+    await down('e')
+    await paint()
+    assert.match(await hint(),/Need 1 more MP/)
+    await up('e')
+    await paint()
+    assert.ok(await page.evaluate(()=>game.player.cd[1]===0&&game.player.mana===109.75))
+    await paint(63.1,110)
+    await down('e')
+    await paint()
+    await up('e')
+    await paint()
+    assert.ok(await page.evaluate(()=>game.player.cd[1]>game.time&&game.player.mana===0))
     assert.deepEqual(errors,[])
     console.log(width,height,webgl?'WebGL':'Canvas','cooldown, MP deficit, delayed burst, release, retry and common spell passed')
   }finally{await page.close()}

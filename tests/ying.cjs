@@ -134,7 +134,8 @@ async function main(){
       })
       for(const [i,frame] of [5,6,9].entries()){
         const time=await p.evaluate(i=>{
-          game.time+=i?1:3
+          // Let the 10s swap window from Wildfire expire before Atk1.
+          game.time+=i?1:10
           game.attack(u,game.heroes[5])
           game.time=game.shots.find(s=>s.u===u&&s.meleeAt>game.time).meleeAt
           return game.time

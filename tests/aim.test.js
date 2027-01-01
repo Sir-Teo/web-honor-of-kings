@@ -76,8 +76,10 @@ test('quick cast aims past a nearby tower and ignores unreachable and invulnerab
   assert.equal(g.scouts[0].x,56)
   assert.ok(right.hp<right.max)
   assert.ok(g.attackTarget(2)===tower)
-  right.x=62
-  assert.equal(g.resolveCast(p,0).range,9)
+  right.x=61.51
+  assert.ok(!g.resolveCast(p,0).target)
+  right.x=61.5
+  assert.equal(g.resolveCast(p,0).range,8.5)
   assert.ok(g.resolveCast(p,0).target===right)
   g.settings.target='near'
   const m=g.add(1,'minion',{x:48,y:50},500,0,1)

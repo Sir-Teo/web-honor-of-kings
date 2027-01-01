@@ -122,7 +122,7 @@ async function check(browser,width,height,slot,flash=false){
   assert.equal(await checkHit(false),remaining)
   await step(1)
   if(combo){
-    assert.match((await sample()).caption,/^Scan 2\/14/)
+    assert.match((await sample()).caption,/^Scan 2\/19/)
     assert.doesNotMatch(await ability.getAttribute('aria-description'),/Includes Air Support/)
   }else await checkClear(null)
   await step(combo?12:30)

@@ -1,35 +1,51 @@
-import {impactCountdown} from './match-clock.js'
+import {impactCountdown,tenthsLeft} from './match-clock.js'
+import {riverActions} from './assets/river-actions.js'
+import {riverCooldown,riverWindup,riverReach,riverSlotTwo} from './river-attacks.js'
 import {drillLock,practiceBoss} from './practice.js'
 import {bossName,nextPit} from './river.js'
 import {inSight} from './vision.js'
 
-// Keep instructions available before spawn. Only the visible, current cast
-// may supply a countdown. The scoreboard pauses the simulation.
+// The scoreboard freezes the fight. Keep impact and cooldown clocks
+// separate, since a ready move can still lose the next selection.
 export function pitGuide(g,b,index){
   const upcoming=nextPit(g,b)
   const name=upcoming?.name??bossName(b),dark=upcoming?.dark??b.dark
   const storm=b===g.storm,upper=b.buff==='overlord'
   const icon=upcoming?.icon??(b.buff+(dark?'-dark':''))
   const lock=g.practice?drillLock(g,b):''
-  const z=b.impact
-  const visible=b.hp&&z&&!z.hit&&z.at>=g.time&&inSight(g,b,g.player.team)&&inSight(g,z,g.player.team)
-  function move(kind,title,delay,hint){
-    const current=visible&&z.kind===kind
+  const visible=b.hp&&inSight(g,b,g.player.team)
+  function move(kind,title,hint){
+    const z=kind==='counter'?b.retaliation:b.impact
+    const current=visible&&z&&!z.hit&&z.kind===kind&&z.at>=g.time&&!z.seen?.has(g.player)&&
+      inSight(g,z,g.player.team)
+    const delay=riverWindup(b.buff,dark,kind,current?z.bonded:g.player.primalUntil>g.time+1)
+    const cooldown=riverCooldown(b.buff,dark,kind)
+    const reach=kind==='counter'?'':' · Cast range '+riverReach(b.buff,dark,kind)
+    if(dark&&riverSlotTwo(b.buff,kind))hint+=' Stops casting below '+Math.round(100*riverActions.behavior.darkSlotOneBelow)+'% HP.'
+    const end=visible&&b.seenCooldowns?.[kind]
+    const remaining=end>g.time+1e-8?tenthsLeft(end,g.time)+'s':''
+    const timer=remaining?`<span class="pit-recovery" role="timer" aria-label="Cooldown remaining ${remaining}"
+      style="--remaining:${(end-g.time)/cooldown}turn">CD ${remaining}</span>`:''
     const countdown=current?'<strong>Next hit in '+impactCountdown(z.at,g.time)+'</strong>':''
     const tryMove=g.practice&&!lock?`<button data-drill="${kind}">Try ${title.toLowerCase()}</button>`:''
     return `<div class="pit-move ${kind}${current?' casting':''}">
-      <h4>${title} <small>${delay}</small></h4>${countdown}<p>${hint}</p>${tryMove}</div>`
+      <h4>${title}${timer}</h4><small>Windup ${delay} · Cooldown ${cooldown}s${reach}</small>
+      ${countdown}<p>${hint}</p>${tryMove}</div>`
   }
-  const defense=dark?' Each hit lowers both defenses by 20% for 3s.':''
-  const special=storm?'':upper?
-    move('sweep','Sweep','0.6s','Step behind Overlord or outside the red half-circle.'+defense):
-    move('pulse','Roar','0.5s','Leave the ring to dodge the remaining hits. The roar hits '+(dark?'six':'five')+' times.'+defense)
-  const slam=move('slam','Slam','1s',(storm?'Move away from the marked target. ':'Leave the marked circle. ')+
+  const {sunder,weakness}=riverActions
+  const defense=dark?` Each hit lowers both defenses by ${Math.round(100*sunder.reduction)}% for ${sunder.duration/1000}s.`:''
+  const special=upper?
+    move('sweep','Sweep','Leave the circle. Stay out for both checks, 0.5s apart. You can be hit once.'+defense):
+    move('pulse','Roar','Leave the ring to dodge the remaining hits. The roar hits '+(dark||storm?'six':'five')+' times.'+defense)
+  const slam=move('slam','Slam','Leave the marked circle. '+
     (upper?'The impact launches you and pushes you away.':'The impact launches you for up to 1s.')+
-    (dark?' Deal 15% less physical and magic damage for 3s if hit.':''))
+    (dark?` Deal ${Math.round(100*weakness.reduction)}% less physical and magic damage for ${weakness.duration/1000}s if hit.`:''))
+  const passive=storm?
+    `<small>The dragon deals true damage. Hitting it reduces your healing by ${Math.round(100*(1-riverActions.wound.healing))}% for ${riverActions.wound.duration/1000}s.</small>`:
+    move('counter','Thunder','Hitting the boss marks your position. Leave the circle. Primal Bond makes it wider.')
   const note=g.practice?`<small>${lock||'Try an attack to reset this boss and teleport to the pit. The windup starts after 1s.'}</small>`:''
   return `<section id="pit-guide-${index}" data-guide="${index}" hidden aria-label="${name} attacks">
-    <h3><img src="assets/notify-${icon}.png" alt="">${name}</h3>${special}${slam}${note}</section>`
+    <h3><img src="assets/notify-${icon}.png" alt="">${name}</h3>${special}${slam}${passive}${note}</section>`
 }
 
 export function bindPitGuides(report,g,play){

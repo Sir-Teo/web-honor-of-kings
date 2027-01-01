@@ -55,6 +55,10 @@ async function main(){
         await p.waitForFunction(()=>game.input.preview?.x>.99)
         if(index!==1){
           await p.waitForFunction(radius=>window.prediction?.x===48&&prediction.radius===radius,index?5:3)
+          if(await p.evaluate(()=>!!window.relay)){
+            await p.waitForFunction(()=>window.blastLabel)
+            if(process.env.SUN_CAPTURE)await p.screenshot({path:process.env.SUN_CAPTURE+width+'blast.jpg'})
+          }
           await p.evaluate(()=>window.holdShot=true)
         }
         if(hasTouch)await touch('touchEnd',[])
@@ -89,6 +93,27 @@ async function main(){
       if(process.env.SUN_CAPTURE)await p.screenshot({path:process.env.SUN_CAPTURE+width+'field.jpg'})
       await p.waitForFunction(()=>!game.timeFields.length&&!mesh('sunbin_biao_wjf_001').visible&&!mesh('zhizhen_van_01').visible)
       assert.ok(await p.evaluate(hp=>game.heroes[5].hp<hp,hp))
+      // The soldier is inside the line. The hero is outside it but
+      // inside the immediate explosion, so only blast damage is due.
+      await p.evaluate(()=>{
+        const e=game.heroes[5],u=game.player
+        u.cd[0]=0
+        u.mana=u.maxMana
+        e.hp=e.max
+        e.y=52.5
+        window.relay=Object.assign(game.add(e.team,'minion',{x:48,y:50},50,0,0),{skin:'warrior1',lane:1,speed:0})
+        const c=CanvasRenderingContext2D.prototype,fill=c.fillText
+        c.fillText=function(text,...args){
+          if(this.canvas.id==='overlay'&&/^Blast · −[0-9]+ HP$/.test(text))window.blastLabel=text
+          return fill.call(this,text,...args)
+        }
+      })
+      const before=await p.evaluate(()=>game.heroes[5].hp)
+      await aim(0,'q')
+      await p.waitForFunction(()=>window.blastLabel&&!relay.hp&&game.heroes[5].timeSlow>game.time)
+      const result=await p.evaluate(()=>[blastLabel,game.heroes[5].hp,!!game.heroes[5].bomb])
+      assert.equal(result[0],'Blast · −'+Math.round(before-result[1])+' HP')
+      assert.equal(result[2],false)
       assert.deepEqual(errors,[])
       console.log(width,height,'Time Bomb, Time Flux and Time Lapse OK')
       await p.close()

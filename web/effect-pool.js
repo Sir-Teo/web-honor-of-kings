@@ -87,6 +87,19 @@ export function colorMask(mesh,distort=0,gain=null){
   }
 }
 
+// Cut out transparent texels before vertex and animation fades. The
+// material's alphaTest would discard the entire mesh as it faded.
+export function sampleCutoff(mesh,cutoff){
+  const mat=mesh.material
+  mesh.userData.sampleCutoff=cutoff
+  mat.customProgramCacheKey=()=>'sample-cutoff-'+cutoff
+  mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+      `#include <map_fragment>
+       if(sampledDiffuseColor.a < ${cutoff.toFixed(6)}) discard;`)
+  }
+}
+
 export function sample(clip,age){
   const frame=Math.min(clip.frames.length-1,Math.max(0,age*clip.rate))
   const i=Math.floor(frame),a=clip.frames[i],b=clip.frames[i+1]||a
@@ -119,4 +132,20 @@ export function impactSprites(scene,name,map,additive){
       used=0
     }
   }
+}
+
+// Each impact owns its threshold. Concurrent effects may be at different
+// frames even though the textures are shared.
+export function dissolve(mesh,layer,threshold){
+  if(!mesh.userData.dissolve){
+    const params=new T.Vector2(0,layer.range)
+    mesh.userData.dissolve=params
+    mesh.material.onBeforeCompile=shader=>{
+      shader.uniforms.effectFade={value:params}
+      shader.fragmentShader='uniform vec2 effectFade;\n'+shader.fragmentShader.replace(
+        '#include <alphamap_fragment>',
+        'diffuseColor.a *= clamp((texture2D(alphaMap,vAlphaMapUv).r - effectFade.x) / effectFade.y, 0.0, 1.0);')
+    }
+  }
+  mesh.userData.dissolve.x=threshold
 }

@@ -1,8 +1,7 @@
-import {controlDuration} from './boots.js'
 import {cleaveRadius,dianPoint,leapDepth,leapWidth,stompRadius} from './dian-motion.js'
-import {furyDamage,inLeapArea} from './dian-wei.js'
+import {applyDianSlow,furyDamage,inLeapArea} from './dian-wei.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
-import {advanceTime,impactTime} from './match-clock.js'
+import {impactTime} from './match-clock.js'
 
 export const activeDian=({fn,u,life},team)=>fn.field?.kind==='dian'&&
   u.team===team&&u.hp&&!u.retired&&u.life===life
@@ -36,7 +35,7 @@ export function dianFields(g,team,seconds,include){
     const path=paths.get(u),center=source.center||area?.center||path(at)
     const radius=(cleave?cleaveRadius:area?Math.hypot(leapDepth,leapWidth):stompRadius)+1e-8
     if(!include(center,radius,u,source.center||u))continue
-    fields.push({u,area,power,rate,order,at,until,path,center,radius,cleave,roll,lock:shot?.v,seen:new Set(source.seen)})
+    fields.push({u,area,power,rate,slot:source.slot,order,at,until,path,center,radius,cleave,roll,lock:shot?.v,seen:new Set(source.seen)})
   }
   if(!fields.length)return
   const queued=[],furious=new Set(),last=Math.min(end,Math.max(...fields.map(f=>f.until)))
@@ -68,10 +67,7 @@ export function dianFields(g,team,seconds,include){
         if(area)furious.add(u)
         else if(b.hp&&(u.fury>at||furious.has(u)))
           hit({...event,power:furyDamage(b),pure:true,secondary:true,name:'Fury'},b)
-        if(b.hp&&!(b.indomitable>at)){
-          b.dianRate=f.rate
-          b.dianSlow=advanceTime(at,(area?3:2)*controlDuration(b,at))
-        }
+        applyDianSlow(b,f,at)
       }
     }
   },cleaves(frame,hit){

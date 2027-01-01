@@ -10,7 +10,12 @@ export const dianWeiActions={
     "chargeRecovery": 300,
     "travel": 297,
     "offset": 1000,
-    "clip": 600
+    "clip": 600,
+    "damage": {
+      "base": 220,
+      "growth": 44,
+      "bonus": 5000
+    }
   },
   "outburst": {
     "contact": 264,
@@ -19,7 +24,17 @@ export const dianWeiActions={
     "shock": 250,
     "fracture": 300,
     "recovery": 390,
-    "clip": 800
+    "clip": 800,
+    "damage": {
+      "base": 350,
+      "growth": 70,
+      "bonus": 11000
+    },
+    "slow": {
+      "base": 2500,
+      "growth": 500,
+      "duration": 2000
+    }
   },
   "fury": {
     "start": 100,
@@ -35,7 +50,20 @@ export const dianWeiActions={
     "forward": 1400,
     "impact": 466,
     "recovery": 800,
-    "clip": 1000
+    "clip": 1000,
+    "reach": 6000,
+    "damage": {
+      "base": 320,
+      "growth": 160,
+      "bonus": 9000
+    },
+    "slow": {
+      "base": 3000,
+      "growth": 1500,
+      "duration": 3000
+    },
+    "buff": 5000,
+    "maxHpRate": 200
   },
   "sources": [
     {
@@ -57,6 +85,14 @@ export const dianWeiActions={
     {
       "key": "70a62f37a23d5d17",
       "sha256": "5f3401370defc41d33edc286b524b12c7e21548623182afbbe961e416fccad60"
+    },
+    {
+      "key": "d98d347e2b0c0ac5",
+      "sha256": "33d9b6482adb0784100f551e7119769b6853bae4557cdc07e27b74891ed6ac63"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

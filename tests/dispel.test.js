@@ -10,6 +10,15 @@ import {shieldTotal} from '../web/kits.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
+// Start within cast range, then retreat before release to test the
+// original eight-unit flight and the final defensive input tick.
+function launchCharm(g,u){
+  const h=g.heroes[1]
+  h.x=49.5
+  assert.ok(g.cast(u,1))
+  h.x=50
+}
+
 function scene(id=11311,level='Standard'){
   const g=new Match(hero(109),{auto:false},null,heroes,null,level,null,hero(169))
   const [u,h]=g.heroes
@@ -53,7 +62,7 @@ test('Dispel forecasts the actual savings before and after the first of five hea
 test('only Sky Dome offers to clear control and actually removes it on activation',()=>{
   for(const id of [11311,1157]){
     const {g,u,h,step,plan}=scene(id)
-    assert.ok(g.cast(u,1))
+    launchCharm(g,u)
     step(12)
     Object.assign(h,{stun:1.5,silence:2,frozen:1.5})
     const cue=plan()
@@ -70,7 +79,7 @@ test('only Sky Dome offers to clear control and actually removes it on activatio
 
 test('a guard cue respects concealment, slot selection, cooldown and damage already covered',()=>{
   const {g,u,h,step,plan}=scene()
-  assert.ok(g.cast(u,1))
+  launchCharm(g,u)
   step(10)
   assert.ok(plan())
   for(const [key,value] of Object.entries({skyReady:1,moonUntil:1,recall:.8,shroud:1,teleport:1,invulnerable:1})){
@@ -104,7 +113,7 @@ test('a guard cue respects concealment, slot selection, cooldown and damage alre
 
 test('Dispel only advertises survivable damage and names the lethal protection it preserves',()=>{
   const {g,u,h,step,plan}=scene()
-  assert.ok(g.cast(u,1))
+  launchCharm(g,u)
   step(12)
   h.hp=500
   assert.ok(!plan())

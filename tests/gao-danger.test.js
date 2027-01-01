@@ -237,9 +237,12 @@ test('Split forecasts the opening hit, selection and shadow damage on separate t
   const [cut,shadow]=hits.map(hit=>hit.path.source)
   const power=incomingFire(g,h).damage
   u.ranks[0]++
-  for(let n=0;n<13;n++){
+  // The default shot crosses hypot(5, 5 - 3.2) at 40 units/s.
+  const arrival=Math.ceil((.25+Math.hypot(5,1.8)/40)*30)
+  assert.equal(arrival,12)
+  for(let n=0;n<arrival;n++){
     const queue=g.queue.slice(),seed=g.seed
-    const expected=n<6?[6/30,13/30]:[13/30]
+    const expected=n<6?[6/30,arrival/30]:[arrival/30]
     const now=warning()
     assert.deepEqual(now.hits.map(hit=>hit.at),expected)
     const last=now.hits.at(-1)
@@ -259,7 +262,7 @@ test('Split forecasts the opening hit, selection and shadow damage on separate t
 })
 
 test('Flash can escape Split until selection, then the shadow follows outside the ring',()=>{
-  for(const wait of [0,6,7,8,12]){
+  for(const wait of [0,6,7,8,10,11]){
     const {g,h,step,warning,flash}=split()
     step(wait)
     const before=h.taken,locked=wait>=8
@@ -269,10 +272,39 @@ test('Flash can escape Split until selection, then the shadow follows outside th
     assert.ok(g.useCommon(h,east))
     if(locked){
       assert.ok(!warning().exit)
-      assert.equal(utilityThreats(g,h).recall,13/30)
-    }else assert.ok(!warning())
-    step(13-wait)
+      // Flash just before impact makes the shadow turn back.
+      const tick=wait===11?13:12
+      assert.equal(risk.at,tick/30)
+      assert.equal(utilityThreats(g,h).recall,risk.at)
+      step(tick-wait-1)
+      assert.equal(h.taken,before)
+      step()
+    }else{
+      assert.ok(!warning())
+      step(13-wait)
+    }
     assert.equal(h.taken>before,locked)
+  }
+})
+
+test('Flash inside Split checks protection at the new arrival while preserving the selection deadline',()=>{
+  for(const [d,v,damaged] of [[3.2,{x:-1,y:0},true],[-1.8,east,false]]){
+    const {g,h,step,warning,flash}=split(d)
+    step(6)
+    const before=h.taken
+    h.immune=.44
+    assert.equal(!!warning(),!damaged)
+    const risk=flash(v)
+    assert.equal(risk.clear,!damaged)
+    assert.equal(risk.label,damaged?'In Split':'Clears Split')
+    assert.equal(risk.at,damaged?8/30:14/30)
+    assert.ok(g.useCommon(h,v))
+    assert.equal(warning()?.hits[0].at,damaged?14/30:undefined)
+    step(7)
+    assert.equal(h.taken,before)
+    step()
+    assert.equal(h.taken>before,damaged)
+    assert.ok(!warning())
   }
 })
 
@@ -280,7 +312,7 @@ test('late entry can trigger both hits through the last open scan, including aft
   for(const n of [7,8,9,10,11,12]){
     const {g,h,u,step,warning}=split()
     h.untargetableUntil=n/30
-    const times=n===12?[]:[n/30,(Math.max(n,8)+5)/30]
+    const times=n===12?[]:[n/30,(Math.max(n,8)+4)/30]
     assert.deepEqual(warning()?.hits.map(hit=>hit.at)??[],times)
     step(n-1)
     assert.equal(h.taken,0)
@@ -349,7 +381,7 @@ test('a blocked opening leaves Sling for the shadow, but late Shroud or Winds st
     assert.ok(g.cast(h,0))
     if(!when){
       assert.deepEqual(incomingHits(g,h).map(hit=>!!hit.stun),[false,true])
-      assert.equal(warning().hits[0].at,13/30)
+      assert.equal(warning().hits[0].at,12/30)
     }else assert.ok(!warning())
     step(13-when)
     assert.equal(h.stun>g.time,!when)

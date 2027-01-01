@@ -13,6 +13,15 @@ import {startEnemyCast} from '../web/practice-cast.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const dt=1/30
+// Start within cast range, then retreat before release to test the
+// original eight-unit flight and the final defensive input tick.
+function launchCharm(g,u){
+  const h=g.heroes[1]
+  h.x=49.5
+  assert.ok(g.cast(u,1))
+  h.x=50
+}
+
 function scene(id=109,level='Standard'){
   const g=new Match(hero(id),{auto:false},null,heroes,null,level,null,hero(169))
   const [u,h]=g.heroes
@@ -29,7 +38,7 @@ function combo(level,ai=false){
   const duel=scene(109,level)
   const {g,u,step}=duel
   g.practice.ai=ai
-  assert.ok(g.cast(u,1))
+  launchCharm(g,u)
   step(12)
   assert.ok(g.cast(u,2))
   return duel
@@ -102,7 +111,7 @@ test('Moonguard warns and accepts the press on the tick its control lock clears'
     step(14)
     disable(g,u,h,g.time+1,key)
     step(12)
-    assert.ok(g.cast(u,1))
+    launchCharm(g,u)
     step(12)
     assert.ok(g.cast(u,2))
     step(5)

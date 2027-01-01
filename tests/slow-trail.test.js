@@ -23,7 +23,7 @@ test('the same slow clears on Purify regardless of source, stacks or ice overlap
   slowFromCamp({buff:'boar'},u,1)
   assert.equal(slowKind(u,1),'regular')
   u.chill=12
-  for(const key of ['frostEnd','coldUntil','freezeSlow','impactSlow','shockUntil']){
+  for(const key of ['frostEnd','coldUntil','freezeSlow','impactSlow','shockUntil','scarSlow']){
     u[key]=5
     assert.equal(slowKind(u,4),'snow')
     assert.equal(slowKind(u,5),'regular')

@@ -65,11 +65,11 @@ test('APK source keys agree across the manifest, actor clips, actions and contro
     record(name,source.key,source.sha256,source.package)
 })
 
-test('the APK check includes nested actions, control sources and both references to English labels',async()=>{
+test('the APK check includes nested actions, control sources and all references to English labels',async()=>{
   const entries=Object.entries(await moduleSources())
   assert.ok(entries.some(([name])=>name.startsWith('ranged-actions.js#')))
   assert.ok(entries.some(([name])=>name.startsWith('charge-timers.js#timerSources.')))
   const english=entries.filter(([,source])=>source.key==='3cd364534e742e9d')
-  assert.deepEqual(english.map(([name])=>name.split('#')[0]).sort(),['battle-info.js','joystick.js'])
+  assert.deepEqual(english.map(([name])=>name.split('#')[0]).sort(),['battle-info.js','camp-actions.js','joystick.js','river-actions.js'])
   for(const [,source] of english)assert.equal(source.package,'2000000000')
 })

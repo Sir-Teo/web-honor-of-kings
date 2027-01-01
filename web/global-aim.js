@@ -1,3 +1,4 @@
+import {committedMove} from './strike-motion.js'
 import {halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {lineRelease} from './line-release.js'
 import {intercept,sunBox,rocketBox,rocketCenter,sunBlast,rocketBlast,cannonPush,cannonKnockback,recoilRange,rocketWindup} from './projectiles.js'
@@ -66,9 +67,9 @@ export function globalImpact(game,hidden,ray=globalRay(game,hidden)){
   const {dx,dy,rocket,range,origin,start}=ray,u=game.player
   // Immunity can expire after the nose arrives and before the back
   // of the projectile passes. Resolve those ticks even with lead off,
-  // holding walkers still and following committed Nimbus rides.
+  // holding walkers still and following committed movement.
   const timed=!ray.lead&&game.heroes.some(e=>
-    e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall||e.halberd))
+    e.team!==u.team&&e.hp&&!hidden.has(e)&&(e.invulnerable>game.time||e.recall||e.halberd||committedMove(e,game.time)))
   const marked=game.bombs?.some(b=>b.u.team===u.team&&!b.u.retired)
   if(ray.lead||timed||marked){
     const plan=globalMotion(game,u,rocket,e=>hidden.has(e),ray.draw,{origin,start})
@@ -95,11 +96,11 @@ export function globalImpact(game,hidden,ray=globalRay(game,hidden)){
         limit=crossing.distance
       }
     }
-    if(!ray.lead)return hit
+    if(!ray.lead&&!plan.paths.some(p=>p.dash))return hit
     ray.trails??=[]
     for(const path of plan.paths){
       const e=path.target
-      if(!path.dir&&!e.nimbus)continue
+      if(!path.dash&&(!ray.lead||!path.dir&&!e.nimbus))continue
       const p=hit?.victims.find(b=>b.target===e)
       if(p)ray.trails.push({target:e,p,inside:true})
       else{

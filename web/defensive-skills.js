@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {controlLock} from './control.js'
 import {motionBlocksSkill} from './skill-buffer.js'
 import {skillThreats} from './skill-threats.js'
@@ -19,7 +20,7 @@ function ready(g,u,i){
   const t=g.time
   return !g.replay&&g.winner==null&&u.hp&&!u.teleport&&g.portal.channel?.u!==u&&
     !u.teleportGuards&&!g.practice?.guard.has(u)&&u.ranks[i]&&u.cd[i]<=t&&
-    u.mana>=u.hero.cost[i]&&!controlLock(u,t,'skill')&&!motionBlocksSkill(u,i,t)
+    u.mana>=skillCost(u,i)&&!controlLock(u,t,'skill')&&!motionBlocksSkill(u,i,t)
 }
 
 // A hit on Recall's final tick resolves before arrival at the fountain.

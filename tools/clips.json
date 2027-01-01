@@ -373,6 +373,7 @@
   },
   "tyrant": {
     "Idle": "db988253e9a79655",
+    "Run": "d16d7978234dacac",
     "Atk1": "fe02fe1a2ca74487",
     "Spell1": "d8bbaf30ca346147",
     "Spell2": "8002cd0052b1f1cf",
@@ -462,6 +463,7 @@
   },
   "storm": {
     "Idle": "11930782a3f1c50b",
+    "Run": "87fe363b358308d4",
     "Atk1": "ed4e538e9f7daeac",
     "Spell1": "8fb66592fd0d5ad8",
     "Born": "8b3a792c394cbba9",
@@ -573,7 +575,8 @@
     "Atk1": "819b937f73c07b0f",
     "Stun": "998213762bf8d04b",
     "Dead": "c173fd43b33e4fae",
-    "Born": "2286eafc70643f3b",
+    "Born": "196ed89cebd14aa0",
+    "Look": "6789ef0dd5a13fee",
     "Hit": "455a2a17f7dcd294"
   },
   "hatchling": {
@@ -624,6 +627,7 @@
     "Stun": "ba36130ea81b8839",
     "Born": "50e6ce62020837a1",
     "Hit": "74c1cc5c26710f72",
+    "Spell1": "ded475038c4cdb4a",
     "Spell2": "6e7272aefc295110"
   },
   "sprite": {

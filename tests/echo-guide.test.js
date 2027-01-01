@@ -1,3 +1,5 @@
+import {statusList} from '../web/status-list.js'
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,dist} from '../web/game.js'
@@ -6,7 +8,6 @@ import {shape} from '../web/aim.js'
 import {devaraActions} from '../web/assets/devara-actions.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {skillAtRank} from '../web/skill-details.js'
-import {rideNimbus} from '../web/wukong.js'
 import {flashThreat} from '../web/flash-danger.js'
 import {echoGuide} from '../web/echo-guide.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
@@ -30,6 +31,24 @@ function scene(range=5){
   return {g,u,e,hidden,input,step,cast,guide:()=>echoGuide(g,hidden)}
 }
 
+test('the shield timer survives landing and expires after the last successful lightning hit',()=>{
+  const {g,u,step,cast}=scene()
+  const effect=key=>statusList(g).find(s=>s.key===key)
+  cast()
+  step(29)
+  assert.equal(effect('rising').label[0],'1 bolt left')
+  step(1)
+  assert.equal(effect('rising').label[0],'Landing')
+  step(15)
+  assert.ok(!effect('rising'))
+  assert.equal(effect('shieldUntil').end,3)
+  assert.equal(effect('shieldUntil').label[1],Math.ceil(u.shield)+' shield')
+  step(45)
+  assert.ok(!effect('shieldUntil'))
+  assert.ok(g.cast(u,0,east))
+  assert.equal(effect('shieldUntil').name,'Devara · Thunderblaze')
+})
+
 test('the two inclusive Echo boundaries match live bolts and landing damage',()=>{
   const {search,radius,rise}=devaraActions.echo
   for(const range of [radius/1000,radius/1000+.01,search/1000,search/1000+.01]){
@@ -49,7 +68,7 @@ test('the two inclusive Echo boundaries match live bolts and landing damage',()=
     assert.equal(guide().hint,'Land in 0.3s · '+Number(land)+' in range')
     assert.equal(u.resolve||0,bolt?5:0)
     step(9)
-    const expected=bolt?[1,9,18,27,36].map(tick=>[tick/30,100]):[]
+    const expected=bolt?[1,8,15,23,30].map(tick=>[tick/30,100]):[]
     if(land)expected.push([plan.at,200])
     assert.deepEqual(hits,expected)
     assert.equal(guide(),undefined)
@@ -106,7 +125,7 @@ test('steering over a wall keeps lightning airborne and returns the blast to the
   Object.assign(u,{x:46,y:41})
   Object.assign(e,{x:54.5,y:41})
   cast()
-  step(24)
+  step(18)
   input.move=east
   step(10)
   input.move={x:0,y:0}
@@ -118,7 +137,7 @@ test('steering over a wall keeps lightning airborne and returns the blast to the
   step(2)
   const hp=e.hp
   assert.ok(hp<10000)
-  step(9)
+  step(15)
   assert.equal(e.hp,hp)
   close(dist(u,plan.center),0)
 })
@@ -165,7 +184,7 @@ test('rank details use the live magic and bonus HP formulas for all three effect
   const {u}=scene()
   u.magic=200
   u.bonus={health:800}
-  assert.deepEqual(skillAtRank(u,2,3,0).details,['244 per bolt','340 shield per hit','490 landing damage'])
+  assert.deepEqual(skillAtRank(u,2,3,0).details,['245 per bolt','340 shield per hit','490 landing damage'])
 })
 
 test('visible Echo threats match each remaining impact in the aid window without consuming any',()=>{
@@ -243,7 +262,7 @@ test('a leap and Echo finishing together use the landing tile with or without Le
     const hp=e.hp
     step(1)
     assert.equal(e.hp<hp,inside)
-    assert.equal(u.resolve,2)
+    assert.equal(u.resolve,3)
   }
 })
 
@@ -268,11 +287,11 @@ test('a takeoff on the first bolt redirects to a soldier and never spends hero p
 
 test('queued Echo warnings resume after empty scans and include an exact landing bolt',()=>{
   const {g,u,e,step,guide,cast}=leapScene(8,west)
-  step(12)
+  step(16)
   assert.ok(g.cast(u,0,east))
   const held=guide()
   assert.equal(held.next,undefined)
-  assert.equal(held.at,2.1)
+  assert.equal(held.at,67/30)
   cast()
   assert.equal(guide().at,held.at)
   step(6)
@@ -280,12 +299,12 @@ test('queued Echo warnings resume after empty scans and include an exact landing
   assert.deepEqual(times(),[1.5])
   step(18)
   assert.equal(guide().next,e)
-  assert.deepEqual(times(),[1.5,1.8,2.1])
+  assert.deepEqual(times(),[1.5,52/30,67/30])
   assert.equal(u.thunderCast.struck.size,0)
   const hits=[]
   g.hurt=(a,b,power)=>{if(a===u&&b===e)hits.push([g.time,power])}
   step(27)
-  assert.deepEqual(hits,[[1.5,100],[1.8,100],[2.1,200]])
+  assert.deepEqual(hits,[[1.5,100],[52/30,100],[67/30,200]])
 })
 
 test('the knockup can stop a queued Echo partway through Thunderblaze or on release',()=>{
@@ -311,7 +330,7 @@ test('the knockup can stop a queued Echo partway through Thunderblaze or on rele
 
 test('incoming Echo scans track the local walk into and out of range',()=>{
   const hero=id=>heroes.find(h=>h.id===id)
-  for(const [gap,move,expected] of [[8.5,west,[.3,.6,.9,1.2,1.5]],[7,east,[1/30]]]){
+  for(const [gap,move,expected] of [[8.5,west,[8/30,.5,23/30,1,1.5]],[7,east,[1/30,8/30]]]){
     const g=new Match(hero(123),{autoAttack:false},null,heroes,null,'Standard',null,hero(537))
     g.bot=g.defend=()=>{}
     const [h,u]=g.heroes
@@ -359,16 +378,16 @@ function defending(id=193,gap=8.5){
 
 test('visible Echo bolts and landing follow both dashes and keep a grounded rider inside',()=>{
   for(const [id,gap,delay,sign,ticks] of [
-    [193,8.5,0,-1,[9,18,27]],[193,7.5,0,1,[1]],
-    [193,8.5,33,-1,[45]],[537,7.5,0,1,[]],[537,8.5,20,-1,[27,36,45]],
-    [167,4.5,20,1,[27,36,45]]
+    [193,8.5,0,-1,[8,15,23]],[193,7.5,0,1,[1]],
+    [193,8.5,33,-1,[45]],[537,7.5,0,1,[]],[537,8.5,18,-1,[23,30,45]],
+    [167,4.5,18,1,[23,30,45]]
   ]){
     const {g,h,u,step,predicted,observe}=defending(id,gap)
     step(delay)
     if(id===167){
       h.spawn={x:51,y:85}
       h.recall=g.time+6
-      assert.ok(rideNimbus(h,g.time-.55))
+      lateFlight(h,g.time+.1)
     }else assert.ok(g.cast(h,id===193?1:0,{x:0,y:sign}))
     const state=()=>[u.thunderCast.fired,...u.thunderCast.struck,h.x,h.y,h.recall,h.nimbus?.safe.y,g.seed]
     const before=state()
@@ -379,7 +398,7 @@ test('visible Echo bolts and landing follow both dashes and keep a grounded ride
 })
 
 test('an ally crossing the search ring redirects later bolts only while alive',()=>{
-  for(const [sign,hp,guard,ticks] of [[-1,15000,false,[1]],[-1,20,false,[1,18,27]],[-1,20,true,[1]],[1,15000,false,[9,18,27]]]){
+  for(const [sign,hp,guard,ticks] of [[-1,15000,false,[1]],[-1,20,false,[1,15,23]],[-1,20,true,[1]],[1,15000,false,[8,15,23]]]){
     const {g,h,u,predicted,observe}=defending(167,6.5)
     const ally=g.makeHero(heroes.find(h=>h.id===193),h.team,1)
     Object.assign(ally,{x:51,y:sign===-1?58.5:55,hp,max:15000,revealed:10,nextShop:100,ranks:[1,1,1]})
@@ -434,12 +453,12 @@ test('Echo projects a visible Tempest for the next bolt and landing even without
 })
 
 test('a visible charge can claim the next Echo bolt and still leave before the landing',()=>{
-  // The last bolt lands at tick 36. The landing checks a smaller
-  // radius nine ticks later, whether or not the hero got that bolt.
+  // The last bolt lands at tick 30. The landing checks a smaller
+  // radius fifteen ticks later, whether or not the hero got that bolt.
   for(const [id,age,enter,next,allyTicks,selfTicks] of [
-    [166,33,true,false,[45],[36,45]],[166,33,false,true,[36],[45]],
-    [167,20,true,true,[27,36,45],[45]],[167,20,false,false,[],[27,36,45]],
-    [537,1,true,true,[9,18,27,36,45],[45]],[537,1,false,false,[],[9,18,27,36,45]]
+    [166,27,true,false,[45],[30,45]],[166,27,false,true,[30],[45]],
+    [167,16,true,true,[23,30,45],[45]],[167,16,false,false,[],[23,30,45]],
+    [537,1,true,true,[8,15,23,30,45],[45]],[537,1,false,false,[],[8,15,23,30,45]]
   ]){
     const {g,h,u,step,predicted}=defending(193,6.5)
     const ally=g.makeHero(heroes.find(e=>e.id===id),h.team,1)

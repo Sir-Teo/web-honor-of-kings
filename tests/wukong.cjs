@@ -42,7 +42,7 @@ async function main(){
           if(this.fx.some(f=>f.monkey==='slam'&&this.time-f.start>.12)&&window.holdSlam)window.freeze=true
           if(this.player.nimbus){
             const n=this.player.nimbus,j=n.jumps[window.checkJump]
-            if(j&&this.time>=n.start+n.launch+j.start+(j.end-j.start)*(window.checkJump?17:11)/41)window.freeze=true
+            if(j&&this.time>=n.start+n.launch+j.start+(j.end-j.start)*(j.name==='Run1_Jump2'?17:11)/41)window.freeze=true
           }
         }
       })
@@ -124,9 +124,10 @@ async function main(){
       await p.waitForSelector('#recall[aria-label="Ride Nimbus Cloud"]')
       await recall()
       await p.waitForSelector('#recall[aria-label="Cancel flight"]')
-      assert.deepEqual(await p.evaluate(()=>game.player.nimbus.jumps.map(j=>j.name)),['Run1_Jump1','Run1_Jump2'])
-      for(let i=0;i<2;i++){
-        await p.waitForFunction(i=>window.freeze&&actor.nimbus.visible&&actor.last==='Run1_Jump'+(i+1),i)
+      const jumps=await p.evaluate(()=>game.player.nimbus.jumps.map(j=>j.name))
+      assert.deepEqual(jumps,['Run1_Jump1','Run1_Jump1','Run1_Jump2','Run1_Jump1'])
+      for(const [i,name] of jumps.entries()){
+        await p.waitForFunction(name=>window.freeze&&actor.nimbus.visible&&actor.last===name,name)
         assert.ok(await p.evaluate(()=>actor.nimbus.children[0].material.transparent))
         assert.ok(await p.evaluate(()=>actor.rider.matrixWorld.elements[13]>5))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/cloud-'+width+'-'+i+'.jpg'})

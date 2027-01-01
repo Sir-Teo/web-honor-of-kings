@@ -5,9 +5,26 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {disable} from '../web/rewards.js'
 import {clearControl} from '../web/kits.js'
-import {status,placeBars,barHeight,controlProgress} from '../web/health.js'
+import {barAt,status,placeBars,barHeight,controlProgress} from '../web/health.js'
 import {Match} from '../web/game.js'
+import {statusList} from '../web/status-list.js'
 import {heroes} from '../web/heroes.js'
+
+test('clicking a soldier strip through another soldier’s padding picks the visible strip',()=>{
+  const back={u:{team:1,kind:'minion'},left:480,right:520,top:214,bottom:222}
+  const front={u:{team:1,kind:'minion'},left:476,right:516,top:210,bottom:219}
+  const bars=[back,front]
+  assert.equal(barAt(bars,0,490,218),back)
+  assert.equal(barAt(bars,0,515.5,216),back)
+  assert.equal(barAt(bars,0,490,216),front)
+  assert.equal(barAt(bars,0,515.5,215),front)
+  assert.equal(barAt(bars,0,510,211),front)
+  assert.equal(barAt(bars,0,490,223),undefined)
+  const hero={...front,u:{team:1,hero:{}}}
+  assert.equal(barAt([...bars,hero],0,490,218),hero)
+  hero.u.team=0
+  assert.equal(barAt([...bars,hero],0,490,218),back)
+})
 
 test('unrelated units keep their own bar positions',()=>{
   const player={team:0}
@@ -32,6 +49,10 @@ test('knock-ups and petrification have distinct APK badges, separate from the ei
   assert.equal(e.petrifiedUntil,0)
   assert.equal(e.stun,0)
   assert.equal(e.stoneUntil,8)
+  const immunity=time=>statusList(Object.assign(Object.create(g),{player:e,time})).find(s=>s.key==='stoneUntil')
+  assert.equal(immunity(0).timer,'8.0s')
+  assert.equal(immunity(7.9).timer,'0.10s')
+  assert.equal(immunity(8),undefined)
   assert.equal(status(e,0)[0],'controlled_immunity')
   g.time=2
   g.hurt(u,e,1)

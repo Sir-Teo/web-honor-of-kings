@@ -123,7 +123,7 @@ async function check(browser,width,height,staff=false){
     await page.close()
     return
   }
-  for(const [name,x,y,axis] of [['reach',11.8,0,'x'],['fan',3.3,2.9,'y'],['precise',8,2.9,'y']]){
+  for(const [name,x,y,axis] of [['reach',7.3,0,'x'],['fan',3.3,2.9,'y'],['precise',6.55,2.9,'y']]){
     await page.evaluate(([mode,x,y])=>{
       game.settings.skillIndicator=mode==='fan'?'fan':'precise'
       foe.x=game.player.x+x
@@ -156,6 +156,8 @@ async function check(browser,width,height,staff=false){
     await send('touchMove',move(-1))
     await send('touchStart',move(-1),press)
     await send('touchMove',move(-1),aim)
+    // The stick may already be pointing left before the skill drag arrives.
+    await page.waitForFunction(()=>{step();return !!game.input.skillIndicator})
     await expect(-1)
     await send('touchMove',move(1),aim)
     const preview=await expect(1)

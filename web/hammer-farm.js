@@ -9,7 +9,7 @@ export const activeHammer=(u,team)=>(u.quake||u.hurricane)&&u.team===team&&u.hp&
 // with each new speed stack available on the pulse tick's walk.
 function hammerPath(g,u){
   const t=g.time,dash=!(u.stun>advanceTime(t,1/tickRate))&&u.hammerDash
-  const moving=u===g.player&&!g.botPlayer&&steeringInput(g)
+  const moving=u===(g.livePlayer??g.player)&&!g.botPlayer&&steeringInput(g)
   const end=dash?.end??t
   const landing=dash?hammerPoint(u,t,end-t):u
   if(!moving)return at=>at<end?hammerPoint(u,t,at-t):landing

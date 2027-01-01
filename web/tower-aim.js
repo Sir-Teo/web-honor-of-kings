@@ -28,6 +28,10 @@ export function reticleFrame(d,t,reduced){
   return frame
 }
 
+// One play of the BloodHud clip for the first attacker alert.
+export const pitAlertIcon='Battle_EnemyInGrass'
+export const pitAlertDuration=(hatred.rows.length-1)/hatred.rate
+
 // Hold the fully visible pose until the threat ends. A lingering exit
 // animation could suggest that a cancelled attack is still committed.
 export function threatPoses(){
@@ -37,11 +41,15 @@ export function threatPoses(){
   return (u,active,t,reduced)=>{
     if(!active){seen.delete(u);return}
     let current=seen.get(u)
-    if(!current||current.life!==u.life||current.start>t){
+    const alert=active===pitAlertIcon
+    if(alert)seen.delete(u)
+    else if(!current||current.life!==u.life||current.start>t){
       current={life:u.life,start:t}
       seen.set(u,current)
     }
-    const index=reduced?full:Math.min(full,Math.floor((t-(u.replayThreat?.start??current.start))*hatred.rate+1e-6))
+    const age=t-(u.replayThreat?.start??(alert?u.alertAt:current.start))
+    const end=alert?hatred.rows.length-1:full
+    const index=reduced?full:Math.min(end,Math.max(0,Math.floor(age*hatred.rate+1e-6)))
     const [left,top,scale]=hatred.rows[index]
     return {dx:left-x,dy:y-top,scale}
   }

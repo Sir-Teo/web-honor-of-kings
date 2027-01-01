@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -215,7 +216,7 @@ test('Thrust samples visible Nimbus flights beyond normal stride reach and drops
     const {g,e,hold,cast,guide,step}=scene(x)
     g.settings.leadAim=lead
     Object.assign(e,{y,recall:g.time+6})
-    assert.ok(rideNimbus(e,g.time-age))
+    linearFlight(e,g.time+.65-age)
     const flight=structuredClone(e.nimbus)
     const held=hold(east)
     assert.equal(held.contacts.has(e),inside)

@@ -8,7 +8,12 @@ export const qiaoActions={
     "width": 3500,
     "depth": 3500,
     "distance": 10000,
-    "speed": 12000
+    "speed": 12000,
+    "damage": {
+      "base": 585,
+      "growth": 50,
+      "magic": 8000
+    }
   },
   "wind": {
     "release": 266,
@@ -19,7 +24,12 @@ export const qiaoActions={
     "delay": 300,
     "active": 200,
     "bloom": 100,
-    "lifetime": 2000
+    "lifetime": 2000,
+    "damage": {
+      "base": 300,
+      "growth": 40,
+      "magic": 5000
+    }
   },
   "storm": {
     "release": 66,
@@ -28,7 +38,17 @@ export const qiaoActions={
     "duration": 6000,
     "interval": 500,
     "limit": 4,
-    "hit": 400
+    "hit": 400,
+    "damage": {
+      "base": 400,
+      "growth": 100,
+      "magic": 10000
+    },
+    "repeatReduction": 5000
+  },
+  "haste": {
+    "rate": 2500,
+    "duration": 2000
   },
   "sources": [
     {
@@ -62,6 +82,10 @@ export const qiaoActions={
     {
       "key": "f944619acba38d8a",
       "sha256": "159c4b7cc7506f9ed1536f38f7c10fe8d6d272e4cc52447e8a746dbfe3615978"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

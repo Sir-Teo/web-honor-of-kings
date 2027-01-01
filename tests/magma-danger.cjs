@@ -72,18 +72,18 @@ async function check(browser,width,height){
     await p.keyboard.up('w')
   }
   const start=await step(1)
-  const opening=touch?'Magma 1.5× · 1.0s':'Magma 1.5× → 1× · 1.0s'
+  const opening=touch?'Magma ≈1.5× · 1.0s':'Magma ≈1.5× → 1× · 1.0s'
   assert.ok(start.includes('exit')&&start.includes(opening),JSON.stringify(start))
   await capture('start')
   const partial=await step(12)
-  assert.ok(partial.includes('exit')&&partial.includes('Magma 1.5× → 1× · 0.6s'),JSON.stringify(partial))
+  assert.ok(partial.includes('exit')&&partial.includes('Magma ≈1.5× → 1× · 0.6s'),JSON.stringify(partial))
   await capture('partial')
   if(touch){
     const {down,move,up}=await skillGesture(p,p.locator('#common'),true)
     await down()
     await move(40,-40)
     const unsafe=await step(0)
-    assert.ok(unsafe.includes('Here · Magma 1.5× · 0.6s')&&unsafe.includes('Magma 1.5×'),JSON.stringify(unsafe))
+    assert.ok(unsafe.includes('Here · Magma ≈1.5× · 0.6s')&&unsafe.includes('Magma ≈1.5×'),JSON.stringify(unsafe))
     assert.ok(!unsafe.includes('exit'))
     await capture('unsafe')
     await move(-40,40)
@@ -92,7 +92,7 @@ async function check(browser,width,height){
     await up()
     assert.deepEqual(await step(1),[])
   }else{
-    assert.deepEqual(await step(17),['Magma 1.5× · 0.03s'])
+    assert.deepEqual(await step(17),['Magma ≈1.5× · 0.03s'])
     assert.deepEqual(await step(1),[])
   }
   console.log(width,height,webgl?'WebGL':'Canvas',touch?'Flash':'Countdown')

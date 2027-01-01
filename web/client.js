@@ -1,3 +1,4 @@
+import {manaRange} from './skill-mana.js'
 import {mechPose,mechDurations} from './mech-timing.js'
 import {slamPose} from './wuyan.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
@@ -26,11 +27,13 @@ import {openWings} from './garuda-motion.js'
 import {hymnDuration,tuneDuration} from './cai-yan.js'
 import {slamContact,slamDuration} from './liu-shan.js'
 import {groundTempest,tempestPreviewDuration} from './kaizer.js'
-import {kaizerCastTime,followTime} from './kaizer-motion.js'
+import {kaizerDuration,kaizerCastTime,followTime} from './kaizer-motion.js'
 import {previewRush,previewSwing,cleaveElapsed,dianCastElapsed,dianDuration} from './dian-motion.js'
 import {maxRageReach} from './dian-wei.js'
 import {staffRate,staffWindow,vaultPreviewDuration} from './wukong.js'
 import {canvasStage} from './canvas-stage.js'
+import {projectileTrack,projectilePose} from './projectile-pose.js'
+import {timeDuration,timePose} from './time-motion.js'
 import {dajiDuration,dajiPose} from './daji-timing.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
@@ -43,7 +46,7 @@ import {showSkillPreview} from './skill-preview-ui.js'
 import {slashContact,sweepContact,leapDuration,leapPose,halberdDuration,slashPose} from './lu-bu.js'
 import {gallery} from './gallery.js'
 import {lanePicker,assigned,positions,laneSymbol} from './lanes.js'
-import {shadowInfo} from './gao.js'
+import {shadowBase,shadowInfo} from './gao.js'
 import {lightBody,shadowStage} from './lighting.js'
 import {showAttributes} from './attributes-ui.js'
 import {editArcana} from './arcana-ui.js'
@@ -424,6 +427,9 @@ export function draft(ui,pick,library=false,setup,search=false){
       pick.id===184&&attackIndex===3?.2:0
     const valiant=pick.id===166&&skillSlot==null&&attackIndex!=null&&valiantPreview
     const excalibur=pick.id===166&&skillSlot===2
+    const track=projectileTrack(pick.id,skillSlot)
+    const kaizerFull=pick.id===193&&(skillSlot===0||skillSlot===2)
+    const timeThrow=pick.id===118&&(skillSlot===0||skillSlot===2)
     const daji=pick.id===109&&skillSlot!=null&&skillSlot<3
     const gao=pick.id===153&&skillSlot!=null&&skillSlot<3
     const gaoSlot=()=>skillSlot===2&&!followUps?.length?3:skillSlot
@@ -441,6 +447,9 @@ export function draft(ui,pick,library=false,setup,search=false){
         song?(skillSlot===0?hymnDuration:tuneDuration):
         valiant?chargeDuration:
         excalibur?excaliburDuration:
+        track?track.duration:
+        kaizerFull?kaizerDuration(skillSlot,suitPreview):
+        timeThrow?timeDuration[skillSlot]:
         daji?dajiDuration[skillSlot]:
         halberd?(skillSlot===2?(followUps?.length?leapDuration:length):halberdDuration[skillSlot]):
         gao?gaoDuration[gaoSlot()]:
@@ -461,7 +470,7 @@ export function draft(ui,pick,library=false,setup,search=false){
         // in-place loops at the original rate until the next phase begins.
         // A divide/multiply round trip can put an exact release frame
         // just before the effect starts when the clip plays at 1x.
-        if(duration!==length&&!valiant&&!excalibur&&!daji&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&pick.id!==538&&!song&&!mech&&!lian&&pick.id!==110)t=progress*length
+        if(duration!==length&&!valiant&&!excalibur&&!daji&&!track&&!kaizerFull&&!timeThrow&&!qiao&&!wang&&!gao&&!dian&&!halberd&&!yu&&!approach&&!rush&&!hammerCombo&&pick.id!==538&&!song&&!mech&&!lian&&pick.id!==110)t=progress*length
         break
       }
       preview=followUps?.shift()||null
@@ -491,7 +500,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     const pose=resting&&variedPose(model.rest,pick.id,'Idle',now/1000)
     const arthurField=pick.id===166&&(skillSlot===1&&t<whirl.duration||excalibur&&t<excaliburContact+seal.duration)
     const attacking=preview&&skillSlot==null&&attackIndex!=null
-    const airSupport=pick.id===112&&skillSlot===2&&t<14
+    const airSupport=pick.id===112&&skillSlot===2&&t<effects.airPreviewEnd
     const slamEnd=skillSlot===1?2.15:skillSlot===2?tremorEnd:0
     const slam=pick.id===105&&t<slamEnd
     const slamTilt=slam?(reduced.matches?1:Math.max(0,Math.min(1,t*5,(slamEnd-t)*2))):0
@@ -558,12 +567,14 @@ export function draft(ui,pick,library=false,setup,search=false){
     const showing=preview&&(!model.transformed||legacyPreview===alternate)
     const clip=showing?preview:armored?armoredIdle:idle
     // Keep the effects on match time while fitting the casting poses.
-    const kaizerCast=pick.id===193&&preview&&(skillSlot===0||skillSlot===1&&followUps.length)
+    const kaizerCast=preview&&(kaizerFull||pick.id===193&&skillSlot===1&&followUps.length)
     let sampleTime=song&&preview?progress*(clip.rows.length-1)/clip.rate:t
     if(preview&&lian)sampleTime=lianPose(skillSlot,t)
     if(preview&&mechStrike())sampleTime=mechPose(mechStrike(),t,clip)
     if(valiant&&preview)sampleTime=chargePose(t,clip)
     if(excalibur&&preview)sampleTime=excaliburPose(t,clip)
+    if(track&&preview)sampleTime=projectilePose(track,t,clip)
+    if(timeThrow&&preview)sampleTime=timePose(skillSlot,t,clip)
     if(daji&&preview)sampleTime=dajiPose(skillSlot,t,clip)
     if(halberd&&skillSlot===0&&preview)sampleTime=slashPose(t)
     if(halberd&&skillSlot===2&&preview&&followUps?.length)sampleTime=leapPose(t)
@@ -580,7 +591,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     if(hammerCombo&&preview&&!followUps.length)sampleTime=hammerPose(progress)*(clip.rows.length-1)/clip.rate
     if(pick.id===193&&preview&&skillSlot===1&&!followUps.length)sampleTime=followTime(progress,suitPreview,clip)
     if(kaizerCast)sampleTime=kaizerCastTime(skillSlot,suitPreview,
-      skillSlot===0?t:progress*tempestPreviewDuration(1),clip)
+      kaizerFull?t:progress*tempestPreviewDuration(1),clip)
     if(pick.id===129&&preview&&skillSlot!=null)
       sampleTime=skillSlot===0&&!followUps.length?cleaveElapsed(t,previewSwing,clip):dianCastElapsed(skillSlot,t,clip)
     if(pose?.weight!=null)layeredPose(model,idle,model.rest.clips[pose.name],pose)
@@ -601,6 +612,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     viewer.frame(camera,model,pick,aspect,now,atRest&&portrait,pose?.transition||pose)
     // Area effects can outlast the casting pose.
     const lingering=vaultTail||winds||starCombo||ice||slam||[166,118,106,109,110,537].includes(pick.id)||skillSlot===1&&[142,184].includes(pick.id)||airSupport||
+      pick.id===169&&skillSlot>0&&t<1.6||
       pick.id===114&&skillSlot===0&&followUps?.length===0&&t<slamContact+slamDuration
     const powered=staffReady(now)
     // Let the effect carry over to basic attack previews. Switching away
@@ -679,9 +691,9 @@ export function draft(ui,pick,library=false,setup,search=false){
     for(const [hero,b] of cards)b.setAttribute('aria-pressed',hero===pick)
     revealPick()
     if(library)root.querySelector('.team').innerHTML=
-      `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.range>5?'Ranged':'Melee'}</b></div>`
+      `<h3>BASE STATS</h3><div class="stats">Health <b>${h.hp}</b>Attack <b>${h.atk}</b>Mana <b>${h.mana||'—'}</b>Range <b>${h.ranged?'Ranged':'Melee'}</b></div>`
     const [passive,effect]=passives[h.id]
-    const skills=h.id===153?[...h.skills,['Shadow',24,shadowInfo]]:h.skills
+    const skills=h.id===153?[...h.skills,['Shadow',shadowBase,shadowInfo]]:h.skills
     bio.innerHTML=`<h1 class="${h.name.length>10?'long':''}"><button class="recordOpen" aria-haspopup="dialog" aria-keyshortcuts="I" title="Your record (I)" aria-label="Your record with ${h.name}">${h.name}</button></h1><div class="role">${h.role} · ${library?h.lane:'<button id="lanePick" aria-keyshortcuts="L" aria-haspopup="dialog" title="Choose lane (L)"></button>'}</div><div class="skills">${skills.map(([name],i)=>`<button title="${name}" aria-label="${name}" aria-keyshortcuts="${'QERT'[i]}">${skillIcon(h,i)}</button>`).join('')}<button class="passive" aria-keyshortcuts="P" title="Passive · ${passive}" aria-label="Passive · ${passive}">${passiveIcon(h)}</button></div><div id="description" aria-live="polite"></div>`
     if(!library)updateTeam()
     bio.querySelector('.recordOpen').onclick=()=>showPlayerRecord(dialog,assignment,settings,
@@ -689,7 +701,7 @@ export function draft(ui,pick,library=false,setup,search=false){
     const buttons=bio.querySelectorAll('.skills button')
     function info(i){
       const [name,cd,desc]=skills[i]||[passive,null,effect]
-      const detail=i===skills.length?'Passive':cd+'s base'+(i<3&&h.mana?' · '+h.cost[i]+' MP':'')
+      const detail=i===skills.length?'Passive':cd+'s base'+(i<3&&h.mana?' · '+manaRange(h,i):'')
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
       descriptionObserver.disconnect()
       const description=bio.querySelector('#description')

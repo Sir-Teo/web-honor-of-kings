@@ -1,4 +1,5 @@
-import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {skillCost} from './skill-mana.js'
+import {strikeDash,strikeDashPoint,committedRoute} from './strike-motion.js'
 import {skillLockChange} from './aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {steerBefore,steering,steeringInput} from './ground-steering.js'
@@ -25,7 +26,7 @@ export function lineRelease(g,hidden,slot,spec,launch){
       v=null
     }
   }else{
-    if(at>q.until+1e-8||!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.recall||u.teleport)return
+    if(at>q.until+1e-8||!u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||u.recall||u.teleport)return
     const change=skillLockChange(g,q,hidden)
     if(change==='lost'||change==='changed')return
     portrait=!!q.portrait
@@ -39,6 +40,10 @@ export function lineRelease(g,hidden,slot,spec,launch){
     function project(e){
       if(e.team===u.team||!e.hp||hidden.has(e))return
       if(delay&&(e.halberd||u.hero.id===537&&strikeDash(e)))return strikeDashPoint(g,e,at)
+      if(delay&&(u.hero.id===112||u.hero.id===169)){
+        const route=committedRoute(g,u,e)
+        if(route)return route(at)
+      }
       return position?position(e,at):e
     }
     target??=g.tapTarget(slot,spec,false,origin,project)

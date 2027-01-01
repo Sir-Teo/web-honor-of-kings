@@ -19,7 +19,7 @@ import {hymnHeal,hymnBoost} from './cai-yan.js'
 import {hourglassSpeed} from './sun-bin.js'
 import {armorAttack,isolatedMultiplier} from './kaizer.js'
 import {featherPower} from './garuda.js'
-import {enhancedDamage,enhancedHeal} from './devara.js'
+import {enhancedDamage,enhancedHeal,waveDamage,wavePhysical} from './devara.js'
 import {recoveryRate} from './kits.js'
 
 const percent=n=>+(100*n).toFixed(2)+'%'
@@ -29,6 +29,7 @@ export function spearValues(u,t=0){
   return {
     shield:round(spearShield(u)),
     heal:round(spearHeal(u)*recoveryRate(u,t)),
+    finalHeal:round(spearHeal(u,2)*recoveryRate(u,t)),
     wildfire:round(spearPower(u,{hp:1,max:1},3,0))
   }
 }
@@ -54,8 +55,8 @@ export function passiveDetails(u,t=0){
     case 169:return '+'+percent(bowSpeed(u))+' attack speed per stack'
     case 105:return heal(spiritRecovery(u))+' per 10 Battle Spirit'
     case 538:{
-      const {shield,heal,wildfire}=spearValues(u,t)
-      return `${shield} shield at 1 stack · ${heal} HP per hit at 2 stacks · ${wildfire} damage at 3 stacks vs. full HP`
+      const {shield,heal,finalHeal,wildfire}=spearValues(u,t)
+      return `${shield} shield at 1 stack · ${heal} / ${heal} / ${finalHeal} HP at 2 stacks · ${wildfire} damage at 3 stacks vs. full HP`
     }
     case 174:return round(boltPower(u))+' bonus bolt damage · '+percent(boltSlow(u))+' slow'
     case 167:{
@@ -75,6 +76,7 @@ export function passiveDetails(u,t=0){
     case 118:return '+'+round(hourglassSpeed(u))+' movement speed'
     case 193:return round((u.atk+armorAttack(u,t))*isolatedMultiplier)+' damage on an isolated basic hit'
     case 110:return round(featherPower(u,u.atk))+' magic damage per basic hit'
-    case 537:return (u.resolve||0)+'/6 Resolve · '+round(enhancedDamage(u))+' bonus damage · '+heal(enhancedHeal(u))+' restored'
+    case 537:return (u.resolve||0)+'/6 Resolve · '+round(enhancedDamage(u))+' bonus magic damage · '+heal(enhancedHeal(u))+' restored'+
+      ' · Wave deals '+round(wavePhysical(u.atk))+' physical + '+round(waveDamage(u))+' magic damage'
   }
 }

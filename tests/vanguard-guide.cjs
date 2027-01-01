@@ -32,6 +32,7 @@ async function run(){
       }
       await open()
       if(process.env.CAPTURE)await page.screenshot({path:'.work/vanguard-guide'+width+'.jpg'})
+      assert.match(await page.textContent('.campInfo'),/freeze heroes for 0\.5s/)
       await press('[data-vanguard]')
       await page.waitForSelector('#summon .recommended')
       assert.equal(await page.locator('#summon .recommended').count(),1)
@@ -40,6 +41,7 @@ async function run(){
       await press('#score')
       await press('[data-panel="2"]')
       assert.equal(await page.locator('.vanguard-report tbody tr').count(),3)
+      assert.match(await page.textContent('.vanguard-report caption'),/Freezes enemy heroes for 0\.5s/)
       assert.equal(await page.textContent('.vanguard-report .recommended th'),['Clash','Mid','Farm'][best])
       assert.ok(await page.locator('.vanguard-report').evaluate(el=>el.scrollWidth<=el.parentElement.clientWidth))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/vanguard-report'+width+'.jpg'})

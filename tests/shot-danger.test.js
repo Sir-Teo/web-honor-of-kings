@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
@@ -5,7 +6,6 @@ import {Match} from '../web/game.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {flashShot,shotContact,shotWarning} from '../web/shot-danger.js'
 import {flashLanding} from '../web/common.js'
-import {rideNimbus} from '../web/wukong.js'
 import {incomingFire} from '../web/team-aid.js'
 import {advanceTime,tickRate} from '../web/match-clock.js'
 
@@ -41,7 +41,7 @@ function crossing(id,x,y){
   Object.assign(u,{hero:heroes.find(h=>h.id===167),x,y,recall:g.time+5})
   // The launch animation has just finished. The first eligible
   // projectile sweep still samples the rider at the launch point.
-  assert.ok(rideNimbus(u,g.time-.65))
+  lateFlight(u,g.time)
   return scene
 }
 

@@ -36,7 +36,7 @@ test('the observed hero uses bot skill timing, equipment and actions without pla
     p.gold=10000
     assert.ok(purchase(p,indexOf(1141)))
     p.heroCombat=g.time
-    p.xp=140
+    p.xp=160
     const called=new Set()
     g.heroBot=u=>called.add(u)
     g.tick(1/30)

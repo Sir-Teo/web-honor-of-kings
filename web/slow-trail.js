@@ -8,7 +8,7 @@ import {origin} from './trail-origin.js'
 // Crimson's "chill" stacks. A refresh of the same kind keeps its phase.
 export function slowKind(u,t){
   if(!u.hp||u.moonUntil>t||u.rising>t)return
-  if(u.frostEnd>t||u.coldUntil>t||u.shockUntil>t||u.freezeSlow>t||u.impactSlow>t)return 'snow'
+  if(u.frostEnd>t||u.coldUntil>t||u.shockUntil>t||u.freezeSlow>t||u.impactSlow>t||u.scarSlow>t)return 'snow'
   if(slowed(u,t))return 'regular'
 }
 

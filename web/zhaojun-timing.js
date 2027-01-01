@@ -1,4 +1,10 @@
+import {heroSkillStats} from './assets/hero-skill-stats.js'
+import {rangedActions} from './assets/ranged-actions.js'
 import {zhaojunActions} from './assets/zhaojun-actions.js'
+
+export const icicleReach=heroSkillStats.attacks[152].replacementReach/1000
+export const icicleWindow=rangedActions.timings[152].window/1000
+export const iceShots=(u,t)=>u.icicleUntil&&t+1e-8>=u.icicleUntil?0:u.hits||0
 
 const {ice,prison,winter,burst}=zhaojunActions
 const spells=[ice,prison,winter]

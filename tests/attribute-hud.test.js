@@ -100,6 +100,21 @@ test('the single self slot selects live debuffs before stacks and temporary stat
   assert.equal(attributeState(u,u,2),undefined)
 })
 
+test('the player stat icon yields to wounded lane troops only when the opposite side is clear',()=>{
+  const renderer=attributeRenderer(data)
+  const u={hero:{id:169},hp:1800,max:3000,team:0,chastiseUntil:3,chastise:2}
+  const soldier=x=>({laneBody:{x},x,y:106,left:18,right:18,above:3,below:7})
+  function side(units){
+    const b={u,x:370,y:103,width:82}
+    placeBars([b],u,1,[],null,null,740,u,[],renderer,units)
+    return Math.sign(b.attribute.dx)
+  }
+  assert.equal(side([soldier(425)]),-1)
+  assert.equal(side([soldier(425),soldier(287)]),1)
+  assert.equal(side([{...soldier(425),laneBody:null}]),1)
+  assert.equal(side([{...soldier(425),y:150}]),1)
+})
+
 test('bars reserve the entire digit, flip near the edge and leave targets clear',()=>{
   const g=make(109),u=g.player,v=g.heroes[5],renderer=attributeRenderer(data)
   strike(g,u,v)

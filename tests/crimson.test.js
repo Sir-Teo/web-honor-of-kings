@@ -4,9 +4,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {crimsonDamage} from '../web/crimson.js'
+import {crimsonDamage,crimsonHit,crimsonPulse} from '../web/crimson.js'
 import {statusList} from '../web/status-list.js'
 import {basicHit} from '../web/weapons.js'
+import {heroWalkSpeed} from '../web/movement.js'
 import {clearSlows} from '../web/traits.js'
 
 function fight(id,bonus={},distance=2){
@@ -20,11 +21,11 @@ function fight(id,bonus={},distance=2){
   return {g,u,v,step}
 }
 
-test('Crimson grows by 7 per level, doubles on monsters and ticks twice at 30 Hz',()=>{
+test('Crimson scales independently for heroes and monsters and ticks twice at 30 Hz',()=>{
   for(const level of [1,8,15]){
     const {g,u,v,step}=fight(169,{level})
-    const tick=({1:30,8:79,15:128})[level]
-    assert.equal(crimsonDamage(level,true),2*tick)
+    const tick=({1:35,8:84,15:133})[level]
+    assert.equal(crimsonDamage(level,true),({1:60,8:158,15:256})[level])
     assert.match(statusList(g).find(e=>e.key==='crimson').detail,new RegExp(tick+' true damage'))
     basicHit(g,u,v,null,100)
     const hp=v.hp
@@ -59,10 +60,18 @@ for(const [id,buffs,stacks,distance] of [
     step(wildfire?30:28)
     assert.equal(v.burn?.owner===u,true)
     assert.equal(v.chillStacks,stacks)
-    assert.ok(Math.abs(g.walkSpeed(v)-speed*(1-stacks*.15))<1e-6)
+    const thrust=id===538&&buffs.stacks===2
+    const expected=thrust?heroWalkSpeed(v,0,0,.5*(1-stacks*.15)):speed*(1-stacks*.15)
+    assert.ok(Math.abs(g.walkSpeed(v)-expected)<1e-6)
     assert.equal(v.burn.left,2)
     if(wildfire)assert.equal(v.burn.next,2)
     else assert.ok(v.burn.next>=1&&v.burn.next<1.9)
+    if(thrust){
+      assert.ok(v.thrustUntil>g.time)
+      step(11)
+      assert.ok(v.thrustUntil<=g.time&&v.chill>g.time)
+      assert.ok(Math.abs(g.walkSpeed(v)-speed*(1-stacks*.15))<1e-6)
+    }
   })
 }
 
@@ -150,4 +159,19 @@ test('a magic hit arriving exactly when the barrier refreshes still counts',()=>
   assert.equal(v.hp,before)
   assert.ok(v.veil>0)
   assert.equal(v.chillStacks,1)
+})
+
+test('rapid hits still stack slows during each target type’s burn refresh delay',()=>{
+  for(const [buff,delay] of [[undefined,.35],['azure',.5]]){
+    const {u,v}=fight(169)
+    v.buff=buff
+    crimsonHit(u,v,0)
+    crimsonHit(u,v,delay-.01)
+    assert.equal(v.chillStacks,2)
+    assert.equal(v.burn.applied,0)
+    crimsonHit(u,v,delay)
+    assert.equal(v.burn.applied,delay)
+    assert.equal(v.burn.next,1)
+    assert.equal(crimsonPulse(v,.5,1).power,buff?60:35)
+  }
 })

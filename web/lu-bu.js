@@ -6,12 +6,12 @@ import {controlDuration} from './boots.js'
 import {planRecovery} from './heal-plans.js'
 import {advanceTime,impactTime} from './match-clock.js'
 import {open} from './nav.js'
-
-export const slashDamage=(rank,bonus)=>600+120*rank+2*bonus
-export const soulDamage=(rank,bonus)=>100+20*rank+.35*bonus
-export const leapDamage=(rank,bonus)=>650+325*rank+2.4*bonus
+import {effectValue,effectDamage,effectRate,healthValue} from './effect-values.js'
 
 const {slash,soul,leap,sweep:spin}=luBuActions
+export const slashDamage=(rank,bonus)=>effectDamage(slash.damage,rank,bonus)
+export const soulDamage=(rank,bonus)=>effectDamage(soul.damage,rank,bonus)
+export const leapDamage=(rank,bonus)=>effectDamage(spin.damage,rank,bonus)
 export const slashContact=slash.contact/1000,slashReach=slash.radius/1000
 export const slashArea={radius:slashReach,cos:Math.cos(slash.degrees*Math.PI/360)}
 export const halberdDuration=[slash.clip/1000,soul.clip/1000]
@@ -28,7 +28,7 @@ const halfWidth=soul.width/2000
 export const souleaterBox={kind:'line',offset:near,reach:far,width:halfWidth}
 export const soulArea={lo:near,hi:far,width:halfWidth}
 const soulRange=strikeRange(soulArea)
-export const enchantDuration=8
+export const enchantDuration=slash.enchant/1000
 
 const lift=leap.windup/1000
 export const landing=leap.landing/1000
@@ -131,8 +131,10 @@ export function destination(start,end){
 export function halberdPosition(u,t,out={}){
   const {from,to,start}=u.halberd
   const distance=Math.hypot(to.x-from.x,to.y-from.y)
-  const travel=Math.max(0,Math.min(leap.travel/1000,t-start-lift))
-  const progress=distance?Math.min(1,travel*leap.speed/1000/distance):1
+  // At full range the nominal speed alone would leave Lu Bu over a
+  // unit short. Complete the path within the recorded movement window.
+  const duration=Math.min(leap.travel/1000,distance/(leap.speed/1000))
+  const progress=duration?Math.min(1,Math.max(0,t-start-lift)/duration):1
   out.x=from.x+(to.x-from.x)*progress
   out.y=from.y+(to.y-from.y)*progress
   return out
@@ -162,16 +164,19 @@ export function arenaDefense(u,t){
   return u.arena?.until>t&&Math.hypot(u.x-u.arena.center.x,u.y-u.arena.center.y)<=arenaRadius+1e-8?u.arena.defense:0
 }
 export const basicRecovery=u=>80+80*(u.level-1)/14+.013*extraHealth(u)
-export const sweepHealing=(u,rank,leap=false)=>130+(leap?65:26)*rank+.025*extraHealth(u)
-export const ringDefense=rank=>150+75*rank
-export const soulSlow=rank=>.15+.03*rank
-export const shieldPerSoul=(u,rank)=>350+70*rank+.07*extraHealth(u)
-export const soulShield=(u,souls)=>Math.min(3,souls)*shieldPerSoul(u,u.ranks[1]-1)
-export const soulDuration=5
+export const sweepHealing=(u,rank,leap=false)=>healthValue(leap?spin.heal:slash.heal,rank,u)
+export const ringDefense=rank=>effectValue(leap.defense,rank)
+export const soulSlow=rank=>effectRate(soul.slow,rank)
+export const shieldPerSoul=(u,rank)=>healthValue(soul.shield,rank,u)
+export const soulShield=(u,souls)=>Math.min(soul.shield.limit,souls)*shieldPerSoul(u,u.ranks[1]-1)
+export const soulDuration=soul.shield.duration/1000
+// Whole-second conversions strictly before expiry. The last fraction
+// protects the caster without reserving another heal.
+const soulPulses=Math.ceil(soulDuration)-1
 export const soulActive=(u,t)=>u.shield>0&&u.shieldUntil===u.soulUntil&&u.soulUntil>t
 export const soulConversion=u=>{
-  const cost=u.shield*.25
-  return {cost,heal:cost*.5}
+  const cost=u.shield*(soul.shield.spend/10000)
+  return {cost,heal:cost*(soul.shield.healing/10000)}
 }
 
 // The first scan records who is inside. Later scans trigger on
@@ -241,7 +246,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     fx.shape=souleaterBox
     let souls=0
     for(const e of area(start,soulRange+1e-8))if(coversStrike(soulArea,start,v,e)&&hit(e,0,0,0,false,soulDamage(rank,bonus))){
-      slow(e,3,soulSlow(rank))
+      slow(e,soul.slow.duration/1000,soulSlow(rank))
       souls++
     }
     if(!souls)return
@@ -250,8 +255,8 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     const expiry=u.shieldUntil
     u.soulUntil=expiry
     u.soulNext=advanceTime(t,1)
-    const plan=planRecovery(g,u,'soulUntil',{next:u.soulNext,left:soulDuration-1,mana:0})
-    for(let j=1;j<soulDuration;j++)g.later(u,advanceTime(t,j)-t,()=>{
+    const plan=planRecovery(g,u,'soulUntil',{next:u.soulNext,left:soulPulses,mana:0})
+    for(let j=1;j<=soulPulses;j++)g.later(u,advanceTime(t,j)-t,()=>{
       if(u.soulUntil!==expiry||!soulActive(u,g.time)||!u.healPlans.includes(plan))return
       const {cost,heal}=soulConversion(u)
       u.shield-=cost
@@ -287,7 +292,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
     let inside=null,next=t+landing
     // A Flash may leave and re-enter between scans. Compare its reachable
     // endpoint with the last scan, preserving the once-per-enemy hit.
-    const until=next+arenaDuration,rimDamage=150+75*rank+.75*bonus,rimSlow=.3+.15*rank
+    const until=next+arenaDuration,rimDamage=effectDamage(leap.rim,rank,bonus),rimSlow=effectRate(leap.slow,rank)
     function rimAt(e,position,end=next){
       if(!inside||crossed.has(e))return
       return rimCrossing(g.time,next,until,center,e,position,end,inside.has(e))
@@ -309,7 +314,7 @@ export function castHalberd(g,u,i,{start,at,v,hit,area,shield,restore,bonus,colo
         if(crossed.has(e))continue
         crossed.add(e)
         if(!hit(e,0,0,0,false,rimDamage))continue
-        slow(e,2,rimSlow)
+        slow(e,leap.slow.duration/1000,rimSlow)
         if(e.hero)restore(g,u,sweepHealing(u,rank,true))
       }
     }}

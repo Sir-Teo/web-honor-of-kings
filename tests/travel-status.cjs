@@ -61,7 +61,12 @@ async function check(browser,width,height){
       assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=width&&b.y+b.height<=height,JSON.stringify(b))
       const elapsed=await label.evaluate(el=>el.style.getPropertyValue('--elapsed'))
       if(state==='broken')assert.equal(elapsed,'')
-      else assert.ok(Math.abs(parseFloat(elapsed)-(text.startsWith('Teleport')?25:50))<.01,elapsed)
+      else{
+        const progress=text.startsWith('Teleport')?25:50
+        assert.ok(Math.abs(parseFloat(elapsed)-progress)<.01,elapsed)
+        const clip=await label.evaluate(el=>getComputedStyle(el,'::after').clipPath)
+        assert.ok(clip.includes((100-progress)+'%'),clip)
+      }
       if(capture&&process.env.CAPTURE)await page.screenshot({path:'.work/travel-status-'+(webgl?'3d-':'')+state+'-'+width+'.png'})
     }
     const send=touch&&await sendTouch(page)
@@ -76,6 +81,15 @@ async function check(browser,width,height){
       else await page.mouse.up()
       assert.ok(await map.isHidden(),'a late Cancel opened the destination picker')
     }
+    await page.evaluate(()=>{
+      const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
+      proto.fillText=function(text,...args){
+        if(text==='Teleport'||text==='Portal')window.labeled={text,time:game.time}
+        return draw.call(this,text,...args)
+      }
+    })
+    const overhead=async name=>assert.ok(await page.evaluate(name=>
+      window.labeled?.text===name&&window.labeled.time===game.time,name),'missing overhead '+name)
     await start(true)
     await advance(15)
     await status('active','Teleport · Mid tower · 1.5s',true)
@@ -89,6 +103,7 @@ async function check(browser,width,height){
     await start(false)
     await page.evaluate(()=>{step(36);fire();step(9)})
     await status('danger','Portal · 1.5s · Hit in 0.4s',true)
+    await overhead('Portal')
     await page.evaluate(()=>game.settings.shotWarnings=false)
     await status('active','Portal · Mid tower · 1.5s')
     await page.evaluate(()=>game.settings.shotWarnings=true)
@@ -112,11 +127,6 @@ async function check(browser,width,height){
     // Skip the opening frames, then hold the clock still. The overhead
     // label should already be visible on the very first rendered frame.
     await page.evaluate(()=>{
-      const proto=CanvasRenderingContext2D.prototype,draw=proto.fillText
-      proto.fillText=function(text,...args){
-        if(text==='Teleport')window.labeled=game.time
-        return draw.call(this,text,...args)
-      }
       const p=game.player
       p.commonReady=0
       const home=game.defenses.find(d=>d.kind==='base'&&d.team===p.team)
@@ -124,7 +134,7 @@ async function check(browser,width,height){
       step(15)
     })
     await status('active','Teleport · Home · 1.5s')
-    assert.ok(await page.evaluate(()=>window.labeled===game.time),'missing overhead channel label')
+    await overhead('Teleport')
     assert.deepEqual(errors,[])
     console.log(width,height,webgl?'WebGL':'Canvas','travel timer, cancellation, warning, hit and stale arrival passed')
   }finally{await page.close()}

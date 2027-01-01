@@ -189,7 +189,7 @@ test('Blood Fury converts a snapshot of HP at the same rate across frame sizes',
     assert.equal(p.bloodConversion,null)
   }
 })
-test('Phantom pulses four times, caps monster damage and cannot pay lethal HP',()=>{
+test('Phantom hits immediately and four more times, caps monster damage and cannot pay lethal HP',()=>{
   const {g,p,b}=setup(1350)
   p.max=8000;p.hp=4000
   const hits=[]
@@ -198,14 +198,15 @@ test('Phantom pulses four times, caps monster damage and cannot pay lethal HP',(
     if(cause==='Blood Fury')hits.push([v===b?'monster':'hero',n])
   }
   assert.ok(useActive(g,p))
+  assert.deepEqual(hits,[['hero',320],['monster',200]])
   p.hp=20
   g.tick(2)
   near(p.hp,1)
   near(shieldTotal(p,g.time),2000)
   g.tick(2.1)
   near(p.hp,1)
-  assert.equal(hits.filter(([k,n])=>k==='hero'&&n===320).length,4)
-  assert.equal(hits.filter(([k,n])=>k==='monster'&&n===200).length,4)
+  assert.equal(hits.filter(([k,n])=>k==='hero'&&n===320).length,5)
+  assert.equal(hits.filter(([k,n])=>k==='monster'&&n===200).length,5)
 })
 test('Apoplexy damage uses max HP and the low-health bonus only once per swing',()=>{
   for(const [id,factor] of [[1328,1.25],[1350,1.375]]){
@@ -243,7 +244,8 @@ test('Impact follows the caster and rechecks range and immunity at detonation',(
   p.x=54;a.x=49
   g.tick(.5)
   assert.equal(p.impactField.warning.p.x,54)
-  near(b.impactSlow,.75)
+  assert.ok(!b.impactSlow)
+  near(a.impactSlow,.75)
   g.tick(.25)
   assert.ok(!a.frozen)
   near(b.frozen,1.5)

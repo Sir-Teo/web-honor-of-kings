@@ -27,6 +27,27 @@ function arena(){
   return {g,p,e,a}
 }
 
+test('Hourglass starts on the 66 ms throw pose and survives only interruptions after that cue',()=>{
+  for(const slot of [0,2])for(const silence of [1,2,3,0]){
+    const {g,p}=arena()
+    assert.ok(g.cast(p,slot,east))
+    const active=()=>statusList(g).some(s=>s.key==='hourglass')
+    assert.ok(!active())
+    for(let tick=1;tick<=8;tick++){
+      if(silence===tick)p.silence=1
+      g.tick(1/30)
+      const started=tick>=2&&(!silence||silence>2)
+      assert.equal(active(),started)
+      assert.equal(timeSpeed(p,g.time),started?65:0)
+    }
+    assert.equal(g.timeShots.length,silence?0:1)
+    while(g.time<61/30)g.tick(1/30)
+    assert.equal(active(),!silence||silence>2)
+    g.tick(1/30)
+    assert.ok(!active())
+  }
+})
+
 test('A moving minion intercepts Time Bomb and carries its blast to a different location',()=>{
   const {g,p,e}=arena()
   p.ranks[0]=6
@@ -134,12 +155,12 @@ test('Each rank returns its share of damage after shields to the caster and near
     p.ranks[1]=6
     for(let j=0;j<59;j++)g.tick(1/30)
     assert.equal(healthSegments(p,g.time).pending,6*rate)
-    assert.equal(healthSegments(a,g.time).pending,2*rate)
+    assert.equal(healthSegments(a,g.time).pending,.4*rate)
     assert.equal(healthSegments(a,g.time,false).pending,0)
     g.tick(1/30)
     assert.equal(p.max-p.hp,600-6*rate)
-    assert.equal(a.max-a.hp,400-2*rate)
-    assert.equal(p.healing,2*rate)
+    assert.equal(a.max-a.hp,400-.4*rate)
+    assert.equal(p.healing,.4*rate)
   }
 })
 
@@ -371,7 +392,7 @@ for(const i of [0,2]){
 }
 
 test('the Time Flux tile, HP bar and actual payout agree across healing-penalty deadlines',()=>{
-  for(const [wounded,imperil,expected] of [[2,2,100],[1,2.1,65],[2.1,3,50]]){
+  for(const [wounded,imperil,expected] of [[2,2,100],[1,2.1,65],[2.1,3,10]]){
     const {g,p,e}=arena()
     assert.ok(g.cast(p,1))
     Object.assign(p,{shield:100,wounded,imperil,imperilItem:1331})

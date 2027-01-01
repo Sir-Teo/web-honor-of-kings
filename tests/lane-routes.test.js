@@ -50,15 +50,11 @@ test('both teams deploy at SoldierArea with each rank trailing toward its own cr
   g.spawnWave()
   for(const [team,side] of routes.entries())for(const [lane,r] of side.lanes.entries()){
     const wave=g.units.filter(u=>u.squad&&u.team===team&&u.lane===lane)
-    assert.equal(wave.length,lane===1?4:3)
+    assert.equal(wave.length,3)
     for(const m of wave)assert.ok(open(m.x,m.y)&&clearLine(m,lanePoint(m)))
-    const width=lane===1?2:1
-    for(let i=0;i<wave.length;i+=width){
-      const a=wave[i],b=wave[i+width-1]
-      const center={x:(a.x+b.x)/2,y:(a.y+b.y)/2}
-      assert.ok(Math.abs(dist(a,b)-1.65*(width-1))<1e-8)
-      assert.ok(Math.abs(dist(center,r.spawn)-1.65*i/width)<1e-8)
-      assert.ok(Math.abs(dist(center,side.crystal)+1.65*i/width-dist(r.spawn,side.crystal))<1e-8)
+    for(const [rank,m] of wave.entries()){
+      assert.ok(Math.abs(dist(m,r.spawn)-1.65*rank)<1e-8)
+      assert.ok(Math.abs(dist(m,side.crystal)+1.65*rank-dist(r.spawn,side.crystal))<1e-8)
     }
   }
 })
@@ -98,7 +94,7 @@ test('after chasing past the river, minions resume at the next defense in either
   }
 })
 
-test('the opening archers engage around 0:24 in Mid and 0:29 on both side lanes',()=>{
+test('the leading wizards engage around 0:24 in Mid and 0:29 on both side lanes',()=>{
   const g=new Match(heroes[0])
   const first=new Map()
   g.bot=function(u,dt){
@@ -108,7 +104,7 @@ test('the opening archers engage around 0:24 in Mid and 0:29 on both side lanes'
   }
   for(let i=0;i<30*30;i++)g.tick(1/30)
   for(const team of [0,1])for(const lane of [0,1,2]){
-    const m=g.units.find(m=>m.lane===lane&&m.skin==='archer'+team)
+    const m=g.units.find(m=>m.lane===lane&&m.skin==='wizard'+team)
     assert.ok(Math.abs(first.get(m)-(lane===1?24:29))<.6)
   }
 })
@@ -121,7 +117,7 @@ test('speed ramps from 10 to 18 minutes on active squads and preserves Vanguard 
   for(const [time,mid,side] of [[600,3.5,3.85],[840,4,4.4],[1080,4.5,4.95],[1200,4.5,4.95]]){
     g.time=time-.01;g.tick(.01)
     for(const m of g.units.filter(m=>m.kind==='minion')){
-      assert.equal(m.speed,m.vanguard?5:m.lane===1?mid:side)
+      assert.equal(m.speed,m.vanguard?3.5:m.lane===1?mid:side)
       if(m.squad){
         m.moving=true
         assert.equal(laneAction(m,time,{Run2:true}),time>600?'Run2':'Run')
@@ -140,7 +136,7 @@ test('estimated river times match unopposed marches across the acceleration boun
     if(vanguard)g.vanguards=[2,2]
     g.spawnWave()
     const leaders=g.units.filter(u=>u.skin?.startsWith('warrior')||u.vanguard)
-    assert.equal(leaders.length,start<240&&!vanguard?8:6)
+    assert.equal(leaders.length,6)
     for(const u of leaders){
       const eta=riverArrival(u.team,u.lane,start,vanguard)
       for(g.time=start;g.time<start+22;g.time+=1/30){
@@ -150,6 +146,33 @@ test('estimated river times match unopposed marches across the acceleration boun
       }
       assert.ok(Math.abs(g.time-eta)<.25,`${start} team ${u.team} lane ${u.lane} at ${g.time}, expected ${eta}`)
     }
+  }
+})
+
+test('breaching Mid changes the next squad’s pace without accelerating the wave already on the map',()=>{
+  for(const team of [0,1]){
+    const g=new Match(heroes[0])
+    g.time=571
+    g.spawnWave()
+    const mid=()=>g.units.filter(m=>m.team===team&&m.squad&&m.lane===1)
+    const first=mid()
+    g.defenses.find(d=>d.team!==team&&d.kind==='tower'&&d.tier===1&&d.lane===1).hp=0
+    g.wave=604
+    const eta=riverArrival(team,1,604,false,true)
+    assert.ok(eta<riverArrival(team,1,604)-1)
+    g.time=604
+    g.spawnWave()
+    g.wave=Infinity
+    g.defend=()=>{}
+    const next=mid().slice(3)
+    g.bot=function(m,dt){if(next.includes(m))Match.prototype.bot.call(this,m,dt)}
+    for(let i=0;i<16*30;i++){
+      g.tick(1/30)
+      for(const m of first)assert.equal(m.speed,marchSpeed(1,g.time))
+      for(const m of next)assert.equal(m.speed,marchSpeed(0,g.time))
+      if(team?next[0].x<=next[0].y:next[0].x>=next[0].y)break
+    }
+    assert.ok(Math.abs(g.time-eta)<.25)
   }
 })
 
@@ -173,7 +196,7 @@ test('the next wave report uses the public schedule, towers and boss rewards onl
   assert.equal(waveReport(g),'')
 })
 
-test('both Mid files stay walkable and separated from the first spawn through river contact',()=>{
+test('both Mid formations stay walkable and separated from the first spawn through river contact',()=>{
   const g=new Match(heroes[0])
   g.time=10
   g.spawnWave()
@@ -181,23 +204,23 @@ test('both Mid files stay walkable and separated from the first spawn through ri
   const pairs=[]
   for(const team of [0,1]){
     const wave=g.units.filter(u=>u.squad&&u.lane===1&&u.team===team)
-    pairs.push(wave.slice(0,2),wave.slice(2))
+    pairs.push(wave.slice(0,2),wave.slice(1))
   }
   g.bot=function(u,dt){if(!u.hero)Match.prototype.bot.call(this,u,dt)}
   for(let i=0;i<16*30;i++){
     g.tick(1/30)
     for(const [a,b] of pairs){
       assert.ok(open(a.x,a.y)&&open(b.x,b.y))
-      assert.ok(dist(a,b)>1.3)
+      if(i<14*30)assert.ok(dist(a,b)>1.3)
     }
   }
   for(const [a,b] of pairs){
     assert.ok(a.attackAt>0&&b.attackAt>0)
-    if(a.range<3)assert.ok(a.hp<a.max&&b.hp<b.max)
+    if(a.range<3)assert.ok(a.hp<a.max)
   }
 })
 
-test('the first seven Mid waves carry four units and the public forecast matches actual solo clears',()=>{
+test('the first seven Mid waves carry three units and the public forecast matches actual solo clears',()=>{
   for(const at of [10,43,76,109,142,175,208,240-1e-10,241,604,637,670,703,736]){
     const g=new Match(heroes[0]),u=g.player
     g.wave=at
@@ -211,7 +234,7 @@ test('the first seven Mid waves carry four units and the public forecast matches
     g.spawnWave()
     for(const lane of [0,1,2]){
       const wave=g.units.filter(m=>m.kind==='minion'&&m.team===1&&m.lane===lane)
-      const size=at>=703?1:lane===1&&at<=208?4:3
+      const size=at>=703?1:3
       assert.equal(wave.length,size)
       const {gold,xp}=u
       for(const m of wave){
@@ -219,7 +242,7 @@ test('the first seven Mid waves carry four units and the public forecast matches
         g.hurt(u,m,1e6)
       }
       const [,coins,experience]=values[lane*2+1]
-      if(at===670)assert.deepEqual([+coins,+experience],[317,215])
+      if(at===670)assert.deepEqual([+coins,+experience],[308,336])
       assert.deepEqual([u.gold-gold,u.xp-xp],[+coins,+experience])
     }
   }

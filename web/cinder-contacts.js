@@ -2,7 +2,7 @@ import {flameMotion,flameIntercept,flameLead,flameOrigin,flameRelease} from './f
 import {controlDuration} from './boots.js'
 import {movementPoints,movementScale} from './movement.js'
 import {travel} from './nav.js'
-import {flameTargets,cinderPulses,cinderInterval,cinderSlow} from './angela.js'
+import {flameTargets,cinderPulses,cinderInterval,cinderSlow,cinderStun,cinderSlowTime} from './angela.js'
 import {cinderPath,cinderPoint} from './angela-path.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
@@ -94,9 +94,9 @@ export function cinderHits(frames,h,zone){
       const duration=controlDuration(h,f.at)
       if(f.direct===h){
         stun=true
-        hold=f.at+duration
+        hold=advanceTime(f.at,cinderStun*duration)
       }
-      slow=advanceTime(f.at,1.5*duration)
+      slow=advanceTime(f.at,cinderSlowTime*duration)
     }
     count++
   }

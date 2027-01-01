@@ -73,7 +73,7 @@ async function main(){
       const details=await p.locator('.skillRows article small').allTextContents()
       const guide=await p.locator('.skillRows article p').allTextContents()
       assert.match(guide[1],/200° arc after 0\.67s/)
-      assert.match(guide[2],/square ahead/)
+      assert.match(guide[2],/square ahead.*4\.1s shield/)
       assert.match(details[0],/HP per enchanted attack/)
       assert.match(details[1],/HP per enchanted hit/)
       assert.ok(details[2].includes(Math.round(current.shield)+' shield per soul · 15% slow'))

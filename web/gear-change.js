@@ -1,5 +1,5 @@
 import {gearProjection,resale} from './equipment.js'
-import {criticalRate,criticalMultiplier,cappedRate} from './attack-limits.js'
+import {criticalRate,criticalDamage,cappedRate} from './attack-limits.js'
 import {buildMovePoints} from './movement.js'
 import {skillDrain} from './weapons.js'
 
@@ -16,7 +16,7 @@ const stats=[
   ['Attack speed',u=>100*cappedRate(1+(u.baseSpeed+(u.bonus.speed||0))/100),'%'],
   ['Cooldown reduction',u=>100*(1-u.haste),'%'],
   ['Crit',criticalRate,'%'],
-  ['Crit damage',u=>100*criticalMultiplier(u),'%'],
+  ['Crit damage',criticalDamage,'%'],
   ['Lifesteal',u=>100*u.drain,'%'],
   ['Physical skill lifesteal',u=>100*skillDrain(u),'%'],
   ['Magic lifesteal',u=>100*u.vamp,'%'],

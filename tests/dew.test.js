@@ -24,12 +24,12 @@ test('Dew snapshots level and bonus health, but healing reduction applies per pu
   const {g,p,d,finish}=lane()
   p.level=15;p.bonus={health:1000};p.wounded=61
   g.collectDew()
-  assert.equal(p.hp,730)
+  assert.equal(p.hp,546)
   assert.equal(p.mana,72)
   assert.deepEqual(g.queue.map(j=>j.at),[61,62,63,64])
   p.bonus.health=0
   g.time=64;finish()
-  assert.equal(p.hp,730+4*460)
+  assert.equal(p.hp,546+4*460)
   assert.equal(p.mana,360)
   g.time=134.99;g.collectDew()
   assert.equal(d.ready,135)

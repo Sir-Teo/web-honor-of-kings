@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {attackScene} from './attack-landing.js'
 import {basicDeadline,attackTapWindow} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {walkStep} from './ground-steering.js'
@@ -24,7 +26,7 @@ export function afterPrecisionLift(g){
 const tapFrames=Array.from({length:1+Math.ceil(attackTapWindow*tickRate)},(_,ticks)=>
   Array.from({length:ticks},(_,i)=>({n:i+1})))
 const beforeSwing=(target,t)=>strikeDash(target)||!target.leap&&skillMotion(target,t)
-const movesFirst=(g,target)=>g.units.indexOf(target)<g.units.indexOf(g.player)
+const movesFirst=(g,target)=>g.units.indexOf(target)<g.units.indexOf(g.livePlayer??g.player)
 const beforeTap=(g,target)=>beforeSwing(target,g.time)||target.leap&&movesFirst(g,target)
 export function tapSteps(g,target,ticks){
   const frames=tapFrames[ticks]
@@ -55,7 +57,7 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
   const {player:u,time:t,input:{move,flick}}=g
   const held=steer&&(move.x||move.y)?move:null
   const first=held||steer&&lead&&flick
-  const reach=g.attackReach(u,at)
+  const reach=attackBoundary(g.attackReach(u,at))
   if(!first&&!positions)return dist(u,target)<=reach?u:null
   // A boost can expire partway through the queue. Even a stationary
   // attacker must check the reach in effect on each enemy step.
@@ -73,11 +75,11 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
       if(chasing&&g.settings.chaseWhenMove&&chaseGap(g.settings.chase)&&
          !g.input.precision&&!g.input.aiming&&!g.input.preview)return point
       const next={x:point.x,y:point.y}
-      walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate))
+      walkGround(next,dir,walkStep(g,u,dir,time,1/tickRate,next))
       return dist(next,current)>reach?point:next
     }
-    if(dir)walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate))
-    const range=g.attackReach(u,time)
+    if(dir)walkGround(point,dir,walkStep(g,u,dir,time,1/tickRate,point))
+    const range=attackBoundary(g.attackReach(u,time))
     // A fresh minion tap selects before walking. Its first range
     // check follows both steps. Later ticks must also retain the
     // reservation between the player's move and the wave's move.
@@ -92,11 +94,12 @@ export function tapPosition(g,target,at,lead=1,positions,steer=true,reserved=!!g
 }
 
 export function tapRangeRisk(g,target){
+  g=attackScene(g)
   const {player:u,time:t,input:{move}}=g
   const due=basicDeadline(u)
   if(!target||due>t+attackTapWindow+1e-8||u.chargeDash||u.sweepDash||u.rising>t)return
   const at=impactTime(t,due-t)
-  const short=dist(u,target)>g.attackReach(u,at)
+  const short=dist(u,target)>attackBoundary(g.attackReach(u,at))
   if(target.halberd&&takeoffTick(target,t)<=at)return 'Takeoff breaks lock'
   if(!short&&!beforeTap(g,target)&&due<=t+1/tickRate+1e-8)return
   // Only the walks before windup count. The target can break a

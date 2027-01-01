@@ -23,7 +23,7 @@ test('watch mode uses the selected draft, controls all ten heroes and starts rem
   assert.equal(mage.common,'sprint')
   assert.deepEqual(mage.botBuild,options.botLoadouts.builds[142])
   assert.deepEqual(g.player.botBuild,options.settings.builds[166])
-  g.player.xp=140
+  g.player.xp=160
   const moved=new Set(),original=g.heroBot.bind(g)
   g.heroBot=(u,dt)=>{moved.add(u);original(u,dt)}
   g.playerActions=()=>assert.fail('manual player controls in Watch')

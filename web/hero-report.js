@@ -1,3 +1,4 @@
+import {rankCost} from './skill-mana.js'
 import {awardPanel} from './awards.js'
 import {showMvp} from './mvp.js'
 import {art,heroes,skillIcon} from './heroes.js'
@@ -113,7 +114,7 @@ function skillPanel(panel,u,settings,expanded){
     const [title,,desc]=i===3?['Shadow',null,shadowInfo]:h.skills[i]
     const status=rank===null?'Rank unknown':rank?'Rank '+rank:'Unlearned'
     const cd=+rows[(rank||1)-1].cooldown.toFixed(2)
-    const cost=i!==3&&h.mana?' · '+h.cost[i]+' MP':''
+    const cost=i!==3&&h.mana?' · '+rankCost(h,i,rank||1)+' MP':''
     return `<button class="reportSkill" aria-keyshortcuts="${keys[i]}" aria-expanded="false" aria-controls="reportRanks${i}">
       ${row(skillIcon(h,i),title,`${status}<br>${rank?'':'R1 · '}${cd}s CD${cost}`,desc)}
       <span class="showRanks"><kbd>${keys[i]}</kbd> Ranks</span></button>

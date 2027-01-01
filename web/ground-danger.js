@@ -5,16 +5,16 @@ import {guidedBlast,flashTooLate,blastProtected,blastLanding} from './blast-dang
 import {tremorProtected,tremorName,tremorLanding} from './tremor-danger.js'
 import {dashPath} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
-import {magmaScale,magmaSlow,contacts,tremorSlow} from './lian-po.js'
+import {magmaLabel,magmaScale,magmaSlow,contacts,tremorSlow} from './lian-po.js'
 import {excaliburImpact} from './excalibur-danger.js'
-import {fountains,fountainRadius} from './assets/terrain/fountain.js'
+import {springSites} from './fountain.js'
 import {dist} from './kits.js'
 import {clearLine} from './nav.js'
 import {crossesRing,distanceOut} from './ground-route.js'
 import {covered} from './structures.js'
 import {inSight,visibleWarning} from './vision.js'
-import {visibleField,fieldContact,cudgelLabel,groundPulse} from './pulse-fields.js'
-import {dangerGap,dangerSources} from './river-attacks.js'
+import {visibleField,fieldContact,cudgelLabel,fixedField} from './pulse-fields.js'
+import {dangerGap,dangerZones,riverPending} from './river-attacks.js'
 import {manaShieldReady} from './magic-items.js'
 import {cudgelForecast} from './skill-threats.js'
 import {dreadPath} from './piercing-danger.js'
@@ -81,13 +81,14 @@ function enters(u,end,v,circle,range){
 }
 
 export function unsafeWalk(g,u,w,v,end,bot,escaping){
-  return enters(u,end,v,fountains[1-u.team],fountainRadius)||
+  const spring=springSites[1-u.team]
+  return enters(u,end,v,spring,spring.range)||
     g.defenses.some(d=>d!==w&&d.team!==u.team&&d.hp&&!(d.stun>g.time)&&
       enters(u,end,v,d,d.range)&&!escaping?.includes(d)&&(!bot||!covered(g,d)))||
     g.warnings.some(z=>z!==w&&z.team!==u.team&&visibleWarning(g,z,u)&&enters(u,end,v,z,warningRadius(z)))||
     g.pulseFields.some(f=>visibleField(g,u,f)&&enters(u,end,v,f,f.radius))||
-    dangerSources(g).some(b=>b.hp&&b.impact&&b.impact!==w&&!b.impact.hit&&b.impact.at>=g.time&&
-      dangerGap(end,b.impact)<=.3&&inSight(g,b.impact,u.team,u))
+    dangerZones(g).some(([,z])=>riverPending(z,u)&&z!==w&&
+      dangerGap(end,z)<=.3&&inSight(g,z,u.team,u))
 }
 
 // A Ram can launch the walker before they reach the advertised edge.
@@ -286,7 +287,7 @@ export function groundWarning(g,flashing=false){
   return first
 }
 
-export const fieldName=f=>f.kind==='cudgel'?'Cudgel':f.kind==='seal'?'Excalibur seal':f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold'
+export const fieldName=f=>f.item||(f.kind==='cudgel'?'Cudgel':f.kind==='seal'?'Excalibur seal':f.kind==='phantom'?'Phantom':f.slot===2?'Winter':'Arrows of Gold')
 
 // Flash cancels Recall. Query the real hero's visit history even when
 // the landing is outside the circle where the last pulse hit.
@@ -343,12 +344,12 @@ export function spellLanding(g,point){
       count++
       if(!hit||at<hit.at)hit=entry
     }else if(!escape||at<escape.at){
-      if(groundPulse(zone)&&ride){
+      if(fixedField(zone)&&ride){
         const contact=fieldContact(u,zone,recall,ride)
         if(contact!=null&&(!escape||contact<escape.at))escape={...entry,at:contact}
         continue
       }
-      if(groundPulse(zone)&&fieldContact(u,zone)==null)continue
+      if(fixedField(zone)&&fieldContact(u,zone)==null)continue
       if((guidedBlast(zone)||zone.magma||zone.tremor)&&recall&&recall<at-1e-8)continue
       if(zone.tremor&&tremorProtected(g,u,zone,at))continue
       const origin=ride&&guidedBlast(zone)?ride(at):u
@@ -368,7 +369,7 @@ export function spellLanding(g,point){
   if(!hit)return escape&&{clear:true,label:escape.zone.kind==='dread'?'Clears fear':'Clears '+escape.name}
   const {name,zone}=hit
   if(count>1)return {clear:false,label:'In '+name+' +'+(count-1)}
-  if(groundPulse(zone)){
+  if(fixedField(zone)){
     const here=ride?fieldContact(u,zone,recall,ride)===hit.at:dist(u,zone)<=zone.radius&&fieldContact(u,zone)===hit.at
     return {clear:false,label:'In '+name+(here?'':' · '+impactCountdown(hit.at,g.time))}
   }
@@ -377,7 +378,7 @@ export function spellLanding(g,point){
   if(zone.magma){
     const scale=magmaScale(dist(point,zone))
     const here=dist(u,zone)<=zone.radius&&!(u.recall&&u.recall<hit.at-1e-8)
-    const label='Magma '+scale+'×'+(here?'':' · '+impactCountdown(hit.at,g.time))
+    const label='Magma '+magmaLabel(scale)+(here?'':' · '+impactCountdown(hit.at,g.time))
     return here&&scale<magmaScale(dist(u,zone))?{clear:false,partial:true,label}:{clear:false,label}
   }
   if(zone.kind==='cudgel'){

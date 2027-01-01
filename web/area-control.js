@@ -1,5 +1,6 @@
-import {commonSkills,canUseCommon,areaImmune} from './common.js'
+import {commonSkills,canUseCommon,areaImmune,areaTargets} from './common.js'
 import {controlDuration} from './boots.js'
+import {exposeAttack} from './vision.js'
 import {enemyDistance} from './targeting.js'
 import {advanceTime,tenthsLeft} from './match-clock.js'
 
@@ -10,6 +11,24 @@ export function stunWindow(v,t){
 
 export function intimidatePenalty(v,t){
   return commonSkills.intimidate.penalty*(v.intimidatedUntil>t?.5:1)
+}
+
+// The field follows its caster. Count each target life once per cast so
+// staying inside can't halve the penalty or undo a successful Purify.
+export function scanIntimidate(g,u){
+  const t=g.time,skill=commonSkills.intimidate
+  if(!u.hp||!(u.guardUntil>t)){
+    u.guardContacts=null
+    return
+  }
+  for(const v of areaTargets(g,u,false,'intimidate')){
+    if(u.guardContacts.has(v)&&u.guardContacts.get(v)===v.life)continue
+    u.guardContacts.set(v,v.life)
+    exposeAttack(g,u,v)
+    v.weakness=intimidatePenalty(v,t)
+    v.intimidatedUntil=advanceTime(t,skill.repeat)
+    v.weakenedUntil=u.guardUntil
+  }
 }
 
 function interruptible(g,v){

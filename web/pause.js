@@ -1,9 +1,13 @@
+import {qiaoActions} from './assets/qiao-actions.js'
+import {freeDistance} from './kaizer-motion.js'
+import {skillCost} from './skill-mana.js'
 import {nextRegeneration,healingForecast,pulseEstimate} from './recovery.js'
 import {indicatorSlot} from './aim.js'
 import {cooldownFactor} from './skill-cooldown.js'
 import {invading,junglePenalty} from './jungle-guard.js'
+import {nextIncome} from './passive-income.js'
 import {catchUpPercent,withCatchUp} from './experience.js'
-import {healthRegen} from './progression.js'
+import {healthRegen,manaRegen} from './progression.js'
 import {windSpeed} from './boots.js'
 import {movementScale,rangePoints,bladeSpeed,bladeRested,sprintSpeed} from './movement.js'
 import {reignSpeed} from './river-rewards.js'
@@ -13,7 +17,7 @@ import {defense,flatPierce,percentPierce} from './mitigation.js'
 import {protectionPercent,towerPenalty,defenseWarning,nextShotLabel,nextShotPower,nextDefenseFire} from './structures.js'
 import {defenseAlert} from './defense-alert.js'
 import {arenaDefense,leapPhase,soulActive,soulConversion,takeoffTick} from './lu-bu.js'
-import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
+import {basePower,criticalRate,criticalDamage} from './strikes.js'
 import {matchKeys,castMode,castOverride} from './match-keys.js'
 import {shieldStatus} from './zhaojun.js'
 import {healthSegments} from './health.js'
@@ -23,13 +27,14 @@ import {xpNeeded,maxLevel} from './skill-order.js'
 import {attackDrain,magicDrain,skillDrain} from './weapons.js'
 import {fountainSpeed,onSpeedPlatform} from './fountain.js'
 import {wingSpeed} from './garuda.js'
-import {enhancedHeal,enhancedDamage,punchInterval} from './devara.js'
+import {enhancedHeal,enhancedDamage,waveDamage,wavePhysical,punchInterval} from './devara.js'
 import {readyState,skillSummary,liveSkillRanks,outburstDetails,commonSummary,shadowSummary} from './skill-details.js'
 import {sanctuaryStatus} from './sanctuary.js'
 import {armorAttack,armorBlock} from './kaizer.js'
 import {shadowRank,shadowInfo} from './gao.js'
 import {mechSpeed,repairAmount} from './liu-shan.js'
-import {earthShield,spinSpeed} from './wuyan.js'
+import {spinTicks} from './mech-timing.js'
+import {earthLeft,earthShield,spinSpeed,spinCount,spinStacks} from './wuyan.js'
 import {matchFields,fillPreferences,readPreference,layoutSettings} from './preferences.js'
 import {attackControls} from './assets/attack-controls.js'
 import {killGold} from './rewards.js'
@@ -42,7 +47,7 @@ import {secondsLeft,impactCountdown,tenthsLeft} from './match-clock.js'
 import {roamCooldown,pickupLimit,roamShare,roamRecipient,rallySpeed} from './roaming.js'
 import {oakRelease} from './yu-timing.js'
 import {yuTier,oakRate} from './consort-yu.js'
-import {attackInterval,attackRate,attackPenalty} from './attack-speed.js'
+import {liveAttackInterval,attackRate,attackPenalty} from './attack-speed.js'
 import {spearCount,spearForms} from './ying.js'
 import {spearGuide} from './spear-guide.js'
 import {vanguardHeal,vanguardWait,vanguardBoosted} from './arthur.js'
@@ -100,7 +105,7 @@ function rankPanel(g,i){
   const available=i!==3&&g.canUpgrade(p,i)
   return `<div class="rankTitle"><button aria-label="Back to skills">‹ Skills</button>
     ${skillIcon(h,i)}<div><b>${title}</b>
-    <small>${current?'Rank '+current:'Unlearned'}${i!==3&&p.maxMana?' · '+h.cost[i]+' MP':''}</small></div>
+    <small>${current?'Rank '+current:'Unlearned'}${i!==3&&p.maxMana?' · '+skillCost(p,i)+' MP':''}</small></div>
     </div>
     ${rankTable(title,liveSkillRanks(g,i),current,available)}
     <small>At Lv. ${p.level} with current gear, Arcana and buffs. Damage before defenses.</small>
@@ -156,7 +161,8 @@ function stats(g){
   if(forecast?.flux)list.push(['Time Flux healing',Math.round(forecast.flux)+' HP expected'])
   for(const row of forecast?.rows??[]){
     const name={recoverUntil:'Recovery',dewUntil:'Healing Dew',sharedDewUntil:'Shared Dew',
-      soulUntil:'Souleater',hymn:"Can't Touch This",song:'Hymn on you',tune:'Tune on you',starburst:'Starburst'}[row.key]
+      soulUntil:'Souleater',hymn:"Can't Touch This",song:'Hymn on you',tune:'Tune on you',starburst:'Starburst',
+      campHeal:'Jungle healing'}[row.key]
     list.push([name+' ×'+row.left,pulseEstimate(row)+(row.key==='soulUntil'?' if untouched':' expected')])
   }
   const tether=linkPartner(g,p)
@@ -174,16 +180,16 @@ function stats(g){
   list.push(['HP per 5s',healthRegen(p)])
   const natural=nextRegeneration(g)
   if(natural)list.push(['Next HP regen',Math.round(natural.hp)+' HP · '+tenthsLeft(natural.at,g.time)+'s'])
-  if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana])
+  if(p.maxMana)list.push(['Mana',Math.floor(p.mana)+' / '+p.maxMana],['MP per 5s',+manaRegen(p).toFixed(2)])
   const display=n=>Number(n.toFixed(1))
   list.push(['Physical attack',display(basePower(p,g.time))],['Magic attack',display(p.magic||0)])
   const spear=p.hero.id===538&&spearCount(p,g.time)
-  const rate=attackRate(p,g.time),interval=spear?spearForms[spear].duration/rate:attackInterval(p.hero.id,rate),penalty=attackPenalty(p,g.time)
+  const rate=attackRate(p,g.time),interval=spear?spearForms[spear].duration/rate:liveAttackInterval(p,g.time,rate),penalty=attackPenalty(p,g.time)
   list.push(['Move speed',Math.round(g.walkSpeed(p)*movementScale)],['Attack range',rangePoints(g.attackReach())],
     ['Attack speed bonus',display(100*(rate-1))+'%'],
     [spear?'Spear Will interval':p.hero.id===537?'Ranged interval':'Attack interval',interval.toFixed(2)+'s'])
   list.push(['Cooldown reduction',protectionPercent(1-cooldownFactor(p,g.time))])
-  if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval).toFixed(2)+'s'])
+  if(p.hero.id===537)list.push(['Melee interval',punchInterval(interval,p,g.time).toFixed(2)+'s'])
   if(penalty>0)list.push(['Attack speed reduction',display(100*penalty)+'%'])
   for(const [key,title,end] of [['shot','Chastising Shot',p.chastiseUntil],['rage','Mounting Rage',p.rageEnd],
     ['captivated','Captivate',p.captivated]]){
@@ -213,14 +219,15 @@ function stats(g){
     list.push(['Frozen Heart',amount+' shield'+(wait?' · '+wait+'s to refresh':'')])
   }
   if(p.hero.id===537)list.push(['Thunder Resolve',(p.resolve||0)+' / 6'],
-    ['Enhanced damage',Math.round(enhancedDamage(p))],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
+    ['Enhanced bonus',Math.round(enhancedDamage(p))+' magic'],
+    ['Wave splash',Math.round(wavePhysical(basePower(p,g.time)))+' physical + '+Math.round(waveDamage(p))+' magic'],['Enhanced recovery',Math.round(enhancedHeal(p))+' HP'])
   if(p.hero.id===129){
     if(!(p.rageEnd>g.time))list.push(['Mounting Rage','0/6 · +0 physical attack'])
     if(p.outburst>g.time)list.push(['Outburst','+'+200*p.intensity+'% attack speed'],
       ['Outburst healing',outburstDetails(p,g.time,p.intensity).join(' · ')])
   }
   if(p.hero.id===193){
-    if(p.empowered>g.time)list.push(['Forward dash',rangePoints(p.hero.range)])
+    if(p.empowered>g.time)list.push(['Forward dash',rangePoints(freeDistance)])
     if(p.armorUntil>g.time)list.push(['Armor attack','+'+armorAttack(p,g.time)],['Damage blocked per hit',armorBlock(p)])
     if(p.brand>g.time)list.push(['Attack and movement speed','+'+Math.round(p.brandRate*100)+'%'])
     if(bladeRested(p,g.time))list.push(['Blade Tempest movement speed','+'+bladeSpeed(p)],
@@ -232,7 +239,7 @@ function stats(g){
   }
   if(p.hero.id===118)list.push(['Time Flux cooldown reduction',+(100*timeReduction(p)).toFixed(1)+'%'])
   const boost=fountainSpeed(p,g.time)
-  if(boost)list.push([onSpeedPlatform(p)?'Fountain movement speed':'Base Guard movement speed','+'+Math.ceil(boost*100)+'%'])
+  if(boost)list.push([onSpeedPlatform(p)?'Fountain movement speed':'Home Guard movement speed','+'+Math.ceil(boost*100-1e-8)+'%'])
   const sprint=sprintSpeed(p,g.time),reign=reignSpeed(p,g.time)
   if(p.rescue>0&&p.rescueUntil>g.time)list.push(['Rescue shield',Math.ceil(p.rescue)+' / '+Math.ceil(p.rescueCapacity??p.rescue)])
   if(p.rallyUntil>g.time)list.push(['Rally movement speed','+'+Math.round(rallySpeed(p,g.time)*100)+'%'])
@@ -242,8 +249,10 @@ function stats(g){
   if(wingSpeed(p,g.time))list.push(['Golden Winged Blessing movement speed','+'+Math.round(wingSpeed(p,g.time))])
   if(timeSpeed(p,g.time))list.push(['Time skills movement speed','+'+Math.round(timeSpeed(p,g.time))])
   if(p.common==='smite')list.push(['Smite damage',smiteDamage(p)])
-  if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)])
-  if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'])
+  if(p.auraDefense)list.push(['Guardian defenses','+'+Math.round(p.auraDefense)],
+    ['Guardian HP per 5s','+'+Number((100*p.auraRegen).toFixed(2))+'% max HP'])
+  if(p.auraSpeed)list.push(['Agility attack speed','+'+p.auraSpeed+'%'],['Agility cooldown reduction',p.auraSpeed*.75+'%'],
+    ['Agility mana per 5s','+'+p.auraMana])
   const catchUp=catchUpPercent(g,p)
   if(p.roam){
     const amount=p.roam.income,recipient=roamRecipient(g,p)
@@ -282,26 +291,35 @@ function stats(g){
   for(const [label,rate] of [['Physical lifesteal',attackDrain(p,g.time)],['Physical skill lifesteal',skillDrain(p)],['Magic lifesteal',magicDrain(p,g.time)]]){
     if(rate)list.push([label,display(rate*100)+'%'])
   }
-  if(criticalRate(p))list.push(['Critical rate',display(criticalRate(p))+'%'],['Critical damage',display(criticalMultiplier(p)*100)+'%'])
+  if(criticalRate(p))list.push(['Critical rate',display(criticalRate(p))+'%'],['Critical damage',display(criticalDamage(p))+'%'])
   if(p.defenseItems?.has(1337))list.push(["Sage's Sanctuary",sanctuaryStatus(p,g.time)])
   if(p.defenseItems?.has(1335))list.push(['Mist Veil',Math.ceil(p.veil||0)+' magic shield · '+secondsLeft(p.veilReady,g.time)+'s to refresh'])
   if(p.defenseItems?.has(1338))list.push(['Fearless','+'+(p.fearlessUntil>g.time?p.fearless:0)+'% damage and movement'])
+  if(p.capeAt!=null)list.push(['Conflagration',impactCountdown(p.capeAt,g.time)])
   if(p.defenseItems?.has(1336))list.push(['Frost Shock',cooldown(p.shockReady)])
   if(p.defenseItems?.has(1347))list.push(['Longnight Guardian',cooldown(p.guardReady)])
-  if(p.breeze>g.time)list.push(['Encouraging Thoughts','+25% speed · '+Math.ceil(p.breeze-g.time)+'s'])
+  if(p.breeze>g.time)list.push(['Encouraging Thoughts','+'+qiaoActions.haste.rate/100+'% speed · '+tenthsLeft(p.breeze,g.time)+'s'])
   if(p.hero.id===114){
     list.push(['Mech repair',repairAmount(p)+' HP per hit'])
-    if(p.overcharge>g.time)list.push(['Overcharge','+'+Math.round(100*mechSpeed(p,g.time))+'% speed'])
-    if(p.mechSpin)list.push(['Spin hits',p.mechSpin.count+' / 6'])
+    if(p.overcharge>g.time)list.push(['Overcharge','+'+Math.round(100*mechSpeed(p,g.time))+'% speed · '+Math.ceil(p.shield)+' shield'])
+    if(p.slam>g.time)list.push(['Slam ready',impactCountdown(p.slam,g.time)+' left'])
+    if(p.mechSpin)list.push(['Spin pulses',p.mechSpin.count+' / '+spinTicks])
   }
   if(p.hero.id===117){
-    list.push(['Earth shield',Math.round(earthShield(p))+' every 3s'])
-    if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed'],['Spin shield',Math.ceil(p.spinBarrier||0)])
+    const refill=p.hp&&p.earth>g.time?' · Refill in '+impactCountdown(p.earth,g.time):''
+    list.push(['Earth shield',earthLeft(p)+' / '+Math.ceil(earthShield(p))+refill])
+    if(p.hurricane)list.push(['Hurricane Hammer','+'+Math.round(spinSpeed(p)*100)+'% speed · '+spinCount(p)+' / '+spinStacks+' stacks'],
+      ['Spin shield',Math.ceil(p.spinBarrier||0)+' · Ends in '+impactCountdown(p.hurricane.end,g.time)])
   }
   if(p.hero.id===105)list.push(['Battle Spirit',Math.floor(p.spirit)+'%'])
   if(catchUp)list.push(['Catch-up XP','+'+catchUp+'%'])
-  list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)],
-    [g.firstBlood?'Your bounty':'First Blood value',killGold(g,p)],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
+  list.push(['XP',p.level===maxLevel?'Max level':Math.floor(p.xp)+' / '+xpNeeded(p.level)])
+  if(!g.practice){
+    const {at,xp,gold}=nextIncome(g.time)
+    const gain=Math.round(withCatchUp(xp,catchUp)*10)/10
+    list.push(['Income in '+secondsLeft(at,g.time)+'s','+'+gold+'g'+(p.level===maxLevel?'':' · +'+gain+' XP')])
+  }
+  list.push([g.firstBlood?'Your bounty':'First Blood value',killGold(g,p)],['Gold available',Math.floor(p.gold)],['Total value',wealth(p)],
     ['Kills / Deaths / Assists',[p.kills,p.deaths,p.assists].join(' / ')],
     ['Allies healed',Math.floor(p.healing)],['Hero damage',Math.floor(p.damage)],['Damage taken',Math.floor(p.taken)],
     ['Structure damage',Math.floor(p.structureDamage)])
@@ -327,7 +345,7 @@ function guide(g,desktop){
     ['B / V','Shop / Quick buy'],['Tab','Tap for the report. Hold for live scores and add Shift to compare builds.'],['F2 / Hero portrait','Open Stats. Press F2 again to resume.'],['P','Clash Lane portal when available']
   ]:[['Move',g.settings.stickMode==='follow'?'Start near the joystick and drag to steer. The joystick follows your thumb.':
     g.settings.stickMode==='visual'?'Drag near the joystick to steer from your first touch. The wheel stays in place.':'Drag the left joystick'],['Attack',g.settings.preciseAttack!=='off'&&g.settings.precisionCast==='lift'?'Release Attack to strike':'Hold the large attack button'],['Skills',g.settings.cancelDelay?'Hold '+(g.settings.edgeCancel?'outside the ring':'over Cancel')+' for '+g.settings.cancelDelay+' ms. Release on red to cancel.':g.settings.edgeCancel?'Drag to aim. Release outside the red ring to cancel.':'Drag to aim. Release to cast or move onto Cancel.'],['Touch skill aim','Quick needs a shorter drag. Precise gives more room to place a skill.'],['Upgrade','Tap + beside an available skill'],['Map','Hold and drag to look around']]
-  if(g.player.hero.range<=4)lines.push(['Melee attack','Line up enemies in front of you to hit several with one swing. Clipping a defender under their tower can draw its fire.'])
+  if(!g.player.hero.ranged)lines.push(['Melee attack','Line up enemies in front of you to hit several with one swing. Clipping a defender under their tower can draw its fire.'])
   if(desktop)lines.push(['Shift + B','View the recipe for the first offer or the next item you can afford.'])
   if(g.settings.showNextItem)lines.push(['Next item','The ring shows how much of the price you have saved. Tap Need or Full to view the recipe without spending gold.'])
   lines.push(['Respawn route','Choose Route during the countdown to plan your return. The arrival time includes the wait. Reopen Route and choose Stop to cancel.'])

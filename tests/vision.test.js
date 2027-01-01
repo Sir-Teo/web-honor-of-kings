@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {brush,brushEdge,frameSight,inSight,radius,visibleDouble} from '../web/vision.js'
-import {fountains,fountainRadius} from '../web/assets/terrain/fountain.js'
+import {fountains} from '../web/assets/terrain/fountain.js'
 
 function duel(id=109){
   const g=new Match(heroes.find(h=>h.id===id)),[p,ally,,,,e]=g.heroes
@@ -311,7 +311,7 @@ test('frame sight draws the same circles it queries and expires dead observers a
   const source=(u,r)=>[u.x,u.y,r]
   const edge={x:m.x+radius(m),y:m.y}
   sight.refresh(0)
-  assert.deepEqual(circles(),[source(fountains[0],fountainRadius),source(p,radius(p)),source(m,radius(m)),[54,54,2]])
+  assert.deepEqual(circles(),[source(fountains[0].emitter,8),source(p,radius(p)),source(m,radius(m)),[54,54,2]])
   assert.ok(sight.sees(edge))
   assert.ok(!sight.sees({x:edge.x+1e-8,y:edge.y}))
   assert.ok(sight.sees({x:56,y:54}))
@@ -320,11 +320,11 @@ test('frame sight draws the same circles it queries and expires dead observers a
   g.time=1
   assert.ok(!inSight(g,edge,0))
   sight.refresh(0)
-  assert.deepEqual(circles(),[source(fountains[0],fountainRadius),source(p,radius(p))])
+  assert.deepEqual(circles(),[source(fountains[0].emitter,8),source(p,radius(p))])
   assert.ok(!sight.sees(edge))
   assert.ok(!sight.sees({x:56,y:54}))
   sight.refresh(1)
-  assert.deepEqual(circles(),[source(fountains[1],fountainRadius),source(e,radius(e)),[36,36,4]])
+  assert.deepEqual(circles(),[source(fountains[1].emitter,8),source(e,radius(e)),[36,36,4]])
 })
 
 test('field and live targeting agree on fog, brush, stealth and exposure for both teams',()=>{

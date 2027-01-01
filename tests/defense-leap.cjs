@@ -130,6 +130,7 @@ async function run(){
       else await tile.hover()
       const detail=p.locator('#effectInfo[data-effect=soulUntil]')
       await detail.waitFor({state:'visible'})
+      assert.match(await detail.innerText(),/Shield expires in 3\.8s/)
       assert.match(await detail.innerText(),/Next conversion spends 95 shield for 48 HP/)
       assert.ok(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1))
       await capture('soul-detail')

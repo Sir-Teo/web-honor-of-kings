@@ -49,7 +49,7 @@ test('a hero can level while dead without bringing old effects to the fountain',
   g.wave=Infinity
   g.bot=g.defend=()=>{}
   g.hurt(g.heroes[5],p,1e6)
-  p.xp=140
+  p.xp=160
   g.time=p.deadUntil-.1
   g.tick(.05)
   assert.equal(p.level,2)

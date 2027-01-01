@@ -1,6 +1,7 @@
+import {heroLevels} from './assets/match-progression.js'
 import {advanceTime} from './match-clock.js'
 
-export const maxLevel=15
+export const maxLevel=heroLevels.length
 export const autoSkillDelay=6
 export const skillDeadline=now=>advanceTime(now,autoSkillDelay)
 
@@ -9,17 +10,9 @@ export function autoSkills(settings,id){
   return typeof local==='boolean'?local:settings.auto!==false
 }
 
-// Preserve the three-wave opening. Scale the remaining measured level
-// costs by the same 400/448 ratio as the first ultimate, to the nearest 5.
-const costs=[0,140,170,400,...[531,621,673,772,901,1027,1179,1325,1504,1683,1885]
-  .map(x=>5*Math.round(x*80/448))]
-export const xpNeeded=level=>costs[level]??Infinity
+export const xpNeeded=level=>level>=maxLevel?Infinity:heroLevels[level-1]?.cost??Infinity
 
-// Integrate the successive rate increases across any step or replay seek.
-export function passiveXP(start,end){
-  const span=at=>Math.max(0,end-Math.max(at,start))
-  return span(30)*1.9+span(60)*1.1+span(240)*1.05+span(420)+span(600)*.53+span(780)*1.045
-}
+export {passiveXP} from './passive-income.js'
 
 export const maxRank=(level,i)=>i===2?Math.min(3,Math.floor(level/4)):Math.min(6,Math.ceil(level/2))
 

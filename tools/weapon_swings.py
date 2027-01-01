@@ -12,7 +12,7 @@ prefabs = {
     153: ('LanLingWang', [
         ('a060313932a7b777','cad24c9558935099'),
         ('7f4540fccd5ac718','84d75952562299e8'),
-        ('32f84e30609ee422','64bc2d9c76382655')]),
+        ('7717ef27c5397bff','67942d21d52842a7')]),
     129: ('DianWei', [
         ('7e7149bf6cb7cdf9','5d6af1ebef04aea4'),
         ('ccec1f985eaca4ab','013c27d8f3642106'),
@@ -33,6 +33,8 @@ materials = {
     'shadow-blade': ('844e6704d6922eff','ae24e83ebc1e769b','ade78cd65f272e10'),
     'shadow-glow': ('15be53c927b2b910','6dff5e9f1f8dbe39','31a512dac32f560a'),
     'shadow-base': ('0dfa1ae6ff11394d','878cd553f54a6af2','881a4b3ada27422d'),
+    'shadow-flare': ('cb83b0b2f9a639bf','930442d9e16694d1','7ae8088e288d1beb'),
+    'shadow-trail': ('3a864c8c6872f892','3f5519798d4c0f9f','9f6822526db975bd'),
     'shadow-ray': ('c41f51b11640254d','4706dafaf57baf62','3fae7fd60d742325'),
     'axe-shadow': ('77efe7c1c5fdcf31','3d41999e4f1d9aa4','59d4e9066b573142'),
     'axe-edge': ('92d354e240542449','da9cf8d80897abc9','8ac8398598e83cf7'),
@@ -78,7 +80,8 @@ def material(label, renderer):
     tex = asset(texture,'Texture2D',path)
     assert tex.path_id==main.m_Texture.m_PathID
     record = tex.read()
-    file = 'swing-'+label+'.png'
+    # Sling already exports the same texture. The swing needs its own UVs.
+    file = 'sling-trail.png' if label=='shadow-trail' else 'swing-'+label+'.png'
     raw = source(file,pixels)
     w,h = record.m_Width,record.m_Height
     assert record.m_StreamData.size==len(raw)
@@ -87,11 +90,12 @@ def material(label, renderer):
     data = decode[record.m_TextureFormat](raw,w,h)
     Image.frombytes('RGBA',(w,h),data,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/file)
     sources[file].update(match='visual',texture=record.m_Name)
+    opaque=min(data[3::4])==255
     options = {}
     if dict(props.m_Floats).get('_BlendDst')==10 and label.startswith('axe-'):
         assert dict(props.m_Floats)['_BlendSrc']==5
         options['normal']=True
-    return dict(**options,file=file,opaque=min(data[3::4])==255,repeat=record.m_TextureSettings.m_WrapU==0,
+    return dict(**options,file=file,opaque=opaque,repeat=record.m_TextureSettings.m_WrapU==0,
                 uv=[main.m_Scale.x,main.m_Scale.y,main.m_Offset.x,main.m_Offset.y],
                 tint=[tint.r,tint.g,tint.b,tint.a],gain=dict(props.m_Floats)['_TintColorMultiplier'])
 
@@ -116,15 +120,11 @@ def emitters(hero, index, lod, key, geometry, variant=''):
         assert slots in (1,2)
         offset = 180+12*(slots-1)
         mode = unpack_from('<i',raw,offset)[0]
-        if hero==153 and index==3:
-            assert mode==1 and not p.EmissionModule.m_Bursts and not p.looping
-            assert not p.SizeModule.enabled and not p.EmissionModule.rateOverTime.minMaxState
-            assert initial.startSize.minMaxState==initial.startLifetime.minMaxState==3
-            label='shadow-ray'
-            layer=dict(name=label,delay=round(p.startDelay.scalar,5),**material(label,raw),
-                       **gradient_keys(p),duration=p.lengthInSec,rate=p.EmissionModule.rateOverTime.scalar,
-                       radius=p.ShapeModule.radius.value,life=[initial.startLifetime.minScalar,initial.startLifetime.scalar],
-                       size=[initial.startSize.minScalar,initial.startSize.scalar])
+        thrust = hero==153 and index==4
+        if thrust:
+            assert mode==1 and not p.looping and not p.ShapeModule.enabled
+            label={'Particle System':'shadow-ray','Particle System (1)':'shadow-flare',
+                   'Particle System_01':'shadow-trail'}[node]
         elif hero==153:
             assert mode==4 and initial.maxNumParticles==1 and not initial.size3D
             label={'daoguang_andi':'shadow-base','daoguang_glow':'shadow-glow',
@@ -142,11 +142,17 @@ def emitters(hero, index, lod, key, geometry, variant=''):
         else:
             label = 'hammer' if index<3 else {'pingmian_ring':'ring','quan':'shock'}[node]
             if lod==4 and index==2:label+='-low'
-        if label!='shadow-ray':
-            burst, = p.EmissionModule.m_Bursts
-            assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,0 if hero in (129,153) else 2,0)
-            layer = dict(name=label, delay=round(p.startDelay.scalar,5), count=int(burst.countCurve.scalar),
-                         angle=initial.startRotation.scalar,**particle_layer(p),**material(label,raw))
+        burst, = p.EmissionModule.m_Bursts
+        scaling = 0 if hero in (129,153) and not thrust else 2
+        assert (burst.time,p.simulationSpeed,p.scalingMode,initial.startSize.minMaxState)==(0,1,scaling,0)
+        if label=='shadow-flare':
+            assert not p.SizeModule.enabled and not initial.startLifetime.minMaxState
+            motion=dict(life=round(initial.startLifetime.scalar,4),width=[[0,initial.startSize.scalar]],
+                        **gradient_keys(p))
+        else:
+            motion=particle_layer(p)
+        layer = dict(name=label, delay=round(p.startDelay.scalar,5), count=int(burst.countCurve.scalar),
+                     angle=initial.startRotation.scalar,**motion,**material(label,raw))
         # Ignore the staging location of the prefab root. Intermediate
         # transforms apply to the emitter origin even in Shape scaling mode.
         chain = []
@@ -178,20 +184,21 @@ def emitters(hero, index, lod, key, geometry, variant=''):
                 else:
                     layer['spin']=p.RotationModule.curve.scalar
         elif mode==1:
-            assert (label.startswith('thrust') or label=='shadow-ray') and p.UVModule.enabled
+            assert label.startswith('thrust') or thrust
+            layer['stretch']=-unpack_from('<f',raw,offset+20)[0]
             uv=p.UVModule
-            assert uv.tilesX==1 and not uv.frameOverTime.minMaxState and not uv.startFrame.scalar
-            layer.update(stretch=-unpack_from('<f',raw,offset+20)[0],rows=uv.tilesY,
-                         row=int(uv.frameOverTime.scalar*uv.tilesY))
+            if uv.enabled:
+                assert uv.tilesX==1 and not uv.frameOverTime.minMaxState and not uv.startFrame.scalar
+                layer.update(rows=uv.tilesY,row=int(uv.frameOverTime.scalar*uv.tilesY))
         else:
             assert mode==2 and not initial.startSpeed.scalar
             layer['randomAngle']=initial.startRotation.minMaxState==3
         if initial.startSpeed.scalar:
-            assert p.ShapeModule.enabled and p.ShapeModule.angle==0
+            assert thrust or p.ShapeModule.enabled and p.ShapeModule.angle==0
             layer['speed']=initial.startSpeed.scalar
         layers.append(layer)
     if hero==153:
-        assert len(layers)==(3 if index<3 and lod==3 else 1)
+        assert len(layers)==(3 if lod==3 else 1)
         return sorted(layers,key=lambda x:x['name'])
     if hero==129:
         assert len(layers)==(4 if lod==3 else 2)
@@ -224,7 +231,10 @@ def export_swings():
     for hero,(_,attacks) in prefabs.items():
         for lod in (3,4):
             geometry = {}
-            layers = [emitters(hero,i,lod,tiers[lod-3],geometry) for i,tiers in enumerate(attacks,1)]
+            # LanLingWang Atk3 binds attack_04 in the action, skipping 03.
+            indices=(1,2,4) if hero==153 else range(1,len(attacks)+1)
+            layers = [emitters(hero,i,lod,tiers[lod-3],geometry)
+                      for i,tiers in zip(indices,attacks,strict=True)]
             data=dict(geometry=geometry,layers=layers)
             if hero==166:data['glint']=sword_glint(geometry['arthur'])
             if hero==129:

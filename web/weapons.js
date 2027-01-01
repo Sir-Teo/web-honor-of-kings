@@ -1,6 +1,7 @@
+import {sparkAction} from './assets/spark-action.js'
+import {scarAction} from './assets/frostscar.js'
 import {advanceTime} from './match-clock.js'
-import {enemyDistance} from './targeting.js'
-import {maxStrideSpeed} from './stride.js'
+import {chainTarget} from './chain-target.js'
 import {sunpoolActive,sunpoolPower,sunpoolTarget} from './daybreak.js'
 import {veilBeforeHit} from './defense-items.js'
 import {crimsonHit} from './crimson.js'
@@ -48,14 +49,14 @@ export const weaponNotes={
   1127:'Dark Curtain · Survive lethal damage at 1 HP. Gain immunity and 15% movement and attack speed for 1s (0.75s ranged), plus 0.01s per 5s equipped, up to 0.5s extra. Cooldown 120s.',
   1133:'Relentless · Gain 20% critical damage plus 1% per 2% critical rate, up to 50% total.',
   1134:'Savagery · Casting grants 12% movement speed for 2s. Your next basic hit within 5s deals 80% attack as extra physical damage. Cooldown 3s.',
-  1135:'Spark · Basic attacks add 40–80 magic damage. Every third hit chains lightning for 160–400 magic damage.',
+  1135:`Spark · Basic attacks add 40–80 magic damage. Every third hit deals 160–400 more and chains to up to 3 other enemies, jumping to the nearest within ${sparkAction.radius/10} range each time.`,
   1137:'Sever · Gain 90–180 physical pierce as you level.',
   1138:'Siege Breaker · Deal 30% extra damage to targets below half health.',
   1155:'Sunder · Gain 15% physical pierce and 25 basic attack damage. Both bonuses double for ranged heroes.',
   11210:'Imperil · Hits cut healing by 35% for 2.5s. Below 30% HP, recover 375–750 HP over 5s. Cooldown 20s.'
 }
 const progress=u=>(u.level-1)/14
-const ranged=u=>u.hero.range>4
+const ranged=u=>u.hero.ranged
 export function equipWeapons(u,ids,total,base){
   const gear=new Set(ids.filter(id=>weaponNotes[id]))
   u.weapons=gear.size?gear:null
@@ -135,33 +136,32 @@ export function weaponDamage(u,v,t,master=u.master){
 
 export const lightningRecovery=u=>u.boots===1425?(ranged(u)?30:20)*(1+progress(u)):0
 
-export const frostscarRadius=3
+export const frostscarRadius=scarAction.radius/1000
 
-// A moving victim can change the center of each weapon effect. Keep
-// spawn order and test visibility before projecting a bystander's path.
-export function weaponNeighbors(g,u,from,radius,at,forecast){
-  if(!forecast?.point)return g.enemies(u,radius,from)
-  const {point,observedAt}=forecast,center=point(from,at)
-  const reach=radius+maxStrideSpeed*(at-observedAt)
-  return g.units.filter(e=>e.kind!=='tower'&&e.kind!=='base'&&
-    enemyDistance(u,e,center,e.hero?Infinity:reach,at)>=0&&!g.concealed(e,u.team)&&
-    enemyDistance(u,e,center,radius,at,point(e,at))>=0)
+// The item action spawns on the victim. Each following lock starts from
+// the last impact, never from the attacker or a future target's position.
+export function sparkHop(g,u,from,seen,at,forecast){
+  if(seen.size>=4)return
+  const v=chainTarget(g,u,from,seen,sparkAction.radius/1000,at,forecast)
+  if(!v)return
+  const {x,y}=forecast?.point?.(from,at)??from
+  return {x,y,v,life:v.life,flyAt:at,speed:sparkAction.speed/1000}
 }
 
-// Live sparks and attack previews use the same visible, nearest unvisited
-// target at each hop. Equal distances keep unit spawn order.
-export function nextSpark(g,u,from,seen,at=g.time,forecast){
-  const center=forecast?.point?.(from,at)??from
-  let nearest,distance=Infinity
-  for(const e of weaponNeighbors(g,u,from,5,at,forecast)){
-    if(seen.has(e)||e.kind==='tower'||e.kind==='base')continue
-    const p=forecast?.point?.(e,at)??e
-    const d=Math.hypot(p.x-center.x,p.y-center.y)
-    if(d>=distance||g.concealed(e,u.team))continue
-    nearest=e
-    distance=d
-  }
-  return nearest
+export const sparkDeadline=at=>advanceTime(at,sparkAction.lifetime/1000)
+
+export function landSpark(g,{u,v,damage,boltX,boltY,visited,expires}){
+  const height=sparkAction.height/1000
+  const arc=g.effect('bolt',{x:boltX,y:boltY},v,'#9ffaff',sparkAction.arc/1000)
+  arc.spark=true
+  arc.height=arc.endHeight=height
+  visited.add(v)
+  if(v.hp)g.hurt(u,v,damage,true,false,true,'Chain lightning')
+  if(u.retired||g.time>=expires)return
+  const hop=sparkHop(g,u,v,visited,g.time)
+  if(!hop)return
+  g.shots.push({...hop,u,damage,spark:true,secondary:true,expires,visited,
+    handX:0,handY:0,hitRadius:0,boltX:hop.x,boltY:hop.y,boltHeight:height,height})
 }
 
 export function weaponHit(g,u,v,roll){
@@ -178,10 +178,13 @@ export function weaponHit(g,u,v,roll){
   if(roll.master&&roll.master===u.master)u.master=null
   if(scar){
     const radius=frostscarRadius
-    g.effect('frost',v,v,'#96cdff',.6,radius).frostItem='scar'
+    // Only the opening scan hits. The hostile mark stays at that point.
+    const field=g.effect('frost',v,v,'#96cdff',scarAction.field/1000,radius)
+    field.frostItem='scar'
+    field.team=u.team
     for(const e of g.enemies(u,radius,v)){
       if(e.kind==='tower'||e.kind==='base'||e.invulnerable>t)continue
-      if(!(e.indomitable>t||e.boss)){
+      if(!(e.indomitable>t||e.boss||g.damageBlocked(e,false))){
         e.scarSlow=advanceTime(t,.5*controlDuration(e,t))
         e.scarRate=.15*(1+progress(u))*(ranged(u)?.5:1)
       }
@@ -200,15 +203,7 @@ export function weaponHit(g,u,v,roll){
   u.sparks=((u.sparks||0)+1)%3
   if(v.hp)g.hurt(u,v,spark-chain,true,false,true,'Spark')
   if(!chain)return
-  const seen=new Set()
-  let target=v,from=u
-  while(target&&seen.size<4){
-    seen.add(target)
-    g.effect('bolt',from,target,'#9ffaff',.24)
-    if(target.hp)g.hurt(u,target,chain,true,false,true,'Chain lightning')
-    from=target
-    target=nextSpark(g,u,from,seen)
-  }
+  landSpark(g,{u,v,damage:chain,boltX:u.x,boltY:u.y,visited:new Set(),expires:sparkDeadline(t)})
 }
 
 // Ordinary physical lifesteal (including Frenzy) is an attack stat.

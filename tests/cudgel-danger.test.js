@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -6,7 +7,6 @@ import {fieldContact,remainingPulses,visibleField} from '../web/pulse-fields.js'
 import {fieldWarning,evadeField,pulseCaption} from '../web/field-danger.js'
 import {incomingHits,incomingFire,utilityThreats} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
-import {rideNimbus} from '../web/wukong.js'
 import {landingGuide} from '../web/flash-danger.js'
 import {drillRange,startEnemyCast} from '../web/practice-cast.js'
 import {changePracticeHero} from '../web/practice.js'
@@ -162,7 +162,7 @@ test('Cudgel skips airborne scans and checks Nimbus before its next step',()=>{
     else{
       h.spawn={x:51,y:20}
       h.recall=6
-      assert.ok(rideNimbus(h,g.time))
+      lateFlight(h,g.time+.65,1.5)
     }
     step(age)
     const f=cast(),at=tick?(age+tick)/30:undefined
@@ -349,7 +349,7 @@ test('practice replacement, guards, replay and warnings off clear the ring and F
 test('Practice distinguishes Cudgel range from the longer staff follow-up',()=>{
   const {g,h,u,warn,step}=scene(5)
   assert.deepEqual(drillRange(g,2,false),{action:'Cudgel',reach:4,closer:1})
-  assert.deepEqual(drillRange(g,2,true),{action:'Staff',reach:7,closer:0})
+  assert.deepEqual(drillRange(g,2,true),{action:'Staff',reach:5,closer:0})
   assert.ok(startEnemyCast(g,2,false,false,true))
   step(30)
   assert.ok(!warn())

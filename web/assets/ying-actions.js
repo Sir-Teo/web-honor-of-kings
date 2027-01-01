@@ -61,6 +61,110 @@ export const yingActions={
     "hits": 4,
     "recovery": 1400
   },
+  "stats": {
+    "peace": {
+      "base": 50,
+      "increase": 50,
+      "levels": 14,
+      "attack": 3500,
+      "shield": {
+        "base": 260,
+        "increase": 260,
+        "levels": 14,
+        "health": 450,
+        "duration": 2000
+      },
+      "speed": {
+        "base": 250,
+        "increase": 250,
+        "levels": 14,
+        "duration": 1000
+      }
+    },
+    "thrust": {
+      "base": 50,
+      "increase": 50,
+      "levels": 14,
+      "attack": 3500,
+      "heal": {
+        "base": 90,
+        "increase": 90,
+        "levels": 14,
+        "health": 125,
+        "missing": 10000
+      }
+    },
+    "final": {
+      "base": 100,
+      "increase": 100,
+      "levels": 14,
+      "attack": 7000,
+      "heal": {
+        "base": 180,
+        "increase": 180,
+        "levels": 14,
+        "health": 250,
+        "missing": 10000
+      },
+      "alternate": {
+        "base": 180,
+        "increase": 90,
+        "levels": 14,
+        "health": 250,
+        "missing": 10000
+      },
+      "slow": {
+        "rate": 5000,
+        "duration": 500
+      }
+    },
+    "wildfire": {
+      "base": 150,
+      "increase": 150,
+      "levels": 14,
+      "attack": 9000,
+      "missing": 10000,
+      "threshold": 5000,
+      "speed": 20000,
+      "guard": {
+        "base": 1000,
+        "growth": 286
+      },
+      "duration": 800
+    },
+    "basic": {
+      "base": 180,
+      "growth": 36,
+      "bonus": 6000
+    },
+    "slow": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 1000
+    },
+    "charge": {
+      "base": 2500,
+      "growth": 500,
+      "duration": 3000,
+      "ramp": 2000,
+      "interval": 100
+    },
+    "star": {
+      "base": 180,
+      "growth": 90,
+      "bonus": 6000
+    },
+    "burn": {
+      "base": 50,
+      "growth": 25,
+      "bonus": 1600
+    },
+    "guard": {
+      "base": 3000,
+      "growth": 1500,
+      "duration": 1400
+    }
+  },
   "sweep": {
     "hit": 200,
     "active": 400,
@@ -178,6 +282,22 @@ export const yingActions={
     {
       "key": "d6d80afcc426e978",
       "sha256": "34136776ffbb44ec2980d6280bec70b347d9af77a351c2f4c54a71896da226cd"
+    },
+    {
+      "key": "e01e002912960389",
+      "sha256": "173b0384781ae89924daacd10bedcf09345fdcc0ee9a150a5566dc6626a7780c"
+    },
+    {
+      "key": "477cb68cf5de51e4",
+      "sha256": "80e1134cdb69b16b998410a22855332cbd0561420c86ac9aff47b0a1ad32f49c"
+    },
+    {
+      "key": "45f6e41d37516cea",
+      "sha256": "2558551d66669b1b577488f1ae5838d86b1e7e14754670bbe51220034b0263ae"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

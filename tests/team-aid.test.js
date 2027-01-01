@@ -17,7 +17,7 @@ function scene(team=0,gear=true){
   const g=new Match(heroes[0])
   g.time=90
   const [h,u,other]=g.heroes.filter(v=>v.team===team)
-  const enemy=g.heroes.find(v=>v.team!==team&&v.hero.range>4)
+  const enemy=g.heroes.find(v=>v.team!==team&&v.hero.ranged)
   Object.assign(u,{x:50,y:50,common:'heal',gold:3000,nextShop:200})
   if(gear)assert.ok(purchase(u,indexOf(1724)))
   Object.assign(h,{x:51,y:50})
@@ -254,7 +254,7 @@ test('range, death, immunity, stale shots, cooldowns and channel locks constrain
   }
 })
 
-test('Heal reaches past Rescue and timed shields and immunity are tested at impact',()=>{
+test('Heal and Rescue share their outer edge and check timed shields and immunity at impact',()=>{
   const {g,h,u,fire}=scene()
   h.hp=h.max*.65
   h.immune=90.5
@@ -262,7 +262,9 @@ test('Heal reaches past Rescue and timed shields and immunity are tested at impa
   h.shieldUntil=90.6
   fire()
   assert.equal(teamAid(g,u)?.skill,'Rescue')
-  u.x=42
+  u.x=43
+  assert.equal(teamAid(g,u)?.skill,'Rescue')
+  g.roaming[u.team].ready=120
   assert.equal(teamAid(g,u)?.skill,'Heal')
   u.x-=.001
   assert.equal(teamAid(g,u),undefined)
@@ -296,9 +298,12 @@ function waveVolley(){
   Object.assign(h,{x:50,y:50,hp:100,vanguardAt:93})
   Object.assign(u,{x:46,y:50,cd:[100,100,100],nextShop:130,gold:3000})
   deployWave(g,1,1)
+  // Stagger identical wizard draws and isolate the aid thresholds from growth.
+  g.time-=.1
   for(const m of g.units)if(m.kind==='minion'&&m.range>4){
-    Object.assign(m,{x:55,y:50,step:4})
+    Object.assign(m,{x:55,y:50,step:4,atk:93})
     g.attack(m,h)
+    g.time=91
   }
   return {g,u,h}
 }
@@ -340,7 +345,8 @@ test('a lethal Vanguard bolt warrants only aid that can save the target',()=>{
     if(gear)assert.ok(purchase(u,indexOf(1724)))
     if(mode==='shield')u.commonReady=1300
     const m=g.units.find(m=>m.team===1&&m.vanguard&&m.lane===1)
-    Object.assign(m,{x:56,y:50,step:4})
+    // Fix incoming damage to straddle the Heal and Rescue thresholds.
+    Object.assign(m,{x:56,y:50,step:4,atk:380+25*Math.floor(g.time/30)})
     g.attack(m,h)
     for(let i=0;i<19;i++){
       g.tick(1/tickRate)
@@ -371,13 +377,14 @@ test('use one sufficient cast against a Vanguard and budget a second decision on
     assert.ok(purchase(u,indexOf(1721)))
     Object.assign(h,{x:50,y:50,hp:mode==='shield'?250:50,vanguardAt:g.time+2})
     Object.assign(u,{x:45,y:50,cd:[1400,1400,1400],nextShop:1400})
-    // Wounds halve Heal. The bolt lands on tick 17, before bots act.
+    // Wounds halve Heal. The bolt lands on tick 19, before bots act.
     if(mode==='both'||mode==='too late')h.wounded=g.time+3
-    if(mode==='last tick'||mode==='too late')u.stun=g.time+16/tickRate
+    if(mode==='last tick'||mode==='too late')u.stun=g.time+18/tickRate
     const m=g.units.find(m=>m.team===1&&m.vanguard&&m.lane===1)
-    Object.assign(m,{x:56,y:50,step:4})
+    // Fix incoming damage to straddle the Heal and Rescue thresholds.
+    Object.assign(m,{x:56,y:50,step:4,atk:380+25*Math.floor(g.time/30)})
     g.attack(m,h)
-    for(let i=0;i<17;i++)g.tick(1/tickRate)
+    for(let i=0;i<19;i++)g.tick(1/tickRate)
     assert.equal(g.roaming[0].ready>g.time,mode==='shield'||mode==='both',mode)
     assert.equal(u.commonReady>g.time,mode!=='shield'&&mode!=='too late',mode)
     assert.equal(h.hp>0,mode!=='too late',mode)
@@ -451,7 +458,7 @@ test('Storm Awakening forecasts match charged tower and crystal hits across refi
     if(mode==='crystal'||mode==='immune'||mode==='shared'){
       const base=Object.assign(g.bases[1],{x:56,y:50,atk:250})
       g.attack(base,h)
-      if(mode==='immune')h.immune=launch+.3
+      if(mode==='immune')h.immune=launch+.6
     }
     const forecast=incomingFire(g,h)
     const events=projectSequence(g,h,incomingHits(g,h))
@@ -499,4 +506,28 @@ test('only launched, visible minion shots warn of a utility interruption',()=>{
   shot.life--
   Object.assign(shot,{x:88,speed:80})
   assert.equal(utilityThreats(g,h),undefined)
+})
+
+test('a live fountain pulse restores HP after shots on its tick, unless the player has walked out',()=>{
+  for(const moving of [false,true])for(const ticks of [8,9,15,16]){
+    const g=new Match(heroes.find(h=>h.id===109),{autoAttack:false})
+    g.bot=g.defend=()=>{}
+    g.wave=Infinity
+    g.time=10
+    const h=g.player,d=g.bases[1]
+    Object.assign(h,{x:3.7,y:96.3,hp:400,max:2000})
+    g.tick(1/tickRate)
+    assert.equal(h.hp,500)
+    if(moving)g.input.move={x:Math.SQRT1_2,y:-Math.SQRT1_2}
+    const at=advanceTime(g.time,ticks/tickRate)
+    const hit={at,u:d,power:300,structure:true}
+    const before=[h.x,h.y,h.hp,h.springPulseAt]
+    const [forecast]=projectSequence(g,h,[hit])
+    assert.deepEqual([h.x,h.y,h.hp,h.springPulseAt],before)
+    for(let i=1;i<ticks;i++)g.tick(1/tickRate)
+    assert.equal(h.hp,500+(moving||ticks<=8?0:ticks<=15?100:200))
+    g.shots.push({u:d,v:h,life:h.life,x:h.x,y:h.y,speed:12,damage:300})
+    g.tick(1/tickRate)
+    assert.equal(forecast.hp,h.hp-(!moving&&(ticks===8||ticks===15)?100:0))
+  }
 })

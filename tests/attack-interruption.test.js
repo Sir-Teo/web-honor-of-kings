@@ -5,6 +5,9 @@ import {heroes} from '../web/heroes.js'
 import {statusList} from '../web/status-list.js'
 import {attackRate} from '../web/attack-speed.js'
 import {rangedTiming} from '../web/ranged.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {windsBlocksBasic} from '../web/strikes.js'
 import {laneContacts} from '../web/lane-impact.js'
 
 const away={x:-1,y:0,distance:6}
@@ -14,7 +17,7 @@ function setup(id){
   g.bot=g.defend=()=>{}
   g.sample=()=>false
   Object.assign(u,{x:50,y:50,ranks:[1,1,1]})
-  Object.assign(v,{x:u.range>4?56:52,y:50,hp:30000,max:30000})
+  Object.assign(v,{x:u.hero.ranged?56:52,y:50,hp:30000,max:30000})
   return {g,u,v}
 }
 
@@ -43,7 +46,7 @@ test('rejected casts leave the basic attack and its interval intact',()=>{
   assert.equal(u.next,next)
 })
 
-test('a cast between Consort Yu’s two releases only cancels the second bolt',()=>{
+test('Oak Bolt between Consort Yu’s two releases only cancels the second bolt',()=>{
   const {g,u,v}=setup(174)
   u.nextBolt=1
   g.attack(u,v)
@@ -51,7 +54,7 @@ test('a cast between Consort Yu’s two releases only cancels the second bolt',(
   g.tick(u.swingMotion.first+.001)
   assert.equal(primary.launch,null)
   assert.ok(g.shots.find(s=>s.dryad)?.launch)
-  assert.ok(g.cast(u,1))
+  assert.ok(g.cast(u,0,away))
   assert.deepEqual(g.shots,[primary])
   for(let n=0;n<20;n++)g.tick(1/30)
   assert.ok(v.hp<v.max)
@@ -99,7 +102,7 @@ test('charged icicles still fire when a spell takes over the pose',()=>{
 function readyLabel(g){
   const luban=g.player.hero.id===112
   const entry=statusList(g).find(x=>x.key===(luban?'barrage':'heart'))
-  return luban?/^Suppressive Fire · [1-5]s$/.test(entry.label):entry.label.includes('Icicles ready')
+  return luban?/^Suppressive Fire · [1-5]s$/.test(entry.label):entry.label.some(line=>/^Icicles ready · [1-5]s$/.test(line))
 }
 
 for(const [id,hits] of [[112,3],[152,1]]){
@@ -164,3 +167,57 @@ for(const [id,hits] of [[112,3],[152,1]]){
     }
   })
 }
+
+test('a second frost shot started on the last tick keeps its stage only if it releases',()=>{
+  for(const interrupt of [false,true]){
+    const {g,u,v}=setup(152)
+    g.attack(u,v)
+    for(let i=0;i<149;i++)g.tick(1/30)
+    assert.equal(u.hits,1)
+    assert.equal(u.icicleUntil,5)
+    g.attack(u,v)
+    assert.equal(u.action,'Atk2')
+    if(interrupt)u.stun=6
+    g.tick(1/30)
+    assert.equal(u.hits,0)
+    assert.equal(readyLabel(g),false)
+    for(let i=0;i<10;i++)g.tick(1/30)
+    assert.equal(u.hits,interrupt?0:2)
+    assert.equal(readyLabel(g),!interrupt)
+    if(!interrupt)assert.ok(Math.abs(u.icicleUntil-299/30)<1e-7)
+  }
+})
+
+test('Frozen Heart contact, immunity and replay agree on the last empowered tick',()=>{
+  const {g,u,v}=setup(152)
+  beginRecording(g)
+  const step=n=>{
+    for(let i=0;i<n;i++){
+      g.tick(1/30)
+      captureFrame(g,true)
+    }
+  }
+  g.attack(u,v)
+  step(30)
+  g.attack(u,v)
+  step(30)
+  assert.equal(u.icicleUntil,6)
+  const m=g.add(1,'minion',{x:55,y:50},2500,0,0)
+  m.skin='warrior1'
+  m.stun=v.immune=10
+  for(const [time,count] of [[5.999,3],[6,1]]){
+    assert.equal(laneContacts(g,u,m,5,time).at.length,count)
+    assert.equal(windsBlocksBasic(u,v,time),count===1)
+  }
+  step(119)
+  assert.equal(readyLabel(g),true)
+  step(2)
+  assert.equal(readyLabel(g),false)
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const [t,count,end] of [[.9,1,5],[2,2,6],[6,0,0],[5.9,2,6]]){
+    seek(t,0)
+    assert.equal(game.player.hits,count)
+    assert.equal(game.player.icicleUntil,end)
+    assert.equal(readyLabel(game),count===2)
+  }
+})

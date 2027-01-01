@@ -42,6 +42,8 @@ async function main(){
         [row.querySelector('dt').textContent,row.querySelector('dd').textContent])))
       assert.equal(stats['Roaming farm share'],await p.evaluate(()=>+(25+game.time/48).toFixed(2)+'%'))
       assert.match(stats['Gold if paid now'],/ \+5$/)
+      assert.equal(Object.entries(stats).find(([key])=>/^Income in \d+s$/.test(key))?.[1],
+        ['+3g · +2 XP','+3g · +2.2 XP','+3g · +2.8 XP'][gap])
       assert.equal(Object.entries(stats).find(([key])=>/^Guerrilla in [123]s$/.test(key))?.[1],['+5 XP','+5.5 XP','+7 XP'][gap])
       await press('#resume')
       await p.evaluate(()=>game.player.gold=2000)

@@ -36,7 +36,7 @@ test('melee and ranged walks reach all sixteen camps on time without pulling a p
       assert.equal(campWalkPlan(g,c).seconds,0)
       g.playerActions(1/30,false)
       for(const m of pack){
-        assert.ok(clearLine(p,m)&&dist(p,m)>2.9&&dist(p,m)<p.range,m.buff+' side '+c.side)
+        assert.ok(clearLine(p,m)&&dist(p,m)>Math.min(3.4,p.range-.3)&&dist(p,m)<p.range,m.buff+' side '+c.side)
         assert.ok(!m.aggro&&m.hp===m.max)
       }
       count++
@@ -239,7 +239,7 @@ test('camp details hide unwitnessed deaths and include only the visible part of 
   const fog=campDetails(g,c)
   assert.equal(fog.state,'Out of sight')
   g.concealed=m=>m!==mate
-  assert.equal(campDetails(g,c).state,'670 HP in sight')
+  assert.equal(campDetails(g,c).state,'961 HP in sight')
   g.concealed=()=>true
   g.hurt(g.player,c,1e6)
   assert.deepEqual(campDetails(g,c),fog)
@@ -249,11 +249,43 @@ test('camp details hide unwitnessed deaths and include only the visible part of 
   assert.equal(campDetails(g,c).state,'Spawns in 70s')
 })
 
+test('a live camp quote prices the visible member, updates at the edge and disappears in fog',()=>{
+  for(const buff of ['azure','cub','piglet']){
+    const g=new Match(heroes[1]),[p,a]=g.heroes
+    g.time=120
+    g.heroes[5].level=3
+    const m=g.camps.find(c=>c.buff===buff)
+    const c=m.wild?.pack[0]??m
+    for(const unit of c.wild?.pack??[c])g.golem(unit,0)
+    Object.assign(p,{x:m.x+10.01,y:m.y,gold:0,jungle:{tier:2}})
+    Object.assign(a,m.spawn)
+    m.aggro=a
+    g.concealed=h=>h!==m
+    const read=()=>campDetails(g,c)
+    const far=read()
+    assert.equal(far.share.gold,0)
+    assert.equal(far.share.xp,0)
+    p.x=m.x+10
+    const near=read()
+    assert.equal(near.share.monster,m.wild?.name??'Azure Golem')
+    assert.equal(near.share.name,a.hero.name)
+    assert.equal(near.gold,far.gold)
+    assert.ok(near.share.gold>0&&near.share.xp>0)
+    g.concealed=()=>true
+    assert.equal(read().share,undefined)
+    g.concealed=h=>h!==m
+    g.hurt(a,m,1e6,false,true)
+    assert.equal(p.gold,near.share.gold)
+    assert.ok(Math.abs(p.xp-near.share.xp)<1e-7)
+    assert.equal(read().share,undefined)
+  }
+})
+
 test('the map prices the full camp at kill time even for old spawns or hidden members',()=>{
   for(const [time,buff,gold,xp] of [
-    [60,'azure',102,120],[89.99,'crimson',102,120],[90-1e-10,'azure',103,128],
-    [600,'azure',127,270],[720,'azure',133,270],[1200,'azure',133,270],
-    [720,'boar',77,180],[720,'bear',75,236]
+    [60,'azure',107,181],[89.99,'crimson',107,181],[90-1e-10,'azure',107,200],
+    [600,'azure',108,361],[720,'azure',110,361],[1200,'azure',120,361],
+    [720,'boar',73,199],[720,'bear',72,199]
   ]){
     const g=new Match(heroes[1]),p=g.player
     const camp=g.camps.find(m=>m.buff===buff)
@@ -279,9 +311,9 @@ test('sharing and jungle gear apply once to the grown reward for a fresh spawn',
   Object.assign(p,c.spawn,{jungle:{tier:2},gold:0})
   Object.assign(a,c.spawn,{gold:0})
   g.hurt(p,c,1e6,false,true)
-  assert.deepEqual([p.gold,a.gold],[138,71])
-  assert.deepEqual([p.xp,a.xp],[281,216])
-  assert.equal(g.fx.find(f=>f.kind==='gold').text,'+138g')
+  assert.deepEqual([p.gold,a.gold],[114,58])
+  assert.deepEqual([p.xp,a.xp],[274,151])
+  assert.equal(g.fx.find(f=>f.kind==='gold').text,'+114g')
 })
 
 test('solo map quotes match actual per-monster payouts through gear, scaling and catch-up',()=>{
@@ -301,7 +333,7 @@ test('solo map quotes match actual per-monster payouts through gear, scaling and
       const {gold,xp}=p
       const quote=campDetails(g,c)
       assert.deepEqual([p.gold,p.xp],[gold,xp])
-      if(time===30&&tier===2&&c.buff==='boar')assert.deepEqual([quote.gold,quote.xp],[71,105])
+      if(time===30&&tier===2&&c.buff==='boar')assert.deepEqual([quote.gold,quote.xp],[81,130])
       for(const m of members)g.hurt(p,m,1e6,false,true)
       const label=[c.buff,time,tier].join(' ')
       assert.equal(p.gold-gold,quote.gold,label)

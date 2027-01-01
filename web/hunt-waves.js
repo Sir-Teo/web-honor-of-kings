@@ -8,9 +8,9 @@ import {activeHammer,hammerFrames} from './hammer-farm.js'
 import {activeMech,mechFrames} from './mech-farm.js'
 import {pendingStar,starFarm} from './star-farm.js'
 import {globalSplashes} from './global-splash.js'
-import {sunSlow} from './hou-yi.js'
+import {slowArrow} from './hou-yi.js'
 import {rocketBonus} from './luban.js'
-import {screenArrow} from './volley-impact.js'
+import {screenArrow,activeDread,dreadPulses} from './volley-impact.js'
 import {releasedArrow,arrowRadius,advanceArrow} from './garuda.js'
 import {beamForecast,channeling} from './beam-forecast.js'
 import {judgmentZones,forecastJudgment} from './judgment-forecast.js'
@@ -22,9 +22,9 @@ import {oakPath,oakScale} from './yu-timing.js'
 import {timeZones,timeFlight,projectileMotion,projectileMover,flameBlocker} from './lane-time.js'
 import {minionSpellDamage} from './strikes.js'
 import {campQiao,qiaoFlight} from './qiao-forecast.js'
-import {activeEcho,echoFields,legacyFlight,thunderFlight,thunderZones} from './thunder-flight.js'
+import {activeEcho,echoFields,pendingThunder,legacyFlight,thunderFlight,thunderZones} from './thunder-flight.js'
 import {marchPreview} from './march-preview.js'
-import {vanguardSpeed} from './waves.js'
+import {maxMarchSpeed} from './waves.js'
 import {flightSpeed} from './shadow.js'
 import {advanceFire,copyFlames,addBurning,cinderPulses} from './angela.js'
 import {cinderPath} from './angela-path.js'
@@ -35,7 +35,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
 import {enemyDistance,targetable} from './targeting.js'
 import {inSight} from './vision.js'
-import {drawAggro,leashRemaining,passAggro} from './jungle.js'
+import {drawAggro,leashRemaining,selectCampTarget,campLocked} from './jungle.js'
 import {advanceHit,shroudGuardEnd} from './wukong.js'
 
 const dt=1/tickRate
@@ -44,7 +44,8 @@ const timeNames={bomb:'Time Bomb',burst:'Bomb burst',lapse:'Time Lapse',close:'L
 // Follow only committed spells. The first hit can pull a pack into or out of the next sweep.
 export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   if(v===g.falcon)return
-  const lightning=g.thunderWaves.length||g.shots.some(s=>s.thunder)||g.queue.some(j=>j.fn.echo)
+  const pack=v.wild?.pack??[v]
+  const lightning=pendingThunder(g,u.team,pack)
   const hasQiao=g.heroes.some(a=>a.fan?.x!=null)||g.queue.some(j=>j.fn.breeze?.strike||j.fn.meteor)
   const hasTempest=!g.replay&&g.queue.some(j=>activeTempest(j,u.team))
   const hasArthur=g.queue.some(j=>activeArthur(j,u.team))||g.heroes.some(a=>activeExcalibur(a,u.team))
@@ -56,6 +57,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const hasHalberd=g.heroes.some(a=>activeHalberd(a,u.team))
   const hasHammer=g.heroes.some(a=>activeHammer(a,u.team))
   const hasMech=g.heroes.some(a=>activeMech(a,u.team))
+  const hasDread=g.queue.some(job=>activeDread(job,u.team))
   const hasWarrior=g.queue.some(job=>activeWarrior(job,u.team))
   const hasStar=pendingStar(g,u.team)
   const hasBlade=!g.replay&&g.heroes.some(a=>a.blade?.x!=null&&a.blade.target!==a)
@@ -63,10 +65,9 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const hasBeam=g.heroes.some(a=>channeling(a,u.team,g.time))
   const hasArrows=g.feathers.some(p=>releasedArrow(p,u.team,g.time))
   let splashes=globalSplashes(g,u.team,horizon)
-  if(!hasTempest&&!hasArthur&&!hasCudgel&&!hasEcho&&!hasTremor&&!hasMagma&&!hasDian&&!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
-  const pack=v.wild?.pack??[v]
+  if(!hasTempest&&!hasArthur&&!hasCudgel&&!hasEcho&&!hasTremor&&!hasMagma&&!hasDian&&!hasHalberd&&!hasHammer&&!hasMech&&!hasWarrior&&!hasDread&&!hasStar&&!oak.length&&!splashes.length&&!hasArrows&&!hasBlade&&!hasBeam&&!lightning&&!g.judgments.length&&!g.notes.length&&!hasTime&&!hasQiao&&!g.dajiShots.length&&!g.fireballs.length&&!g.cinders.length)return
   const zones=[],seconds=horizon-g.time
-  const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:vanguardSpeed):e.buff?seconds*(e.speed||0):0
+  const travel=e=>e.kind==='minion'?seconds*(e.flight?flightSpeed:maxMarchSpeed):e.buff?seconds*(e.speed||0):0
   let plan=lightning?thunderZones(g,u.team,zones,travel,seconds,pack):null
   const near=e=>zones.some(z=>dist(e,z.center)<=z.radius+travel(e)+1e-8)
   if(plan&&!pack.some(near))plan=null
@@ -99,6 +100,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const halberd=hasHalberd?halberdFrames(g,u.team,seconds,include):null
   const hammer=hasHammer?hammerFrames(g,u.team,seconds,include):null
   const mech=hasMech?mechFrames(g,u.team,seconds,include):null
+  const dread=hasDread?dreadPulses(g,u.team,seconds,include):null
   const warrior=hasWarrior?warriorPulses(g,u.team,seconds,include):null
   const stars=hasStar?starFarm(g,u.team,horizon,include):null
   const beam=hasBeam?beamForecast(g,u.team,seconds,include):null
@@ -108,7 +110,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const relays=tempest||tremor?.vault||echo||stars?.waves||bolts.length>0||splashes.length>0||arrows.length>0||!!timePlan||blades.length>0||notes.length>0||orbs.length>0
   const shots=g.dajiShots.filter(p=>!p.drawing&&p.u.team===u.team&&!p.u.retired&&
     (relays||(p.target?pack.includes(p.target):!p.struck.has(v)))&&inSight(g,p,u.team,u))
-  if(!arthur&&!cudgel&&!tremor&&!magma&&!dian&&!halberd&&!hammer&&!mech&&!warrior&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
+  if(!arthur&&!cudgel&&!tremor&&!magma&&!dian&&!halberd&&!hammer&&!mech&&!warrior&&!dread&&!stars&&!beam&&!shots.length&&!plan&&!flames.length&&!vortices.length&&!qiaoPlan&&!relays)return
   let bodies=new Map()
   for(const m of pack){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
@@ -119,10 +121,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const target=bodies.get(v)
   if(!target)return
   const members=[...bodies.values()]
-  const trackAggro=tempest||arthur||cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0
+  const trackAggro=tempest||arthur||cudgel||echo||tremor||magma||dian||halberd||hammer||mech||warrior||dread||stars||bolts.length>0||blades.length>0||splashes.length>0||!!beam||arrows.length>0||orbs.length>0
   // Ranged hits can reach past the leash. Keep the attack history
   // private, including the timestamps drawAggro updates in place.
-  if(trackAggro)for(const [original,m] of bodies){
+  for(const [original,m] of bodies){
     m.threat=new Map()
     for(const [a,entry] of original.threat??[]){
       if(!g.concealed(a,u.team))m.threat.set(a,{...entry})
@@ -160,15 +162,15 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
   const schedule=(relays||dian)&&(g.shots.length||g.queue.length)?shotSchedule(g,u.team,bodies,s=>
     s.u.windup!==s&&!s.launch&&inSight(g,s,u.team,u),null,timePlan):new Map()
   if(plan){
-    thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order})=>{
+    thunder=thunderFlight(g,plan,sim,bodies,(a,b,power,kind,{seq,echo,magic=true,basic,order,shot})=>{
       if(relays&&b!==target)damageOther(a,b,power,seq==null?'wave':'timeShot',a,magic)
       if(!members.includes(b))return
-      for(const m of members)m.aggro=a
+      for(const m of members)drawAggro(m,a,sim.time)
       if(b!==target)return
       const at=sim.time
       if(seq!=null&&!echo){
         // The primary's two damage parts share one shot and one clock.
-        if(basic)homing.push({at,seq,s:g.shots[seq]})
+        if(basic)homing.push({at,seq,s:shot})
         return
       }
       const hit={u:a,at,magic,power,secondary:true,name:kind==='wave'?'Wish':'Echo',echo,seq,order}
@@ -186,10 +188,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
       return false
     }
     if(stun&&!(m.indomitable>at))m.stun=Math.max(m.stun,advanceTime(at,stun*controlDuration(m,at)))
-    if(pull&&members.includes(m))for(const member of members){
-      if(trackAggro)drawAggro(member,a,at)
-      else member.aggro=a
-    }
+    if(pull&&members.includes(m))for(const member of members)drawAggro(member,a,at)
     return true
   }
   // An impact on a weak soldier or cub can trigger an immediate blast.
@@ -487,10 +486,10 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
         damageOther(a,m,z.power,'splash',a,false)
         if(missing>0&&z.rocket&&m.hp)damageOther(a,m,rocketBonus(z.rank,missing),'splash')
       }
-      if(landed&&!z.rocket)sunSlow(sim,m,.3+.15*z.rank,1)
+      if(landed&&!z.rocket)slowArrow(sim,m,z.rank)
     }
   }
-  const pending=()=>tempest&&sim.time<tempest.last||arthur&&sim.time<arthur.last||cudgel&&sim.time<cudgel.last||echo&&sim.time<echo.last||tremor&&sim.time<tremor.last||magma&&sim.time<magma.last||dian&&sim.time<dian.last||halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
+  const pending=()=>tempest&&sim.time<tempest.last||arthur&&sim.time<arthur.last||cudgel&&sim.time<cudgel.last||echo&&sim.time<echo.last||tremor&&sim.time<tremor.last||magma&&sim.time<magma.last||dian&&sim.time<dian.last||halberd&&sim.time<halberd.last||hammer&&sim.time<hammer.last||mech&&sim.time<mech.last||warrior&&sim.time<warrior.last||dread&&sim.time<dread.last||sim.oakBolts.length||sling?.daggers.length||blade?.shots.length||splashes.length||arrows.length||sim.dajiShots.length||sim.fireballs.length||sim.cinders.length||
     beam?.pending()||qiao?.pending()||orbs.length||chain?.flights.length||clock?.pending()||thunder?.pending()
   for(let n=1;pending()||stars&&sim.time<stars.last;n++){
     sim.time=advanceTime(g.time,n*dt)
@@ -511,6 +510,12 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     tremor?.advance(sim,tremorHit)
     magma?.resolve(sim,magmaHit)
     dian?.advance(sim,dianHit,bodies)
+    dread?.advance(sim,({u:a,at,power,center,order},m)=>{
+      if(m.invulnerable>at||m.teleportGuards||guarded?.has(m)||!spellLands(m,a,.5,at))return
+      if(m===target&&!(a.fury>at))waves.push({u:a,at,power,point:center,magic:true,order,
+        name:'Dread',launch:.5,conditional:true})
+      else damageOther(a,m,power,'pulse',center)
+    })
     warrior?.advance(sim,warriorHit)
     stars?.queued(sim.time,bodies,starHit)
     tempest?.advance(sim,n,tempestHit)
@@ -539,26 +544,33 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     dian?.cleaves(sim,cleaveHit)
     qiao?.walk(members)
     for(const m of members){
-      if(!m.aggro||!m.hp||m.returning||m.boss||m.sideObjective)continue
-      if(leashRemaining(m)<0&&!(trackAggro&&passAggro(m,sim.time))){
+      if(!m.hp||m.returning||m.boss||m.sideObjective)continue
+      // A distant Judgment can displace a Lizard without drawing aggro.
+      if(!selectCampTarget(m,sim.time)||m.search){
         // A cub can reset while the adult stays inside the same vortex.
         if(m===target){
-          // The hit still deals damage and can kill. Only a survivor
-          // resets before the player can release Smite.
+          // The hit can still kill. A pending retry leaves too little
+          // time to promise a follow-up before the camp resets.
           if(trackAggro){
             for(const hit of waves)if(hit.at===sim.time)hit.campReset=true
             if(hits!==waves)for(const hit of hits)if(hit.at===sim.time)hit.campReset=true
           }
           return
         }
-        m.returning=true
+        if(!m.search)m.returning=true
         continue
       }
       const a=m.aggro
-      if(m.monsterStrike&&m.monsterStrike.at>=sim.time&&!(m.stun>sim.time))continue
+      if(!a)continue
+      if(m.stun>sim.time){
+        m.busy=0
+        m.monsterStrike=null
+        continue
+      }
+      if(m.holdsGround||campLocked(m,sim.time)||m.monsterStrike?.at>=sim.time)continue
       const goal=stars&&a.star?.hit?a.star.preview(a.star,sim.time):
         mech?.walk&&a===g.player?mech.walk(sim.time):(tempest?.paths.get(a)??arthur?.paths.get(a)??tremor?.paths.get(a)??dian?.paths.get(a)??hammer?.paths.get(a)??warrior?.paths.get(a))?.(sim.time)??a
-      if(!(m.stun>sim.time)&&targetable(a,sim.time)&&dist(m,goal)>m.range)sim.walkTo(m,goal,dt)
+      if(targetable(a,sim.time)&&dist(m,goal)>m.range)sim.walkTo(m,goal,dt,false,m.range)
     }
   }
 }

@@ -82,7 +82,16 @@ async function run(){
         const forecast=p.locator('#status span')
         if(!local){
           assert.match(await forecast.innerText(),/^Hit in .*s · \d+ HP/)
-          if(slot===2)assert.match(await forecast.innerText(),/s stun$/)
+          if(slot===2){
+            // At 8 units the leading edge first contacts during the second band.
+            assert.ok((await forecast.innerText()).endsWith(' · 1s stun'))
+            for(const [x,duration] of [[44,.75],[51,1.5],[48,1]]){
+              await p.evaluate(x=>{nearby.x=x},x)
+              const suffix=' · '+duration+'s stun'
+              await p.waitForFunction(s=>document.querySelector('#status span').textContent.endsWith(s),suffix)
+              assert.ok((await p.locator('.spell.s2').getAttribute('aria-description')).includes(suffix))
+            }
+          }
           const direct=parseFloat((await forecast.textContent()).slice(7))
           const description=()=>p.locator('.spell.s'+slot).getAttribute('aria-description')
           assert.ok((await description()).includes(await p.evaluate(()=>nearby.hero.name+' · Hit in')))
@@ -97,6 +106,7 @@ async function run(){
           await panel('distant')
           const farther=parseFloat((await forecast.textContent()).slice(7))
           assert.ok(farther>direct)
+          if(slot===2)assert.ok((await forecast.innerText()).endsWith(' · 3.5s stun'))
           assert.ok((await description()).includes(await p.evaluate(()=>distant.hero.name+' · Hit in')))
           if(process.env.CAPTURE)await p.screenshot({path:'.work/recall-target-'+slot+'-'+width+'.jpg'})
           await p.evaluate(()=>Object.assign(distant,{revealed:0,hiddenUntil:99}))

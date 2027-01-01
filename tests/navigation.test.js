@@ -385,9 +385,9 @@ test('a fastest-speed order carries walking time across jungle corners without c
   assert.equal(g.input.order,null)
 })
 
-test('holding Attack and ordering a target both take the short side of the jungle bank at full walking speed',()=>{
-  for(const hz of [20,30,60])for(const chase of [false,true])for(const x of [25,75]){
-    const g=new Match(heroes[0],{chase:'long'}),u=g.player
+test('held and ordered attacks take the near bank only when the weapon reaches the camp',()=>{
+  for(const id of [166,538])for(const hz of [20,30,60])for(const chase of [false,true])for(const x of [25,75]){
+    const g=new Match(heroes.find(h=>h.id===id),{chase:'long'}),u=g.player
     Object.assign(u,{x,y:x===25?54:46,runDistance:0})
     const camp=g.camps.find(c=>c.buff==='cheetah'&&dist(u,c)<8)
     camp.hp=camp.max
@@ -396,7 +396,7 @@ test('holding Attack and ordering a target both take the short side of the jungl
       g.input.hover=camp
     }else g.order(camp,camp)
     const speed=g.walkSpeed(u)
-    for(let i=0;i<2*hz&&!u.lastStrike;i++){
+    for(let i=0;i<3*hz&&!u.lastStrike;i++){
       g.time+=1/hz
       const before=u.runDistance
       g.playerActions(1/hz)
@@ -406,7 +406,9 @@ test('holding Attack and ordering a target both take the short side of the jungl
     }
     assert.equal(u.lastStrike?.target,camp)
     assert.ok(dist(u,camp)<=g.attackReach())
-    assert.ok(u.runDistance<5.2)
+    // Ying can hit across the wall. Arthur must get around the bend.
+    if(id===538)assert.ok(u.runDistance<5.2)
+    else assert.ok(u.runDistance>8&&u.runDistance<9.1)
   }
 })
 

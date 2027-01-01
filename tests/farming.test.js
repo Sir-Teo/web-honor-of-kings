@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {waveReward,outsideLaneShare,outsideCampShare,recipients,laneShareRadius,campRadius} from '../web/farming.js'
-import {sideRewards} from '../web/portal.js'
+import {sideReward} from '../web/portal.js'
 import {monsterReward,allyClear} from '../web/hunting.js'
 
 const mid={x:50,y:50}
@@ -11,7 +11,7 @@ function group(n){
   const g=new Match(heroes[0])
   const team=g.heroes.slice(0,5)
   for(const h of team.slice(0,n))Object.assign(h,mid,{gold:0})
-  const creep=()=>g.add(1,'minion',mid,10,0,1)
+  const creep=()=>Object.assign(g.add(1,'minion',mid,10,0,1),{reward:{gold:42,xp:65}})
   return {g,team,creep}
 }
 
@@ -22,38 +22,38 @@ test('each early side lane spawns two enhanced ranged minions on both sides',()=
   const first=g.units.filter(u=>u.kind==='minion')
   for(const side of [0,1]){
     const wave=first.filter(u=>u.team===side)
-    assert.equal(wave.length,10)
+    assert.equal(wave.length,9)
     for(const m of wave){
       const melee=m.skin.startsWith('warrior')
       const {gold,xp,bonus}=m.reward
-      assert.deepEqual([gold,xp,bonus],melee?[m.lane===1?31:42,65,undefined]:
-        [[35,73,'xp'],[39,40,undefined],[49,40,'gold']][m.lane])
+      assert.deepEqual([gold,xp,bonus],melee?[41,45,undefined]:
+        [[35,73,'xp'],[42,56,undefined],[49,40,'gold']][m.lane])
     }
   }
-  g.time=240
+  g.time=241
   g.spawnWave()
   const second=g.units.filter(u=>u.kind==='minion'&&!first.includes(u))
   assert.equal(second.length,18)
   assert.ok(second.every(m=>!m.reward.bonus))
-  assert.equal(second.filter(m=>m.reward.gold===74).length,6)
+  assert.equal(second.filter(m=>m.reward.gold===72).length,6)
   const farm=first.find(m=>m.team&&m.reward.bonus==='gold')
   g.hurt(g.player,farm,1e6)
   assert.equal(g.player.gold,73)
-  assert.equal(g.player.xp,40)
+  assert.equal(g.player.xp,48)
 })
 
 test('gold growth starts at one minute, stops at ten and never changes a Vanguard',()=>{
   const gold=t=>waveReward('warrior',0,t).gold
-  assert.equal(gold(59),42)
+  assert.equal(gold(59),41)
   assert.ok(gold(90)>gold(59))
-  assert.equal(gold(600),58)
-  assert.equal(gold(1200),58)
-  assert.equal(waveReward('super',2,600).gold,105)
-  assert.equal(waveReward('cannon',2,600).gold,91)
+  assert.equal(gold(600),57)
+  assert.equal(gold(1200),57)
+  assert.equal(waveReward('super',2,600).gold,100)
+  assert.equal(waveReward('cannon',2,600).gold,88)
   assert.equal(waveReward('vanguard',0,800).gold,120)
 })
 
-test('one to five allies share base rewards, only the last hitter gets the extra gold',()=>{
+test('one to five allies split XP equally and use headcount gold rates before last-hit bonuses',()=>{
   for(const [n,rate] of [[1,100],[2,80],[3,55],[4,43],[5,37]]){
     const {g,team,creep}=group(n)
     const m=creep()
@@ -61,7 +61,7 @@ test('one to five allies share base rewards, only the last hitter gets the extra
     g.hurt(team[0],m,1e4)
     team.forEach((h,i)=>{
       assert.equal(h.gold,i<n?rate+(i?0:50):300)
-      assert.equal(h.xp,i<n?rate:0)
+      assert.equal(h.xp,i<n?Math.round(100/n)+(i?0:20):0)
     })
     assert.equal(g.fx.find(f=>f.kind==='gold').lastHit,true)
   }
@@ -76,7 +76,7 @@ test('a lane last hit from out of range still pays and shares with allies up to 
   const m=creep()
   m.reward={gold:100,xp:100}
   g.hurt(p,m,1e4)
-  assert.deepEqual([p,a,b,r].map(h=>[h.gold,h.xp]),[[130,80],[80,80],[0,0],[0,0]])
+  assert.deepEqual([p,a,b,r].map(h=>[h.gold,h.xp]),[[130,70],[80,50],[0,0],[0,0]])
 })
 
 test('tower kills pay nearby living allies only, without last-hit gold',()=>{
@@ -107,7 +107,7 @@ test('the local payout follows the last hit, proximity and roaming clips without
     assert.equal(payouts[0].duration,frames/60)
     assert.equal(payouts[0].text,'+'+amount+'g')
     assert.equal(p.gold,amount)
-    assert.equal(p.xp,roam?25:80)
+    assert.equal(p.xp,roam?25:last?70:50)
   }
 })
 
@@ -117,10 +117,10 @@ test('roaming and early jungle gear protect lane income, including a support las
   j.jungle={tier:1}
   g.hurt(r,creep(),1e4)
   assert.deepEqual([p.gold,r.gold,j.gold],[63,10,0])
-  assert.deepEqual([p.xp,r.xp,j.xp],[65,16,0])
+  assert.deepEqual([p.xp,r.xp,j.xp],[78,16,0])
   g.hurt(j,creep(),1e4)
   assert.deepEqual([p.gold,r.gold,j.gold],[126,20,0])
-  assert.deepEqual([p.xp,r.xp,j.xp],[130,32,0])
+  assert.deepEqual([p.xp,r.xp,j.xp],[156,32,0])
   assert.equal(g.roaming[0].drops.length,0)
   p.x=80
   g.hurt(g.defenses[0],creep(),1e4)
@@ -129,12 +129,12 @@ test('roaming and early jungle gear protect lane income, including a support las
 
 test('camp sharing honors range, last hits and roam income independently of lane proximity',()=>{
   const {g,team:[p,a,r,b]}=group(4)
-  a.x+=7
-  b.x+=7.1
+  a.x+=10
+  b.x+=10.1
   r.roam={tier:1}
   assert.equal(monsterReward(g,p,mid,150,100),130)
   assert.deepEqual([p.gold,a.gold,r.gold,b.gold],[130,80,38,0])
-  assert.deepEqual([p.xp,a.xp,r.xp,b.xp],[80,80,25,0])
+  assert.deepEqual([p.xp,a.xp,r.xp,b.xp],[70,50,25,0])
 })
 
 test('camp readouts show the local share once, including equipment bonuses, without lane coins',()=>{
@@ -147,7 +147,7 @@ test('camp readouts show the local share once, including equipment bonuses, with
       p.roam={tier:1}
       Object.assign(g.heroes[2],mid)
     }
-    if(role==='far')p.x+=8
+    if(role==='far')p.x+=11
     monsterReward(g,role==='hunter'?p:a,mid,150,100)
     assert.equal(p.gold,amount)
     const labels=g.fx.filter(f=>f.kind==='gold')
@@ -156,12 +156,12 @@ test('camp readouts show the local share once, including equipment bonuses, with
 })
 
 test('a nearby hunter gets item bonuses on their own share and a matching pickup label',()=>{
-  for(const [tier,gold,xp] of [[1,80,96],[2,96,104],[3,96,104]]){
+  for(const [tier,gold,xp] of [[1,80,60],[2,96,65],[3,96,65]]){
     const {g,team:[p,a]}=group(2)
     p.jungle={tier}
-    p.x+=7
+    p.x+=10
     assert.equal(monsterReward(g,a,mid,150,100),130)
-    assert.deepEqual([a.gold,a.xp],[130,80])
+    assert.deepEqual([a.gold,a.xp],[130,70])
     assert.deepEqual([p.gold,p.xp],[gold,xp])
     assert.deepEqual(g.fx.filter(f=>f.kind==='gold').map(f=>[f.curve,f.text]),[['sharedGold','+'+gold+'g']])
     p.x+=.001
@@ -176,17 +176,17 @@ test('only a solo jungle finish earns half a minion before 4:00, including the e
     j.jungle={tier}
     p.x+=laneShareRadius+offset
     if(!alive)p.hp=0
-    // Use the same 3:28 Mid wave (34 base gold) on both sides of the cutoff.
+    // Use the same 3:28 Mid wave (46 base gold) on both sides of the cutoff.
     const wave=[creep(),creep()]
     for(const m of wave)m.reward=waveReward('warrior',1,208)
     g.time=240-1/30
     g.hurt(j,wave[0],1e4)
-    assert.deepEqual([j.gold,j.xp,p.gold,p.xp],solo?[25,33,0,0]:[0,0,51,65])
+    assert.deepEqual([j.gold,j.xp,p.gold,p.xp],solo?[34,37,0,0]:[0,0,69,74])
     assert.equal(g.fx.some(f=>f.lastHit),solo)
     if(!solo){
       g.time+=1/30
       g.hurt(j,wave[1],1e4)
-      assert.deepEqual([j.gold,j.xp,p.gold,p.xp],[44,52,78,117])
+      assert.deepEqual([j.gold,j.xp,p.gold,p.xp],[59,43,105,105])
     }
   }
 })
@@ -196,7 +196,7 @@ test('a roaming ally keeps separate income alongside a solo jungle last hit',()=
   j.jungle={tier:2}
   r.roam={tier:1}
   g.hurt(j,creep(),1e4)
-  assert.deepEqual([j.gold,j.xp,r.gold,r.xp],[31,33,10,16])
+  assert.deepEqual([j.gold,j.xp,r.gold,r.xp],[31,39,10,16])
 })
 
 test('early jungle isolation ends on the 4:00 tick even after fractional simulation steps',()=>{
@@ -211,7 +211,7 @@ test('early jungle isolation ends on the 4:00 tick even after fractional simulat
   g.time+=1/30
   g.hurt(p,wave[1],1e4)
   assert.deepEqual([p.gold,j.gold],[solo+Math.floor(base*1.3),Math.floor(base*.8)])
-  assert.equal(waveReward('archer',2,g.time).bonus,undefined)
+  assert.equal(waveReward('wizard',2,241).bonus,undefined)
 })
 
 test('the lost gold hint follows actual lane share eligibility, including the exact edge',()=>{
@@ -277,7 +277,7 @@ test('nearby heroes retain their lane XP and gold instead of receiving a second 
     g.hurt(dragon,creep(),200)
     team.forEach((h,i)=>{
       assert.equal(h.gold,i<n?(n===1?42:33):300)
-      assert.equal(h.xp,i<n?(n===1?65:52):0)
+      assert.equal(h.xp,i<n?(n===1?65:33):0)
     })
     const effects=g.fx.filter(f=>f.kind==='gold')
     assert.equal(effects.length,1)
@@ -320,7 +320,7 @@ test('the camp hint warns only for a visible ally clear outside the personal sha
 
 test('a recent ally strike keeps the share warning through player hits without extending it indefinitely',()=>{
   const {g,team:[p,a]}=group(2),f=g.falcon
-  Object.assign(f,{x:58,y:50,hp:2000})
+  Object.assign(f,{x:61,y:50,hp:2000})
   g.time=45
   const strike=h=>g.hurt(h,f,10,false,true)
   strike(p)
@@ -357,12 +357,12 @@ test('objective estimates equal the player reward when the ally finishes, includ
     if(role==='support finish')a.roam={tier:1}
     if(role==='dead')p.hp=0
     if(role==='far')p.x=43
-    assert.equal(allyClear(g,m,sideRewards[key]),undefined)
+    assert.equal(allyClear(g,m,sideReward(m,g.time)),undefined)
     g.hurt(a,m,1,false,true)
     g.concealed=()=>true
-    assert.equal(allyClear(g,m,sideRewards[key]),undefined)
+    assert.equal(allyClear(g,m,sideReward(m,g.time)),undefined)
     g.concealed=()=>false
-    const quote=allyClear(g,m,sideRewards[key])
+    const quote=allyClear(g,m,sideReward(m,g.time))
     assert.equal(quote.name,a.hero.name)
     assert.equal(p.gold+p.xp,0)
     g.hurt(a,m,500,false,true)

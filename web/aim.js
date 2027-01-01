@@ -1,12 +1,14 @@
-import {ramDistance,ramWidth,ramDepth,magmaRadius,magmaMiddle,magmaCenter,tremorReach,tremorRadius,tremorCenter} from './lian-po-timing.js'
+import {groundReach} from './ground-range.js'
+import {skillCost} from './skill-mana.js'
+import {ramDistance,ramWidth,ramDepth,magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
 import {clawShape,slamRadius,spinRadius} from './mech-timing.js'
 import {wukongActions} from './assets/wukong-actions.js'
 import {splitRadius,slingBox,slingDistance,strikeWidth,strikeReach,strikeFront} from './gao-motion.js'
-import {stompRadius,leapWidth} from './dian-motion.js'
+import {stompRadius,leapWidth,leapReach} from './dian-motion.js'
 import {iceRadius} from './zhaojun-timing.js'
 import {brandDistance,brandBoxes,tempestZones,blastRadius} from './kaizer-motion.js'
-import {whirl,seal,chargeDistance} from './arthur-timing.js'
-import {soulDistance,soulWidth,soulFront,charmReach,heartRadius} from './daji-timing.js'
+import {whirl,seal,chargeDistance,excaliburReach} from './arthur-timing.js'
+import {soulDistance,soulWidth,soulFront,charmReach,heartReach} from './daji-timing.js'
 import {fanDistance,fanWidth,fanFront,windHit,windRadius,stormRadius} from './qiao-timing.js'
 import {firePath,fireFocus,fireLanes,cinderPath} from './angela-path.js'
 import {beamReach,beamWidth} from './beam.js'
@@ -15,6 +17,8 @@ import {destination,slashReach,souleaterBox,arenaRadius} from './lu-bu.js'
 import {shockAndAwe,hurricaneHammer,hammerReach} from './wuyan.js'
 import {commonSkills,flashLanding} from './common.js'
 import {airSupport,timeBomb,timeLapse,timeFluxRadius,sunBox,rocketBox,blowfish} from './projectiles.js'
+import {sunBinActions} from './assets/sun-bin-actions.js'
+import {consortYuActions} from './assets/consort-yu-actions.js'
 import {houYiActions} from './assets/hou-yi-actions.js'
 import {judgmentReach,judgmentRadius} from './devara-motion.js'
 import {devaraActions} from './assets/devara-actions.js'
@@ -28,15 +32,15 @@ import {directionTarget,skillIndicator} from './targeting.js'
 // Distances are measured on the ground plane. A short drag moves an area
 // spell partway towards its maximum range, while skillshots retain full reach.
 const line=(reach,width)=>({kind:'line',reach,width})
-const area=(width,reach=9)=>({kind:'area',reach,width})
+const area=(width,reach)=>({kind:'area',reach,width})
 const self=reach=>({kind:'self',reach})
 const sector=reach=>({kind:'sector',reach})
 const dash=reach=>({kind:'dash',reach})
 const sunField=houYiActions.afterglow
 export const goldenBlessing=self(blessingRadius)
-export const arrowsOfGold={...area(formationRadius),delay:formationStart}
-export const breeze={...area(windRadius),delay:windHit}
-export const afterglow={...area(sunField.outer/1000),inner:sunField.inner/1000,
+export const arrowsOfGold={...area(formationRadius,groundReach(110,0)),delay:formationStart}
+export const breeze={...area(windRadius,groundReach(106,1)),delay:windHit}
+export const afterglow={...area(sunField.outer/1000,groundReach(169,1)),inner:sunField.inner/1000,
   release:sunField.release/1000,warning:sunField.warning/1000,delay:(sunField.release+sunField.warning)/1000}
 const barrage=line(volleyReach,volleyWidth(volleyReach))
 export const burst={...self(scatterReach),dread:scatterDread}
@@ -44,29 +48,34 @@ export {burstAngle}
 const kits={
   110:[arrowsOfGold,goldenBlessing,barrage],
   537:[dash(devaraActions.dash.distance/1000),{...line(judgmentReach,judgmentRadius),front:judgmentRadius},self(devaraActions.echo.search/1000)],
-  129:[self(5.3),self(stompRadius),area(leapWidth,8)],
+  129:[self(5.3),self(stompRadius),area(leapWidth,leapReach)],
   184:[self(hymnRadius),{...line(noteDistance+noteBox.front,noteBox.radius),front:noteBox.front},self(tuneRadius)],
   118:[line(timeBomb.reach,timeBomb.radius),self(timeFluxRadius),line(timeLapse.reach,timeLapse.radius)],
   193:[line(brandDistance+brandBoxes[0].front,brandBoxes[0].radius),line(tempestZones[0].reach,tempestZones[0].width),self(blastRadius)],
   105:[{...line(ramDistance,ramWidth),offset:-ramDepth,overhang:ramDepth},{...self(magmaRadius),inner:magmaCenter,middle:magmaMiddle},
-    {...area(tremorRadius,tremorReach),inner:tremorCenter,snap:destination}],
+    {...area(tremorRadius,groundReach(105,2)),inner:tremorCenter,snap:destination}],
   106:[{...line(fanDistance,fanWidth),front:fanFront},breeze,self(stormRadius)],
-  109:[{...line(soulDistance,soulWidth),front:soulFront,offset:-soulFront,overhang:soulFront},self(charmReach),self(heartRadius)],
+  109:[{...line(soulDistance,soulWidth),front:soulFront,offset:-soulFront,overhang:soulFront},self(charmReach),self(heartReach)],
   112:[blowfish,line(fieldDiagonal,rocketBox.radius),airSupport],
   114:[self(slamRadius),clawShape,self(spinRadius)],
   117:[dash(hammerReach),shockAndAwe,hurricaneHammer],
-  123:[sector(slashReach),souleaterBox,{...area(arenaRadius),snap:destination}],
+  123:[sector(slashReach),souleaterBox,{...area(arenaRadius,groundReach(123,2)),snap:destination}],
   142:[line(firePath.distance+firePath.forward+firePath.front,firePath.width),
     line(cinderPath.distance+cinderPath.front,cinderPath.width),line(beamReach,beamWidth)],
-  152:iceRadius.map(radius=>area(radius)),
+  152:iceRadius.map((radius,i)=>area(radius,groundReach(152,i))),
   153:[self(splitRadius),{...line(slingDistance,slingBox.radius),front:slingBox.front},
     {...line(strikeReach,strikeWidth),front:strikeFront}],
-  166:[dash(chargeDistance),self(whirl.radius),area(seal.radius)],
+  166:[dash(chargeDistance),self(whirl.radius),area(seal.radius,excaliburReach)],
   167:[self(3.2),dash(wukongActions.advance.distance/1000),self(wukongActions.slam.radius/1000)],
   169:[self(10),afterglow,line(fieldDiagonal,sunBox.radius)],
   174:[{...line(oakPath.reach,oakPath.radius),offset:oakPath.spawn-oakPath.front},self(2),self(vaultReach)],
   538:[line(moonslash.hi,moonslash.width),cloudShape(chase.distance),starShape]
 }
+// These self buffs have no action lock. Use the same slot for input,
+// combat and previews, including heroes with another self-shaped skill.
+for(const [id,{buff}] of [[118,sunBinActions],[169,houYiActions],[174,consortYuActions]])
+  kits[id][buff.slot].instant=true
+export const instantBuff=(hero,i)=>!!kits[hero.id]?.[i]?.instant
 const common={flash:dash(commonSkills.flash.reach),heal:self(commonSkills.heal.radius),smite:self(commonSkills.smite.radius),cleanse:self(2)}
 // Keep one shape per common skill so equal radii never share targeting rules.
 for(const [key,skill] of Object.entries(commonSkills))common[key]??=self(skill.radius)
@@ -80,6 +89,9 @@ export const targetedLeap=(id,i)=>i===2&&(id===166||id===129)
 // The player can mark a spell target independently of the saved attack
 // lock. Only passive loss of an unrelated lock leaves that cast intact.
 export function skillLockChange(g,q,hidden){
+  // Self buffs do not own the attack lock. A new portrait selection
+  // during the cast can choose who receives the enhanced attack.
+  if(q.instant)return
   const {lock}=q,current=g.input.lock
   if(current&&current!==lock)return 'changed'
   if(lock&&(lock.target.life!==lock.life||!g.canLock(lock.target,lock.source,hidden))){
@@ -95,7 +107,7 @@ export function pendingSkillTarget(g,hidden){
   const {player:u,input,time:t}=g,q=input.bufferedSkill,order=input.order
   const slot=q?.i??order?.skill
   if(slot==null||!u.hp||g.winner!=null||u.recall||u.teleport||q?.follow||
-     !u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot])return
+     !u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot))return
   const leap=targetedLeap(u.hero.id,slot)
   if(!leap&&indicatorSlot(u.hero.id)!==slot)return
   if(q&&(q.life!==u.life||t>q.until+1e-8))return

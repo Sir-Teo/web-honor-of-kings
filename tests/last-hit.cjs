@@ -72,6 +72,18 @@ async function run(){
       await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
       await p.evaluate(()=>{
         if(game.shots.pop()!==bolt||creep.hp!==40)throw Error('preview changed combat')
+        creep.hp=Math.floor(limit)+10
+        creep.burn={owner:game.player,next:game.time+1/30,left:1}
+        window.fill=null
+      })
+      await p.waitForSelector('#lastHit.empowered')
+      await p.waitForFunction(()=>window.fill==='Battle_whiteHp2')
+      await p.evaluate(()=>{creep.hp=20;window.fill=null})
+      await p.waitForSelector('#lastHit:not(.empowered)')
+      await p.waitForFunction(()=>window.fill==='bl_soldier_enemy')
+      await p.evaluate(()=>{
+        if(creep.burn.left!==1||creep.hp!==20)throw Error('preview consumed Crimson')
+        creep.burn=null
         creep.hp=game.player.atk
         game.tick=liveTick
       })
@@ -129,7 +141,7 @@ async function run(){
           Object.assign(game.heroes[1],{x:f.x-3,y:f.y+4})
           window.warning=false
         }
-        placeFalcon(8.25)
+        placeFalcon(10.25)
       })
       await p.waitForFunction(()=>window.warning)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/camp-share'+width+'.jpg'})
@@ -139,7 +151,7 @@ async function run(){
         window.warning=false
       })
       await p.waitForFunction(()=>window.warning)
-      await p.evaluate(()=>placeFalcon(7))
+      await p.evaluate(()=>placeFalcon(10))
       await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
       assert.equal(await p.evaluate(()=>warning),false)
       assert.deepEqual(errors,[])

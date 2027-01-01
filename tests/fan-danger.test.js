@@ -1,3 +1,4 @@
+import {lateFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -8,7 +9,6 @@ import {flashLanding} from '../web/common.js'
 import {fanDanger} from '../web/fan-danger.js'
 import {flashThreat} from '../web/flash-danger.js'
 import {shroudThreat} from '../web/defensive-skills.js'
-import {rideNimbus} from '../web/wukong.js'
 import {fanStep,steerFan} from '../web/fan-steering.js'
 import {fanForecast,fanCaption} from '../web/shot-forecast.js'
 import {combatAim} from '../web/bot-combat.js'
@@ -467,7 +467,7 @@ test('walked fan contacts follow timed movement, combat speed and protection thr
 test('a fan hit interrupts Nimbus before the return without moving the real rider during preview',()=>{
   const {g,h,resolve}=defending(10)
   h.recall=g.time+7
-  assert.ok(rideNimbus(h,g.time))
+  lateFlight(h,g.time+.65)
   const safe={...h.nimbus.safe}
   const danger=fanDanger(g,h)
   assert.deepEqual(ticks(danger.hits),[29,33])
@@ -657,7 +657,7 @@ test('only a visible, uninterrupted allied dash can spend both fan contacts at t
 test('a staff hit can slow a sprinting Wukong enough to catch the returning fan',()=>{
   for(const immune of [false,true]){
     const {g,h,u,f,resolve}=defending(8,2)
-    const target=g.add(u.team,'minion',{x:h.x,y:h.y-4},5000,1,1)
+    const target=g.add(u.team,'minion',{x:h.x,y:h.y-3.1},5000,1,1)
     if(immune)target.immune=2
     h.empowered=g.time+4
     g.attack(h,target)

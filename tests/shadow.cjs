@@ -91,10 +91,17 @@ async function main(){
         await page.waitForFunction(()=>game.input.vanguardPreview?.lane===1)
         await page.evaluate(()=>{for(const t of game.defenses)if(t.team===1&&t.lane===0)t.hp=0})
         await page.waitForFunction(()=>game.input.vanguardPreview?.lane===0)
+        const defender=await page.evaluate(()=>{
+          const route=game.input.vanguardPreview,enemy=game.heroes[5]
+          Object.assign(enemy,route.points[Math.floor(route.points.length/2)],{revealed:game.time+10})
+          return enemy.hero.name
+        })
+        await page.waitForFunction(name=>document.querySelector('#summon [data-lane="0"]').title.includes(name),defender)
         await press('#score')
         await press('[data-panel="2"]')
         assert.match(await page.textContent('.vanguard-report caption'),/Clash recommended.*\s+Open crystal/)
         assert.match(await page.textContent('.vanguard-report .recommended'),/Crystal · 100%/)
+        assert.ok((await page.textContent('.vanguard-report .recommended')).includes(defender))
         await press('#resume')
       }
       if(hasTouch)await press('[data-lane="'+lane+'"]')

@@ -52,10 +52,16 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
     below=Math.max(below,h+(missed?18:11))
   }
   const launched=small&&u.stun>t&&u.launchedUntil>t
-  if(!tower&&u.stun>t){
-    if(u.buff&&!u.wild?.small)right=Math.max(right,half+27)
+  const resisting=(u.tempest||u.campArrival)&&u.indomitable>t
+  if(!tower&&(u.stun>t||resisting)){
+    // Put entrance protection opposite the current-target warning.
+    if(resisting&&u.campArrival){
+      left=Math.max(left,half+28)
+      above=Math.max(above,12)
+      below=Math.max(below,h+10)
+    }else if(u.buff&&!u.wild?.small)right=Math.max(right,half+27)
     // The airborne icon starts at 146% of 16 px, five pixels above HP.
-    else above=Math.max(above,launched?29:23)
+    else above=Math.max(above,launched||resisting?29:23)
   }
   if(u.mark?.until>t&&u.mark.left)below=Math.max(below,h+16)
   const repair=tower&&repairing(u,t)&&!(u.stun>t||u.fortifiedUntil>t)
@@ -66,7 +72,7 @@ export function unitBar(game,u,x,y,scale,width,selection,threat){
   }
   const priority=selection?0:tower||u.boss?1:small&&!u.vanguard?3:2
   return {u,x,y,width,h,scale,style,monster,selection,highlight,guard,threat,bonus,missed,repair,
-    left,right,above,below,priority,launched}
+    left,right,above,below,priority,launched,resisting,stripRight:right}
 }
 
 // The two Punish lines in Battle_Atlas are 16 × 32. Keep the blade
@@ -121,18 +127,38 @@ export function fitTowerBar(game,b,w,h,controls,occupied,spare){
   if(outside&&(!b.body||b.body.left>=w||b.body.right<=0))return
   const edge=x-b.left<2||x+b.right>w-2
   const covered=a=>a.left<x+b.right&&a.right>x-b.left&&a.top<y+b.below&&a.bottom>y-b.above
-  // A live Disrupt timer must also clear nearby hero health bars.
-  const overlap=controls.some(covered)||labels&&occupied.some(covered)
-  if(!edge&&y-b.above>=2&&!overlap)return
+  const crowded=occupied.some(covered)
+  const overlap=controls.some(covered)||labels&&crowded
+  const stack=!edge&&core&&crowded&&!b.timer&&!b.repair
+  const clear=!edge&&y-b.above>=2&&!overlap
+  if(clear&&!stack)return
   const blocked=controls.concat(occupied)
   const extra=labels?labels.length*towerLabelHeight+3:0
-  function compact(){
-    const small=unitBar(game,b.u,x,y,.32,b.width,b.selection,b.threat)
+  function compact(scale=.32){
+    const small=unitBar(game,b.u,x,y,scale,b.width,b.selection,b.threat)
     small.above+=extra
     small.left=Math.max(small.left,labelHalf)
     small.right=Math.max(small.right,labelHalf)
     return small
   }
+  // Keep the same row over a hero as Disrupt counts down. Only
+  // shrink the frame by the space missing under the score.
+  if(stack){
+    let bottom=y+b.below,top=3
+    for(const a of occupied)if(covered(a))bottom=Math.min(bottom,a.top-1)
+    for(const a of blocked)if(a.left<x+b.right&&a.right>x-b.left&&a.top<bottom)top=Math.max(top,a.bottom+1)
+    const room=bottom-top-extra
+    const scale=Math.min(b.scale,room/b.style.frame[1])
+    if(scale>=.32){
+      const plate=scale<b.scale?compact(scale):b
+      const row=bottom-plate.below
+      if(row>=top+plate.above-1e-6&&y-row<=Math.min(60,baseY-y)){
+        Object.assign(b,plate,{y:row})
+        return
+      }
+    }
+  }
+  if(clear)return
   // Touch controls can cover the fill even far below the score.
   // At a clipped edge allow up to one tower height of clearance,
   // only while the tower itself still projects into the viewport.
@@ -264,17 +290,64 @@ export function campLabelX(b,half,w,controls){
   if(left<=right)return Math.max(left,Math.min(right,b.x))
 }
 
-// A long monster name can run through a hero's head or the aim ring.
-// Slide just the caption. Keep its center at most half a text width
-// from the anchor so it still points to the same health strip.
-export function fitCampCaptions(units,heroes,occupied,controls,w,pit,landing){
+// A hero can stand directly over its attacker. Fit the strip and its
+// warning together, then fit the caption above them. Keep the visible
+// bar's x/y as the tap anchor and the existing bounds object live.
+export function fitCampThreats(units,heroes,occupied,controls,w,h){
+  for(const b of units){
+    if(!b.u.buff||b.u.boss||!b.bounds||b.sword||b.timer||b.reset||b.smiteLabel)continue
+    // The Falcon and Sprite have no basic attack icon. Their selectable
+    // strips still need to clear the player's HP and level badge.
+    if(!b.threat&&!b.u.sideObjective)continue
+    const {x,y,bounds,campHalf:half,width}=b
+    const top=bounds.top+(half?16:0)
+    const plain=width/2+(b.resisting?28:4),marked=b.threat?width/2+26:Math.max(plain,b.stripRight)
+    if(!heroes.some(({bounds:a})=>a&&a.left<x+marked&&a.right>x-plain&&
+      a.top<bounds.bottom&&a.bottom>top))continue
+    const blocks=occupied.filter(o=>o!==bounds).concat(controls)
+    for(const a of heroes)if(a.campBody)blocks.push(a.campBody)
+    const fixed=blocks.map(o=>({left:o.left,right:o.right,top:-o.bottom,bottom:-o.top}))
+    let best
+    for(const flip of b.threat?[false,true]:[false]){
+      const left=flip?marked:plain,right=flip?plain:marked
+      const drift=b.threat?width/2+50:width/2
+      const safe={left:Math.max(0,x-drift-left-1),right:Math.min(w,x+drift+right+1),
+        top:-Math.min(h-2,bounds.bottom),bottom:-Math.max(2+(half?16:0),top-44)}
+      const slot=topSlot(safe,fixed,left+right,bounds.bottom-top,x-left,0,{gap:1,depth:1})
+      if(!slot)continue
+      const cx=slot.left+left,cy=-slot.top-b.below
+      const cost=Math.abs(cx-x)+Math.abs(cy-y)
+      if(best&&cost>=best.cost)continue
+      let labelX
+      if(half){
+        const area={left:Math.max(0,cx-1.5*half-1),right:Math.min(w,cx+1.5*half+1),
+          top:cy-b.above,bottom:cy-b.above+16}
+        // The measured caption already includes three pixels of padding.
+        const label=topSlot(area,blocks,2*half,16,cx-half,0,{gap:0})
+        if(!label)continue
+        labelX=label.left+half
+      }
+      best={cx,cy,flip,cost,labelX,left:half?Math.min(slot.left,labelX-half):slot.left,
+        right:half?Math.max(slot.right,labelX+half):slot.right}
+    }
+    if(!best)continue
+    const {cx,cy,flip,labelX,left,right}=best
+    Object.assign(b,{x:cx,y:cy,threatLeft:flip,labelX})
+    Object.assign(bounds,{left,right,top:cy-b.above,bottom:cy+b.below})
+  }
+}
+
+// A caption can cover a hero's head, status count or aim ring even
+// when both HP strips are clear. Prefer a short slide above its bar.
+export function fitCampCaptions(units,heroes,occupied,controls,w,pit,landing,h=Infinity){
   let blocks
   for(const b of units){
     if(!b.bounds||!b.campHalf)continue
     const {x,bounds,campHalf:half}=b
     const home=b.labelX??x,top=bounds.top,bottom=top+16
     const covers=box=>box&&box.left<home+half&&box.right>home-half&&box.top<bottom&&box.bottom>top
-    if(!covers(pit)&&!covers(landing)&&!heroes.some(a=>covers(a.campBody)))continue
+    const overHero=heroes.some(a=>covers(a.bounds))
+    if(!overHero&&!covers(pit)&&!covers(landing)&&!heroes.some(a=>covers(a.campBody)))continue
     if(!blocks){
       blocks=occupied.concat(controls)
       for(const a of heroes)if(a.campBody)blocks.push(a.campBody)
@@ -282,7 +355,35 @@ export function fitCampCaptions(units,heroes,occupied,controls,w,pit,landing){
       if(landing)blocks.push(landing)
     }
     const safe={top,bottom,left:Math.max(0,x-2*half-2),right:Math.min(w,x+2*half+2)}
-    const slot=topSlot(safe,blocks.filter(box=>box!==bounds),2*half,16,home-half,0,{gap:2})
+    let slot=topSlot(safe,blocks.filter(box=>box!==bounds),2*half,16,home-half,0,{gap:2})
+    // The entire row above the monster can be occupied by the player's
+    // health and stacks. Try immediately beside the bar and warning.
+    if(!slot&&overHero&&!b.timer&&b.h){
+      const y=b.y+b.h/2-8
+      const side={left:Math.max(0,bounds.left-2*half-4),right:Math.min(w,bounds.right+2*half+4),
+        top:y,bottom:y+16}
+      if(y>=0&&side.bottom<=h)slot=topSlot(side,blocks,2*half,16,home-half,0,{gap:2})
+      if(slot)b.labelY=y+12
+    }
+    // At a corner the shop can block the only side slot. Lift a side
+    // objective's whole strip so its caption and tap target stay together.
+    if(!slot&&overHero&&b.u?.sideObjective&&!b.timer){
+      const fixed=blocks.filter(o=>o!==bounds).map(o=>({left:o.left,right:o.right,top:-o.bottom,bottom:-o.top}))
+      const drift=b.width/2+2
+      const area={left:Math.max(0,bounds.left-drift),right:Math.min(w,bounds.right+drift),
+        top:-bounds.bottom,bottom:-Math.max(2,top-60)}
+      const raised=topSlot(area,fixed,bounds.right-bounds.left,bounds.bottom-top,bounds.left,0,{gap:2,depth:1})
+      if(raised){
+        const dx=raised.left-bounds.left
+        b.x+=dx
+        if(b.labelX!=null)b.labelX+=dx
+        b.y-=bounds.bottom+raised.top
+        bounds.left=raised.left
+        bounds.right=raised.right
+        bounds.top=-raised.bottom
+        bounds.bottom=-raised.top
+      }
+    }
     if(!slot)continue
     b.labelX=slot.left+half
     blocks.push(slot)
@@ -290,8 +391,69 @@ export function fitCampCaptions(units,heroes,occupied,controls,w,pit,landing){
   }
 }
 
-// Minion, monster and tower bars stay above their own unit. Hero bars are
-// painted later, so they cover these where they cross.
+// The regular row is blocked. Keep the soldier under the HP strip
+// while looking to either side, taking the full badge with it.
+export function fitWaveBar(b,own,blocks,heroes,w,h,limit,covered){
+  const {x,y,width,above,below,laneBody}=b
+  if(x<0||x>w||y>=h)return
+  const drift=width/2
+  const bottom=Math.min(h-2,Math.max(y+below,Math.min(y+below+8,laneBody.top)))
+  // Reflect the obstacles vertically so topSlot searches upwards.
+  const fixed=[],reachX=drift+Math.max(b.left,b.right)+1
+  for(const o of blocks){
+    if(o===own||o.top>bottom+1||o.right<x-reachX||o.left>x+reachX)continue
+    fixed.push({left:o.left,right:o.right,top:-o.bottom,bottom:-o.top})
+  }
+  function find(lift,flip=false){
+    const left=flip?own.right-x:x-own.left,right=own.right-own.left-left
+    const safe={left:Math.max(1,x-left-drift-1),right:Math.min(w-1,x+right+drift+1),
+      top:-bottom,bottom:Math.min(-2,lift-y+above)}
+    const slot=topSlot(safe,fixed,left+right,above+below,x-left,0,{gap:1,depth:1})
+    if(slot)return {x:slot.left+left,y:-slot.top-below,left:slot.left,right:slot.right,bottom:-slot.top,flip}
+  }
+  const fit=lift=>find(lift)||(b.threat&&!b.bonus&&find(lift,true))
+  const row=fit(limit)
+  if(row||!covered)return row
+
+  // The front rank can be just under a hero's resource strip. Fit
+  // the exact tap box in the gap above the soldier's head before
+  // trying a second row higher up. Leave room for the full highlight.
+  if(!b.highlight&&(above+below<=16||b.threat&&!b.bonus)){
+    const half=drift+1
+    const safe={left:Math.max(2,x-half*2),right:Math.min(w-2,x+half*2),
+      top:y-2,bottom:Math.min(laneBody.y-4,h-2)}
+    const near=blocks.filter(o=>o!==own&&o.top<safe.bottom&&o.bottom>safe.top&&!heroes.some(a=>o===a.body))
+    // The level banner overhangs the end of the mana bar. Below
+    // the banner only the actual hero tap area blocks this strip.
+    if(covered.levelBanner&&!covered.compact&&!covered.rightLevel&&!covered.casting&&
+       !(covered.attribute?.right>0)&&safe.top>=Math.round(covered.y)-2){
+      const i=near.indexOf(covered.bounds)
+      const edge=Math.round(covered.x-93*covered.heroScale)+190*covered.heroScale
+      if(i>=0)near[i]={...covered.bounds,right:Math.ceil(edge)+1}
+    }
+    const preferred=b.threat?(x>covered.x?safe.right:safe.left):x-half
+    const slot=topSlot(safe,near,half*2,b.h+4,preferred,0,{gap:0,depth:1})
+    if(slot){
+      const center=slot.left+half,rowY=slot.top+2
+      if(!b.threat)return {...slot,x:center,y:rowY}
+      // The 13px arrow may fit beside a neighboring bar even when the
+      // whole badge rectangle would be too tall for the gap.
+      const top=rowY+b.h/2-7,bottom=top+14
+      for(const flip of [false,true]){
+        const left=flip?slot.left-17:slot.right+4,right=left+13
+        if(left<2||right>w-2||top<2||bottom>h-2||blocks.some(o=>o!==own&&
+          left<o.right&&right>o.left&&top<o.bottom&&bottom>o.top))continue
+        b.above=Math.max(2,rowY-top)
+        b.below=Math.max(b.h+2,bottom-rowY)
+        return {x:center,y:rowY,left:Math.min(left,slot.left),right:Math.max(right,slot.right),bottom,flip}
+      }
+    }
+  }
+  const reach=Math.min(76,width*2+12)
+  if(reach>limit)return fit(reach)
+}
+
+// Hero bars paint last. Keep the final placement and tap area together.
 export function placeUnitBars(units,occupied,w,h){
   // If there is no spare row, paint the last-hit fill over another
   // ordinary strip. Keep locks and objectives on their usual layers.

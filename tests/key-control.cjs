@@ -47,7 +47,12 @@ async function run(){
       await press('#score')
       await press('[data-panel="3"]')
       const panel=p.locator('.combat-log .payouts')
-      assert.match(await panel.innerText(),perfect?/232g\s*\(120g perfect crowd control\)/:/172g\s*\(60g key crowd control\)/)
+      assert.deepEqual(await panel.locator('.rewardXP').allTextContents(),['+34 XP','+24 XP'])
+      assert.match(await panel.innerText(),perfect?/232g\s*\+24 XP\s*120g perfect crowd control · 112g base/:/172g\s*\+24 XP\s*60g key crowd control · 112g base/)
+      for(const selector of ['strong','.rewardXP']){
+        const edges=await panel.locator(selector).evaluateAll(rows=>rows.map(r=>r.getBoundingClientRect().right))
+        assert.equal(edges[0],edges[1])
+      }
       assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().right<=innerWidth))
       if(process.env.CAPTURE)await p.screenshot({path:'.work/key-control-'+width+'.jpg'})
       assert.deepEqual(errors,[])

@@ -9,6 +9,10 @@ import {fireStep,fireDistance,fireContact} from '../web/angela-path.js'
 import {flamePoint,flameFrame,flameRelease} from '../web/angela.js'
 import {Mesh} from '../web/lib/three.module.min.js'
 import {cinderLayers,drawBeamGuard} from '../web/flame-layers.js'
+import {flameImpact} from '../web/flame-hit.js'
+import {burningSlot} from '../web/flame-effects.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 import {frameMotion} from '../web/frame-motion.js'
 import {fieldLift} from '../web/attack-motion.js'
 
@@ -217,4 +221,103 @@ test('Angela and her target return to base speed on the exact expiry tick',()=>{
     close(g.walkSpeed(u),3.6)
     assert.equal(e.burningUntil,g.time)
   }
+})
+
+test('Angela emits at landed attacks, shield contact and each pulse, never on a miss or spell block',()=>{
+  for(const slot of [-1,0,1,2])for(const kind of ['hp','shield','immune','hidden','miss','shroud']){
+    if(slot<0&&kind==='shroud')continue
+    const g=new Match(heroes.find(h=>h.id===142),{autoAttack:false})
+    const u=Object.assign(g.player,{x:45,y:50,ranks:[1,1,1]})
+    const e=Object.assign(g.heroes[5],{x:51,y:50,max:12000,hp:12000,combatUntil:6,shield:0})
+    g.bot=g.defend=()=>{};g.wave=Infinity
+    if(kind==='shield')Object.assign(e,{shield:8000,shieldUntil:5})
+    if(kind==='immune')e.invulnerable=3
+    if(kind==='shroud')e.shroud=3
+    if(kind==='hidden')Object.assign(e,{hiddenUntil:3,revealed:0})
+    if(kind==='miss')e.y=65
+    if(slot<0)g.attack(u,e)
+    else assert.ok(g.cast(u,slot,{x:1,y:0,distance:6}))
+    const contacts=[]
+    for(let i=1;i<=35;i++){
+      g.tick(1/30)
+      for(const f of g.fx)if(f.kind==='flameHit'&&f.start===g.time){
+        assert.equal(f.slot,slot)
+        assert.deepEqual(f.p,{x:51,y:50})
+        assert.ok(e.hp<e.max||kind==='shield'&&e.shield<8000||kind==='shroud'&&e.shield>0,slot+' '+kind+' '+i)
+        contacts.push(i)
+      }
+    }
+    const ticks=[[19],[20],[17,32],[9,17,24,32]][slot+1]
+    const landed=kind==='hp'||kind==='shield'
+    assert.deepEqual(contacts,landed?ticks:kind==='shroud'?ticks.slice(1):[],slot+' '+kind)
+    if(landed&&slot===0)assert.equal(e.burning,5)
+  }
+})
+
+test('mobile hit effects keep the exported lifetime, burst counts, tiles and reduced-motion behavior',()=>{
+  const f={p:{x:50,y:51},start:.4,slot:0,duration:.5}
+  const draw=(age,eco=false,reduced=false)=>{
+    const samples=[]
+    flameImpact(f,age,eco,reduced,(p,x,y,z,size,angle,rgb,alpha,tile)=>{
+      assert.ok([x,y,z,size,angle,alpha,...rgb].every(Number.isFinite))
+      assert.ok(alpha>0&&size>0&&tile>=0&&tile<(p.cols??1)**2)
+      samples.push({map:p.map,x,y,z,angle,tile,size,alpha})
+    })
+    return samples
+  }
+  assert.deepEqual(draw(-.01),[])
+  assert.equal(draw(0)[0].size,3)
+  assert.deepEqual(draw(.1),[])
+  const spark=draw(.06,true)
+  assert.equal(spark[0].map,'star')
+  assert.ok(spark.length>=2&&spark.length<=4)
+  assert.equal(draw(.06,true,true).length,1)
+  assert.deepEqual(draw(.06,true),spark)
+  assert.deepEqual(draw(.5,true),[])
+  f.slot=2
+  for(const eco of [false,true]){
+    const hits=draw(.12,eco)
+    assert.equal(hits.length,3)
+    assert.ok(hits.every(h=>h.map===(eco?'low':'fire')&&h.tile>0&&h.y>1))
+    const [a]=draw(.04,eco,true),[b]=draw(.12,eco,true)
+    assert.deepEqual([a.x,a.y,a.z,a.tile],[50,1,51,b.tile])
+    assert.ok(a.alpha>b.alpha)
+  }
+})
+
+test('a recorded impact stays at contact after the victim moves, including a backward seek',()=>{
+  const g=cast(2)
+  const e=Object.assign(g.heroes[5],{x:51,y:50,hp:10000,max:10000})
+  beginRecording(g)
+  for(let n=1;n<=30;n++){
+    if(n===10)Object.assign(e,{x:49,y:46})
+    g.tick(1/30)
+    captureFrame(g)
+  }
+  const track=structuredClone(finishRecording(g))
+  const {game,seek}=fieldPlayback(g,track.field)
+  for(const t of [.4,.9,.35,.1,.5]){
+    seek(t,0)
+    const hits=game.fx.filter(f=>f.kind==='flameHit')
+    assert.equal(hits.length,t>=.3&&t<.7?1:0)
+    if(hits.length){
+      assert.equal(hits[0].slot,2)
+      assert.deepEqual(hits[0].p,{x:51,y:50})
+      assert.ok(!hits[0].target)
+    }
+  }
+})
+
+test('Burning stays near its target while respecting health bars, controls and other marks',()=>{
+  const bar={left:70,right:160,top:30,bottom:56}
+  const taken=[bar],controls=[{left:120,right:190,top:50,bottom:100}]
+  for(let n=0;n<2;n++){
+    const box=burningSlot(107,46,12,bar,taken,controls,200,125)
+    assert.ok(box)
+    assert.ok(box.top>=0&&box.left>=0&&box.bottom<=125&&box.right<=200)
+    for(const b of [...taken,...controls])
+      assert.ok(b.right<=box.left||b.left>=box.right||b.bottom<=box.top||b.top>=box.bottom)
+    taken.push(box)
+  }
+  assert.equal(burningSlot(107,46,12,bar,taken,[{left:0,top:0,right:200,bottom:125}],200,125),undefined)
 })

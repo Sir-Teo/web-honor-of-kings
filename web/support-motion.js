@@ -9,8 +9,8 @@ export const skillMotion=(v,t)=>v.leap||v.hammerDash||v.sweepDash||v.dianMotion|
 
 // Basic swings and Arthur's skills check after dashes and before
 // walking. The airborne part of a vault moves in the walking pass.
-export function meleeRoute(g,v){
-  if(skillMotion(v,g.time))return supportDash(g,v,g.player.team,g.player)
+export function meleeRoute(g,v,observer=g.player){
+  if(skillMotion(v,g.time))return supportDash(g,v,observer.team,observer)
 }
 
 // Movement committed before both roaming and songs. Neither a future

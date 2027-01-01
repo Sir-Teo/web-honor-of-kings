@@ -67,6 +67,7 @@ test('draft camera contains the animated hero throughout all sixty-three skill p
             if(effects)effects(slot,time,aspect,remaining,camera,f/(clip.rows.length-1))
             model.updateMatrixWorld()
             const rays=id===110&&slot<2?model.children.filter(m=>m.visible&&m.isMesh&&!m.isSkinnedMesh):
+              id===153&&slot===0?model.children.filter(m=>m.visible&&m.name==='lanlinwang_van_01'):
               id===142?model.children.filter(m=>m.visible&&['anqila_van_01','anqila_van_02'].includes(m.name)):[]
             for(const m of rays.length?[...meshes,...rays]:meshes){
               if(!m.parent.visible)continue

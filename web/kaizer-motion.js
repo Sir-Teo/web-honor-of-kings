@@ -8,7 +8,7 @@ const {brand,tempest,follow,warrior}=kaizerActions
 export const warriorRecovery=warrior.recovery/1000,transformDelay=warrior.transform/1000
 export const blastRadius=warrior.radius/1000,burnRadius=warrior.burnRadius/1000,burnInterval=warrior.interval/1000
 // The global buff lasts eight seconds. The attached aura track has extra tail time.
-export const armorDuration=8
+export const armorDuration=warrior.duration/1000
 export const brandRelease=brand.release/1000,brandRecovery=brand.recovery/1000
 export const brandSpeed=brand.speed/1000,brandDistance=brand.distance/1000
 export const brandBoxes=brand.width.map((w,i)=>({radius:w/2000,front:brand.front[i]/1000}))
@@ -51,13 +51,18 @@ export function leaveSweep(game,unit,tip,sweep){
 // Spell1 throws with Bip001 L Hand. Spell2 sweeps the Prop1 sword
 // forward twice. Both motions have different key poses in armor.
 // Preserve the full recovery at rest, even when a combo can interrupt it.
-export function kaizerCastTime(slot,armored,age,clip){
+export function kaizerDuration(slot,armored){
+  if(slot===2)return warrior.clip/1000
+  return (slot?tempest:brand).clip[Number(!!armored)]/1000
+}
+
+export function kaizerCastTime(slot,armored,age,clip,duration=kaizerDuration(slot,armored)){
   const {rate,rows}=clip
   const end=(rows.length-1)/rate
+  const release=slot===2?transformDelay:slot===0?brandRelease:tempestLaunch
+  const contact=slot===2?transformDelay:(slot===0?(armored?3:5):(armored?18:13))/rate
+  if(age>=release)return contact+(end-contact)*(age-release)/(duration-release)
   if(slot===2)return age
-  const release=slot===0?brandRelease:tempestLaunch
-  const contact=(slot===0?(armored?3:5):(armored?18:13))/rate
-  if(age>=release)return contact+(end-contact)*(age-release)/(end-release)
   if(slot===0)return contact*age/release
   const slash=(armored?4:5)/rate
   if(age<tempestSlash)return slash*age/tempestSlash

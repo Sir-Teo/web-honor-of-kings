@@ -8,14 +8,26 @@ export const arthurActions={
     "dash": 200,
     "distance": 4050,
     "offset": 1500,
-    "contact": 300
+    "contact": 300,
+    "damage": {
+      "base": 325,
+      "growth": 65,
+      "bonus": 10000
+    },
+    "silence": 1250
   },
   "whirl": {
     "radius": 3500,
     "duration": 5000,
     "scan": 100,
     "repeat": 900,
-    "trigger": 30
+    "trigger": 30,
+    "damage": {
+      "base": 145,
+      "growth": 18,
+      "bonus": 0,
+      "attack": 8000
+    }
   },
   "excalibur": {
     "clip": 2000,
@@ -23,7 +35,13 @@ export const arthurActions={
     "start": 150,
     "dash": 200,
     "offset": 1000,
-    "contact": 350
+    "contact": 350,
+    "reach": 6000,
+    "maxHpPercent": {
+      "base": 16,
+      "growth": 4,
+      "bonus": 0
+    }
   },
   "seal": {
     "radius": 3500,
@@ -31,7 +49,13 @@ export const arthurActions={
     "scan": 100,
     "repeat": 900,
     "limit": 5,
-    "launchWindow": 500
+    "launchWindow": 500,
+    "launch": 500,
+    "burn": {
+      "base": 85,
+      "growth": 20,
+      "bonus": 0
+    }
   },
   "sources": [
     {
@@ -65,6 +89,14 @@ export const arthurActions={
     {
       "key": "008286f9f25d48a3",
       "sha256": "c6a31be57ed8f16c387a1ba942e49c8b62311fac31a58a926d8853bd8ad8d4a2"
+    },
+    {
+      "key": "d98d347e2b0c0ac5",
+      "sha256": "33d9b6482adb0784100f551e7119769b6853bae4557cdc07e27b74891ed6ac63"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

@@ -4,9 +4,16 @@ import {heroes} from '../web/heroes.js'
 import {restoreSettings} from '../web/settings.js'
 import {skillForm} from '../web/skill-form.js'
 import {starburn} from '../web/ying-timing.js'
-import {infoControls,infoPanel} from '../web/assets/battle-info.js'
+import {infoControls,infoPanel,recallPanel} from '../web/assets/battle-info.js'
 import {cooldownText,frameCounter,skillLabel} from '../web/hud-text.js'
 import {topSlot} from '../web/target-info.js'
+
+test('the Recall caption and progress layers retain the battle form geometry',()=>{
+  assert.deepEqual(recallPanel,{
+    height:640,center:322.75,frame:[-8,-175,338,16],fill:[-9.5,-175,340,16],
+    label:[-8,-153,50,20],size:20,color:'#cbcfcd'
+  })
+})
 
 test('battle info options restore independently and retain numeric monster health on older profiles',()=>{
   const defaults=restoreSettings()

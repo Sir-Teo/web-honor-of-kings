@@ -16,7 +16,7 @@ async function run(){
         const response=await route.fetch()
         const body=(await response.text())
           .replace('renderer.render(scene,camera)','window.scene=scene;renderer.render(scene,camera)')
-          .replace('if(target)ring(...screen(target),1.8*s','window.predicted=target;if(target)ring(...screen(target),1.8*s')
+          .replace('if(charm&&target)ring(...screen(anchor(target))','window.predicted=charm&&target;if(charm&&target)ring(...screen(anchor(target))')
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
@@ -29,7 +29,7 @@ async function run(){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:42,y:50,level:4,ranks:[2,1,1]})
             Object.assign(this.heroes[6],{x:39,y:50,revealed:10})
-            Object.assign(this.heroes[5],{x:50,y:50,hp:8000,max:8000})
+            Object.assign(this.heroes[5],{x:49.5,y:50,hp:8000,max:8000})
           }
           if(!window.freeze)tick.call(this,dt)
           if(window.wave&&this.dajiShots.some(s=>s.i===0&&s.x>46))window.freeze=true

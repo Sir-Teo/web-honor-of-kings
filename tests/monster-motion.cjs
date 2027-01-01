@@ -52,12 +52,12 @@ async function run(){
         Object.assign(game.player,monster.spawn,{x:monster.x-3})
         sideAt(30)
         game.hurt(game.player,monster,40)
-        sideAt(33)
+        sideAt(33.3)
       })
-      await check(33.6,'Spell2','gust-warning')
+      await check(33.6,'Spell1','gust-warning')
       assert.ok(await p.evaluate(()=>danger.some(([t,key])=>t===33.6&&key==='danger-rim.png')))
       await p.evaluate(()=>sideAt(34))
-      await check(34.05,'Spell2','gust-contact')
+      await check(34.05,'Spell1','gust-contact')
       assert.ok(await p.evaluate(()=>danger.some(([t,key])=>t===34.05&&key==='danger-hit.png')))
       await p.evaluate(()=>{sideAt(35);window.danger=[]})
       await check(35.1,'Run')
@@ -118,6 +118,23 @@ async function run(){
           const count=await p.evaluate(()=>models.get(monster).children.find(c=>c.isMesh).geometry.index.count)
           assert.equal(count,{azure:[2676,8172],crimson:[2736,5088],lizard:[1188,2586],bear:[2352,2352]}[id][touch?0:1])
         }
+        if(id==='lizard'){
+          await p.evaluate(()=>{
+            game.player.x=monster.x+6
+            game.hurt(game.player,monster,10,false,true)
+          })
+          await check(at+.42,'Look','lizard-look')
+          await check(at+1.6,'Idle')
+          await p.evaluate(()=>{
+            monster.x+=.3
+            game.golem(monster,.05)
+          })
+          await check(at+1.85,'Run','lizard-dive')
+          await check(at+2.5,'Born','lizard-return')
+          await p.evaluate(()=>{game.time+=.75;game.golem(monster,0)})
+          await check(at+3.3,'Idle')
+          assert.ok(await p.evaluate(()=>!monster.returning&&monster.hp===monster.max))
+        }
         if(id==='bear'){
           await p.evaluate(()=>game.attack(monster,game.player))
           await check(at+.33,'Atk1','bear-swipe')
@@ -147,14 +164,15 @@ async function run(){
             advancePit()
           })
           const slam=id==='overlord'?'Spell2':'Spell1'
-          await check(at+.6,slam,id+'-warning')
+          const impact=at+(id==='overlord'?1.1:1.6)
+          await check((at+.1+impact)/2,slam,id+'-warning')
           const rims=await p.evaluate(()=>danger.filter(([t,name])=>t===game.time&&name==='danger-rim.png').slice(-2))
           assert.equal(rims.length,2)
           assert.ok(Math.abs(rims[0][2]/rims[1][2]-2)<.001)
           await p.evaluate(()=>{game.time=monster.impact.at;advancePit()})
-          await check(at+1.15,slam,id+'-hit')
+          await check(impact+.05,slam,id+'-hit')
           assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-hit.png')))
-          await check(at+1.55,slam)
+          await check(impact+.45,slam)
           assert.ok(await p.evaluate(()=>danger.every(([t])=>t!==game.time)))
         }
         await p.evaluate(at=>{game.time=at+5;game.hurt(game.player,monster,1e6)},at)
@@ -263,16 +281,19 @@ async function run(){
       })
       await check(1200.1,'Idle')
       for(const [time,action] of [[1204,'Spell2'],[1216,'Spell1']]){
-        await p.evaluate(time=>{
+        await p.evaluate(([time,action])=>{
+          // Exercise each action independently of the weighted basic roll.
           game.time=time
           monster.aggro=game.player
-          monster.slam=time
+          monster.next=time+.2
+          monster.slam=action==='Spell1'?time:time+1
+          monster.special=action==='Spell2'?time:time+1
           advancePit()
-        },time)
+        },[time,action])
         await check(time+.5,action,'storm-'+action)
         assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-zone.png')))
-        await p.evaluate(()=>{game.time=monster.impact.at;advancePit()})
-        await check(time+1.05,action)
+        const first=await p.evaluate(()=>{game.time=monster.impact.at;advancePit();return game.time})
+        await check(first+.05,action)
         assert.ok(await p.evaluate(()=>danger.some(([t,name])=>t===game.time&&name==='danger-hit.png')))
       }
       assert.deepEqual(errors,[])

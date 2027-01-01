@@ -242,7 +242,7 @@ test('Recovery counts the pulse on the strike tick, preserving earlier Dew grant
   const dew=plans.find(plan=>plan.key==='dewUntil')
   assert.equal(next.hp,275-dew.health)
   // The 28 intervening mana ticks consume part of the 24 MP gap.
-  near(next.mana,24-dew.mana-28*.1)
+  near(next.mana,24-dew.mana-28*16/150)
   const actual=liveGrants(g,29)
   near(actual.mana,dew.mana+next.mana)
   assert.equal(p.hp,p.max)

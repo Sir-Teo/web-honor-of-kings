@@ -60,7 +60,8 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
     if(moving(v)||canVolley(actor,start)||canVolley(u,g.time))return true
     // A soldier walking out of melee reach also cancels the arc.
     // A second troop entering it can change crit order or isolation.
-    if(melee&&lead&&g.projectileTracks)return true
+    // A moving soldier can also intercept a chain from a stationary target.
+    if(lead&&g.projectileTracks&&(melee||u.reign>start||u.sparks===2&&u.weapons?.has(1135)))return true
     if(u.hero.id!==537&&!melee&&!piercing(u,start)&&!spreadsOnHit(u,start))return false
     return crossing??=g.heroes.some(e=>e.team!==u.team&&e.hp&&!g.concealed(e,u.team)&&moving(e))
   }
@@ -124,10 +125,10 @@ function trace(g,u,v,aim,path){
     return
   }
   if(id===537){
-    const {melee,delay}=thunderImpact(u,aim,t,attackRate(u,t),0)
-    const main=melee?impactTime(t,delay):thunderArrival(g,u,v,t+delay,point)
+    const {melee,delay,direct}=thunderImpact(u,aim,t,attackRate(u,t),0)
+    const main=melee||direct?impactTime(t,delay):thunderArrival(g,u,v,t+delay,point)
     if(melee)return {aim,main,clock,point:(e,at)=>at===main&&path.punch?path.punch(e,at):point(e,at)}
-    if(!(u.thunderHit>t||u.legacyUntil>t))
+    if(!(u.thunderHit>t||direct))
       return {aim,point,contacts:main==null?[]:[{target:v,at:[main]}]}
     return {aim,point,main,clock}
   }

@@ -84,11 +84,11 @@ test('five visible contacts can be lethal, blocked, immune or lost to an earlier
   const times=plan().contacts.get(h)
   const label=()=>barrageCaption(barrageForecast(g,u,h,times))
   h.hp=200
-  assert.equal(label(),'5 hits · KO')
+  assert.equal(label(),'1 hit · KO')
   h.recall=times[0]-.01
   assert.equal(label(),'Recall')
   h.recall=times[0]
-  assert.equal(label(),'5 hits · KO')
+  assert.equal(label(),'1 hit · KO')
   h.recall=0
   g.practice.guard.add(h)
   assert.equal(label(),'Immune')
@@ -275,7 +275,7 @@ function crossingBarrage(x,side,tick,{ally=false,follow=false,flash=false,hp=100
   const dir={x:0,y:side>=2?-1:1}
   if(id===537)assert.ok(g.cast(blade,0,dir))
   else if(id!==193){
-    const target=g.add(a.team,'minion',{x,y:blade.y+4*dir.y},5000,0,1)
+    const target=g.add(a.team,'minion',{x,y:blade.y+(id===167?3.1:4)*dir.y},5000,0,1)
     if(id===166)blade.charge=g.time+4
     else blade.empowered=g.time+4
     g.attack(blade,target)
@@ -350,5 +350,33 @@ test('Flash preserves the moving ally in each lane but never borrows cover from 
     assert.equal(h.taken,0)
     step()
     assert.equal(h.burning||0,count)
+  }
+})
+
+test('a lethal interception consumes just the lanes it catches, even on a shared impact tick',()=>{
+  for(const hp of [1,390,10000]){
+    const {g,u,h,aim,plan,cast,step,blocker}=scene(9)
+    const front=blocker(3.5)
+    Object.assign(front,{hp,baseDefense:{resist:0}})
+    const before=[front.hp,front.burning,g.seed]
+    const {contacts,lanes}=plan()
+    const caught=hp===1?1:hp===390?2:3
+    assert.equal(contacts.get(front).length,caught)
+    assert.equal(contacts.get(h).length,5-caught)
+    assert.equal(lanes.filter(p=>p.length<6).length,caught)
+    assert.deepEqual([front.hp,front.burning,g.seed],before)
+    const forecast=barrageForecast(g,u,h,contacts.get(h))
+    const actual=[],hurt=g.hurt.bind(g)
+    g.hurt=(source,target,...args)=>{
+      if(source===u&&target.hero)actual.push([target,g.time])
+      return hurt(source,target,...args)
+    }
+    cast(aim)
+    step(6)
+    assert.equal(barrageDanger(g,h).count,5-caught)
+    step(23)
+    for(const hero of [h,front])
+      assert.deepEqual(actual.filter(([e])=>hero===e).map(([,t])=>t),contacts.get(hero))
+    close(h.max-h.hp,forecast.hpLoss)
   }
 })

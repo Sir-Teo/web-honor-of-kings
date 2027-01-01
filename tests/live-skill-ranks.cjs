@@ -7,7 +7,7 @@ async function run(){
     for(const [width,height,hero,hasTouch] of [[1280,720,'Arthur',false],[320,568,'Dian Wei',true],[740,320,'Dian Wei',true],[320,568,'Angela',true],
       [740,320,'Gao Changgong',true],[360,740,'Ying',true],[640,320,'Ying',true],
       [360,780,'Sun Bin',true],[720,320,'Sun Bin',true],
-      [320,568,'Cai Yan',true],[640,320,'Cai Yan',true]]){
+      [320,568,'Kaizer',true],[320,568,'Cai Yan',true],[640,320,'Cai Yan',true]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch})
       const errors=[]
       p.on('pageerror',e=>errors.push(e.message))
@@ -60,6 +60,17 @@ async function run(){
         else await p.keyboard.press('qer'[i])
         await p.waitForSelector('.liveRanks table')
         const row=p.locator('.liveRanks [aria-current=true]')
+        if(hero==='Kaizer')assert.match(await row.innerText(),[
+          /18% bounce slow.*HP on return.*18% attack and move speed/s,
+          /per slash .*isolated.*on dash .*isolated/s,
+          /blast damage.*per burn.*60 blocked per hit/s
+        ][i])
+        if(width<=440){
+          const stats=await row.locator('td').nth(1).boundingBox()
+          const effect=await row.locator('td').last().boundingBox()
+          assert.ok(effect.y>=stats.y+stats.height-1)
+          assert.ok(effect.width>=(await row.boundingBox()).width-1)
+        }
         if(hero==='Arthur'&&i===2)assert.match(await row.innerText(),/16% max HP · 85 per burn · 350 ms to hit · Up to 5 burns/)
         if(hero==='Dian Wei'&&i===2){
           assert.match(await row.innerText(),/true damage · Includes \+1 Rage · 594 ms to hit · 30% slow/)
@@ -86,10 +97,14 @@ async function run(){
         const title=await p.locator('.rankTitle').boundingBox()
         assert.ok(head.y>=title.y+title.height-1&&box.y>=head.y+head.height-1)
         assert.ok(box.y+box.height<=pane.y+pane.height+1)
-        if(i===3)assert.match(await row.innerText(),/18s.*Ultimate rank 3/)
+        if(i===3)assert.match(await row.innerText(),/24s.*Ultimate rank 3/)
         else{
           const cooldown=await p.evaluate(i=>+game.cooldown(game.player,i).toFixed(2),i)
-          assert.equal(await row.locator('td').nth(1).innerText(),cooldown+'s')
+          const cell=row.locator('td').nth(1)
+          assert.equal(await cell.evaluate(el=>el.firstChild.textContent),cooldown+'s')
+          const mana=await cell.locator('.rankMana').allTextContents()
+          if(hero==='Dian Wei'&&i===0)assert.deepEqual(mana,['60 MP'])
+          if(hero==='Angela'&&i===1)assert.deepEqual(mana,['60 MP'])
         }
         if(process.env.CAPTURE&&(!i||i===3))await p.screenshot({path:'.work/live-ranks-'+width+'-'+i+'.jpg'})
         assert.ok(await fits())

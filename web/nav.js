@@ -195,6 +195,24 @@ export function travel(u,v,distance){
   }
 }
 
+// A narrow strip of walkable ground can cross an attack circle without
+// a single turn vertex inside. Find its ends on the actual terrain edges.
+export function bankEntries(center,reach,visit){
+  const r=reach-1e-6
+  for(const {a,b} of walls){
+    const x=a.x-center.x,y=a.y-center.y,dx=b.x-a.x,dy=b.y-a.y
+    const n=dx*dx+dy*dy
+    if(!n)continue
+    const along=-(x*dx+y*dy)/n
+    const square=(r*r-(x+along*dx)**2-(y+along*dy)**2)/n
+    if(square<0)continue
+    const half=Math.sqrt(square)
+    for(const t of [along-half,along+half]){
+      if(t>=0&&t<=1)visit(mix(a,b,t))
+    }
+  }
+}
+
 export function nearGround(x,y,radius){
   if(!Number.isFinite(x+y))return null
   if(open(x,y))return {x,y}

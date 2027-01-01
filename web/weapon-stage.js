@@ -227,6 +227,9 @@ function hammer(place,slot,t,remaining){
   }
 }
 
+const blastFade=.4
+export const airPreviewEnd=(airSupport.scans-1)*airSupport.interval+airBomb.delay+blastFade
+
 function volley(place,slot,t,leftClips,recast,legacy,reduced){
   if(slot===1){
     const [frame,,forward,side,height]=cannonOrigin
@@ -242,17 +245,26 @@ function volley(place,slot,t,leftClips,recast,legacy,reduced){
     return
   }
   const air=slot===2
-  if(air&&t>=airSupport.duration)return
+  if(air&&t>=airPreviewEnd)return
   // Incline the ground marks toward the front-facing preview camera.
   function ground(key,x,y,z,size,alpha,pitch,yaw){
     const m=place(key,x,y+.13,z,size,alpha,pitch+.42,yaw)
     m.material.color.setScalar(1.8)
     return m
   }
-  if(air)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(airSupport.duration-t)*4),false,reduced)
-  const age=air?t%1:t-grenadeOrigin[0]/30,duration=air?airBomb.delay:blowfish.flight,p=age/duration
-  if(age<0||age>=duration+.4)return
-  const x=air?.57*Math.sin(Math.floor(t)*2.4+.9):0
+  if(air){
+    if(t<airSupport.duration)supportScan(ground,0,.63,0,1.61,t,Math.min(1,(airSupport.duration-t)*4),false,reduced)
+    // A new warning can overlap the previous blast. Keep the last
+    // shell in flight even after the vision field has disappeared.
+    const last=Math.min(airSupport.scans-1,Math.floor(t/airSupport.interval))
+    for(let i=last;i>=0&&t-i*airSupport.interval<airBomb.delay+blastFade;i--)
+      previewBomb(place,ground,true,t-i*airSupport.interval,.57*Math.sin(i*2.4+.9))
+  }else previewBomb(place,ground,false,t-grenadeOrigin[0]/30,0)
+}
+
+function previewBomb(place,ground,air,age,x){
+  const duration=air?airBomb.delay:blowfish.flight,p=age/duration
+  if(age<0||age>=duration+blastFade)return
   const radius=air?1.61*airBomb.radius/airSupport.width:1.25
   if(p<1){
     bombWarning(ground,x,1.1,radius,p)
@@ -264,7 +276,7 @@ function volley(place,slot,t,leftClips,recast,legacy,reduced){
     const z=(air?.37:forward/1.25)*(1-flight)+1.1*flight
     place(air?'air':'grenade',px,y,z,air?.89:.88,1,air?0:p*6)
     place('glow',px,y+.04,z,.94,.77,0)
-  }else bombImpact(place,x,1.1,radius,(age-duration)/.4)
+  }else bombImpact(place,x,1.1,radius,(age-duration)/blastFade)
 }
 
 function lightning(place,slot,t,leftClips,recast,legacy){

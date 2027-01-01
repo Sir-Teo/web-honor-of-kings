@@ -53,8 +53,8 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.fill&&document.querySelector('#buffs .danger')?.textContent==='Shadow nearby')
-      assert.equal(await p.evaluate(()=>fill[1]),37)
-      for(const [d,row,label] of [[5,26,'Shadow close'],[2,14,'Shadow very close']]){
+      assert.equal(await p.evaluate(()=>fill[1]),40)
+      for(const [d,row,label] of [[5,29,'Shadow close'],[2,20,'Shadow very close']]){
         await p.evaluate(d=>{window.outlined=false;window.fill=null;enemy.x=50+d;game.time+=.3},d)
         await p.waitForFunction(label=>window.fill&&document.querySelector('#buffs .danger')?.textContent===label,label)
         const [crop,flash,hidden,lock]=await p.evaluate(()=>[fill[1],outlined,game.concealed(enemy,0),game.lockable(enemy)])

@@ -111,7 +111,7 @@ test('Kaizer commits his follow-up before it enters the projectile list',()=>{
   a.action='Run'
   assert.equal(guide()?.unit,m)
   a.action='Spell2_1'
-  m.x=dash.to.x+a.range+.1
+  m.x=dash.to.x+a.range+1.21
   assert.equal(guide()?.unit,m)
   step(12)
   assert.equal(m.hp,38)

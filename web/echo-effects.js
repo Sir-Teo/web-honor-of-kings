@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js'
+import {loadWish} from './wish-effects.js'
 import {effectPool} from './effect-pool.js'
 import {judgmentLayers} from './judgment-effects.js'
 import {dashDuration,echoRadius,echoRise} from './devara-motion.js'
@@ -7,9 +8,9 @@ import {inSight,teamEffectVisible} from './vision.js'
 
 export async function echoPools(scene,data){
   const loader=new T.TextureLoader()
-  const [dash,judgment,weapon,ring,bolt,core,line]=await Promise.all([
+  const [dash,judgment,wish,weapon,ring,bolt,core,line]=await Promise.all([
     fetch('assets/thunderblaze.json').then(r=>r.json()),
-    judgmentLayers(scene,data.judgment),
+    judgmentLayers(scene,data.judgment),loadWish(scene).catch(console.warn),
     ...['echo-weapon','thunder-ring','echo-bolt','thunder-core','healing-streak']
       .map(name=>loader.loadAsync('assets/'+name+'.png'))])
   // Both ring meshes unwrap their circumference along U.
@@ -17,6 +18,7 @@ export async function echoPools(scene,data){
   line.rotation=Math.PI/2
   line.wrapS=line.wrapT=T.RepeatWrapping
   const pools={judgment}
+  if(wish)pools.wish=wish
   for(const [key,map] of Object.entries({weapon,rim:line,spread:line,aura:ring,cracks:core,rise:ring,lightning:bolt})){
     pools[key]=effectPool(scene,data[key],map,key==='weapon'?{}:{
       blending:T.AdditiveBlending,color:map===line?0x54dfff:0xffffff
@@ -76,8 +78,9 @@ export async function echoEffects(scene,game,camera){
       return mesh
     }
   }
-  return (hidden,visible,reduced,flight)=>{
+  function draw(hidden,visible,reduced,flight){
     const t=game.time
+    const seen=p=>visible(p)&&inSight(game,p,game.player.team)
     for(const hero of casters)if(hero.hp&&!hidden.has(hero)&&visible(hero)){
       const cast=hero.thunderCast
       if(!reduced&&cast?.origin&&t-cast.at<.46&&
@@ -91,10 +94,16 @@ export async function echoEffects(scene,game,camera){
       pools.judgment.flight(x,y,flight.time-p.release,p.detonate?Math.max(0,p.detonate-flight.time):0,camera.quaternion,reduced,1,height,p.center)
     }
     for(const f of game.fx){
-      if(!(f.echo||f.judgment)||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
+      if(f.waveForm!=null){
+        pools.wish?.draw(f.waveForm,flight.time-f.start,f.p.x,f.p.y,f.dx,f.dy,pools.weapon,camera.quaternion,reduced,seen)
+        continue
+      }
+      if(!(f.echo||f.judgment)||!seen(f.p))continue
       if(f.echo)landing(at(f.p),(t-f.start)/f.duration,reduced)
       else pools.judgment.impact(f.p.x,f.p.y,t-f.start,camera.quaternion,reduced)
     }
     for(const pool of Object.values(pools))pool.finish()
   }
+  draw.wish=!!pools.wish
+  return draw
 }

@@ -102,7 +102,7 @@ test('rewind preserves the cast team, ground origin, moving shield and post-dama
     return game.fx.filter(f=>f.kind==='formation'||f.blessing)
       .map(f=>[f.kind,f.team,f.blessing,f.p.x,f.p.y,f.duration])
   }
-  for(let i=0;i<120;i++){
+  for(let i=0;i<135;i++){
     if(i===30)assert.ok(g.cast(u,1))
     u.y+=.02
     g.tick(1/30)
@@ -113,6 +113,7 @@ test('rewind preserves the cast team, ground origin, moving shield and post-dama
   assert.equal(frames[90][1][0][1],u.team)
   assert.equal(frames[110][1].length,1)
   assert.equal(frames[115][1].length,0)
+  assert.ok(frames.at(-1)[0]>u.wingSpeed&&u.shield>0)
   const {seek,game}=fieldPlayback(g,structuredClone(finishRecording(g).field))
   for(const [time,fx,shield,speed] of frames.reverse()){
     seek(time,0)

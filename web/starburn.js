@@ -1,3 +1,5 @@
+import {yingActions} from './assets/ying-actions.js'
+import {effectRate,effectDamage} from './effect-values.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {open,dashLanding} from './nav.js'
 import {markLaunch} from './control.js'
@@ -5,8 +7,8 @@ import {starburn,inStrip} from './ying-timing.js'
 
 export {starburn}
 export const starLaunch=.4
-export const starReduction=rank=>.15+.15*rank
-export const burnDamage=(rank,bonus)=>50+25*rank+.16*bonus
+export const starReduction=rank=>effectRate(yingActions.stats.guard,rank-1)
+export const burnDamage=(rank,bonus)=>effectDamage(yingActions.stats.burn,rank,bonus)
 export const starProgress=age=>Math.max(0,Math.min(1,(age-starburn.windup)/(starburn.out-starburn.windup),
   (starburn.duration-age)/(starburn.duration-starburn.back)))
 
@@ -40,7 +42,7 @@ export function startStar(g,u,origin,v,hit,main){
   u.action='Spell3'
   u.busy=advanceTime(start,starburn.recovery)
   u.indomitable=Math.max(u.indomitable||0,u.star.returnAt)
-  u.starGuard=u.star.returnAt
+  u.starGuard=advanceTime(start,yingActions.stats.guard.duration/1000)
 }
 
 export function interruptStar(u,t){

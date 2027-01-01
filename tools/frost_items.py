@@ -5,7 +5,7 @@ from zlib import crc32
 from export import Image, UnityPy, decode, json, out, rig, source, sources, texture2ddecoder
 from level_up import gradient_keys, size_keys
 from battle_spirit import interval
-from effect_mesh import effect_geometry
+from effect_mesh import effect_geometry, effect_pose
 
 
 def data(key):
@@ -108,6 +108,31 @@ def impact(items, nodes):
                 rate=clip['rate'], frames=frames)
 
 
+def projectile(low):
+    key = 'ca93a234d8b054ae' if low else '474273f7b596e8a8'
+    parts, names = prefab(key)
+    nodes = rig(data(key))[0]
+
+    def layer(name, mesh, material):
+        emitter = parts[name, 'ParticleSystem'].read()
+        renderer = parts[name, 'ParticleSystemRenderer']
+        part = effect_geometry(uses(renderer, mesh).read())[0]
+        props = uses(renderer, material).read().m_SavedProperties
+        tint = dict(props.m_Colors)['_Color']
+        gain = dict(props.m_Floats)['_MMultiplier']
+        init = emitter.InitialModule
+        assert not init.startSize.minMaxState and init.startSpeed.scalar == 0
+        assert init.startLifetime.scalar > 1 and not emitter.RotationModule.enabled
+        pos, rot = effect_pose(nodes, names[name])
+        assert not pos.any()
+        return dict(part=part, rotation=rot.as_quat().tolist(), size=init.startSize.scalar,
+                    tint=[gain*tint.r, gain*tint.g, gain*tint.b, tint.a])
+    layers = [layer('bingkuai_02', '96a55c4ec448f0eb', 'bcccd2bdee6c7cbc')]
+    if not low:
+        layers.append(layer('bingkuai_01', '62e6002fb005002d', '20c2b4c4b2fe9430'))
+    return layers
+
+
 def tier(low):
     shock, nodes = prefab('68fb9f937ab8b7f9' if low else '1d1c6768af0f1ad3')
     scar, transforms = prefab('34fa046da61f3955' if low else '9c4cb5950e44d3a7')
@@ -124,6 +149,7 @@ def tier(low):
                       line=emitter(shock,'line','02dc0937d0a2c069','f1c53b86833075e3'),
                       glow=emitter(shock,'glow','1cd7292dce8d84ed',glow),
                       aura=emitter(charge,'glow_a','cfadc61cbd6708b3','7f294eb1cde86489'))
+    layers['projectile'] = projectile(low)
     return layers
 
 

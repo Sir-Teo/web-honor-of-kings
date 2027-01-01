@@ -58,13 +58,13 @@ async function check(browser,width,height,advance=false,crossing=false){
   if(advance){
     assert.match(await note(),/Dash hits you 0\.27s after cast/)
     await press('.castOptions [aria-keyshortcuts=A]')
-    assert.match(await note(),/Dash hits you 0\.27s after cast.*one basic attack.*7 reach/)
+    assert.match(await note(),/Dash hits you 0\.27s after cast.*one basic attack.*5 reach/)
     await capture('menu')
   }else{
     assert.match(await p.innerText('.castNotes p'),/After 0\.17s, launch enemies within 4 map units/)
     assert.match(await note(),/Move 1\.7 units closer.*0\.27s after cast/)
     await press('.castOptions [aria-keyshortcuts=A]')
-    assert.match(await note(),/Move 1\.7 units closer.*Staff follow-up in range \(7 units\)/)
+    assert.match(await note(),/Move 1\.7 units closer.*Staff follow-up out of range \(5 units\)/)
     await capture('menu')
   }
   await press('.castOptions [aria-keyshortcuts=A]')

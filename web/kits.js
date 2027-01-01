@@ -1,3 +1,4 @@
+import {riverActions} from './assets/river-actions.js'
 import {advanceTime} from './match-clock.js'
 import {combatNumber} from './combat-text.js'
 import {recordFight} from './fight-stats.js'
@@ -30,7 +31,7 @@ export function bloodlineBonus(u,hp=u.hp){
 
 export function recoveryRate(u,t,hp=u.hp){
   const bonus=u.replayBloodline??bloodlineBonus(u,hp)
-  return (1+bonus)*(u.wounded>t?.5:u.imperil>t?.65:1)
+  return (1+bonus)*(u.wounded>t?riverActions.wound.healing:u.imperil>t?.65:1)
 }
 
 export function restorePreview(u,amount,t){

@@ -43,6 +43,7 @@ async function run(){
         for(let i=1;i<=180;i++){
           g.time=i/30
           if(i===30)enemy.hiddenUntil=31
+          if(i===48)enemy.x=58
           if(i===60)enemy.x=55
           if(i===90)enemy.x=52
           if(i===120)enemy.revealed=4.5
@@ -67,8 +68,8 @@ async function run(){
       await seek(2.5)
       await p.tap('.trackView')
       await p.waitForSelector('.trackView[aria-pressed=true]')
-      await p.waitForFunction(()=>calls.includes(26)&&calls.includes('base'))
-      for(const [time,row,flash] of [[3.5,14],[3.04,14,true],[4.1],[4.51,14,true],[5.1],[1.5,37],[2.5,26],[.8]]){
+      await p.waitForFunction(()=>calls.includes(29)&&calls.includes('base'))
+      for(const [time,row,flash] of [[3.5,20],[3.04,20,true],[4.1],[4.51,20,true],[5.1],[1.62,38],[1.5,40],[2.5,29],[.8]]){
         const expected=row?['base',row]:[]
         if(flash&&!flat)expected.push('outline')
         assert.deepEqual(await seek(time),expected,'seek '+time)

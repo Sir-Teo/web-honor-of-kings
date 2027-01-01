@@ -7,6 +7,8 @@ import {items,quote,purchase,sell,indexOf} from '../web/equipment.js'
 import {useActive} from '../web/active-items.js'
 import {weaponHit,weaponRoll,armSword} from '../web/weapons.js'
 import {tempestBonus} from '../web/item-effects.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 import {lastHitDamage} from '../web/strikes.js'
 
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} vs ${b}`)
@@ -113,6 +115,67 @@ test('Frostscar consumes one charge for the whole area and halves the ranged slo
   assert.equal(p.master,null)
 })
 
+test('Frostscar checks protection and the three-unit edge once at contact',()=>{
+  for(const protection of ['outside','edge','teleport','practice','indomitable','invulnerable']){
+    const {g,p,a,b}=duel(109,13310)
+    b.x=a.x+(protection==='outside'?3.001:3)
+    if(protection==='teleport')b.teleportGuards=1
+    if(protection==='practice')g.practice={guard:new Set([b]),recentHits:[]}
+    if(protection==='indomitable')b.indomitable=4
+    if(protection==='invulnerable')b.invulnerable=4
+    armSword(p,0)
+    const roll=weaponRoll(p,0)
+    g.time=2.5
+    weaponHit(g,p,a,roll)
+    const field=g.fx.find(f=>f.frostItem==='scar')
+    assert.equal(field.team,p.team)
+    assert.equal(field.duration,3)
+    near(a.max-a.hp,210)
+    const damage=protection==='edge'||protection==='indomitable'?210:0
+    near(b.max-b.hp,damage)
+    assert.equal(b.scarSlow>g.time,protection==='edge',protection)
+    if(protection==='outside'){
+      b.x=a.x
+      a.x+=3
+      for(let i=0;i<91;i++)g.tick(1/30)
+      assert.equal(field.p.x,52)
+      assert.equal(b.hp,b.max)
+      assert.ok(!b.scarSlow)
+      assert.ok(!g.fx.includes(field))
+    }
+  }
+})
+
+test('Frostscar replay keeps a fixed hostile mark after the burst and rewinds to charged hands',()=>{
+  const g=new Match(heroes[0],{autoAttack:false},null,heroes)
+  const p=g.player,u=g.heroes[5]
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(p,{x:50,y:50})
+  Object.assign(u,{x:52,y:50,gold:5000,revealed:6})
+  assert.ok(purchase(u,indexOf(13310)))
+  beginRecording(g)
+  armSword(u,0)
+  for(let i=0;i<120;i++){
+    if(i===15)weaponHit(g,u,p,weaponRoll(u,g.time))
+    if(i===20)p.x=51
+    g.tick(1/30)
+    captureFrame(g,true)
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const t of [3.7,.7,2.8,.2,1.5]){
+    seek(t,0)
+    const field=game.fx.find(f=>f.frostItem==='scar')
+    assert.equal(!!field,t>=.5&&t<3.5)
+    if(field){
+      near(field.start,.5)
+      assert.equal(field.team,u.team)
+      assert.deepEqual(field.p,{x:50,y:50})
+    }
+    assert.equal(!!game.heroes[5].master?.scar,t===.2)
+  }
+})
+
 test('Dawnlight shields the lowest-health ally and gives a stronger solo shield',()=>{
   const {g,p,a}=duel(109,1353)
   const [x,y]=g.heroes.slice(1)
@@ -131,6 +194,29 @@ test('Dawnlight shields the lowest-health ally and gives a stronger solo shield'
   near(shieldTotal(p,13),1.5*amount)
 })
 
+test('Firstlight includes the six-unit boundary, skips defeated allies and preserves stronger shields',()=>{
+  const {g,p,a}=duel(109,1353)
+  const [edge,out,dead]=g.heroes.slice(1)
+  Object.assign(edge,{x:56,y:50,hp:500})
+  Object.assign(out,{x:50,y:56.001,hp:1})
+  Object.assign(dead,{x:50,y:51,hp:0})
+  g.hurt(p,a,100)
+  const shared=250+.04*p.max
+  near(edge.lightShield,shared)
+  assert.ok(!out.lightShield&&!dead.lightShield)
+  near(p.lightShield,shared)
+  g.time=p.lightReady
+  Object.assign(edge,{lightShield:shared+1,lightUntil:g.time+1,lightSource:out})
+  g.hurt(p,a,100)
+  assert.equal(edge.lightSource,out)
+  near(edge.lightUntil,g.time+1)
+  g.time=p.lightReady
+  edge.x+=.001
+  g.hurt(p,a,100)
+  near(p.lightShield,1.5*shared)
+  assert.equal(shieldTotal(edge,g.time),0)
+})
+
 test('Dragon’s Rage has separate farming and hero timers with accurate last-hit hints',()=>{
   const {g,p,a}=duel(166,1534)
   const v={kind:'minion',hp:5000,max:5000,x:51,y:50,team:1,life:1}
@@ -146,6 +232,32 @@ test('Dragon’s Rage has separate farming and hero timers with accurate last-hi
   near(a.max-a.hp,10+farm*.5)
   near(p.blowReady,2)
   near(p.divinePowerReady,2)
+})
+
+test('Firstlight replay seeks restore each shield independently after one breaks',()=>{
+  const g=new Match(heroes[0],{autoAttack:false},null,heroes)
+  const [p,ally,,,,a]=g.heroes
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(p,{x:50,y:50,gold:5000})
+  Object.assign(ally,{x:54,y:50})
+  Object.assign(a,{x:52,y:50})
+  assert.ok(purchase(p,indexOf(1353)))
+  beginRecording(g)
+  for(let i=0;i<120;i++){
+    if(i===12)g.hurt(p,a,100,false,true)
+    if(i===23)g.hurt(a,ally,600,false,true)
+    g.tick(1/30)
+    captureFrame(g)
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const t of [3.6,.6,1.8,.2,.6]){
+    seek(t,0)
+    const [u,v]=game.heroes
+    assert.equal(shieldTotal(u,t)>0,t>=.4&&t<3.4)
+    assert.equal(shieldTotal(v,t)>0,t>=.4&&t<.8)
+    if(t===.6)near(u.lightUntil,3.4)
+  }
 })
 
 test('Firstlight expires on both heroes together and refreshes on the first eligible attack',()=>{

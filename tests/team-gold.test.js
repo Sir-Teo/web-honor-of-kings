@@ -14,18 +14,18 @@ test('remote Vanguard shares decide a close lead on either side, including after
     g.time=472
     const spawn=(team,type)=>Object.assign(g.add(team,'minion',{x:50,y:50},100,100,3),
       {lane:0,reward:waveReward(type,0,g.time)})
-    // All five heroes are at home. The Vanguard splits 84 gold five
-    // ways, while a solo last hit on the other side pays 81 gold.
+    // All five heroes are at home. The Vanguard splits 81 gold five
+    // ways, while a solo last hit on the other side pays 79 gold.
     const vanguard=Object.assign(spawn(side,'vanguard'),{vanguard:true})
     const ally=g.heroes.find(h=>h.team===side)
     g.hurt(vanguard,spawn(1-side,'ballista'),1e6)
     g.hurt(g.heroes.find(h=>h.team!==side),spawn(side,'warrior'),1e6)
-    assert.equal(ally.gold,316.8)
+    assert.equal(ally.gold,316.2)
     assert.ok(g.buy(ally,0))
     assert.equal(wealth(ally),316)
-    const expected=side?[1581,1584]:[1584,1581]
+    const expected=side?[1579,1581]:[1581,1579]
     assert.deepEqual(teamGold(g),expected)
-    assert.equal(skillReport(g,'tab').state,side?'Behind by 3':'Ahead by 3')
+    assert.equal(skillReport(g,'tab').state,side?'Behind by 2':'Ahead by 2')
     g.winner=side
     sampleEconomy(g)
     const record=JSON.parse(JSON.stringify(snapshot(g)))
@@ -35,7 +35,7 @@ test('remote Vanguard shares decide a close lead on either side, including after
     assert.equal(wealth(report.heroes.find(h=>h.team===side)),316)
     // Old saves have only whole values. Keep those original totals.
     for(const hero of record.heroes)hero.value=Math.floor(hero.value)
-    assert.deepEqual(teamGold(restoreReport(record)),side?[1581,1580]:[1580,1581])
+    assert.deepEqual(teamGold(restoreReport(record)),side?[1579,1580]:[1580,1579])
   }
 })
 

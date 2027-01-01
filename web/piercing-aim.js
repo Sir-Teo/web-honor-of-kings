@@ -11,7 +11,7 @@ import {queuedThrow,previewWait} from './skill-buffer.js'
 import {strikeDash} from './strike-motion.js'
 import {steerBefore,steeringInput} from './ground-steering.js'
 import {soulLane,soulFront,soulSpeed,soulActive,dajiRelease} from './daji-timing.js'
-import {oakLane,oakRelease,oakPath,oakScale} from './yu-timing.js'
+import {oakLane,oakRelease,oakPath,oakScale,applyVaultHaste} from './yu-timing.js'
 import {oakRate,oakDamage} from './consort-yu.js'
 import {arenaRadius,halberdInterrupt,takeoffTick} from './lu-bu.js'
 import {soulTouchdown} from './daji-contacts.js'
@@ -34,7 +34,7 @@ function timing(g,u,draw,bot=false){
   // windup keeps its original release unless the draw is interrupted.
   const start=!bot&&!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
   // Returning from Vault grants attack speed before the next cast.
-  const caster=!draw&&u.vault&&start+1e-8>=u.busy?Object.assign(Object.create(u),{vaultSpeed:start+4}):u
+  const caster=!draw&&u.vault&&start+1e-8>=u.busy?applyVaultHaste(Object.create(u),u.vault):u
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
     release:(draw?.release??start+oakRelease/oakRate(caster,start))+oakPath.delay}
   return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??start+dajiRelease(0)}

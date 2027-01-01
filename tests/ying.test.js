@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {beginCharge,spearCount} from '../web/ying.js'
+import {attackTiming} from '../web/attack-timing.js'
+import {swingGuide} from '../web/swing-preview.js'
+import {targetMarker} from '../web/target-rings.js'
+import {beginCharge,spearCount,spearForms} from '../web/ying.js'
 const v={x:1,y:0}
 function duel(){
   const sounds=[]
@@ -16,6 +19,114 @@ function duel(){
   const step=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
   return {g,p,e,step,sounds}
 }
+
+function openField(n,delay=0){
+  const scene=duel(),{g,p,e,step}=scene
+  g.settings.autoAttack=false
+  g.defend=()=>{}
+  g.time=1
+  Object.assign(p,{x:46,y:47,face:{x:1,y:0},stacks:n,willUntil:6,baseSpeed:0,
+    cd:[8,9,10],next:g.time+delay/30})
+  Object.assign(e,{x:66,y:47,revealed:8})
+  const press=(mode='basic',pressed=true)=>{
+    Object.assign(g.input,{attack:true,attackMode:mode,attackPressed:pressed})
+    step(1)
+    Object.assign(g.input,{attack:false,attackMode:null})
+  }
+  const strip=()=>swingGuide(g,targetMarker(g),u=>u)?.[0]
+  return {...scene,press,strip}
+}
+
+test('Spear Will acquires only reachable targets, even when the aim record is longer',()=>{
+  for(const [n,reach] of [[1,3.5],[2,7],[3,11.5]]){
+    const {g,p,e,press}=openField(n)
+    assert.equal(g.attackReach(),reach)
+    e.x=p.x+reach+.001
+    assert.equal(g.attackTarget(),null)
+    assert.ok(!g.canTapAttack(e))
+    e.x=p.x+reach
+    assert.ok(g.canTapAttack(e))
+    press()
+    assert.ok(p.lastStrike?.target===e)
+    assert.equal(p.action,spearForms[n].action)
+  }
+})
+
+test('a fresh open attack spends each form once and can catch late entrants without a primary lock',()=>{
+  for(const n of [1,2,3]){
+    const {g,p,e,press,step,strip}=openField(n)
+    const before=p.hp
+    press()
+    assert.equal(p.action,spearForms[n].action)
+    assert.equal(p.stacks,0)
+    assert.equal(!!p.shield,n===1)
+    assert.deepEqual(p.cd,[6.5,7.5,10])
+    assert.equal(p.lastStrike,null)
+    assert.ok(!g.input.autoTarget&&!targetMarker(g))
+    assert.equal(strip().depth,n===1?2.5:n===2?3.5:5.75)
+    step(4)
+    assert.equal(p.hp,before)
+    e.x=p.x+spearForms[n].reach
+    step(40)
+    assert.ok(e.hp<10000)
+    assert.equal(p.hp>before,n===2)
+    assert.equal(strip(),undefined)
+  }
+})
+
+test('an open queue saves its heading and form through a turn, even when a new target enters range',()=>{
+  for(const n of [1,2,3]){
+    const {g,p,e,press,step,strip}=openField(n,5)
+    g.input.move={x:0,y:1}
+    press()
+    assert.equal(attackTiming(g).description,spearForms[n].name+' queued')
+    assert.equal(strip().angle,0)
+    g.input.move={x:-1,y:0}
+    e.x=p.x-3.4
+    step(3)
+    assert.equal(strip().angle,0)
+    step(1)
+    assert.equal(p.stacks,0)
+    assert.equal(strip().angle,0)
+    g.input.move={x:0,y:0}
+    step(42)
+    assert.equal(e.hp,10000)
+  }
+})
+
+test('release, expiry, interruption, lock changes and specialized filters cannot invent a directional attack',()=>{
+  for(const reason of ['early','expires','stun','stop','lock','hold','tower','minion','hero','changed','lost']){
+    const {g,p,e,press,step}=openField(2,reason==='early'?7:4)
+    if(reason==='expires')p.willUntil=g.time+4/30
+    if(reason==='lost')e.x=p.x+4
+    press(['tower','minion','hero'].includes(reason)?reason:'basic',reason!=='hold')
+    if(reason==='lost'){
+      assert.ok(g.input.bufferedAttack?.target===e)
+      e.hp=0
+    }
+    if(reason==='stun')p.stun=g.time+.1
+    if(reason==='stop')g.stopAttacks()
+    if(reason==='lock'){e.x=p.x+9;g.lockHero(e)}
+    if(reason==='changed')p.stacks=3
+    step(10)
+    assert.equal(p.attackAt==null,true,reason)
+    assert.deepEqual(p.cd,[8,9,10],reason)
+  }
+})
+
+test('Wildfire stops at its exact front and keeps the launch position after the caster turns',()=>{
+  const {g,p,e,press,step,strip}=openField(3)
+  press()
+  e.x=p.x+11.501
+  step(30)
+  const point=strip().point
+  p.x-=2
+  p.face={x:0,y:1}
+  assert.deepEqual(strip().point,point)
+  step(10)
+  assert.equal(e.hp,10000)
+  assert.equal(strip(),undefined)
+})
 
 test('Moonslash hits twice and the first enhanced attack shields, spins and refunds cooldowns',()=>{
   const {g,p,e,step,sounds}=duel()
@@ -66,7 +177,10 @@ test('Cloudchaser charge doubles damage and two marks yield a three-hit heal',()
   g.attack(p,e)
   step(24)
   assert.equal(p.action,'Spell5')
-  assert.ok(Math.abs(p.hp-hp-3*(35+.12*p.atk))<.01)
+  let expected=hp
+  for(const amount of [90,90,180])expected+=amount*(2-expected/p.max)
+  assert.ok(Math.abs(p.hp-expected)<.01)
+  assert.ok(e.thrustUntil>g.time)
   assert.ok(sounds.includes('538-spear2'))
 })
 test('early Starburn recast cancels the return and spends no additional mana',()=>{
@@ -225,7 +339,7 @@ test('Peacemaker and Devastation catch late entrants only once per swing and hea
     step(1)
     assert.equal(other.hp,e.hp)
     assert.equal(e.hp,10000-damage)
-    assert.ok(Math.abs(p.hp-2000-(n===2?35+.12*p.atk:0))<.01)
+    assert.ok(Math.abs(p.hp-2000-(n===2?90*(2-2000/p.max):0))<.01)
     step(n===1?1:5)
     assert.ok(Math.abs(e.hp-(10000-2*damage))<.01)
   }
@@ -235,7 +349,7 @@ test('Wildfire can be interrupted before launch and still crosses its full width
   for(const interrupt of [true,false]){
     const {g,p,e,step}=duel()
     Object.assign(p,{stacks:3,willUntil:5,baseSpeed:0})
-    e.x=p.x+12
+    e.x=p.x+11.5
     g.attack(p,e)
     step(29)
     assert.equal(e.hp,10000)

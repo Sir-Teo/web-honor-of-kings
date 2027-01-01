@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {dist} from '../web/kits.js'
+import {purchase,indexOf} from '../web/equipment.js'
 import {deployWave} from '../web/waves.js'
 import {grantVanguard,summon} from '../web/shadow.js'
 import {beginPortal,cancelTeleport,teleportLanding} from '../web/portal.js'
+import {portalTower} from '../web/portal-impact.js'
 import {travelReadout} from '../web/travel-hud.js'
 import {portalForecast,channelForecast,arrivalRisk} from '../web/portal-preview.js'
 
@@ -91,7 +93,7 @@ test('a hidden hero or wave cannot block the estimate, even on a future map cell
   const before=portalForecast(g,m,false)
   assert.ok(before.fog)
   Object.assign(e,before.point,{hiddenUntil:g.time+10})
-  const other=g.add(1,'minion',before.point,3000,50,4)
+  const other=g.add(1,'minion',{x:before.point.x-.8,y:before.point.y+.8},3000,50,4)
   other.lane=1
   other.stun=g.time+5
   assert.ok(g.concealed(e,p.team)&&g.concealed(other,p.team))
@@ -304,6 +306,29 @@ test('lane portal follows each lane weapon through draw, release, pursuit and a 
   }
 })
 
+test('portal arrival follows a soldier past a slain blocker and preserves a tied counterstrike',()=>{
+  for(const tick of [14,15]){
+    const {g,p,m,enemy,step}=laneAttack('warrior')
+    m.retaliation=null
+    m.range=2
+    const tower=g.defenses.find(d=>d.team===0&&d.kind==='tower')
+    const bolt={u:tower,v:enemy,life:enemy.life,x:enemy.x,y:enemy.y-tick/3,speed:10,damage:enemy.hp}
+    g.shots.unshift(bolt)
+    const plan=portalForecast(g,m,false)
+    assert.equal(plan.lostAt,tick===15?60.5:undefined)
+    assert.equal(enemy.hp,enemy.max)
+    assert.ok(beginPortal(g,p,m))
+    step(15)
+    assert.equal(enemy.hp,0)
+    assert.equal(!m.hp,tick===15)
+    if(m.hp){
+      step(75)
+      assert.equal(p.teleportedAt,63)
+      assert.ok(dist(plan.point,p)<1e-7)
+    }
+  }
+})
+
 test('an interrupted draw is safe, but a visible released arrow survives its shooter',()=>{
   for(const released of [false,true]){
     const {g,p,m,enemy,shot,step}=laneAttack('archer',-1)
@@ -457,7 +482,7 @@ test('tower travel applies the plate earned by the first hit to the next shot wi
     attack()
     attack('cannon1')
     const plan=portalForecast(g,d,false)
-    assert.equal(plan.hp,time===200?5300:4900)
+    assert.equal(plan.hp,time===200?5400:5100)
     assert.equal(d.shield,0)
     assert.equal(d.plates,0)
     assert.equal(d.hp,5700)
@@ -492,13 +517,13 @@ test('a tower preview ignores protected, canceled and out-of-window impacts and 
 
 test('an unsupported hero arrow warns only while its flight is visible, with or without its shooter',()=>{
   const {g,d,step}=towerSiege()
-  const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+  const u=g.heroes.find(h=>h.team&&h.hero.ranged)
   const s={u,v:d,x:u.x,y:u.y,handX:0,handY:0,speed:100,damage:400,life:d.life}
   g.shots.push(s)
   assert.equal(portalForecast(g,d,false).hp,d.max)
   Object.assign(s,{x:d.x+1,y:d.y})
   const plan=portalForecast(g,d,false)
-  assert.equal(plan.hp,d.max-180)
+  assert.equal(plan.hp,d.max-135)
   step(1)
   assert.equal(d.hp,plan.hp)
 })
@@ -528,11 +553,11 @@ test('visible lightning bolts hit the selected tower or minion, with bonus damag
 
 test('moving a hidden archer across a jungle boundary cannot change the public HP estimate',()=>{
   const {g,d}=towerSiege(155)
-  const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+  const u=g.heroes.find(h=>h.team&&h.hero.ranged)
   const m=Object.assign(g.add(0,'minion',d,1200,0,0),{lane:1,stun:g.time+5})
   for(const v of [d,m]){
     g.shots=[{u,v,x:v.x+1,y:v.y,handX:0,handY:0,speed:100,damage:400,life:v.life}]
-    const estimates=[[1,1],[12,36]].map(([x,y])=>{
+    const estimates=[[90,90],[12,36]].map(([x,y])=>{
       Object.assign(u,{x,y})
       assert.ok(g.concealed(u,v.team))
       return portalForecast(g,v,false).hp
@@ -548,7 +573,7 @@ test('a tower hit on the final channel tick cancels travel, one tick later permi
     d.hp=25
     assert.ok(beginPortal(g,p,d))
     step(87)
-    const u=g.heroes.find(h=>h.team&&h.hero.range>4)
+    const u=g.heroes.find(h=>h.team&&h.hero.ranged)
     g.shots.push({u,v:d,x:d.x+flight,y:d.y,handX:0,handY:0,speed:30,damage:400,life:d.life})
     assert.equal(travelReadout(g).text,flight===3?'Portal · 0.10s · Tower falls in 0.10s':'Portal · Mid tower · 0.10s')
     step(3)
@@ -574,7 +599,168 @@ test('tower counterfire can cancel the draw or remove support from a released ar
     assert.equal(m.hp,50)
     step(30)
     assert.equal(m.hp,0)
-    assert.equal(d.hp,lead<=15?120:300)
+    assert.equal(d.hp,lead<=15?165:300)
     assert.equal(plan.hp,d.hp)
+  }
+})
+
+function equippedArrow(id){
+  const match=underFire(1,false),{g,m}=match,a=m.retaliation.attacker
+  Object.assign(a,g.makeHero(heroes.find(h=>h.id===169),1,1),{x:m.x+5,y:m.y,nextShop:Infinity,
+    gold:5000})
+  m.retaliation.life=a.life
+  if(id==='reign')Object.assign(a,{reign:g.time+5,boltReady:0})
+  else assert.ok(purchase(a,indexOf(id)))
+  const shot={u:a,v:m,life:m.life,x:m.x+3,y:m.y,handX:0,hitRadius:1,speed:12,damage:45}
+  g.shots.push(shot)
+  return {...match,a,shot}
+}
+
+test('the portal keeps its warning between arrow contact and lethal equipment or Tyrant damage',()=>{
+  for(const id of [1128,1234,1534,'reign']){
+    const {g,p,a,m,step,shot}=equippedArrow(id)
+    m.hp=80
+    const before={...m},owner={...a},seed=g.seed
+    const plan=portalForecast(g,m,false)
+    assert.ok(plan.lostAt>g.time,id)
+    assert.equal(plan.point,null)
+    assert.equal(portalForecast(g,m,true).hp,80)
+    assert.deepEqual(m,before)
+    assert.deepEqual(a,owner)
+    assert.equal(g.seed,seed)
+    assert.ok(beginPortal(g,p,m))
+    while(g.shots.includes(shot)){
+      assert.equal(channelForecast(g).lostAt,plan.lostAt)
+      step(1)
+    }
+    assert.ok(m.hp>0)
+    assert.equal(portalForecast(g,m,false,0).hp,m.hp)
+    a.weapons?.clear()
+    a.defenseItems?.clear()
+    a.magicItems?.clear()
+    g.settings.shotWarnings=false
+    assert.equal(channelForecast(g).lostAt,undefined)
+    g.settings.shotWarnings=true
+    assert.equal(channelForecast(g).lostAt,plan.lostAt)
+    assert.equal(travelReadout(g).state,'danger')
+    step(1)
+    assert.equal(m.hp,0)
+    assert.equal(g.time,plan.lostAt)
+    assert.equal(travelReadout(g).text,'Portal · Target lost')
+  }
+})
+
+test('repeated Frostbite contacts slow the march twice but spend one damage cooldown',()=>{
+  for(const id of [1128,1234]){
+    const {g,m,step,shot}=equippedArrow(id)
+    g.shots.push({...shot,x:m.x+4})
+    const plan=portalForecast(g,m,false,.8)
+    step(24)
+    assert.ok(m.hp>0)
+    assert.equal(m.freezeCount,2)
+    assert.equal(plan.hp,m.hp)
+    assert.ok(dist(m,plan.target)<1e-7)
+  }
+})
+
+test('a real Hou Yi release forecasts the next equipment hit until a guard or life change invalidates it',()=>{
+  for(const change of ['none','guard','source','target','retired']){
+    const {g,a,m,shot,step}=equippedArrow(1128)
+    g.shots.splice(g.shots.indexOf(shot),1)
+    m.hp=m.max=1200
+    m.stun=g.time+5
+    g.attack(a,m)
+    const arrow=g.shots.find(s=>s.u===a)
+    assert.ok(arrow.launch)
+    const hp=()=>portalForecast(g,m,false).hp
+    assert.equal(hp(),m.hp)
+    for(let i=0;i<20&&arrow.launch;i++)step(1)
+    const predicted=hp()
+    assert.ok(predicted<m.hp)
+    for(let i=0;i<20&&m.hp===m.max;i++)step(1)
+    assert.ok(m.hp<m.max&&m.hp>predicted)
+    assert.equal(hp(),predicted)
+    if(change==='source')a.life++
+    if(change==='target')m.life++
+    if(change==='retired')a.retired=true
+    if(change==='guard')m.invulnerable=g.time+.1
+    const expected=change==='none'?predicted:m.hp
+    assert.equal(hp(),expected)
+    step(1)
+    assert.equal(m.hp,expected)
+  }
+})
+
+test('a queued item can stop a tower attacker on its release tick while a later hit only removes cover',()=>{
+  for(const early of [true,false]){
+    const {g,d,attack,step}=towerSiege()
+    const m=attack()
+    const release=Math.ceil((m.windup.release-g.time)*30-1e-8)
+    const tick=release-Number(early)
+    m.hp=60
+    d.hp=300
+    const u=g.heroes.find(h=>!h.team&&h!==g.player)
+    Object.assign(u,{x:m.x,y:m.y+3,weapons:new Set([1128]),nextShop:Infinity})
+    g.shots.push({u,v:m,x:m.x,y:m.y+tick/3,speed:10,life:m.life,damage:20,handX:0})
+    const expected=early?300:165
+    assert.equal(portalForecast(g,d,false).hp,expected)
+    step(release-1)
+    assert.equal(portalForecast(g,d,false).hp,expected)
+    // The first bot signal pass runs with the clock already advanced
+    // but before queued damage or this tick's draws have resolved.
+    const start=g.time
+    g.time+=1/30
+    assert.equal(portalTower(g,d,30,start).hp,expected)
+    g.time=start
+    step(30)
+    assert.equal(d.hp,expected)
+    assert.equal(m.hp,0)
+  }
+})
+
+test('a Crimson arrow slows a moving destination and refreshes one burn without shifting its next tick',()=>{
+  for(const secondary of [false,true]){
+    const {g,m,a,step,shot}=equippedArrow(1128)
+    a.weapons.clear()
+    a.crimson=g.time+1
+    m.retaliation.until=g.time+5
+    g.shots.push({...shot,x:m.x+5,secondary})
+    const before={...m},plan=portalForecast(g,m,false,1.5)
+    assert.deepEqual(m,before)
+    assert.equal(portalForecast(g,m,true,1.5).hp,m.max)
+    step(15)
+    assert.equal(m.chillStacks,secondary?1:2)
+    const queued={...m.burn}
+    const rest=portalForecast(g,m,false,1)
+    assert.deepEqual(m.burn,queued)
+    step(30)
+    assert.ok(m.hp>0&&m.burn.left===1&&a.crimson<g.time)
+    assert.equal(plan.hp,m.hp)
+    assert.equal(rest.hp,m.hp)
+    assert.ok(dist(m,plan.target)<1e-7)
+    assert.ok(dist(m,rest.target)<1e-7)
+  }
+})
+
+test('an attached burn can cancel the shared portal on its final tick, but Teleport absorbs it',()=>{
+  for(const spell of [false,true]){
+    const {g,p,m,step}=underFire(-1,false),a=m.retaliation.attacker
+    Object.assign(m,{hp:1,immune:g.time+5,burn:{owner:a,next:g.time+(spell?2:3),left:1}})
+    const plan=portalForecast(g,m,spell)
+    const ticks=spell?60:90
+    assert.equal(plan.lostAt,spell?undefined:g.time+3)
+    assert.equal(plan.hp,spell?1:0)
+    g.settings.shotWarnings=false
+    assert.equal(portalForecast(g,m,spell).hp,1)
+    g.settings.shotWarnings=true
+    assert.ok(spell?g.useCommon(p,{destination:m}):beginPortal(g,p,m))
+    step(ticks-1)
+    assert.equal(channelForecast(g).lostAt,plan.lostAt)
+    if(!spell)assert.match(travelReadout(g).text,/Minion burns in 0.03s/)
+    assert.equal(m.hp,1)
+    step(1)
+    assert.equal(m.hp,plan.hp)
+    if(spell)assert.ok(dist(p,plan.point)<1e-7)
+    else assert.equal(travelReadout(g).text,'Portal · Target lost')
   }
 })

@@ -23,13 +23,18 @@ async function run(){
           const blink=this.fx.find(f=>f.kind==='flash')
           if(!blink||this.time-blink.start<window.hold)tick.call(this,dt)
         }
-        window.hold=.1
+        window.hold=.02
+        window.stars=new Set()
         const draw=CanvasRenderingContext2D.prototype.drawImage
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
           if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')){
             if(image.src?.endsWith('/aim-zone.png'))window.marker=args[0]+args[2]/2
             if(image.src?.endsWith('/aim-arrow.png'))window.reach=args[2]
-            if(image.src?.endsWith('/flash-star.png'))window.lit=game.time
+            if(image.src?.endsWith('/flash-star.png')){
+              if(window.lit!==game.time)stars.clear()
+              window.lit=game.time
+              stars.add(args[2])
+            }
           }
           return draw.call(this,image,...args)
         }
@@ -52,6 +57,9 @@ async function run(){
       if(hasTouch)await touch('touchEnd')
       else await p.keyboard.up('g')
       await p.waitForFunction(()=>window.lit===game.time&&game.time-game.fx.find(f=>f.kind==='flash').start>=hold)
+      assert.equal(await p.evaluate(()=>stars.size),1)
+      await p.evaluate(()=>window.hold=.1)
+      await p.waitForFunction(()=>window.lit===game.time&&stars.size===2&&game.time-game.fx.find(f=>f.kind==='flash').start>=hold)
       const anchors=await p.evaluate(()=>game.fx.filter(f=>f.kind==='flash').map(f=>f.p.x))
       assert.deepEqual(anchors,[45.25,49])
       assert.equal(await p.evaluate(()=>game.player.x),49)

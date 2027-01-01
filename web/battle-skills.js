@@ -9,6 +9,7 @@ import {smiteEffects} from './smite-effects.js'
 import {purifyEffects} from './purify-effects.js'
 import {buffEffects} from './buff-effects.js'
 import {areaEffects,areaSpells} from './area-effects.js'
+import {campEffects} from './camp-effects.js'
 import {tyrantEffects} from './tyrant-effects.js'
 import {lightningEffects} from './lightning.js'
 import {skyEffects} from './sky-effects.js'
@@ -49,6 +50,7 @@ import {battleContacts} from './contact-effects.js'
 // Items can inflict freeze or lightning even without a matching hero.
 const groups=[
   ['tyrant',tyrantEffects],
+  ['camps',campEffects],
   ['contacts',battleContacts],
   ['echo',echoEffects,537],['divine',divineEffects,537,110],
   ['ranged',rangedEffects,109,184,118,112],['lightning',lightningEffects],
@@ -86,7 +88,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
   // The WebGL loading screen accounts for all of these jobs. Canvas can
   // start play immediately with the sprite fallback and load two at a time.
   function preload(){
-    return queue.map(group=>['lightning','tyrant','crystals','towers','cleanse'].includes(group[0])?load(group).catch(console.warn):load(group))
+    return queue.map(group=>['lightning','tyrant','camps','crystals','towers','cleanse'].includes(group[0])?load(group).catch(console.warn):load(group))
   }
   function stream(disposed){
     const {common,hero}=game.player
@@ -114,7 +116,7 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
       load(['roamAura',roamAura]).catch(console.warn)
     }
     fx.roamAura?.(hidden,visible,displayPoint,reduced)
-    if(!loadingMirror&&game.heroes.some(u=>u.roam?.skill?.name==='Mirror Domain'||u.mirrorRevealedUntil>game.time)){
+    if(!loadingMirror&&game.heroes.some(u=>u.roam?.skill?.name==='Mirror Domain'||u.mirrorEnd>game.time||u.mirrorRevealedUntil>game.time)){
       loadingMirror=true
       load(['mirror',mirrorEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
     }
@@ -136,9 +138,10 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.starburst?.(hidden,visible,displayPoint,reduced,elevation)
     // These items aren't equipped at spawn. Keep the existing field
     // fallback while their mobile tier loads or if the download fails.
-    if(!loadingFrost&&game.heroes.some(u=>u.defenseItems?.has(13310)||u.defenseItems?.has(1336))){
+    if(!loadingFrost&&(game.heroes.some(u=>u.defenseItems?.has(13310)||u.defenseItems?.has(1336))||
+      game.replay&&game.fx.some(f=>f.frostItem||f.kind==='frostFlight'))){
       loadingFrost=true
-      load(['frostItems',frostItemEffects]).catch(console.warn)
+      load(['frostItems',frostItemEffects]).then(()=>game.onReplayAsset?.()).catch(console.warn)
     }
     if(!loadingSky&&!reduced&&game.heroes.some(u=>u.weapons?.has(11311)||u.weapons?.has(1157)||u.skyUntil>game.time)){
       loadingSky=true
@@ -151,9 +154,10 @@ export function battleSkills(scene,game,camera,canvas,{point:displayPoint,flight
     fx.bow?.(visible,flight,reduced)
     fx.ranged?.(visible,aspect,flight)
     fx.echo?.(hidden,visible,reduced,flight)
-    fx.divine?.(visible,flight.time)
+    fx.divine?.(visible,flight.time,fx.echo?.wish)
     fx.lightning?.(visible,reduced,flight)
-    fx.tyrant?.(visible,reduced)
+    fx.tyrant?.(visible,reduced,hidden)
+    fx.camps?.(visible,reduced,hidden)
     fx.garuda?.(hidden,visible,reduced,displayPoint,flight)
     fx.yu?.(hidden,visible,displayPoint,flight,fx.contacts?.ready,reduced)
     fx.hammer?.(hidden,visible,reduced,models,displayPoint,flight.time)

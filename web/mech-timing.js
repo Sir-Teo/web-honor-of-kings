@@ -2,6 +2,8 @@ import {liuShanActions} from './assets/liu-shan-actions.js'
 
 const {slam,claw,spin}=liuShanActions
 export const empowerDuration=liuShanActions.empower/1000
+export const slamLaunch=slam.launch/1000,clawStun=claw.stun/1000
+export const spinSlowDuration=spin.slow.duration/1000
 export const slamContact=slam.contact/1000,slamRecovery=slam.recovery/1000
 export const slamRadius=slam.radius/1000,slamForward=slam.forward/1000
 export const clawStart=claw.trail/1000,clawContact=claw.contact/1000,clawRecovery=claw.recovery/1000

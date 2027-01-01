@@ -40,7 +40,7 @@ async function run(){
         assert.equal(await page.getAttribute('[data-route=avoid]','aria-pressed'),'true')
       }
       await open()
-      assert.equal(await page.innerText('[data-map-tab=route] time'),'20s')
+      assert.equal(await page.innerText('[data-map-tab=route] time'),'21s')
       const close=await page.locator('#signalMap header button').boundingBox()
       const avoid=await page.locator('[data-route=avoid]').boundingBox()
       assert.ok(avoid.x+avoid.width<close.x)

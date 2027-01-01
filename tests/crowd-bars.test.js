@@ -241,7 +241,7 @@ test('a blocked row never falls through to the minimap, a hero body or another o
 })
 
 test('a covered enemy keeps its HP endpoint and fits the level beside the strip',()=>{
-  for(const [width,x,k] of [[740,436,.32],[844,450,.4]]){
+  for(const [width,x,k] of [[740,430,.3],[740,436,.32],[844,450,.4]]){
     const {self,enemy,draw}=fight(width)
     enemy.x=x
     const placed=draw()
@@ -256,6 +256,33 @@ test('a covered enemy keeps its HP endpoint and fits the level beside the strip'
     draw({bars:[self,enemy],units:[]})
     assert.equal(enemy.rightLevel,null)
     assert.equal(enemy.hideName,false)
+  }
+})
+
+test('a bar squeezed between the player and a second enemy keeps its tap row through a lock',()=>{
+  for(const hp of [1,3000]){
+    const {self,enemy,archer,draw}=fight(844)
+    Object.assign(self,{x:422,y:139.17})
+    Object.assign(enemy,{x:487.64,y:133.55})
+    Object.assign(archer,{x:590.8,y:133.55})
+    archer.u.team=1
+    enemy.u.hp=hp
+    const opts={bars:[self,enemy,archer],units:[]}
+    draw(opts)
+    const raised=enemy.compact?.y
+    assert.ok(raised<enemy.y)
+    for(const selection of ['Battle_bgHp_Select2',null]){
+      Object.assign(enemy,{selection,barLock:!!selection})
+      draw(opts)
+      assert.equal(enemy.compact.y,raised)
+      assert.ok(!overlaps(enemy.bounds,self.bounds)&&!overlaps(enemy.bounds,archer.bounds))
+    }
+    draw({...opts,hud:[{left:424,right:540,top:50,bottom:120}]})
+    assert.equal(enemy.compact,null)
+    archer.x+=125
+    draw(opts)
+    assert.ok(enemy.rightLevel)
+    assert.equal(enemy.compact,null)
   }
 })
 
@@ -412,6 +439,127 @@ test('an airborne archer keeps its opening badge clear between the player and th
       assert.ok(ally.bounds.top>=shield.bottom&&ally.y-ally.compact.y<=44)
     }else assert.deepEqual([b.x,b.y],[x,117.97],mode)
   }
+})
+
+test('a threatened minion moves its arrow to the free side with its last pixel of HP',()=>{
+  for(const mode of ['free','blocked','reward','timer','stun']){
+    const {self,draw}=fight(740)
+    Object.assign(self,{x:370,y:103,width:82.22})
+    const g={player:self.u,time:60,settings:{},units:[]}
+    const u={kind:'minion',team:1,life:1,x:51,y:50,hp:1,max:1300}
+    if(mode==='reward')u.reward={bonus:'gold'}
+    if(mode==='stun')u.stun=62
+    const m=unitBar(g,u,396,113,82.22/186,82.22,null,'Battle_MinionHatred')
+    const right=m.right
+    m.finish=true
+    m.laneBody={x:396,y:137,left:384,right:408,top:125,bottom:149}
+    if(mode==='timer')m.timer={height:12}
+    const hud=[{left:410,right:486,top:0,bottom:142}]
+    if(mode==='blocked')hud.push({left:306,right:367,top:0,bottom:142})
+    const offsets=new WeakMap([[u,{time:59.99,w:740,h:340,life:1,lift:0}]])
+    draw({bars:[self],units:[m],hud,offsets,time:60})
+    if(mode==='free'){
+      assert.ok(m.threatLeft)
+      assert.equal(m.left,right)
+      assert.ok(m.x<396&&396-m.x<=m.width/2)
+      assert.ok(m.bounds.bottom<self.bounds.top)
+      assert.ok(m.bounds.right<hud[0].left)
+      assert.equal(m.laneBody.x,396)
+    }else{
+      assert.ok(!m.threatLeft,mode)
+      assert.deepEqual([m.x,m.y],[396,113],mode)
+    }
+  }
+})
+
+test('the gap under a hero takes the whole enemy strip before a distant second row',()=>{
+  const {self,draw}=fight(740)
+  Object.assign(self,{x:370,y:103,width:82.22,body:{left:360,right:381,top:121,bottom:149}})
+  const g={player:self.u,time:60,settings:{},units:[]}
+  const u={kind:'minion',team:1,x:51,y:50,hp:78,max:1300}
+  const m=unitBar(g,u,375,120,82.22/186,82.22)
+  m.laneBody={x:375,y:144,left:363,right:387,top:132,bottom:156}
+  const hud=[{left:348,right:486,top:56,bottom:91}]
+  draw({bars:[self],units:[m],hud})
+  assert.equal(m.x,375)
+  assert.ok(m.y-2>=self.bounds.bottom&&m.y+m.h+2<=m.laneBody.y-4)
+})
+
+test('holding Last Hit keeps the wounded archer out of the enemy tap area throughout its approach',()=>{
+  const {enemy,draw}=fight(740)
+  const u={kind:'minion',team:1,x:51,y:50,hp:744,max:1115,life:1}
+  const g={player:{team:0,x:50,y:50},time:60,settings:{},units:[]}
+  const offsets=new WeakMap()
+  function frame(t,bars,farming){
+    const m=unitBar(g,u,440,117,82/186,82)
+    m.laneBody={x:440,y:140,left:428,right:452,top:128,bottom:152}
+    m.farming=farming
+    draw({bars,units:[m],offsets,time:t})
+    return m
+  }
+  assert.equal(frame(1,[],false).y,117)
+  const moving=frame(1.01,[enemy],false)
+  assert.ok(moving.y>115&&moving.y<117)
+  const held=frame(1.02,[enemy],true)
+  assert.ok(held.y+held.h+2<enemy.bounds.top)
+  assert.equal(frame(1.03,[enemy],false).y,held.y)
+})
+
+test('a tiny red strip and threat arrow fit past a Level Up banner on a portrait phone',()=>{
+  const {self,enemy,draw}=fight(320)
+  self.u.levelAt=59
+  Object.assign(self,{x:160,y:206.33,width:69.57})
+  Object.assign(enemy,{x:213,y:178.23,width:69.57,body:{left:199,right:227,top:208,bottom:236}})
+  const g={player:self.u,time:60,settings:{},units:[]}
+  const u={kind:'minion',team:1,x:51,y:50,hp:30,max:1115}
+  const m=unitBar(g,u,201.1,206.6,69.57/186,69.57,null,'Battle_MinionHatred')
+  m.laneBody={x:201.1,y:227.88,left:191,right:212,top:217,bottom:238}
+  const hud=[{left:191,right:282,top:135,bottom:152.6}]
+  draw({bars:[self,enemy],units:[m],hud})
+  assert.ok(m.x-m.width/2-1>self.x+97*self.heroScale)
+  assert.ok(m.x-m.width/2-1<=m.laneBody.x)
+  assert.ok(m.bounds.top>=enemy.bounds.bottom&&m.bounds.bottom<m.laneBody.y)
+  assert.ok(!m.threatLeft&&m.x+m.width/2+5>enemy.body.right)
+})
+
+test('a white strip fits below the next archer with its threat arrow outside both bars',()=>{
+  const {self,enemy,draw}=fight(320)
+  Object.assign(self,{x:160,y:206.33,width:69.57})
+  Object.assign(enemy,{x:205,y:162,width:69.57,body:{left:191,right:219,top:200,bottom:228}})
+  const g={player:self.u,time:60,settings:{},units:[]}
+  const u={kind:'minion',team:1,x:51,y:50,hp:68,max:1115}
+  const archer=(unit,x,y)=>unitBar(g,unit,x,y,69.57/186,69.57,null,'Battle_MinionHatred')
+  const neighbor=archer({...u,hp:1115},189.8,198.6)
+  const m=archer(u,201.07,206.41)
+  m.laneBody={x:201.07,y:227.7,left:191,right:212,top:217.25,bottom:238}
+  m.finish=true
+  const hud=[{left:205,right:316,top:100,bottom:132}]
+  draw({bars:[self,enemy],units:[neighbor,m],hud})
+  assert.ok(m.y-2>=neighbor.bounds.bottom&&m.y+m.h+2<m.laneBody.y)
+  assert.ok(m.x-m.width/2-1>self.bounds.right)
+  assert.ok(!m.threatLeft&&m.x+m.width/2+5>neighbor.bounds.right)
+  assert.equal(m.x-m.width/2-1,m.laneBody.x)
+})
+
+test('a white strip clears a newly arrived hero on the first frame, without altering the target',()=>{
+  const {enemy,draw}=fight(740)
+  const u={kind:'minion',team:1,x:51,y:50,hp:1,max:1300,life:1}
+  const g={player:{team:0,x:50,y:50},time:60,settings:{},units:[]}
+  const offsets=new WeakMap()
+  function paint(bars,time){
+    const b=unitBar(g,u,440,117,82/186,82)
+    b.laneBody={x:440,y:140,left:428,right:452,top:128,bottom:152}
+    b.finish=true
+    draw({bars,units:[b],offsets,time})
+    return b
+  }
+  assert.equal(paint([],1).y,117)
+  const lifted=paint([enemy],1.01)
+  assert.ok(lifted.bounds.bottom<enemy.bounds.top)
+  assert.equal(paint([enemy],1.01).y,lifted.y)
+  assert.equal(lifted.u,u)
+  const leaving=paint([],1.02)
+  assert.ok(leaving.y>lifted.y&&leaving.y<=lifted.y+2)
 })
 
 test('a moving soldier eases in and out of the free row without lagging behind its march',()=>{
@@ -671,6 +819,25 @@ test('steering while silenced leaves the entire dial, fill and lock number betwe
     }
     const body={left:205,right:273,top:170,bottom:239}
     assert.equal(frame({...scene,extra:{body}}).compact,null)
+  }
+})
+
+test('the Cancel button clears a moving target’s full tap area at the lower edge of a portrait',()=>{
+  const {frame,portrait,signals,self}=portraitScene()
+  self.u.silence=60.3
+  Object.assign(self,{y:208.42,width:69.565})
+  const cancel={left:199.95,right:253.7,top:241,bottom:294.75,cancel:true}
+  for(const y of [234,239.59,241,243.5,248]){
+    const scene={x:251.13,y,hud:[portrait,signals,cancel],extra:{width:69.565}}
+    const initial=frame(scene)
+    assert.ok(initial.compact?.beside,JSON.stringify({y,box:initial.bounds}))
+    assert.ok(initial.bounds.bottom<=cancel.top)
+    assert.ok(initial.bounds.left>=self.bounds.right&&initial.bounds.right<=portrait.left)
+    for(const barLock of [false,true]){
+      const aimed=frame({...scene,selection:'Battle_bgHp_Select2',barLock})
+      assert.deepEqual(aimed.bounds,initial.bounds)
+      assert.deepEqual(aimed.compact,initial.compact)
+    }
   }
 })
 
@@ -950,6 +1117,26 @@ test('Starburn keeps Resist, Spear Will and the marked golem clear through the t
   }
 })
 
+for(const webgl of [false,true])test('Starburn fits Spear Will beside Resist below the golem in '+(webgl?'WebGL':'Canvas'),()=>{
+  let previous
+  for(const side of [0,28,31]){
+    const {self,ally,camp,draw}=fight()
+    Object.assign(self,{x:370,y:webgl?107.07:110.07})
+    Object.assign(ally,{x:webgl?511.37:501.56,y:webgl?102.52:105.96,will:{size:31,side,frame:0},
+      body:{left:webgl?494:489,right:webgl?514:510,top:webgl?129:130,bottom:155}})
+    Object.assign(ally.u,{hero:{id:538},indomitable:61})
+    Object.assign(camp,{x:webgl?452.16:445.64,y:webgl?94.84:99.38,above:26,below:14,left:54.18,right:54.18})
+    const hud=[{left:525.39,right:651.39,top:41.39,bottom:79.39}]
+    const tile=draw({bars:[ally,self],hud}).find(b=>b.width===31)
+    assert.ok(tile&&ally.compact?.settled&&camp.bounds.bottom<=ally.bounds.top)
+    assert.equal(tile.top,ally.compact.y-30)
+    assert.equal(ally.willX,tile.left+31/2)
+    for(const b of [self.bounds,ally.bounds,camp.bounds,...hud])assert.ok(!overlaps(tile,b))
+    if(previous)assert.deepEqual([ally.bounds,camp.bounds,tile],previous)
+    previous=[ally.bounds,camp.bounds,tile]
+  }
+})
+
 test('Starburn does not detach the badge or move the camp if the row is blocked',()=>{
   const {self,ally,camp,draw}=willStack()
   Object.assign(ally,{x:230})
@@ -1049,6 +1236,21 @@ function closeArc(width,lock,names,block){
   assert.ok(!self.compact)
   return {foes,anchors,blocks:[...placed,...hud,foes[0].body]}
 }
+
+test('subpixel parallax between two heroes at the same spot keeps both in the touch picker',()=>{
+  for(const selected of [false,true]){
+    const {self,enemy,draw}=fight(740)
+    Object.assign(self,{x:370,y:102})
+    Object.assign(enemy,{x:440.78,y:101.57})
+    const other={...enemy,x:440.69,y:99.8,u:{...enemy.u,hp:765},
+      selection:selected?'Battle_bgHp_Select':null}
+    draw({bars:[self,enemy,other],units:[]})
+    for(const b of [enemy,other]){
+      assert.equal(b.compact,null)
+      assert.ok(b.bounds.left<441&&b.bounds.right>441&&b.bounds.top<105&&b.bounds.bottom>105)
+    }
+  }
+})
 
 test('a close arc leaves all three HP strips, dials and lock captions clear at stable tap positions',()=>{
   for(const width of [320,740]){
@@ -2167,19 +2369,21 @@ test('a wounded soldier between a raised ally and a dash keeps its white strip a
 })
 
 test('a teammate beside the silenced player keeps the dial clear under chat while entering Hymn',()=>{
-  for(const mode of ['clear','arriving','blocked','distant','ordinary']){
+  for(const mode of ['clear','arriving','crossing','blocked','distant','ordinary']){
     const {self,ally,draw}=fight(320)
     Object.assign(self,{x:160,y:209.81,width:69.565})
     if(mode!=='ordinary')self.u.silence=61
-    const anchor=mode==='distant'?205:mode==='arriving'?213:223.3
+    const anchor=mode==='distant'?205:mode==='crossing'?206.35:mode==='arriving'?213:223.3
     Object.assign(ally,{x:anchor,y:212.59,width:69.565,
       body:{left:213.86,right:232.96,top:237.88,bottom:255.65}})
     if(mode==='arriving')ally.body.top=212.3
+    if(mode==='crossing')ally.body={left:201.56,right:217.71,top:211.41,bottom:236.2}
     const chat={left:mode==='blocked'?279:281.61,right:313.61,top:168.36,bottom:mode==='blocked'?232:200.36}
     draw({bars:[self,ally],units:[],hud:[chat]})
-    if(mode==='clear'||mode==='arriving'){
-      assert.ok(ally.compact&&ally.x>anchor&&ally.x-anchor<=123*ally.compact.k)
-      assert.equal(ally.compact.k,mode==='arriving'?.30:.32)
+    if(mode==='clear'||mode==='arriving'||mode==='crossing'){
+      assert.ok(ally.compact&&ally.x>anchor&&anchor>=ally.x-149*ally.compact.k+1)
+      if(mode!=='crossing')assert.ok(ally.x-anchor<=123*ally.compact.k)
+      assert.equal(ally.compact.k,mode==='clear'?.32:.30)
       for(const box of [self.bounds,chat,ally.body])assert.ok(!overlaps(ally.bounds,box))
       assert.equal(ally.bounds.x,ally.x)
     }else assert.equal(ally.x,anchor)
@@ -2559,4 +2763,159 @@ test('a fuse over Excalibur and the locked enemy fit beside the roster and golem
     for(const o of [...hud,self.bounds,ally.bounds,camp.bounds,cub.bounds,enemy.body,ally.body])
       assert.ok(!overlaps(enemy.bounds,o),JSON.stringify({locked,o}))
   }
+})
+
+test('a nearby enemy can keep its level and lock beside Protecting Winds on a narrow phone',()=>{
+  const data=JSON.parse(readFileSync('web/assets/status-motion.json')).attribute
+  for(const locked of [false,true])for(const y of [206.33,212.59]){
+    const {self,enemy,draw}=fight(320)
+    Object.assign(self,{x:160,y:208.42,width:69.565})
+    Object.assign(self.u,{hero:{id:174},winds:62})
+    Object.assign(enemy,{x:243.48,y,width:69.565,barLock:locked,selection:locked?'Battle_bgHp_Select2':null})
+    const face={left:281.26,right:313.6,top:209.36,bottom:241.7,enemyPortrait:true}
+    const hud=[face,{left:281.6,right:313.6,top:168.36,bottom:200.36}]
+    draw({bars:[self,enemy],units:[],attributes:attributeRenderer(data),hud})
+    assert.ok(self.attribute.dx<0)
+    assert.ok(self.bounds.left>2)
+    assert.ok(enemy.compact||enemy.rightLevel)
+    assert.ok(enemy.bounds.left>self.bounds.right)
+    assert.ok(enemy.bounds.right<face.left)
+  }
+})
+
+test('moving a stat icon never displaces the player or covers a left-side ally or control',()=>{
+  const data=JSON.parse(readFileSync('web/assets/status-motion.json')).attribute
+  for(const block of ['ally','hud','edge']){
+    const {self,enemy,ally,draw}=fight(320)
+    const x=block==='edge'?63:160
+    Object.assign(self,{x,y:208,width:69.565})
+    Object.assign(self.u,{hero:{id:174},winds:62})
+    Object.assign(enemy,{x:x+83.48,y:208,width:69.565})
+    Object.assign(ally,{x:82,y:208,width:69.565})
+    const hud=block==='hud'?[{left:70,right:100,top:192,bottom:220}]:[]
+    draw({bars:block==='ally'?[self,ally,enemy]:[self,enemy],units:[],attributes:attributeRenderer(data),hud})
+    assert.equal(self.x,x)
+    assert.ok(self.attribute.dx>0)
+  }
+})
+
+test('Dispel keeps its percentage when a sideways shift clears the enemy HP strip',()=>{
+  const {self,enemy,draw}=fight(1280)
+  Object.assign(self,{x:640,y:260,width:105})
+  Object.assign(enemy,{x:754,y:205,width:105})
+  Object.assign(self.u,{skyAt:59.8,skyUntil:62.8})
+  enemy.u.indomitable=62
+  const paint=hud=>draw({bars:[self,enemy],units:[],hud})
+  paint([])
+  assert.ok(self.controlShift<0&&!self.smallControl)
+  const center=Math.round(self.x-self.width/2)+self.width/2+self.controlShift
+  assert.ok(center-42>=self.bounds.left&&center+42<=enemy.bounds.left)
+  const placement=[self.x,self.y,self.width]
+  paint([{left:552,right:587,top:217,bottom:250}])
+  assert.ok(self.smallControl)
+  assert.deepEqual([self.x,self.y,self.width],placement)
+  enemy.x+=50
+  paint([])
+  assert.equal(self.controlShift,0)
+  assert.equal(self.smallControl,false)
+})
+
+test('a compact Dispel badge preserves the reduction and yields to HUD controls',()=>{
+  for(const [w,width,y,x,enemyY] of [[320,69.565,206,215.65,175.35],[740,82.22,98.7,434.57,67.62]]){
+    const {self,enemy,draw}=fight(w)
+    Object.assign(self,{x:w/2,y,width})
+    Object.assign(enemy,{x,y:enemyY,width})
+    Object.assign(self.u,{skyAt:59.8,skyUntil:62.8})
+    enemy.u.indomitable=62
+    const paint=hud=>draw({bars:[self,enemy],units:[],hud})
+    for(const dome of [false,true]){
+      self.u.dome=dome
+      paint([])
+      assert.ok(self.smallControl&&self.dispelLabel,w)
+      const center=Math.round(self.x-width/2)+width/2+self.controlShift
+      assert.ok(center+26<=enemy.bounds.left&&center-26>=self.bounds.left)
+      paint([{left:self.bounds.left,right:enemy.bounds.left-24,top:y-29,bottom:y}])
+      assert.ok(self.smallControl&&!self.dispelLabel)
+    }
+  }
+})
+
+test('Resist clears the front target in a line without moving HP or changing the tap area',()=>{
+  const {self,enemy,archer,ally,draw}=fight(844)
+  const bars=[self,enemy,archer,ally]
+  const points=[[422,136],[460,113],[496,81],[529,64]]
+  for(const [i,b] of bars.entries()){
+    b.u.team=i?1:0
+    b.x=points[i][0]
+    b.y=points[i][1]
+  }
+  self.u.indomitable=65
+  draw({bars:bars.slice(),units:[]})
+  assert.ok(self.smallControl)
+  const center=Math.round(self.x-93*self.heroScale)+93*self.heroScale+self.controlShift
+  assert.ok(center+12<enemy.bounds.left&&center-12>=self.bounds.left)
+  assert.deepEqual(bars.map(b=>[b.x,b.y]),points)
+  draw({bars:[self],units:[]})
+  assert.equal(self.controlShift,0)
+  assert.equal(self.smallControl,false)
+})
+
+test('an enemy crossing the player eases only the extra lift and keeps bounds on the painted row',()=>{
+  for(const hz of [30,60]){
+    const {self,enemy,draw}=fight(844)
+    Object.assign(self,{x:422,y:130})
+    const offsets=new WeakMap()
+    function frame(y,tick){
+      Object.assign(enemy,{x:443,y})
+      draw({bars:[self,enemy],units:[],offsets,time:tick/hz})
+      const row=enemy.compact?.y??enemy.y
+      assert.equal(enemy.y,y)
+      assert.ok(enemy.bounds.top<row&&row<enemy.bounds.bottom)
+      if(enemy.bounds.y!=null)assert.equal(enemy.bounds.y,row)
+      return row
+    }
+    const lifted=frame(145,0)
+    assert.ok(lifted<110)
+    const ticks=hz/3
+    for(let i=1;i<=ticks;i++){
+      const row=frame(153,i)
+      assert.ok(Math.abs(row-Math.min(153,lifted+8+210*i/hz))<1e-6)
+      assert.equal(frame(153,i),row)
+    }
+    assert.equal(enemy.compact,null)
+    assert.ok(frame(145,ticks+1)>130)
+    enemy.u.life=1
+    assert.equal(frame(145,ticks+2),lifted)
+    assert.equal(frame(153,0),153)
+    assert.equal(frame(145,hz),lifted)
+    assert.equal(frame(153,hz),153)
+    assert.equal(frame(145,hz),lifted)
+    enemy.y=153
+    draw({bars:[self,enemy],units:[]})
+    assert.equal(enemy.compact,null)
+  }
+})
+
+test('a Sling stun keeps the two-pixel countdown clear of Gao’s HP and moves the lock with it',()=>{
+  const {self,enemy,draw}=fight()
+  Object.assign(enemy,{x:428,y:114})
+  Object.assign(enemy.u,{stun:61,dagger:{owner:self.u,triggered:true,until:62}})
+  const opts={bars:[self,enemy],units:[]}
+  draw(opts)
+  const row=enemy.compact
+  assert.ok(row?.status)
+  assert.ok(!overlaps(self.bounds,enemy.bounds))
+  assert.ok(enemy.bounds.bottom>=row.y+31*row.k+2)
+  Object.assign(enemy,{barLock:true,selection:'Battle_bgHp_Select2'})
+  draw(opts)
+  assert.deepEqual(enemy.compact,row)
+  assert.ok(!overlaps(self.bounds,enemy.bounds))
+  self.u.levelAt=59
+  enemy.x=self.x+16
+  draw(opts)
+  assert.ok(self.levelBanner&&enemy.compact?.status)
+  assert.ok(!overlaps(self.bounds,enemy.bounds))
+  enemy.u.recall=62
+  draw(opts)
+  assert.equal(enemy.compact,null)
 })

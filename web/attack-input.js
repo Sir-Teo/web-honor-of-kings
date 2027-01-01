@@ -102,5 +102,10 @@ export function attackInput(commands){
     input.attack=!!choice
     return input.attackPressed?tap:held
   }
-  return {clear,record,move,sample,pointers,current}
+  // A command can supersede released taps between ticks. Keep each
+  // contact and its aim so an intentional hold still reaches the sampler.
+  function discardTaps(){
+    for(const edge of queue)edge.press=null
+  }
+  return {clear,discardTaps,record,move,sample,pointers,current}
 }

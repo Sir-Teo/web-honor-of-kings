@@ -9,7 +9,9 @@ const combos={
   109:[drawnShot(0,'dajiShots')],
   112:[drawnShot(1,'rockets')],
   114:[{slot:1,active:(g,u)=>u.claw}],
-  142:[flame(0),flame(1)],
+  // Cinders can begin before a Barrage starts moving. In that case
+  // turn only the active cast, leaving the older five lanes in place.
+  142:[flame(1),flame(0)],
   169:[drawnShot(2,'sunArrows')],
   174:[{slot:0,active:(g,u)=>u.oak}]
 }

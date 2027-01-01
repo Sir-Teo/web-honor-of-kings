@@ -1,3 +1,5 @@
+import {targetable} from './targeting.js'
+import {roamingActions} from './assets/roaming-actions.js'
 import {startLink,linkGrant,linkInterval,linked} from './starburst.js'
 import {advanceTime} from './match-clock.js'
 import {awardXP} from './experience.js'
@@ -17,12 +19,12 @@ export function roamRecipient(g,owner){
 }
 
 const scale=u=>1+(u.level-1)/14
-export const roamRange=8,mirrorRange=12
+export const roamRange=roamingActions.radius/1000,mirrorRange=roamingActions.mirror.radius/1000
 export const roamAllies=(g,u)=>g.heroes.filter(h=>h.hp&&h.team===u.team&&dist(h,u)<=roamRange)
 export const rescueDuration=4
 export const rescueShield=u=>240*scale(u)+.1*u.max
 
-export const rallyDuration=5,rallyRamp=2,rallyPeak=scale
+export const rallyDuration=roamingActions.rally/1000,rallyRamp=2,rallyPeak=scale
 const ramp=(u,t)=>u.rallyPeak*Math.min(1,Math.max(0,(t-u.rallyFrom)/rallyRamp))
 export const rallyInCombat=u=>u.heroCombat>=u.rallyAt
 export function rallySpeed(u,t){
@@ -131,31 +133,46 @@ function collectGold(g,side,owner){
   return owner
 }
 
-// A hero can enter between pulses, even after the last damaging hit.
-// Refreshing sight must neither restart the mark nor shorten another reveal.
-function revealMirror(h,wave,t){
-  if(t>=wave.end||h.mirrorRevealedUntil>=wave.end)return
-  h.mirrorRevealedAt=t
-  h.mirrorRevealedUntil=wave.end
-  h.mirrorSource=wave.item
-  h.revealed=Math.max(h.revealed||0,wave.end)
+export const mirrorInterval=roamingActions.mirror.interval/1000,mirrorDuration=4*mirrorInterval
+export const mirrorDamage=hp=>hp*.03
+export const mirrorSlow=u=>.25*scale(u)
+// Visibility belongs to the preview. The actual contact also finds heroes in brush.
+export const mirrorTarget=(u,h,t)=>h.team!==u.team&&targetable(h,t)&&!(h.invulnerable>t)&&dist(u,h)<=mirrorRange
+
+// A contact lasts for the whole half second with a one-hit limit. Leaving
+// and coming back, or cleansing the slow, cannot reset that limit.
+function mirrorContact(g,u,wave,candidates=g.heroes){
+  const t=g.time
+  for(const h of candidates){
+    if(wave.touched.has(h)||!mirrorTarget(u,h,t))continue
+    wave.touched.add(h)
+    wave.hit=true
+    if(t<wave.end&&!(h.mirrorRevealedUntil>=wave.end)){
+      h.mirrorRevealedAt=t
+      h.mirrorRevealedUntil=wave.end
+      h.mirrorSource=wave.item
+      h.revealed=Math.max(h.revealed||0,wave.end)
+    }
+    if(!(h.indomitable>t)){
+      h.mirrorUntil=wave.next
+      h.mirrorRate=mirrorSlow(u)
+    }
+    g.hurt(u,h,mirrorDamage(h.hp),true,false,true,'Mirror Domain')
+  }
 }
 
-export const mirrorInterval=.5
-function pulse(g,u){
-  const wave=u.mirror
-  for(const e of g.enemies(u,mirrorRange)){
-    if(!e.hero||e.invulnerable>g.time)continue
-    wave.hit=true
-    revealMirror(e,wave,g.time)
-    if(!(e.indomitable>g.time)){
-      e.mirrorUntil=advanceTime(wave.next,mirrorInterval)
-      e.mirrorRate=.25*scale(u)
-    }
-    g.hurt(u,e,e.hp*.03,true,false,true,'Roaming')
+function scanMirror(g,u,wave){
+  if(!u.hp||u.life!==wave.life)return
+  if(g.time<wave.next)return mirrorContact(g,u,wave)
+  while(wave.next<=g.time&&wave.next<wave.end){
+    wave.next=advanceTime(wave.next,mirrorInterval)
+    // When an entire sweep was skipped, carry forward only confirmed
+    // contacts. A new arrival cannot take damage from an expired window.
+    const previous=wave.next<=g.time?wave.touched:undefined
+    if(previous)wave.touched=new Set()
+    else wave.touched.clear()
+    mirrorContact(g,u,wave,previous)
   }
-  g.effect('ring',u,u,'#9eeaff',mirrorInterval,mirrorRange)
-  wave.next=advanceTime(wave.next,mirrorInterval)
 }
 
 export function canUseRoam(g,u){
@@ -197,8 +214,9 @@ export function activateRoam(g,u){
       g.effect('ring',u,u,'#dcaaff',.5,roamRange)
       break
     case 'Mirror Domain':
-      u.mirror={next:t,end:advanceTime(t,2),hit:false,item:u.roam.id}
-      pulse(g,u)
+      u.mirrorEnd=advanceTime(t,mirrorDuration)
+      u.mirror={next:t,end:u.mirrorEnd,hit:false,touched:new Set(),item:u.roam.id,life:u.life,refund:skill.cd*.75}
+      scanMirror(g,u,u.mirror)
       break
   }
   endRecall(u)
@@ -232,20 +250,68 @@ function ongoing(g,u){
   }
   const wave=u.mirror
   if(wave){
-    if(u.hp&&t<wave.end)for(const h of g.heroes){
-      if(h.team!==u.team&&h.hp&&dist(h,u)<=mirrorRange)revealMirror(h,wave,t)
-    }
-    while(u.hp&&wave.next<=t&&wave.next<wave.end)pulse(g,u)
-    if(t>=wave.end||!u.hp){
-      if(!wave.hit)g.roaming[u.team].ready-=75*.75
+    scanMirror(g,u,wave)
+    if(t>=wave.end||!u.hp||wave.life!==u.life){
+      if(!wave.hit)g.roaming[u.team].ready-=wave.refund
       u.mirror=null
+      u.mirrorEnd=0
     }
   }
   if(u.rallyEnd>t&&u.hp)grantRally(u,roamAllies(g,u),t)
 }
 
-// Only the strongest source of each aura applies. Rebuild from current
-// positions so moving away or selling an item removes its effect.
+// The main and secondary contacts share an origin but sample independently.
+// A skipped frame uses the current positions once, keeping the original phase.
+const statInterval=roamingActions.scan/1000,entryInterval=roamingActions.secondary/1000
+function auraField(g,u){
+  const side=g.roaming[u.team],t=g.time
+  let field=side.aura
+  if(field?.owner!==u||field.gear!==u.roam||field.life!==u.life){
+    field=side.aura={owner:u,gear:u.roam,life:u.life,start:t,stat:-1,entry:-1}
+  }
+  const elapsed=t-field.start+1e-8
+  const stat=Math.floor(elapsed/statInterval),entry=Math.floor(elapsed/entryInterval)
+  const check=stat!==field.stat,signal=entry!==field.entry
+  field.stat=stat
+  field.entry=entry
+  const {aura,bonus}=u.roam
+  for(const h of g.heroes){
+    if(h.team!==u.team||!h.hp)continue
+    const own=h===u
+    const inside=own||((check||signal)&&dist(h,u)<=roamRange)
+    if(signal&&!own)setEntry(h,inside?aura:null,t)
+    if(!own&&!(check?inside:h.auraSource===u))continue
+    h.auraSource=u
+    const k=own?1:.5
+    if(aura==='Guardian'){
+      h.auraDefense=bonus.defense*scale(u)*k
+      h.auraRegen=bonus.regen*k
+      h.guardian=u
+    }else{
+      h.auraSpeed=bonus.speed*k
+      h.auraMana=bonus.mana*k
+    }
+  }
+}
+
+// An entrance burst has its own per-recipient cooldown. Neither the
+// animation nor its cooldown controls stat eligibility or the HUD badge.
+function setEntry(h,aura,t){
+  if(aura===h.sharedAura)return
+  h.sharedAura=aura
+  h.sharedAuraAt=null
+  if(aura&&!(h.auraReady>t+1e-8)){
+    h.sharedAuraAt=t
+    h.auraReady=t+30
+  }
+}
+
+export function auraRecipients(g,u){
+  let count=0
+  for(const h of g.heroes)if(h.hp&&h!==u&&h.auraSource===u)count++
+  return count
+}
+
 export function roamTick(g,dt){
   const t=g.time
   for(const side of g.roaming){
@@ -273,6 +339,11 @@ export function roamTick(g,dt){
     }
   }
   for(const h of g.heroes){
+    if(h.auraLife!==h.life){
+      h.auraLife=h.life
+      h.auraSource=null
+      setEntry(h,null,t)
+    }
     h.guardian=null
     h.roamClock=t
     h.auraDefense=h.auraSpeed=h.auraRegen=h.auraMana=0
@@ -280,35 +351,14 @@ export function roamTick(g,dt){
     if(h.rallyUntil>t)h.rallyRate=ramp(h,t)
     if(h.nextStar!=null||h.link||h.mirror||h.rallyEnd>t)ongoing(g,h)
   }
-  for(const u of g.heroes){
-    const gear=u.roam
-    if(!gear)continue
-    const top=gear.tier===3
-    if(!u.hp||!gear.aura)continue
-    for(const h of roamAllies(g,u)){
-      const k=h===u?1:.5
-      if(gear.aura==='Guardian'){
-        h.auraDefense=Math.max(h.auraDefense,(top?65:36)*scale(u)*k)
-        const regen=(top?.006:.004)*k
-        if(regen>h.auraRegen){h.auraRegen=regen;h.guardian=u}
-      }else{
-        h.auraSpeed=Math.max(h.auraSpeed,(top?20:12)*k)
-        h.auraMana=Math.max(h.auraMana,(top?15:10)*k)
-      }
-    }
+  for(const side of g.roaming){
+    const owner=roamOwner(side)
+    if(owner?.hp&&owner.roam?.aura)auraField(g,owner)
+    else side.aura=null
   }
   for(const h of g.heroes){
-    // Signal entry on the receiving ally. Re-entering too soon still
-    // grants all stats, and remaining inside never retriggers the burst.
-    const aura=!h.hp||h.roam?.aura?null:h.auraDefense?'Guardian':h.auraSpeed?'Agility':null
-    if(aura!==h.sharedAura){
-      h.sharedAura=aura
-      h.sharedAuraAt=null
-      if(aura&&!(h.auraReady>t+1e-8)){
-        h.sharedAuraAt=t
-        h.auraReady=t+30
-      }
-    }
+    if(!h.auraDefense&&!h.auraSpeed)h.auraSource=null
+    if(!h.hp||h.roam?.aura||!g.roaming[h.team].aura)setEntry(h,null,t)
     if(!h.hp)continue
     if(h.auraRegen)restore(g,h,h.max*h.auraRegen*dt/5,h.guardian,false)
     if(h.auraSpeed)h.mana=Math.min(h.maxMana,h.mana+h.auraMana*dt/5)

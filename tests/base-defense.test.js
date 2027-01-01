@@ -346,7 +346,7 @@ test('an assigned marksman can collect a support finish without leaving tower co
     assert.ok(g.shots.some(s=>s.u===u&&s.v===m))
     g.hurt(ally,m,500)
     assert.equal(u.gold-gold,63)
-    assert.equal(u.xp-xp,65)
+    assert.equal(u.xp-xp,78)
   }
 })
 

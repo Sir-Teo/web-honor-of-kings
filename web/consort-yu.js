@@ -1,14 +1,16 @@
 import {piercingTargets} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {targetable} from './targeting.js'
-import {oakRelease,oakLock,oakPath,oakScale,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn,vaultTracks} from './yu-timing.js'
+import {oakRelease,oakLock,oakPath,oakScale,vaultApproach,vaultContact,vaultLanding,vaultFlights,vaultReturn,vaultTracks,vaultSpeedBonus,vaultHasteDelay,applyVaultHaste,vaultSlowDuration} from './yu-timing.js'
 import {dist} from './kits.js'
 import {shape} from './aim.js'
 import {protectingWinds,yuSpeed} from './traits.js'
 import {fireVault} from './vault-shot.js'
+import {consortYuActions} from './assets/consort-yu-actions.js'
+import {effectDamage} from './effect-values.js'
 
-export const oakDamage=(rank,bonus)=>740+148*rank+2.3*bonus
-export const vaultDamage=(rank,bonus)=>340+170*rank+bonus
+export const oakDamage=(rank,bonus)=>effectDamage(consortYuActions.stats.oak,rank,bonus)
+export const vaultDamage=(rank,bonus)=>effectDamage(consortYuActions.stats.vault,rank,bonus)
 
 const pos=({x,y})=>({x,y})
 const interpolate=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k})
@@ -33,9 +35,9 @@ export function castYu(g,u,i,{target,v,hit}){
     u.busy=t+oakLock/rate
     return
   }
-  // The volley tier is fixed at takeoff, before the landing buff.
+  // The volley tier is fixed at takeoff, before the return buff.
   u.vault={start:t,origin:pos(u),target,life:target.life,impact:null,bolts:1+yuTier(u,t),
-    damage:vaultDamage(rank,bonus),fired:0,hit,priorImmunity:u.indomitable||0}
+    damage:vaultDamage(rank,bonus),boost:vaultSpeedBonus(rank),fired:0,hit,priorImmunity:u.indomitable||0}
   u.busy=t+vaultLanding
   u.indomitable=Math.max(u.indomitable||0,u.busy)
 }
@@ -76,7 +78,7 @@ function advanceVault(g,u){
     a.impact=pos(e)
     a.yaw=Math.atan2(u.face.x,u.face.y)
     if(a.hit(e,0,.5,0,false,0)){
-      if(!(e.indomitable>g.time))e.vaultSlow=g.time+2*controlDuration(e,g.time)
+      if(!(e.indomitable>g.time))e.vaultSlow=g.time+vaultSlowDuration*controlDuration(e,g.time)
     }else a.blocked=true
   }
   Object.assign(u,vaultPosition(a,elapsed))
@@ -88,11 +90,14 @@ function advanceVault(g,u){
     shot.release=Math.min(g.time,shot.release)
     g.shots.push({u,v:e,life:a.life,yuBolt:true,secondary:true,...shot})
   }
+  if(!a.boosted&&elapsed+1e-9>=vaultHasteDelay){
+    applyVaultHaste(u,a)
+    a.boosted=true
+  }
   if(elapsed+1e-9>=vaultLanding){
     Object.assign(u,a.origin)
     u.walkFrom=a.start+vaultLanding
     u.vault=null
-    u.vaultSpeed=u.walkFrom+4
   }
 }
 

@@ -130,7 +130,7 @@ test('two open lanes share one crystal forecast and the first friendly arrival w
   const a=g.units.find(m=>m.kind==='minion'&&!m.team&&m.lane===0)
   const b=g.units.find(m=>m.kind==='minion'&&!m.team&&m.lane===1)
   Object.assign(a,{x:base.x-13,y:base.y,step:8,moving:true})
-  Object.assign(b,{x:base.x-8,y:base.y+5,step:8})
+  Object.assign(b,{x:base.x-8,y:base.y+4,step:8})
   const first=scoutSiege(g,base)
   assert.equal(first.m,b)
   assert.equal(first.seconds,0)

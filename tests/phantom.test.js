@@ -32,11 +32,14 @@ function scene(full=false){
   return {g,p,u,step}
 }
 
-test('four Phantom pulses agree with the incoming damage forecast on all 120 combat ticks',()=>{
+test('Phantom strikes on cast then agrees with the incoming damage forecast on all 120 repeat ticks',()=>{
   const {g,p,u,step}=scene()
   assert.ok(purchase(u,indexOf(1350)))
   assert.ok(useActive(g,u))
   const f=g.pulseFields[0]
+  assert.equal(f.radius,6)
+  assert.equal(u.phantomUntil,4.8)
+  assert.ok(p.hp<p.max)
   for(let i=0;i<120;i++){
     const next=30-i%30
     const warning=fieldWarning(g)
@@ -56,9 +59,61 @@ test('four Phantom pulses agree with the incoming damage forecast on all 120 com
     near(before-p.hp,next===1?forecast.hpLoss:0)
     if(next===1)assert.ok(forecast.hpLoss>0)
   }
-  assert.equal(g.pulseFields.length,0)
+  assert.equal(g.pulseFields.length,1)
   assert.equal(fieldWarning(g),undefined)
   assert.equal(incomingHits(g,p),undefined)
+  step(24)
+  assert.equal(g.pulseFields.length,0)
+})
+
+test('entering the six-unit rim starts an independent repeat clock that survives re-entry',()=>{
+  const {g,p,u,step}=scene(true)
+  const ally=g.heroes[1]
+  Object.assign(ally,{x:u.x+6.001,y:u.y,revealed:30})
+  const full=ally.hp
+  bloodFury(g,u,true)
+  const field=u.phantomField
+  step(8)
+  assert.equal(ally.hp,full)
+  assert.ok(!incomingHits(g,ally))
+  ally.x=u.x+6
+  const projected=incomingFire(g,ally)
+  assert.equal(projected.last,9/30)
+  step()
+  near(full-ally.hp,projected.hpLoss)
+  assert.ok(projected.hpLoss>0)
+  assert.equal(fieldContact(p,field),1)
+  assert.equal(fieldContact(ally,field),1.3)
+  const after=ally.hp
+  ally.x+=.01
+  step(12)
+  ally.x-=.01
+  step(17)
+  assert.equal(ally.hp,after)
+  step()
+  near(after-ally.hp,projected.hpLoss)
+  assert.equal(fieldContact(ally,field),2.3)
+})
+
+test('the shield ends at 4s while a first Phantom contact is possible until 4.8s',()=>{
+  for(const last of [143,144]){
+    const {g,p,u,step}=scene()
+    u.x=p.x-6.001
+    bloodFury(g,p,true)
+    step(120)
+    assert.equal(p.furyShield,0)
+    assert.equal(p.bloodConversion,null)
+    const status=()=>statusList(g).find(e=>e.key==='phantomUntil')
+    assert.equal(status().timer,'0.8s')
+    step(last-121)
+    const hp=u.hp
+    u.x=p.x-6
+    step()
+    assert.equal(u.hp<hp,last===143)
+    if(last===143)step()
+    assert.equal(status(),undefined)
+    assert.equal(g.pulseFields.length,0)
+  }
 })
 
 test('Phantom follows the caster, honors the exact rim and hides its path in stealth',()=>{
@@ -98,17 +153,19 @@ test('equipment bypasses Shroud and physical immunity, but respects invulnerabil
   const damage=incomingFire(g,p).hpLoss
   assert.ok(damage>0)
   step(3)
-  near(p.max-p.hp,damage)
+  near(p.max-p.hp,2*damage)
   assert.equal(p.shroud,3)
   p.invulnerable=2.5
-  assert.equal(fieldContact(p,f),3)
+  assert.equal(fieldContact(p,f),2.5)
   step(30)
   p.untargetableUntil=3.5
-  assert.equal(fieldContact(p,f),4)
-  step(30)
-  near(p.max-p.hp,damage)
+  assert.equal(fieldContact(p,f),3.5)
   step(30)
   near(p.max-p.hp,2*damage)
+  step(14)
+  near(p.max-p.hp,2*damage)
+  step()
+  near(p.max-p.hp,3*damage)
 })
 
 test('a recast retires the old field, and an upgrade keeps the Blood Rage icon and actual shield',()=>{
@@ -138,9 +195,12 @@ test('a recast retires the old field, and an upgrade keeps the Blood Rage icon a
   assert.equal(effect(),undefined)
 })
 
-test('bots wait to react, then walk clear before the first pulse',()=>{
+test('bots wait to react, then walk clear before Phantom can hit again',()=>{
   const {g,p,u,step}=scene()
+  u.x=45
   bloodFury(g,p,true)
+  const hp=u.hp
+  assert.ok(hp<u.max)
   g.defenses=[]
   for(let i=0;i<5;i++){
     assert.equal(evadeField(g,u,dt),false)
@@ -149,7 +209,7 @@ test('bots wait to react, then walk clear before the first pulse',()=>{
   assert.ok(evadeField(g,u,dt))
   for(let i=5;i<30;i++){step();evadeField(g,u,dt)}
   assert.ok(Math.hypot(u.x-p.x,u.y-p.y)>phantomRadius)
-  assert.equal(u.hp,u.max)
+  assert.equal(u.hp,hp)
 })
 
 test('practice borrows just the active, repeats after six seconds and retires its field on a hero swap',()=>{
@@ -163,8 +223,11 @@ test('practice borrows just the active, repeats after six seconds and retires it
   assert.equal(g.pulseFields.length,1)
   step(120)
   near(u.hp,max*.7+healthRegen(u))
+  assert.equal(u.bloodConversion,null)
+  assert.equal(g.pulseFields.length,1)
+  step(24)
   assert.equal(g.pulseFields.length,0)
-  step(60)
+  step(36)
   assert.equal(g.pulseFields.length,1)
   assert.deepEqual(u.bag,bag)
   assert.equal(u.bloodReady,40)
@@ -185,14 +248,15 @@ test('Phantom replays each hit at its original contact point and seeks independe
   }
   const track=structuredClone(finishRecording(g).field)
   const contacts=track.events.filter(f=>f.kind==='phantomHit')
-  assert.deepEqual(contacts.map(f=>f.start),[1,2,3,4])
+  assert.deepEqual(contacts.map(f=>f.start),[0,1,2,3,4])
   const {game,seek}=fieldPlayback(g,track)
-  for(const i of [4,2,1,3]){
+  for(const i of [4,2,0,1,3]){
     seek(i+.1,0)
     const f=game.fx.find(f=>f.kind==='phantomHit')
     near(f.p.x,50-i/4)
     assert.ok(game.heroes[5].phantom)
     assert.equal(game.heroes[5].bloodUntil,4)
+    assert.equal(game.heroes[5].phantomUntil,4.8)
     seek(i+.4,0)
     assert.ok(!game.fx.some(f=>f.kind==='phantomHit'))
   }

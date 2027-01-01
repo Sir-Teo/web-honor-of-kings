@@ -1,6 +1,55 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
+async function checkStage(browser,width,height,hasTouch,variant){
+  const [hero,state,normal,ready,ranges]=variant??{
+    1280:['Dian Wei',{empowered:2},'1.05s','1.00s',['490','280']],
+    740:['Luban',{hits:4,barrageUntil:2},'0.80s','1.70s'],
+    320:['Wang Zhaojun',{hits:2,icicleUntil:2},'0.80s','1.00s',['750','650']]
+  }[width]
+  const p=await browser.newPage({viewport:{width,height},hasTouch})
+  p.setDefaultTimeout(18000)
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  const press=s=>hasTouch?p.tap(s):p.click(s)
+  try{
+    await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+    await press('#play')
+    await press('.roster button:has-text("'+hero+'")')
+    await p.evaluate(async state=>{
+      const {Match}=await import('./game.js')
+      Match.prototype.tick=function(){
+        if(window.g)return
+        window.g=this
+        Object.assign(this.player,{baseSpeed:0},state)
+        this.player.bonus.speed=0
+        this.time=2-1/30
+      }
+    },state)
+    await press('.confirm button')
+    await p.waitForFunction(()=>!!window.g)
+    for(const [stage,interval] of [ready,normal].entries()){
+      await press('#pause')
+      await press('.pauseMenu nav button:nth-child(2)')
+      const row=p.locator('.pauseMenu dl dt:text-is("Attack interval") + dd')
+      assert.equal(await row.textContent(),interval,hero)
+      if(ranges){
+        const reach=p.locator('.pauseMenu dl dt:text-is("Attack range") + dd')
+        assert.equal(await reach.textContent(),ranges[stage],hero)
+      }
+      if(hero==='Kaizer'){
+        const dash=p.locator('.pauseMenu dl dt:text-is("Forward dash") + dd')
+        if(stage===0)assert.equal(await dash.textContent(),'360')
+        else assert.equal(await dash.count(),0)
+      }
+      await press('#resume')
+      await p.evaluate(()=>{g.time=2})
+    }
+    assert.deepEqual(errors,[])
+    console.log(width,hero,'special attack interval and expiry passed')
+  }finally{await p.close()}
+}
+
 async function main(){
   const browser=await launch()
   try{
@@ -33,8 +82,12 @@ async function main(){
             this.wave=Infinity
             this.bot=this.defend=()=>{}
             const u=this.player
-            Object.assign(u,{x:50,y:50,level:15,arcana:preset('Speed'),
+            Object.assign(u,{x:50,y:50,level:15,
               bag:[1136,1136,1136,1136,1136,1133].map(indexOf)})
+            // Split the red page so this build exceeds both caps with
+            // the current 185% base critical damage.
+            u.arcana=preset('Critical')
+            u.arcana[1]=u.arcana[2]=5
             u.arcanaStats=bonuses(u.arcana)
             refreshGear(u)
             this.add(1,'minion',{x:52,y:50},1e7,0,0).skin='warrior1'
@@ -81,6 +134,11 @@ async function main(){
       assert.deepEqual(errors,[])
       await p.close()
       console.log(width,'critical stats and held attack timing passed')
+      await checkStage(browser,width,height,hasTouch)
+      if(width===740)await checkStage(browser,width,height,hasTouch,
+        ['Kaizer',{empowered:2,armorUntil:3},'1.00s','1.00s',['400','300']])
+      if(width===320)await checkStage(browser,width,height,hasTouch,
+        ['Wuyan',{hammer:2},'1.00s','1.00s',['400','280']])
     }
   }finally{await browser.close()}
 }

@@ -21,7 +21,7 @@ function start(slot,intensity=0){
   game.wave=Infinity
   const u=game.player,target=game.heroes[5]
   Object.assign(u,{x:50,y:slot===2?48:50,ranks:[1,1,1],level:4})
-  Object.assign(target,{x:slot===2?57:slot===1?52:55,y:u.y,hp:10000,max:10000})
+  Object.assign(target,{x:slot===2?56:slot===1?52:55,y:u.y,hp:10000,max:10000})
   if(slot===3){
     Object.assign(u,{rush:3,empowered:4,outburst:intensity?3:0,intensity})
     game.attack(u,target)
@@ -111,7 +111,7 @@ for(const slot of [2,3])test((slot===2?'leap':'cleave')+' and camera travel toge
         const f=Math.max(0,Math.min(1,(view.flight.time-from)/(until-from)))
         const t=view.flight.time
         const x=slot===3?origin.x+f*(end.x-origin.x):
-          t<.33?50-1.5*Math.max(0,Math.min(1,(t-.1)/.15)):48.5+8*Math.min(1,(t-.33)/.198)
+          t<.33?50-1.5*Math.max(0,Math.min(1,(t-.1)/.15)):48.5+7*Math.min(1,(t-.33)/.198)
         near(p.x,x)
         near(camera.frame(u,game.input,{width:36,height:25},1/rate,false,null,view.point).x,p.x)
         assert.deepEqual([u.x,u.y,target.hp,u.rage,u.fury],before)

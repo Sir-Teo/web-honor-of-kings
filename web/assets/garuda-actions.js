@@ -8,12 +8,41 @@ export const garudaActions={
     "repeat": 400,
     "radius": 3000,
     "recovery": 500,
-    "clip": 1933
+    "clip": 1933,
+    "damage": {
+      "base": 150,
+      "growth": 30,
+      "magic": 3000
+    },
+    "slow": {
+      "base": 1500,
+      "growth": 300,
+      "duration": 1000
+    }
   },
   "blessing": {
     "radius": 4000,
     "active": 500,
-    "clip": 1330
+    "clip": 1330,
+    "damage": {
+      "base": 200,
+      "growth": 40,
+      "magic": 4000
+    },
+    "shield": {
+      "base": 300,
+      "growth": 30,
+      "magic": 5500
+    },
+    "speed": {
+      "base": 1000,
+      "growth": 400
+    },
+    "duration": 3000,
+    "passive": {
+      "base": 150,
+      "growth": 50
+    }
   },
   "volley": {
     "start": 850,
@@ -34,7 +63,13 @@ export const garudaActions={
       "width": 2000,
       "depth": 3000,
       "forward": -1000
-    }
+    },
+    "damage": {
+      "base": 54,
+      "growth": 27,
+      "magic": 1000
+    },
+    "speed": 2000
   },
   "scatter": {
     "start": 500,
@@ -64,7 +99,13 @@ export const garudaActions={
       270,
       300,
       330
-    ]
+    ],
+    "damage": {
+      "base": 150,
+      "growth": 75,
+      "magic": 3000
+    },
+    "suppression": 2000
   },
   "sources": [
     {
@@ -154,6 +195,10 @@ export const garudaActions={
     {
       "key": "01b9e274f32b4ad7",
       "sha256": "d9e56466a71a22be66f7e8a055537d6b44b880a67801af9ed3a05179be883e71"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

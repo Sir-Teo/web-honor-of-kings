@@ -1,20 +1,28 @@
+import {zhaojunActions} from './assets/zhaojun-actions.js'
+import {effectRate,magicDamage} from './effect-values.js'
 import {drawInterrupted} from './control.js'
 import {scheduleField} from './pulse-fields.js'
 import {finishDraw} from './movement.js'
 import {advanceTime,impactTime,secondsLeft} from './match-clock.js'
-import {iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
+import {iceShots,iceRadius,iceRelease,iceRecovery,iceBurstRadius,iceSight,prisonWarning,
   winterSchedule,winterDuration,winterInterval,winterPulses} from './zhaojun-timing.js'
 import {controlDuration} from './boots.js'
 
 export {iceBurstRadius,winterInterval,winterPulses}
-export const frostDamage=(rank,ap,i)=>[350+70*rank+.5*ap,250+50*rank+.5*ap,200+100*rank+.35*ap][i]
+const {ice,prison,winter,burst,icicle,shield,chill:frost}=zhaojunActions
+const spells=[ice,prison,winter]
+export const frostDamage=(rank,ap,i)=>magicDamage(spells[i].damage,rank,ap)
 
 // Interpolate the published level 1 and level 15 values.
 const progress=u=>(u.level-1)/14
-export const iciclesReady=u=>(u.hits||0)%3===2
-export const iceDamage=(u,base,ratio)=>base*(1+progress(u))+ratio*(u.magic||0)
-export const iceCapacity=u=>iceDamage(u,450,.58)
-export const iceBurstPower=u=>iceDamage(u,400,.75)
+export const iciclesReady=(u,t)=>iceShots(u,t)%3===2
+export function clearIcicles(u){
+  u.icicleUntil=u.hits=0
+}
+const passivePower=(u,row)=>row.base*(1+progress(u))+row.magic/10000*(u.magic||0)
+export const iciclePower=u=>passivePower(u,icicle)
+export const iceCapacity=u=>passivePower(u,shield)
+export const iceBurstPower=u=>passivePower(u,burst.damage)
 export const iceRecharge=5
 
 // The passive refresh runs after skill releases in the same tick.
@@ -50,14 +58,26 @@ export function burstIce(g,u){
   })
 }
 
+export const frostRates=(level=1)=>({
+  move:effectRate(frost.movement,level-1),
+  attack:effectRate(frost.attack,level-1)
+})
 export function chill(u,e,t){
   if(e.indomitable>t||e.invulnerable>t||e.returning||!e.hp)return
-  e.frostSpan=2*controlDuration(e,t)
+  const {move,attack}=frostRates(u.level)
+  e.frostSpan=frost.duration/1000*controlDuration(e,t)
   e.frostEnd=advanceTime(t,e.frostSpan)
-  e.frostRate=.25*(1+progress(u))
+  e.frostRate=move
+  e.frostAttackRate=attack
 }
 
-export const frostPenalty=(e,t)=>e.frostEnd>t?e.frostRate*(e.frostEnd-t)/(e.frostSpan||2):0
+function fadingPenalty(e,t,rate){
+  if(!(e.frostEnd>t))return 0
+  const fraction=(e.frostEnd-t)/(e.frostSpan||frost.duration/1000)
+  return (rate||0)*Math.min(1,fraction)
+}
+export const frostPenalty=(e,t)=>fadingPenalty(e,t,e.frostRate)
+export const frostAttackPenalty=(e,t)=>fadingPenalty(e,t,e.frostAttackRate??e.frostRate)
 
 export const freezeDuration=2.5
 export const frostDuration=1.5,crackDuration=1.7

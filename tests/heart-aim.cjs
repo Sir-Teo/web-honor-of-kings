@@ -35,6 +35,7 @@ async function check(browser,width,height,moving=false){
     const c=CanvasRenderingContext2D.prototype,{fillText}=c
     window.readings=[]
     c.fillText=function(text,...args){
+      if(text==='Step to isolate')window.stepAlignment=[this.textAlign,this.textBaseline]
       if(/^(Charm|5 hearts|1 in |Step to isolate)/.test(text))readings.push(text)
       return fillText.call(this,text,...args)
     }
@@ -120,6 +121,7 @@ async function check(browser,width,height,moving=false){
   await capture('split')
   assert.deepEqual(labels.filter(t=>t.includes('per heart')),['1 in 3 per heart'])
   assert.ok(labels.includes('Step to isolate'),labels.join())
+  assert.deepEqual(await page.evaluate(()=>window.stepAlignment),['center','middle'])
   if(!touch){
     await page.keyboard.down('a')
     await page.keyboard.down('s')

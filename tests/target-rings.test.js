@@ -130,9 +130,9 @@ test('attack-move preview preserves a distant lock, tracks reach and excludes fo
   assert.equal(preview().target,near)
   assert.equal(preview().mode,'precise')
   assert.equal(g.input.movePreview.range,p.range)
-  p.empowered=g.time+1
+  p.charge=g.time+1
   assert.equal(preview().target,lock)
-  assert.equal(g.input.movePreview.range,7)
+  assert.equal(g.input.movePreview.range,6)
   g.time+=2
   near.hiddenUntil=g.time+2
   assert.equal(preview(),undefined)

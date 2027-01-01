@@ -558,7 +558,7 @@ test('a queued Oak Bolt launches at the Vault return point with the landing spee
   step(12)
   assert.ok(u.oak)
   assert.equal(u.y,50)
-  assert.equal(u.vaultSpeed,g.time+4)
+  assert.ok(Math.abs(u.vaultSpeed-g.time-3.85)<1e-8)
   assert.equal(piercingPreview(g,null,()=>false).contacts[0].at,hit.at)
   for(let n=0;n<36&&soldier.hp===5000;n++)step(1)
   assert.ok(soldier.hp<5000)

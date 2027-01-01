@@ -7,7 +7,7 @@ import {intercept,rocketBox,rocketStep,sunBox,unitContact} from './projectiles.j
 import {sunSpeed} from './hou-yi.js'
 import {sweepPoint} from './dash-sweep.js'
 import {tempestPoint} from './kaizer.js'
-import {leapPoint,staffPoint} from './wukong.js'
+import {leapPoint,staffPoint,nimbusPoint} from './wukong.js'
 import {dianPoint} from './dian-motion.js'
 import {hammerPoint} from './wuyan.js'
 import {heartSpeed,heartFront} from './daji-timing.js'
@@ -59,10 +59,21 @@ export function frameMotion(game,hidden){
     const dash=u.sweepDash||u.tempestDash||u.leap||u.staffDash||u.dianMotion||u.strike||u.hammerDash||
       (u.star?.preview&&u.star)
     const leap=u.tremor?.origin&&!u.tremor.landed
-    if(!u.moving&&!dash&&!u.vault&&!leap)return u
+    const riding=u.nimbus&&!game.replay
+    if(!u.moving&&!dash&&!u.vault&&!leap&&!riding)return u
     const s=samples.get(u)
     if(!s||s.step!==step||s.life!==u.life)return u
     if(s.frame!==frame){
+      // Draw the same accelerating route as the next simulation step.
+      // Replays already carry interpolated positions. Never advance the
+      // live safe point, which belongs to the last completed tick.
+      if(riding){
+        if(hidden?.has(u)||u.nimbus.ramp==null)return u
+        nimbusPoint(u,game.time+(game.time-start)*fraction,s)
+        s.runDistance=u.runDistance
+        s.frame=frame
+        return s
+      }
       if(leap&&!dash){
         const p=tremorPoint(u.tremor,game.time+(game.time-start)*fraction)
         if(!open(p.x,p.y))return u
@@ -234,7 +245,7 @@ export function frameMotion(game,hidden){
     flight.shots.length=0
     for(const shot of game.shots){
       const {u,v}=shot
-      if(shot.done||shot.launch||shot.meleeAt!=null||u.windup===shot||!visible(shot))continue
+      if(shot.done||shot.launch||shot.meleeAt!=null||u.windup===shot||shot.expires<flight.time-1e-8||!visible(shot))continue
       if(!inSight(game,shot,game.player.team))continue
       if(!progress||hidden?.has(v)||!v.hp||v.life!==shot.life){
         flight.shots.push(shot)

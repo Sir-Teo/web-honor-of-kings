@@ -15,10 +15,10 @@ export function startDaybreak(u,t){
 
 // Strafe is a fixed firing lane. Melee heroes still get movement speed.
 export function daybreakBonus(u,t){
-  return u.daybreakUntil>t&&u.hero?.range>4&&!(u.hero.id===112&&barrageReady(u,t))?extraReach:0
+  return u.daybreakUntil>t&&u.hero?.ranged&&!(u.hero.id===112&&barrageReady(u,t))?extraReach:0
 }
 
-export const sunpoolActive=(u,t)=>u.sunpool&&u.daybreakUntil>t&&u.hero?.range>4
+export const sunpoolActive=(u,t)=>u.sunpool&&u.daybreakUntil>t&&u.hero?.ranged
 
 // The extra hit is chosen at contact around the original victim, even
 // when that hit defeated it. Keep spawn order for equal distances.

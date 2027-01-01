@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -169,7 +170,7 @@ test('the first Volley arrow can return before a distant primary grants Firstlig
   }
 })
 
-for(const {id,name} of heroes.filter(h=>h.range>4)){
+for(const {id,name} of heroes.filter(h=>h.ranged)){
   test(name+' matches live reflected HP across spread, shields, charge order and overkill',()=>{
     for(let i=0;i<48;i++){
       const {g,u,v,a,b}=setup(id)
@@ -208,6 +209,21 @@ test('a blocked primary attack can still reflect a copied arrow, with no weapon 
   assert.equal(risk.source,'Volley')
   near(risk.loss,fire(g,u,v))
   assert.equal(v.hp,v.max)
+})
+
+test('Spark warns only if reflection lasts through the next impact',()=>{
+  for(const until of [14/30,20/30]){
+    const {g,u,v,a,b}=setup(169,null)
+    assert.ok(purchase(u,indexOf(1135)))
+    u.sparks=2
+    b.hp=0
+    Object.assign(a,{x:v.x+5,y:v.y})
+    startCountersiege(g,a)
+    a.counterUntil=until
+    const risk=counterRisk(g,u,v)
+    assert.equal(!!risk,until===20/30)
+    near(risk?.loss??0,fire(g,u,v))
+  }
 })
 
 for(const [item,name] of [[1135,'Spark'],[13310,'Frostscar']]){
@@ -450,7 +466,7 @@ test('Devara holds automatic fire when a runner can reflect a lethal punch',()=>
 test('Devara measures range on each moving bolt without spending Wish or Legacy',()=>{
   for(const load of [{},{thunderHit:5},{legacyUntil:5},{thunderHit:5,legacyUntil:5}]){
     const {g,u,v}=crossing(537,52)
-    Object.assign(u,load)
+    Object.assign(u,{x:46.5},load)
     g.input.move.x=1
     const before=[u.x,u.y,u.thunderHit,u.legacyUntil,u.thunderWindup,g.queue.length]
     const risk=counterRisk(g,u,v,true)
@@ -470,7 +486,7 @@ test('a Legacy bounce grounds Nimbus before the next wave slice, even with walki
     Object.assign(u,{x:52,thunderHit:5,legacyUntil:5})
     m.x=v.x=57
     v.recall=6
-    rideNimbus(v,-elapsed)
+    linearFlight(v,.65-elapsed)
     g.lockTarget(m)
     g.input.move.y=-1
     const before=structuredClone(v.nimbus)
@@ -485,4 +501,38 @@ test('a Legacy bounce grounds Nimbus before the next wave slice, even with walki
     near(risk.loss,fire(g,u,m,true))
     assert.equal(v.nimbus,null)
   }
+})
+
+test('Reign checks the queued tick for reflection, the triggering primary for cooldown and only visible links',()=>{
+  for(const mode of ['ready','cooldown','expired','hidden','ends','immune','pass']){
+    const {g,u,v,a,b}=setup(169,null)
+    Object.assign(u,{reign:mode==='expired'?12/30:10,boltReady:mode==='cooldown'?12/30:11/30})
+    Object.assign(a,{x:v.x+4,y:v.y})
+    if(mode==='pass')Object.assign(b,{x:v.x+8,y:v.y})
+    else b.hp=0
+    const wearer=mode==='pass'?b:a
+    startCountersiege(g,wearer)
+    if(mode==='ends')a.counterUntil=12/30
+    if(mode==='hidden')Object.assign(a,{hiddenUntil:2,revealed:0})
+    if(mode==='immune')a.immune=1
+    const before=[g.seed,g.time,u.boltReady,u.hp,v.hp,a.hp,g.queue.length]
+    const risk=counterRisk(g,u,v)
+    const ready=['ready','immune','pass'].includes(mode)
+    assert.equal(risk?.source,ready?'Reign':undefined,mode)
+    assert.deepEqual([g.seed,g.time,u.boltReady,u.hp,v.hp,a.hp,g.queue.length],before)
+    if(mode!=='hidden')near(risk?.loss??0,fire(g,u,v))
+  }
+})
+
+test('a direct Reign strike and Spark can both reflect without charging a second lightning proc',()=>{
+  const {g,u,v,a,b}=setup(169,null)
+  assert.ok(purchase(u,indexOf(1135)))
+  Object.assign(u,{sparks:2,reign:5,darkReign:true,boltReady:0})
+  b.hp=0
+  startCountersiege(g,v)
+  startCountersiege(g,a)
+  const risk=counterRisk(g,u,v)
+  assert.ok(risk?.loss>0)
+  near(risk.loss,fire(g,u,v))
+  assert.ok(u.boltReady>3)
 })

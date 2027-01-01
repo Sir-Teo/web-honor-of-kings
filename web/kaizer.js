@@ -1,17 +1,20 @@
+import {effectDamage,effectRate,effectValue,healthValue} from './effect-values.js'
+import {heroSkillStats} from './assets/hero-skill-stats.js'
+import {attackScene} from './attack-landing.js'
 import {controlDuration} from './boots.js'
 import {contact} from './impact-audio.js'
 import {shieldTotal} from './kits.js'
 import {veilBeforeHit} from './defense-items.js'
 import {bladeSpeed,bladeRested} from './movement.js'
 import {directionalAttack,targetable,enemyDistance} from './targeting.js'
-import {empoweredSwing} from './attack-speed.js'
+import {basicDeadline,empoweredSwing} from './attack-speed.js'
 import {exposeAttack} from './vision.js'
 import {markLaunch} from './control.js'
 import {intercept} from './projectiles.js'
-import {advanceTime,tickRate} from './match-clock.js'
+import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {kaizerActions} from './assets/kaizer-actions.js'
 import {meleeBox} from './melee-area.js'
-import {criticalMultiplier} from './attack-limits.js'
+import {weaponReach,criticalMultiplier} from './attack-limits.js'
 import {swingRelease} from './attack-motion.js'
 import {dashLanding,castPoint} from './nav.js'
 import {coversStrike} from './strike-shapes.js'
@@ -22,21 +25,30 @@ import {brandRelease,brandRecovery,brandBoxes,brandDistance,brandSpeed,bounceSpe
   freeDistance,stopShort,followContact,followRecovery,tempestPoint,projectilePoint,swordSweep,leaveSweep} from './kaizer-motion.js'
 export {contactFrame,tempestPreviewDuration,tempestPoint,projectilePoint} from './kaizer-motion.js'
 
-export const bladeDamage=(rank,bonus)=>300+60*rank+.85*bonus
-export const tempestDamage=(rank,bonus)=>160+rank*32+.6*bonus
-export const bladeDashBonus=(rank,bonus)=>130+rank*32+.35*bonus
-export const tempestReach=7
-export const isolatedMultiplier=1.5
+const {brand,tempest,warrior:armor}=kaizerActions
+export const bladeDamage=(rank,bonus)=>effectDamage(brand.damage,rank,bonus)
+export const brandHeal=(rank,u)=>healthValue(brand.heal,rank,u)
+export const brandSlow=(rank,first)=>effectRate(first?brand.first:brand.repeat,rank)
+export const brandSlowTime=first=>(first?brand.first:brand.repeat).duration/1000
+export const brandHaste=rank=>effectRate(brand.haste,rank)
+export const brandDuration=brand.haste.duration/1000
+export const tempestDamage=(rank,bonus)=>effectDamage(tempest.damage,rank,bonus)
+export const bladeDashBonus=(rank,bonus)=>effectDamage(tempest.dashBonus,rank,bonus)
+export const tempestReach=heroSkillStats.attacks[193].empowered.reach/1000
+export const isolatedMultiplier=tempest.isolated/10000
 
 const unit=e=>e.kind!=='base'&&e.kind!=='tower'
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-export const armorBonus=u=>50+50*u.ranks[2]
+export const armorBonus=u=>effectValue(armor.attack,u.ranks[2]-1)
 export const armorAttack=(u,t)=>u.armorUntil>t?armorBonus(u):0
-export const armorBlock=u=>30+30*u.ranks[2]
-export const burnPower=(cast,armor)=>50+cast.rank*25+.16*(cast.baseBonus+armor)
+export const armorBlock=u=>effectValue(armor.block,u.ranks[2]-1)
+export const armorHealth=rank=>effectValue(armor.health,rank)
+export const armorMove=armor.move/10
+export const armorBlast=(rank,bonus)=>effectDamage(armor.blast,rank,bonus)
+export const burnPower=(cast,attack)=>effectDamage(armor.burn,cast.rank,cast.baseBonus+attack)
 export function kaizerFlatMove(u,t){
   const rested=bladeRested(u,t)?bladeSpeed(u):0
-  return rested+(u.armorUntil>t?50:0)
+  return rested+(u.armorUntil>t?armorMove:0)
 }
 
 // Both a real throw and the held guide freeze this form and its
@@ -45,9 +57,9 @@ export function brandShot(u,t,v,duration,hit,restore){
   const armored=u.armorUntil>t,rank=u.ranks[0]-1
   const bonus=(u.bonus?.attack||0)+armorAttack(u,t)
   return {u,dx:v.x,dy:v.y,release:advanceTime(t,brandRelease),left:brandDistance,
-    box:brandBoxes[Number(armored)],seen:new Set(),rate:.15+.03*rank,
-    damage:bladeDamage(rank,bonus),heal:350+70*rank+.05*(u.bonus?.health||0),
-    refund:.3*duration,hit,restore,armored}
+    box:brandBoxes[Number(armored)],seen:new Set(),rank,
+    damage:bladeDamage(rank,bonus),heal:brandHeal(rank,u),
+    refund:brand.refund/10000*duration,hit,restore,armored}
 }
 
 // The closing cut is centered behind Kaizer in base form. Use the
@@ -71,7 +83,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
     const dash=u.tempestDash={...path,start:t,end:u.busy,life:u.life,cast:true,action:u.action}
     for(const [index,cut] of cuts.entries()){
       const seen=new Set()
-      const launch=index===1
+      const launch=index===1,airTime=launch?tempest.launch/1000:0
       const field={kind:'tempest',dash,cut,v,seen,launch,power:tempestDamage(rank,bonus)}
       // The second box lasts 100 ms beyond recovery. Keep sampling it
       // without holding movement or replaying the sword flash.
@@ -92,7 +104,7 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
         for(const e of foes){
           if(seen.has(e)||e.immune>g.time)continue
           seen.add(e)
-          if(hit(e,1,launch?1:0,0,false,power)&&launch)markLaunch(e,g.time,1)
+          if(hit(e,1,airTime,0,false,power)&&launch)markLaunch(e,g.time,airTime)
         }
         if(age+1e-8<cut.until)g.later(u,0,scan)
       }
@@ -106,13 +118,13 @@ export function castKaizer(g,u,i,{start,v,shift,hit,color,restore}){
   const transform=u.summoning=advanceTime(t,transformDelay)
   // Recasts replace the entire schedule. Freeze the blast at cast time
   // and the burn bonus when the armor actually equips.
-  const warrior=u.warrior={transform,life:u.life,count:0,rank,baseBonus,blast:250+rank*125+.25*baseBonus}
+  const warrior=u.warrior={transform,life:u.life,count:0,rank,baseBonus,blast:armorBlast(rank,baseBonus)}
   function equip(){
     if(!u.hp||u.summoning!==transform)return
     u.armorUntil=advanceTime(transform,armorDuration)
     // Practice can recast before the first armor wears off.
     if(u.armorHealth){u.max-=u.armorHealth;u.hp=Math.min(u.hp,u.max)}
-    u.armorHealth=500+rank*250
+    u.armorHealth=armorHealth(rank)
     u.hp+=u.armorHealth;u.max+=u.armorHealth
     warrior.burn=burnPower(warrior,armorAttack(u,g.time))
     const pulse=(damage=warrior.burn,style='pulse')=>{
@@ -188,8 +200,9 @@ function bounce(g,b,e,land){
     return
   }
   if(e.hp&&!(e.indomitable>g.time)){
-    e.brandSlow=g.time+(seen.size?2:1)*controlDuration(e,g.time)
-    e.brandPenalty=seen.size?b.rate:.8
+    const first=!seen.size
+    e.brandSlow=advanceTime(g.time,brandSlowTime(first)*controlDuration(e,g.time))
+    e.brandPenalty=brandSlow(b.rank,first)
   }
   seen.add(e)
   const next=seen.size<brandHits&&brandNeighbor(g,b,e)
@@ -231,7 +244,7 @@ export function advanceBlade(g,u,dt,land=landBrand){
       else{
         b.restore(g,u,b.heal)
         u.cd[0]=Math.max(g.time,advanceTime(u.cd[0],-b.refund))
-        u.brand=g.time+3;u.brandRate=b.rate
+        u.brand=advanceTime(g.time,brandDuration);u.brandRate=brandHaste(b.rank)
         u.blade=null
       }
     }
@@ -260,16 +273,19 @@ export function tempestNeighbors(g,u,v,yaw,origin=u){
 }
 
 export function tempestGuide(g,hidden){
-  const {player:u,input}=g
+  const scene=attackScene(g)
+  const {player:u,input}=scene
   if(!u.hp||!empoweredSwing(u,g.time))return
-  const guide=directionalAttack(g,tempestReach,hidden)
+  const guide=directionalAttack(scene,tempestReach,hidden)
   if(!guide)return
   const {target,dash}=guide
-  if(target)return {target,landing:tempestLanding(u,target,null,u.armorUntil>g.time)}
+  const start=impactTime(g.time,basicDeadline(u)-g.time)
+  const pose=scene===g?{}:{origin:{x:u.x,y:u.y}}
+  if(target)return {...pose,target,landing:tempestLanding(u,target,null,u.armorUntil>start)}
   if(input.lock||input.attackMode&&input.attackMode!=='basic')return
   const v=dash||((input.move.x||input.move.y)?input.move:u.face)
   const d=Math.hypot(v.x,v.y)
-  if(d)return {landing:tempestLanding(u,null,{x:v.x/d,y:v.y/d})}
+  if(d)return {...pose,landing:tempestLanding(u,null,{x:v.x/d,y:v.y/d})}
 }
 
 export function beginTempest(u,shot){
@@ -287,7 +303,7 @@ export function beginTempest(u,shot){
   u.tempestDash={from,to,start,end,shot,life:u.life}
   if(!shot)return
   shot.meleeAt=end
-  shot.reach=u.range
+  shot.reach=weaponReach(u,start)
   if(unit(shot.v)){
     shot.arcYaw=yaw
     shot.critMultiplier=criticalMultiplier(u)
@@ -339,5 +355,8 @@ export function advanceTempest(g,u){
     const tip={x:u.x+u.face.x*1.5,y:u.y+u.face.y*1.5}
     u.swingMotion.landed=g.time
     leaveSweep(g,u,tip,swordSweep(0,u.swingMotion.swordArmor,u.swingMotion.yaw))
-  }else if(!shot.done&&distance(u,shot.v)<=u.range)g.shots.push(shot)
+  }else if(!shot.done){
+    // Check reach in meleeReady after later dashes and scheduled hits.
+    g.shots.push(shot)
+  }
 }

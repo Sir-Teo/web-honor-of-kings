@@ -1,3 +1,5 @@
+import {attackBoundary,weaponReach} from './attack-limits.js'
+import {bufferedCast,attackScene} from './attack-landing.js'
 import {spearSweep,pendingSpear} from './spear-preview.js'
 import {steerBefore} from './ground-steering.js'
 import {basicAttacks,nextSwing} from './heroes.js'
@@ -15,16 +17,17 @@ import {cleaveRadius} from './dian-motion.js'
 import {ahead,slamForward,slamRadius,slamContact} from './mech-timing.js'
 import {piercePreview} from './pierce-preview.js'
 import {attackPositions,visibleMotion} from './attack-positions.js'
-import {attackRate,basicDeadline} from './attack-speed.js'
+import {attackRate,attackTapWindow,basicDeadline,basicReady} from './attack-speed.js'
 import {impactTime,tickRate,advanceTime} from './match-clock.js'
 import {afterPrecisionLift,tapPosition} from './attack-reach.js'
-import {punchBox,thunderWave,thunderImpact,thunderRange} from './devara.js'
+import {punchBox,thunderWave,thunderImpact} from './devara.js'
 import {punchPreview,thunderHits,thunderPreview} from './thunder-preview.js'
 export {thunderHits}
-import {spearCount,spearForms} from './ying.js'
+import {spearCount,spearForms,pendingFlurry} from './ying.js'
+import {queuedAttack} from './targeting.js'
 import {dist} from './kits.js'
 
-export const canSweep=u=>u.hero.range<=4||u.hero.id===537
+export const canSweep=u=>!u.hero.ranged||u.hero.id===537
 export const piercingLane=u=>u.hero.id===110||u.hero.id===112
 
 // Capture the facing and weapon at windup, but not the bystanders.
@@ -39,32 +42,28 @@ export function swingPlan(u,v,t,action){
     const motion=cleaveMotion(u,v,t)
     return {kind:'cleave',start:t,dir,center:cleaveCenter(motion,v),radius:cleaveRadius}
   }
-  if(id===538){
-    const n=spearCount(u,t)
-    if(n){
-      const {lo,width,reach}=spearForms[n]
-      return {kind:'spear',start:t,dir,n,lo:n===3?0:lo,hi:reach,width}
-    }
-  }
+  const stacks=id===538&&spearCount(u,t)
+  if(stacks)return spearPlan(stacks,dir,t)
   if(structure(v))return
   if(id===537){
     const legacy=u.legacyUntil>t,enhanced=u.thunderHit>t
     const rate=attackRate(u,t)
-    const {delay:release,melee}=thunderImpact(u,v,t,rate,0)
+    const {delay:release,melee,direct}=thunderImpact(u,v,t,rate,0)
     if(!melee){
-      if(!enhanced&&!legacy)return
+      if(!enhanced&&!direct)return
       const main=impactTime(t,thunderImpact(u,v,t,rate,dist(u,v)).delay)
       return {kind:'thunder',dir,t,main,release,legacy,wave:enhanced&&thunderWave(legacy)}
     }
     return {kind:'punch',dir,t,release,enhanced,...boxArea(punchBox(enhanced))}
   }
-  if(id===117&&u.hammer>t)return {kind:'hammer',dir,reach:u.range,...boxArea(meleeActions.boxes.hammer)}
+  const reach=weaponReach(u,t)
+  if(id===117&&u.hammer>t)return {kind:'hammer',dir,reach,...boxArea(meleeActions.boxes.hammer)}
   const powered=u.empowered>t
   const origin=powered&&id===167?staffLanding(u,v):
     powered&&id===193?tempestLanding(u,v,null,u.armorUntil>t):undefined
   if(id===167)action??=basicAttacks(id)[nextSwing(u,t)]
   const box=swingBox(u,action,powered)
-  return {kind:'arc',dir,origin,reach:u.range,tempest:powered&&id===193,staff:powered&&id===167,...boxArea(box,axeExtension(u,u.range))}
+  return {kind:'arc',dir,origin,reach,tempest:powered&&id===193,staff:powered&&id===167,...boxArea(box,axeExtension(u,reach))}
 }
 
 function inSwing(plan,origin,e){
@@ -93,8 +92,7 @@ function devaraPreview(g,u,v,strike,hidden){
   const track=lead||visibleMotion(g,hidden)
   const {point,punch,route}=track?attackPositions(g,u,lead):{}
   const moving=g.input.move.x||g.input.move.y||g.input.flick
-  const leap=g.heroes.some(e=>e.halberd&&e.team!==u.team&&e.hp&&!(hidden?hidden.has(e):g.concealed(e,u.team)))
-  const start=!strike&&(track||moving||leap)?impactTime(t,basicDeadline(u)-t):t
+  const start=!strike?impactTime(t,basicDeadline(u)-t):t
   if(!Number.isFinite(start))return
   const lock=start===t||!point||v.halberd?v:point(v,start)
   // A tap can take one steering step before committing the heading.
@@ -107,7 +105,7 @@ function devaraPreview(g,u,v,strike,hidden){
     if(!origin)return
     u=Object.assign(Object.create(u),origin)
   }
-  if(!strike&&dist(u,lock)>g.attackReach(u,start)-u.range+thunderRange(u,start))return
+  if(!strike&&dist(u,lock)>attackBoundary(g.attackReach(u,start)))return
   const aim=lock===v?v:Object.assign(Object.create(v),lock)
   const plan=strike?strike.sweep:swingPlan(u,aim,start)
   if(!plan)return
@@ -120,7 +118,7 @@ function devaraPreview(g,u,v,strike,hidden){
 // can also catch bystanders while targeting a structure.
 export function trackedSwing(u,t,v){
   if(u.hero.id===129&&u.empowered>t||u.hero.id===538&&spearCount(u,t))return true
-  return u.hero.range<=4&&
+  return !u.hero.ranged&&
     (!v||!structure(v)||u.hero.id===114&&u.slam>t)
 }
 
@@ -129,6 +127,38 @@ export function trackedSwing(u,t,v){
 export function movingSwing(g,u,plan,at,start=g.time){
   if(u.hero.id!==538||plan.kind!=='arc'||g.botPlayer||g.replay||!(g.input.move.x||g.input.move.y))return plan
   return {...plan,origin:steerBefore(g,u,at,start)}
+}
+
+function swingWindup(g,v,start,point,route){
+  const t=g.time
+  const ticks=Math.round((start-t)*tickRate)
+  const steps=point&&(ticks>1||route(v))?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
+  const aim=steps?.at(-1)??v
+  const lift=g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
+  const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,steps)
+  if(!origin)return
+  return {origin,aim}
+}
+
+// The dash locks at windup. Its arrow and the contact area must use
+// the same movement samples, including steps during a queued attack.
+export function heroDashGuide(g,guide,hidden){
+  const v=guide?.target
+  if(!v?.hero)return guide
+  g=attackScene(g)
+  const {player:u,time:t}=g
+  if(!basicReady(u,t+attackTapWindow))return guide
+  const start=impactTime(t,basicDeadline(u)-t)
+  if(!(u.empowered>start)||!g.canFocus(v,hidden))return
+  const lead=g.settings?.leadAim
+  const {point,route}=lead||visibleMotion(g,hidden)?attackPositions(g,u,lead):{}
+  const pose=swingWindup(g,v,start,point,route)
+  if(!pose)return
+  const {origin,aim}=pose
+  if(origin===u&&aim===v)return guide
+  const from={x:origin.x,y:origin.y}
+  const landing=u.hero.id===167?staffLanding(from,aim)??from:tempestLanding(from,aim,null,u.armorUntil>start)
+  return {target:v,origin:from,landing}
 }
 
 function trackedPreview(g,u,v,strike,hidden){
@@ -148,12 +178,9 @@ function trackedPreview(g,u,v,strike,hidden){
   }else{
     start=impactTime(t,basicDeadline(u)-t)
     if(!Number.isFinite(start))return
-    const ticks=Math.round((start-t)*tickRate)
-    const steps=point&&(ticks>1||route(v))?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
-    const aim=steps?.at(-1)??v
-    const lift=g.input.precision&&!g.input.precision.pending&&g.input.precision.target===v
-    const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,steps)
-    if(!origin)return
+    const pose=swingWindup(g,v,start,point,route)
+    if(!pose)return
+    const {origin,aim}=pose
     const actor=origin===u?u:Object.assign(Object.create(u),origin)
     plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
     if(!plan)return
@@ -241,8 +268,18 @@ function cleavePreview(g,u,v,plan,point,hidden){
 }
 
 export function swingPreview(g,u,v,strike,hidden){
+  if(!strike&&u===g.player&&bufferedCast(u,g.time)){
+    const scene=attackScene(g)
+    if(scene===g)return
+    const sweep=swingPreview(scene,scene.player,v,null,hidden)
+    if(sweep){
+      sweep.plan.origin??={x:scene.player.x,y:scene.player.y}
+      if(g.input.bufferedAttack?.target===v)sweep.plan.draw=true
+    }
+    return sweep
+  }
   const t=g.time
-  if(!strike&&dist(u,v)>g.attackReach(u))return
+  if(!strike&&dist(u,v)>attackBoundary(g.attackReach(u)))return
   if(piercingLane(u))return piercePreview(g,u,v,strike,hidden)
   if(strike?.sweep?.kind==='spear')return trackedPreview(g,u,v,strike,hidden)
   if(u.stun>t||u.moonUntil>t||u.recall>t)return
@@ -256,10 +293,32 @@ export function swingPreview(g,u,v,strike,hidden){
   return {plan,targets}
 }
 
+function spearPlan(n,dir,start){
+  const {lo,width,reach}=spearForms[n]
+  return {kind:'spear',start,dir,n,lo:n===3?0:lo,hi:reach,width}
+}
+
+// A directional tap has no portrait marker. Draw the captured heading
+// during its reservation and follow Ying only until the wave detaches.
+function openSpearGuide(g){
+  const {input:i,player:u,time:t}=g
+  if(u.hero?.id!==538||!u.hp||g.replay||g.botPlayer||g.winner!=null||
+     i.preview||i.aiming||i.precision||i.movePreview||i.cancel)return
+  if(i.bufferedAttack?.spear){
+    const scene=attackScene(g),order=queuedAttack(scene)
+    if(order)return {...spearPlan(order.spear,order.direction,t),origin:scene.player,draw:true}
+  }
+  const spin=pendingFlurry(u,t)
+  if(spin?.free)return {...spearPlan(spin.n,spin.v,u.attackAt),draw:true}
+  const fire=g.queue.find(job=>job.u===u&&job.life===u.life&&job.fn.wildfire?.free)?.fn.wildfire
+  if(fire&&(fire.origin||fire.uninterrupted()))
+    return {...spearPlan(3,fire.v,u.attackAt),origin:fire.origin,lo:Math.max(0,fire.previous+fire.form.lo),draw:true}
+}
+
 // Reuse the projected skill strips on both rendering paths. The targeting
 // circle still represents how far the primary lock can reach.
 export function swingGuide(g,marker,displayPoint){
-  const plan=marker?.sweep?.plan,i=g.input
+  const plan=openSpearGuide(g)??marker?.sweep?.plan,i=g.input
   if(!plan||plan.kind==='thunder'||!plan.draw&&!i.attack&&!i.movePreview&&(!i.precision||i.precision.pending))return
   if(plan.radius)return [{name:'zone',point:plan.center,radius:plan.radius,angle:0,opacity:.55}]
   const {origin,dir,lo,hi,width}=plan

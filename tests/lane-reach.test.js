@@ -35,7 +35,9 @@ function lane(id=166,d){
 const melee=[166,105,117,123,129,153,167,193,114,538]
 for(const id of melee){
   test(hero(id).name+' checks the moving minion at melee contact before its next step',()=>{
-    const {g,u,m,guide,step,press}=lane(id)
+    const {g,u,m,ally,guide,step,press}=lane(id)
+    u.y=m.y=ally.y=47
+    m.speed=6.3
     const delay=laneContacts(g,u,m,u.range).at[0],x=m.x
     const hint=guide()
     assert.equal(hint?.escaping,m)
@@ -55,6 +57,7 @@ for(const id of melee){
 test('the same swing lands if the target stops or the player closes the gap',()=>{
   for(const change of ['step','stun','near','turn']){
     const {g,m,ally,press,step,guide}=lane()
+    m.speed=6.3
     if(change==='step')g.input.move.x=1
     if(change==='stun')m.stun=g.time+.2
     if(change==='near')m.x-=.1
@@ -73,6 +76,7 @@ test('the same swing lands if the target stops or the player closes the gap',()=
 test('a visible alternative gets the helmet and the live tap unless the cursor pins the runner',()=>{
   for(const manual of [true,false]){
     const {g,m,creep,guide,press,step}=lane()
+    m.speed=6.3
     const other=creep(48,52)
     if(manual)g.input.hover=m
     const hint=guide()
@@ -86,8 +90,9 @@ test('a visible alternative gets the helmet and the live tap unless the cursor p
 })
 
 test('a queue can lose range before windup, miss at contact or finish at the edge',()=>{
-  for(const [d,canceled,miss] of [[2.85,true,true],[2.7,false,true],[2.6,false,false]]){
+  for(const [d,canceled,miss] of [[2,true,true],[1.94,false,true],[1.89,false,false]]){
     const {g,u,m,guide,press,step}=lane(166,d)
+    m.speed=6.3
     u.next=60.14
     const hint=guide()
     assert.equal(miss?hint?.escaping:hint?.unit,m)
@@ -119,6 +124,7 @@ test('no countdown for an escaping target, and no warning for a nonlethal or ran
 
 test('the preview shares a draw but steering changes on the same tick take effect immediately',()=>{
   const {g,u,m}=lane()
+  m.speed=6.3
   const cache=new Map()
   assert.equal(lastHitHint(g,m,cache),false)
   const original=g.attackReach
@@ -130,7 +136,7 @@ test('the preview shares a draw but steering changes on the same tick take effec
 })
 
 test('a fresh reservation survives a retreat when the troop catches up on that same tick',()=>{
-  const {g,u,m,ally,press,guide,step}=lane(166,3.13)
+  const {g,u,m,ally,press,guide,step}=lane(166,2.73)
   ally.hp=0
   u.next=g.time+2/30
   g.input.move.x=-1
@@ -144,12 +150,12 @@ test('a fresh reservation survives a retreat when the troop catches up on that s
 
 test('Ying can keep up during her thrust or step out of a finishing hit',()=>{
   for(const direction of [-1,1]){
-    const {g,u,m,guide,press,step}=lane(538,3.75)
+    const {g,u,m,guide,press,step}=lane(538,3.25)
     m.speed=direction>0?4.95:3.5
     g.input.move.x=direction
     const hint=guide()
     assert.equal(direction>0?hint?.unit:hint?.stop,m)
-    const delay=laneContacts(g,u,m,3.75).at[0]
+    const delay=laneContacts(g,u,m,3.25).at[0]
     press()
     step(delay)
     assert.equal(m.hp,direction>0?0:45)
@@ -158,6 +164,7 @@ test('Ying can keep up during her thrust or step out of a finishing hit',()=>{
 
 test('a concealed minion cannot become the alternate target',()=>{
   const {g,m,creep,guide}=lane()
+  m.speed=6.3
   const other=creep(48,52)
   const concealed=g.concealed.bind(g)
   g.concealed=(v,...args)=>v===other||concealed(v,...args)
@@ -189,7 +196,7 @@ if(process.env.LANE_SWEEP==='1')test('melee last hits agree with combat across 2
 
 test('charged Last Hit follows the wave through windup, dash and sword contact',()=>{
   const full=process.env.LANE_SWEEP==='1'
-  const gaps=full?[1,2,3.5,4.5,5.5,6.2,6.5,6.8,6.93,7]:[1,5,6.8]
+  const gaps=full?[1,2,3.5,4.5,5,5.2,5.5,5.8,5.93,6]:[1,5,5.8]
   for(const y of [47,50])for(const approaching of full?[false,true]:[false]){
     for(const d of gaps)for(const delay of full?[0,2,4,5]:[0,5]){
       for(const speed of full?[3.5,4.95,9]:[3.5,9])for(const move of [-1,0,1]){
@@ -213,14 +220,14 @@ test('charged Last Hit follows the wave through windup, dash and sword contact',
 })
 
 test('a queued charge keeps its landing on the marching soldier or drops the arrow if it escapes',()=>{
-  for(const d of [6.5,6.8]){
+  for(const d of [5.5,5.8]){
     const {g,u,m,ally,press,step}=lane(166,d)
     u.y=m.y=ally.y=47
     Object.assign(u,{charge:63,next:g.time+.14})
     press()
     assert.equal(g.input.bufferedAttack.target,m)
     const plan=chargeStrikeGuide(g,new Set())
-    if(d===6.8){
+    if(d===5.8){
       assert.equal(attackTiming(g).risk,'Minion leaving range')
       assert.ok(!plan)
       step(5)
@@ -262,7 +269,7 @@ test('Spear Will rewards and health bars follow individual moving passes through
   for(const n of [1,2,3])for(const ice of [true,false])
     for(const offset of full?[.1,.5,1,2]:[.1,2])for(const delay of full?[0,4]:[0])
       for(const dir of full?[-1,0,1]:[-1,1])for(const hp of full?[45,175,300,445]:[175,445]){
-        const d=[0,3.5,7,12][n]-offset
+        const d=[0,3.5,7,11.5][n]-offset
         const {g,u,m,guide,foe,finish}=spearLane(n,d,hp,dir,delay)
         if(!ice)foe.x=80
         const state=()=>[g.seed,u.critCharge,u.frostEnd,u.x,u.stacks,foe.shield,m.x,m.hp]
@@ -276,6 +283,7 @@ test('Spear Will rewards and health bars follow individual moving passes through
 test('Peacemaker slows only when a pass reaches the ice shield beneath rescue',()=>{
   for(const rescue of [0,2400]){
     const {g,u,foe,m,guide,finish}=spearLane(1,3.4,445,1)
+    m.speed=3.7
     Object.assign(foe,{rescue,rescueUntil:65})
     assert.equal(!!guide()?.gold,!!rescue)
     assert.equal(lastHitHint(g,m),!!rescue)
@@ -298,7 +306,7 @@ test('Peacemaker advises stopping only if a later pass can secure the soldier',(
 
 test('Wildfire reaches a marching soldier on tick 38 before a same-tick tower hit',()=>{
   for(const tick of [37,38]){
-    const {g,u,m,guide,finish}=spearLane(3,8,45,0)
+    const {g,u,m,guide,finish}=spearLane(3,7.85,45,0)
     const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
     g.shots.push({u:tower,v:m,life:m.life,x:m.x+3.5,y:m.y-tick*4+.5,speed:120,damage:800})
     assert.equal(!!guide()?.gold,tick===38)
@@ -310,6 +318,7 @@ test('Wildfire reaches a marching soldier on tick 38 before a same-tick tower hi
 test('Spear Will switches to a reachable soldier without disclosing a concealed ice shield',()=>{
   for(const hidden of [true,false]){
     const {g,foe,m,creep,guide,finish}=spearLane(1,3.4,445,1)
+    m.speed=3.7
     if(hidden)Object.assign(foe,{hiddenUntil:66,revealed:0})
     const other=Object.assign(creep(52,450),{y:47,stun:66,speed:0})
     assert.equal(g.concealed(foe,0),hidden)
@@ -354,15 +363,15 @@ test('empowered strikes track the march through reservation, landing and contact
 })
 
 test('staff and Tempest arrows point at the queued landing and vanish on a lost reservation',()=>{
-  for(const id of [167,193])for(const d of [6.2,6.8]){
-    const {g,u,m,ally,press,step}=lane(id,d)
+  for(const id of [167,193])for(const gap of [.8,.2]){
+    const {g,u,m,ally,press,step}=lane(id,(id===167?5:4)-gap)
     g.heroes[1].x=80
     u.y=m.y=ally.y=47
     Object.assign(u,{empowered:66,next:g.time+.14})
     press()
     assert.ok(g.input.bufferedAttack?.target===m)
     const plan=laneDashGuide(g,id===167?staffGuide(g):tempestGuide(g))
-    if(d===6.8){
+    if(gap===.2){
       assert.equal(attackTiming(g).risk,'Minion leaving range')
       assert.equal(plan,undefined)
       step(5)
@@ -378,7 +387,7 @@ test('staff and Tempest arrows point at the queued landing and vanish on a lost 
 })
 
 function isolationLane(empowered,delay=0,move=0){
-  const scene=lane(193,empowered?5:2)
+  const scene=lane(193,empowered?3.5:2)
   const {g,u,m,ally,creep}=scene,foe=g.heroes[1]
   foe.x=80
   u.y=m.y=ally.y=47
@@ -386,7 +395,7 @@ function isolationLane(empowered,delay=0,move=0){
   Object.assign(m,{stun:66,speed:0,hp:empowered?450:290})
   if(empowered)u.empowered=66
   u.next=g.time+delay/30
-  const edge=empowered?58.5:53.5
+  const edge=empowered?57:53.5
   const other=creep(edge,800)
   other.y=47
   return {...scene,foe,edge,other}

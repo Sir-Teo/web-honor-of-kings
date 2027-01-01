@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {tempestCast} from './tempest-aim.js'
 import {tempestPoint} from './kaizer-motion.js'
 import {advancePlan} from './advance-aim.js'
@@ -123,7 +124,7 @@ export function skillPath(g,leap){
   if(!path&&!shape.snap)return
   // Cloudchaser rebuilds its shape as the charge grows.
   const slot=ultimate?2:shape===skillShape(u.hero,0)?0:1
-  if(!u.ranks[slot]||!recastMode(u,slot,g.time)&&(u.cd[slot]>g.time||u.mana<u.hero.cost[slot]))return
+  if(!u.ranks[slot]||!recastMode(u,slot,g.time)&&(u.cd[slot]>g.time||u.mana<skillCost(u,slot)))return
   if(path){
     const {end}=path
     if(id===166){

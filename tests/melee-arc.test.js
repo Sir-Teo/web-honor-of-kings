@@ -2,7 +2,6 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {xpNeeded} from '../web/skill-order.js'
 import {lastHitDamage} from '../web/strikes.js'
 
 function scene(id=166){
@@ -20,7 +19,7 @@ function scene(id=166){
 const loss=e=>e.max-e.hp
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.00001,a+' vs '+b)
 
-for(const h of heroes.filter(h=>h.range<=4))test(h.name+' hits a group at one APK contact with one attack',()=>{
+for(const h of heroes.filter(h=>!h.ranged))test(h.name+' hits a group at one APK contact with one attack',()=>{
   const {g,u,v,add,land}=scene(h.id)
   const side=({105:2.25,123:2,167:1.75,538:1.75})[h.id]??1.5
   const front=({114:4.5,123:5,129:4.5,167:4,538:5.25})[h.id]??3.5
@@ -87,9 +86,9 @@ test('three minions pay their own last hits on one contact and a ranged shot sta
     for(let i=0;i<15;i++)g.tick(1/30)
     const n=id===169?1:3
     assert.equal([v,...pair].filter(e=>!e.hp).length,n)
-    assert.equal(u.gold-gold,63*n)
+    assert.equal(u.gold-gold,61*n)
     assert.equal(u.level,n===3?2:1)
-    near(u.xp-xp+(u.level===2?xpNeeded(1):0),65*n)
+    near(u.xp-xp,54*n-(n===3?160:0))
   }
 })
 
@@ -104,9 +103,9 @@ test('separate crit steps and armor use the smallest single lifesteal return',()
   g.attack(u,v)
   land()
   near(loss(v),u.atk)
-  near(loss(armored),u.atk/2)
+  near(loss(armored),u.atk*1.85/4)
   near(loss(last),u.atk)
-  near(u.hp-hp,u.atk*.1)
+  near(u.hp-hp,u.atk*1.85/4*.2)
   assert.equal(u.critCharge,50)
 })
 
@@ -119,6 +118,31 @@ test('Wukong resolves each staff mark only on its owner and only for targets hit
   near(loss(v),u.atk+100)
   near(loss(other),u.atk+200)
   assert.deepEqual([v,other,miss].map(e=>e.mark.left),[1,1,2])
+})
+
+test('Cudgel evaluates both targets at impact without rerolling or multiplying the mark',()=>{
+  for(const empowered of [false,true])for(const change of ['expire','apply','refresh','foreign']){
+    const {g,u,v,add,land}=scene(167)
+    const other=add(2,1)
+    Object.assign(u,{empowered:empowered?5:0,critCharge:80})
+    const make=()=>({owner:u,left:2,damage:90,until:4})
+    const old=v.mark=change==='apply'?null:make()
+    other.mark=make()
+    g.attack(u,v)
+    const shot=g.shots[0]
+    const base=u.atk+(empowered?475:0)
+    assert.ok(shot.critical)
+    u.bonus.critDamage=50
+    if(change==='expire')v.mark.until=other.mark.until=shot.meleeAt
+    else v.mark={...make(),owner:change==='foreign'?{}:u,damage:200}
+    land()
+    const active=change==='apply'||change==='refresh'
+    near(loss(v),base*1.5+(active?200:0))
+    near(loss(other),base+(change==='expire'?0:90))
+    assert.equal(v.mark.left,active?1:2)
+    if(old)assert.equal(old.left,2)
+    assert.equal(other.mark.left,change==='expire'?2:1)
+  }
 })
 
 test('hitting a defender beside a minion draws wave and tower aggression',()=>{

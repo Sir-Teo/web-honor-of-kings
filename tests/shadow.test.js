@@ -1,3 +1,8 @@
+import {advanceTime} from '../web/match-clock.js'
+import {clearControl} from '../web/kits.js'
+import {controlStatus} from '../web/control.js'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match,lanes} from '../web/game.js'
@@ -50,7 +55,7 @@ test('sweep hits minions once, splits bonus gold across teammates and stops at a
       assert.equal(coins[0].curve,'sharedGold')
       assert.equal(coins[0].text,'+'+(Math.floor(g.player.gold)-Math.floor(gold[0]))+'g')
     }
-    g.heroes.forEach((h,i)=>assert.equal(h.gold,gold[i]+(h.team===team?58*1.5/5:0)))
+    g.heroes.forEach((h,i)=>assert.equal(h.gold,gold[i]+(h.team===team?57*1.5/5:0)))
   }
 })
 
@@ -86,7 +91,7 @@ test('only the traveled corridor buffs friendly heroes and ordinary Vanguards fo
   Object.assign(u,{x:54,y:46})
   assert.ok(onPath(g,u))
   g.hurt(u,tower,1000)
-  assert.equal(tower.max-tower.hp,1045)
+  assert.equal(tower.max-tower.hp,1045*.75)
   Object.assign(u,{x:60,y:50})
   assert.ok(!onPath(g,u))
   g.time+=60;g.tick(.01)
@@ -173,4 +178,98 @@ test('only allied active tower calls guide a summon, and the carrier can overrid
     g.call.until=g.time+1
   }
   assert.equal(summon(g,u,1).lane,1)
+})
+
+test('the passing Shadow Vanguard freezes enemies once on all six routes without dealing hero damage',()=>{
+  for(const team of [0,1])for(const lane of [0,1,2]){
+    const {g,u}=setup(team)
+    const enemy=g.heroes[team?0:5],point=lanes[lane][4]
+    Object.assign(enemy,point,{recall:g.time+8})
+    Object.assign(u,point)
+    const before=enemy.hp,d=summon(g,u,lane)
+    let first
+    for(let i=0;i<300&&d.flight;i++){
+      g.time=advanceTime(g.time,1/30)
+      advanceFlight(g,d,1/30)
+      if(enemy.frozen>g.time&&!first){
+        first=g.time
+        assert.ok(Math.hypot(d.x-enemy.x,d.y-enemy.y)<=4.01)
+        assert.equal(enemy.stun,enemy.frozen)
+        assert.equal(enemy.frozen,advanceTime(g.time,.5))
+        assert.equal(controlStatus(enemy,g.time)[0],'freeze')
+        assert.ok(!enemy.recall)
+      }
+    }
+    assert.ok(first)
+    assert.equal(enemy.frozen,advanceTime(first,.5))
+    assert.ok(!controlStatus(enemy,enemy.frozen))
+    assert.equal(enemy.hp,before)
+    assert.ok(!(u.frozen>0))
+    assert.ok(!d.flight)
+  }
+})
+
+test('the Shadow Path preview follows team vision but the pass can catch a concealed enemy',()=>{
+  const {g,u}=setup(),v=g.heroes[5]
+  Object.assign(v,lanes[2][4])
+  const preview=()=>vanguardPlan(g,u).options[2].enemies
+  assert.ok(g.concealed(v,0))
+  assert.deepEqual(preview(),[])
+  v.revealed=g.time+1
+  assert.deepEqual(preview(),[v.hero.name])
+  v.revealed=0
+  assert.deepEqual(preview(),[])
+  assert.ok(!(v.frozen>g.time))
+  advanceFlight(g,summon(g,u,2),15)
+  assert.equal(v.frozen,g.time+.5)
+})
+
+test('resisting or cleansing a pass cannot trigger a second freeze, even inside the new path',()=>{
+  for(const key of ['indomitable','invulnerable','untargetableUntil','cleanse','immune']){
+    const {g,u}=setup(),v=g.heroes[5],d=summon(g,u,1)
+    Object.assign(v,{x:d.x,y:d.y,boots:1422})
+    if(key!=='cleanse')v[key]=g.time+1
+    advanceFlight(g,d,1/30)
+    if(key==='immune'||key==='cleanse'){
+      assert.equal(v.frozen,g.time+.375)
+      clearControl(v)
+    }else assert.ok(!(v.frozen>g.time))
+    v[key]=0
+    g.time+=1/30
+    advanceFlight(g,d,1/30)
+    assert.ok(!(v.frozen>g.time))
+    assert.ok(!(v.stun>g.time))
+  }
+})
+
+test('the moving front leaves longer control intact and cannot freeze heroes entering behind it',()=>{
+  const {g,u}=setup(),d=summon(g,u,1)
+  const [held,late,away]=g.heroes.slice(5,8)
+  Object.assign(held,{x:d.x,y:d.y,stun:g.time+2})
+  Object.assign(away,{x:5,y:5})
+  advanceFlight(g,d,.6)
+  assert.equal(held.stun,g.time+2)
+  assert.equal(held.frozen,g.time+.5)
+  Object.assign(late,g.paths[0].points[0])
+  advanceFlight(g,d,15)
+  for(const v of [late,away])assert.ok(!(v.frozen>g.time))
+})
+
+test('field playback seeks preserve the freeze on its contact tick and clear it at expiry',()=>{
+  const {g,u}=setup(1),v=g.player,d=summon(g,u,1)
+  Object.assign(v,{x:d.x,y:d.y})
+  g.time=601
+  beginRecording(g)
+  for(let i=1;i<=22;i++){
+    g.time=601+i/30
+    advanceFlight(g,d,1/30)
+    captureFrame(g,true)
+  }
+  const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+  for(const i of [1,16,15,0,20,3]){
+    seek(601+i/30,0,0)
+    const h=game.heroes[0]
+    assert.equal(controlStatus(h,game.time)?.[0]==='freeze',i>0&&i<16)
+    assert.equal(h.stun>game.time,i>0&&i<16)
+  }
 })

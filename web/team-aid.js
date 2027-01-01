@@ -1,5 +1,16 @@
+import {wildfireFactor,spearHeal} from './ying-stats.js'
+import {passiveInterval,passivePulses} from './song-timing.js'
+import {springRecovery,insideFountain} from './fountain.js'
+import {skillCost} from './skill-mana.js'
+import {pitPenalty} from './river-attacks.js'
+import {monsterThreats} from './monster-threats.js'
+import {crimsonPulse} from './crimson.js'
+import {stormThreat} from './storm-forecast.js'
+import {firstlightDuration} from './firstlight.js'
+import {mirrorContacts} from './mirror-contacts.js'
+import {capeFrame,capeContact} from './cape-contacts.js'
 import {takeoffTick,landing} from './lu-bu.js'
-import {thunderBoltArrival} from './thunder-contacts.js'
+import {thunderBoltArrival,pendingLegacy} from './thunder-contacts.js'
 import {strafeThreats} from './strafe-danger.js'
 import {arrowThreats} from './piercing-danger.js'
 import {boltHits,visibleBolt,volleySpeed,homingMotion,homingArrival,retimeVolley} from './homing-arrival.js'
@@ -7,17 +18,17 @@ import {iceArmorGrant,iceArmorDuration,iceArmorCooldown,slingMark,slingBurst} fr
 import {canUseCommon,commonSkills,frozenBonus,healAmount} from './common.js'
 import {curtainReady,darkCurtain,punisher} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
-import {canUseRoam,roamRange,rescueDuration,rescueShield} from './roaming.js'
+import {canUseRoam,roamRange,mirrorDamage,rescueDuration,rescueShield} from './roaming.js'
 import {roamAid} from './roam-aid.js'
 import {dist,shieldTotal,recoveryRate,applyImperil} from './kits.js'
 import {controlLock} from './control.js'
 import {motionBlocksSkill} from './skill-buffer.js'
-import {fluxCovers,fluxRate} from './sun-bin.js'
+import {fluxCovers,fluxRate,fluxDuration} from './sun-bin.js'
 import {lanes} from './lane-routes.js'
 import {adjustedDamage} from './strikes.js'
 import {towerPenalty} from './structures.js'
 import {iceCapacity,chill} from './zhaojun.js'
-import {earthShield,gainSpinStack,hammerPulseAt,spinDuration,spinPulses,spinShield} from './wuyan.js'
+import {earthShield,earthInterval,gainSpinStack,hammerPulseAt,spinDuration,spinPulses,spinShield} from './wuyan.js'
 import {armorBlock} from './kaizer.js'
 import {spiritContact,spiritTick,spiritReduction} from './lian-po.js'
 import {bootScale} from './boots.js'
@@ -27,19 +38,19 @@ import {veilBeforeHit,veilCooldown,guardianHit} from './defense-items.js'
 import {incomingHealing} from './recovery.js'
 import {itemFlow} from './item-healing.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
-import {shieldDelay,stormCapacity} from './awakening.js'
-import {bladeRested} from './movement.js'
+import {shieldDelay,stormCapacity,stormDamage} from './awakening.js'
+import {bladeRecovery} from './movement.js'
 import {pendingHymn,hymnCooldown,hymnHeal} from './cai-yan.js'
 import {furyDamage,furyDuration} from './dian-wei.js'
 import {vanguardHeal} from './arthur.js'
 import {nextRegenAt} from './regeneration.js'
 import {healthRegen} from './progression.js'
 import {manaShield,manaShieldReady} from './magic-items.js'
-import {clearSlows} from './traits.js'
-import {swingThreat,pendingMelee} from './melee-threats.js'
+import {clearSlows,slowFromVanguard} from './traits.js'
+import {swingThreat,pendingMelee,hasPendingMelee} from './melee-threats.js'
 import {horizon,skillThreats,echoThreat} from './skill-threats.js'
 import {staffShield,recallTick,shroudGuardEnd} from './wukong.js'
-import {repeatFlame} from './angela.js'
+import {repeatFlame,burningLimit,burningDuration} from './angela.js'
 import {captivate,repeatHeart} from './daji.js'
 import {rocketBonus,slowOrdnance} from './luban.js'
 
@@ -74,10 +85,14 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
         hits=[{at,u:mark.owner,slot:1,power:mark.base,source:mark,dagger:mark,requiresContact:true}]
     }
     if(g.warnings.length||g.pulseFields.length)equipmentThreats(g,h,add)
+    // Roaming contacts resolve before the projectile pass and hero movement.
+    for(const u of g.heroes)if(u.mirror)mirrorContacts(g,u,h,t+horizon,add)
     pendingMelee(g,h,add)
     skillThreats(g,h,add)
   }else if(h.nimbus){
-    // Include only released shots traced along the committed flight.
+    // Sample melee contacts along the ride, including sweeps aimed
+    // at a nearby unit. Other ground checks still use the boarding point.
+    pendingMelee(g,h,add)
     // Keep spell blocks in the timeline for subsequent waves.
     const hidden={has:e=>g.concealed(e,h.team)}
     if(g.feathers?.length)for(const [p,at] of arrowThreats(g,h,null,hidden,true))
@@ -86,8 +101,11 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
   }
   for(const s of g.shots){
     const u=s.u
-    if(flightOnly&&(s.meleeAt!=null||s.v!==h))continue
-    if(s.meleeAt!=null){swingThreat(g,h,s,add);continue}
+    if(s.meleeAt!=null){
+      if(!flightOnly||h.nimbus)swingThreat(g,h,s,add)
+      continue
+    }
+    if(flightOnly&&s.v!==h)continue
     if(s.v!==h&&(!s.thunder||!s.legacy||g.concealed(s.v,h.team)))continue
     if(s.life!==s.v.life||s.done||s.launch||u.retired||u.team===h.team)continue
     // Match.tick drops a lost lock before advancing the flight, even
@@ -107,11 +125,35 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
       if(arc)add(arc)
     }else boltHits(s,at,retime?deferBolt:add)
   }
+  for(const u of g.heroes)if(u.thunderWindup?.legacy){
+    const link=pendingLegacy(g,u,h)
+    if(!link)continue
+    if(link.v===h)boltHits(link,link.at,add)
+    else if(!flightOnly){
+      const arc=echoThreat(g,h,link,link.at)
+      if(arc)add(arc)
+    }
+  }
   if(volley){
     retimeVolley(g,h,volley)
     hits=hits.filter(hit=>!volley.has(hit)||eligible(hit.at)&&!(hit.source.expires<hit.at-1e-8))
     if(!hits.length)hits=undefined
   }
+  // A Cape pulse follows released shots, including a tie with a bolt.
+  if(!flightOnly)for(const u of g.heroes)if(u.capeAt!=null){
+    const f=capeFrame(g,u,h,horizon)
+    if(capeContact(g,h,f))add({u,source:u,at:f.at,power:f.power,attackPoint:f.center,magic:true,
+      secondary:true,item:'Conflagration',imperil:1331})
+  }
+  const pulse=crimsonPulse(h,t,t+horizon)
+  if(pulse)(hits??=[]).push(pulse)
+  // Storm strikes in hero order after every projectile and Cape pulse.
+  // It follows the rider during Nimbus, including the final walking step.
+  for(const u of g.heroes)if(u.team!==h.team&&u.stormUntil>t){
+    const hit=stormThreat(g,u,h,horizon)
+    if(hit)add(hit)
+  }
+  if(includeWave)monsterThreats(g,h,horizon,add)
   // The next hit from Gao spends Sling's mark before damage. A skill
   // and a basic swing can overlap, so choose by contact time.
   if(mark&&!mark.triggered&&hits){
@@ -125,7 +167,8 @@ export function incomingHits(g,h,includeWave=false,flightOnly=false){
         guard=shroudGuardEnd(hit.at)
         continue
       }
-      if(!hit.dagger&&hit.power>0&&!(h.immune>hit.at)&&slingMark(hit.u,h,hit.at)){
+      const weapon=hit.melee||hit.spell&&(hit.slot===0||hit.slot===2)
+      if(weapon&&!hit.secondary&&hit.power>0&&!(h.immune>hit.at)&&slingMark(hit.u,h,hit.at)){
         hit.stun=true
         break
       }
@@ -140,27 +183,36 @@ export function utilityThreats(g,p,until=Infinity){
   if(!p.hp||g.winner!==null||g.replay||p.teleportGuards||g.practice?.guard.has(p))return
   // Only include threats that follow the ride. A ground check at
   // the boarding point can be stale by impact.
-  if(p.nimbus&&!g.shots.some(s=>s.v===p&&!s.done)&&
-    !g.feathers?.some(f=>!f.hand&&f.u.team!==p.team)&&!g.strafes?.length)return
+  if(p.nimbus&&!p.burn&&!g.shots.some(s=>s.v===p&&!s.done)&&!hasPendingMelee(g,p)&&
+    !g.feathers?.some(f=>!f.hand&&f.u.team!==p.team)&&!g.strafes?.length&&
+    !g.heroes.some(u=>u.team!==p.team&&u.stormUntil>g.time)&&
+    !(g.falcon?.impact&&!g.falcon.impact.hit)&&
+    !g.camps?.some(u=>u.monsterStrike)&&!g.bosses?.some(u=>u.monsterStrike||u.impact&&!u.impact.hit||u.retaliation&&!u.retaliation.hit))return
   const hits=incomingHits(g,p,true,!!p.nimbus)?.filter(hit=>hit.at<=until+1e-8)
   if(!hits?.length)return
-  let recall
-  for(const {hit,blocked} of projectIncoming(g,p,hits)){
+  let risk
+  for(const {hit,blocked,controlImmune} of projectIncoming(g,p,hits)){
     if(blocked)continue
     const damage=hit.power>0&&(hit.magic||hit.pure||!(p.immune>hit.at))
-    const control=(hit.stun||hit.silence)&&!(p.indomitable>hit.at)
-    if(damage)return {recall:recall??hit.at,recovery:hit.at}
-    if(control)recall??=hit.at
+    const control=(hit.stun||hit.silence)&&!controlImmune&&!(p.indomitable>hit.at)
+    if(!risk&&(damage||control)){
+      risk={recall:hit.at}
+      if(hit.gust)risk.gust=true
+    }
+    if(damage){
+      risk.recovery=hit.at
+      return risk
+    }
   }
-  if(recall)return {recall}
+  return risk
 }
 
-// Save long team cooldowns for a lethal wave. A soldier's draw can be
-// interrupted until its projectile has a flight distance. Once released,
-// share shields and timed healing with the rest of the visible volley.
+// Save long team cooldowns for lethal minion or monster attacks.
+// Include earlier contacts when deciding whether a shield or heal
+// can prevent the KO.
 function aidHits(g,h,capacity,heal){
   const hits=incomingHits(g,h,true)
-  if(!hits?.some(hit=>hit.u.kind==='minion'))return {hits}
+  if(!hits?.some(hit=>hit.u.kind==='minion'||hit.u.buff))return {hits}
   const end=projectIncoming(g,h,hits).at(-1)
   if(end?.hp===0&&!curtainReady(h,end.hit.at)&&!sanctuaryReady(h,end.hit.at)){
     // The manual preview still needs to show an unsavable hit. For a
@@ -180,14 +232,14 @@ function aidHits(g,h,capacity,heal){
       if(protectedHit?.last>g.time+1/tickRate+1e-8&&attempt(hp,capacity).health>0)return {hits}
     }
   }
-  const other=hits.filter(hit=>hit.u.kind!=='minion')
+  const other=hits.filter(hit=>hit.u.kind!=='minion'&&!hit.u.buff)
   return {hits:other.length?other:undefined}
 }
 
 export function incomingFire(g,h,capacity,heal,fluxCaster){
   const {hits,preferHeal}=capacity||heal?aidHits(g,h,capacity,heal):{hits:incomingHits(g,h)}
   if(!hits)return {damage:0,hpLoss:0,health:h.hp,remaining:h.hp+shieldTotal(h,g.time),last:g.time}
-  const fire=simulateHits(g,h,hits,h.hp,h,{fluxAt:advanceTime(g.time,2)})
+  const fire=simulateHits(g,h,hits,h.hp,h,{fluxAt:advanceTime(g.time,fluxDuration)})
   if(fluxCaster)fire.flux=fluxProjection(g,fluxCaster,h,g.time,hits)
   if(preferHeal)fire.preferHeal=true
   return fire
@@ -197,13 +249,14 @@ export function incomingFire(g,h,capacity,heal,fluxCaster){
 // loss window privately and spend only HP damage, never a shield payment.
 function projectedItems(h,t,hits){
   const guardian=h.defenseItems?.has(1347)
-  if(hits.length<2||!guardian&&!h.weapons?.has(11210))return itemFlow(h,t)
+  if(hits.length<2||!guardian&&!h.weapons?.has(11210)&&!hits.some(hit=>hit.imperil))return itemFlow(h,t)
   const u=Object.create(h)
   if(guardian)u.guardHits=h.guardHits?.slice()
   let flow=itemFlow(u,t)
   return {
     get next(){return flow?.next??Infinity},
     apply(hp){return flow.apply(hp)},
+    impair(at,item){applyImperil(u,at,item)},
     hit(at,hp,lost,attacker,secondary){
       const guard=u.guardHeal,weapon=u.punisherHeal
       u.hp=hp
@@ -219,25 +272,43 @@ function projectedItems(h,t,hits){
   }
 }
 
+// Movement happens after spring recovery. Sample the pre-walk point
+// at each due pulse, retaining the original 250 ms phase on a 30 Hz clock.
+function activeSpring(g,h){
+  if(!h.springPulseAt||h.recall||h.nimbus||!insideFountain(h,h.team))return
+  const motion=homingMotion(g,h)
+  const body={team:h.team,springPulseAt:h.springPulseAt}
+  return {
+    next:impactTime(g.time,h.springPulseAt-g.time),
+    apply(hp,maximum){
+      const p=motion?motion(this.next):h
+      body.x=p.x;body.y=p.y;body.hp=hp;body.max=maximum
+      springRecovery(body,this.next,1/tickRate)
+      this.next=body.springPulseAt?impactTime(this.next,body.springPulseAt-this.next):Infinity
+      return body.hp
+    }
+  }
+}
+
 // Queued heals precede projectile impacts. Regeneration and equipment
 // heals follow them. Advance clocks even at full HP to avoid reusing a pulse.
-function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
+function passiveHeals(v,t,convert,includeRegen,hymn,healing,items,platform){
   let regen=includeRegen?nextRegenAt(t):Infinity
   let holy=includeRegen&&v.hero.id===166?Math.max(t+1/tickRate,v.vanguardAt??2):Infinity
   let spirit=v.hero.id===105?advanceTime(t,1/tickRate):Infinity
   let blade=includeRegen&&v.hero.id===193?advanceTime(t,1/tickRate):Infinity
-  return (hp,at,unit=v)=>{
+  return (hp,at,unit=v,afterTurn=false)=>{
     if(!Number.isFinite(at))return hp
     while(true){
-      const next=Math.min(regen,holy,blade,spirit,items?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
+      const next=Math.min(regen,holy,blade,spirit,platform?.next??Infinity,items?.next??Infinity,hymn?.next??Infinity,healing?.next??Infinity)
       const queued=next===hymn?.next||next===healing?.next
-      if(queued?next>at+1e-8:next>=at-1e-8)break
+      if(queued||afterTurn?next>at+1e-8:next>=at-1e-8)break
       if(convert)hp=convert(hp,next)
       if(next===healing?.next&&(next!==hymn?.next||healing.order<hymn.order)){
         hp=healing.apply(hp,unit)
       }else if(queued){
-        hp=Math.min(v.max,hp+hymnHeal(v)*recoveryRate(v,next,hp))
-        hymn.next=--hymn.left?next+1:Infinity
+        hp=Math.min(v.max,hp+hymnHeal(v)*recoveryRate(unit,next,hp))
+        hymn.next=--hymn.left?advanceTime(next,passiveInterval):Infinity
       }else if(next===items?.next)hp=items.apply(hp)
       else if(next===spirit&&spirit<regen){
         const amount=spiritTick(unit,next,1/tickRate)
@@ -250,14 +321,15 @@ function passiveHeals(v,t,convert,includeRegen,hymn,healing,items){
           unit.armorHealth=0
           hp=Math.min(hp,unit.max)
         }
-        if(hp<unit.max&&bladeRested(unit,next))
-          hp=Math.min(unit.max,hp+unit.max*.01/tickRate*recoveryRate(unit,next,hp))
+        const fraction=bladeRecovery(unit,next,1/tickRate)
+        if(fraction&&hp<unit.max)hp=Math.min(unit.max,hp+unit.max*fraction*recoveryRate(unit,next,hp))
         blade=advanceTime(next,1/tickRate)
-      }else if(regen<=holy){
+      }else if(next===platform?.next&&next<regen)hp=platform.apply(hp,unit.max)
+      else if(regen<=holy){
         if(hp<unit.max)hp+=healthRegen(unit)*recoveryRate(unit,regen,hp)
         regen+=5
       }else{
-        if(hp<v.max)hp+=vanguardHeal(unit,holy)*recoveryRate(v,holy,hp)
+        if(hp<v.max)hp+=vanguardHeal(unit,holy)*recoveryRate(unit,holy,hp)
         holy+=2
       }
     }
@@ -320,6 +392,7 @@ export function rescueForecast(g,h,capacity){
 // Impact and an attached Sling resolve in the opening pass, before
 // Hurricane Hammer. Other early contacts carry their phase from the sweep.
 const beforeHammer=hit=>!!(hit.beforeHammer||hit.dagger||hit.item==='Impact')
+const pastTurn=(hit,end)=>hit.at>end||hit.at===end&&hit.afterTurn
 
 function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,save,fluxStart}={}){
   const t=g.time
@@ -336,14 +409,17 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   }
   const hammer=h.hurricane&&{...h.hurricane}
   const spinEnd=hammer&&impactTime(t,hammer.start+spinDuration-t)
-  hits.sort((a,b)=>a.at-b.at||(hammer?beforeHammer(b)-beforeHammer(a):0))
+  hits.sort((a,b)=>a.at-b.at||Number(!!a.afterTurn)-Number(!!b.afterTurn)||
+    (hammer?beforeHammer(b)-beforeHammer(a):0))
   const until=fluxStart!=null?fluxAt:hits.at(-1)?.at
   viewer??=events&&g.player&&hits.some(hit=>hit.u===g.player)?g.player.team:h.team
   const shield=[h.shield,h.hero.id===117?Infinity:h.shieldUntil]
   const healing=until>t&&incomingHealing(g,h,viewer,until,shield,fluxStart)
   const hymn=h.hero.id===184&&{ready:h.hymnReady||0,next:Infinity,...pendingHymn(h,t)}
   const items=projectedItems(h,t,hits)
-  const heal=(h.hero.id===105||events||items||hymn||healing)&&passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items)
+  const platform=until>t&&activeSpring(g,h)
+  const heal=(h.hero.id===105||events||items||hymn||healing||platform)&&
+    passiveHeals(h,t,blood&&convert,!!events,hymn,healing,items,platform)
   const mana=[h.manaShield,h.manaShieldUntil]
   const iceBarrier=[h.iceBarrier,h.iceUntil]
   const light=[h.lightShield,h.lightUntil]
@@ -366,6 +442,13 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   const spirit=h.hero.id===105
   let defender=spirit||healing||blade||events&&protection!==h?Object.create(protection):h
   let cleansed,chills
+  function grantIce(at){
+    const barrier=iceArmorGrant(h,at,iceReady)
+    if(!barrier)return
+    iceBarrier[0]=barrier
+    iceBarrier[1]=advanceTime(at,iceArmorDuration)
+    iceReady=advanceTime(at,iceArmorCooldown)
+  }
   function apply(hit,power,magic=hit.magic,secondary=hit.secondary,pure=hit.pure){
     const {u,at}=hit
     let amount=power
@@ -390,17 +473,18 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
         veil-=absorbed
       }
     }
-    if(blade)defender.combatUntil=at+5
-    if(spirit)defender.combatUntil=advanceTime(at,5)
+    // The burn applies Imperil even if a shield absorbs all its damage.
+    if(hit.imperil){
+      if(defender===h)defender=Object.create(h)
+      applyImperil(defender,at,hit.imperil)
+      items?.impair?.(at,hit.imperil)
+    }
+    if(blade||spirit)defender.combatUntil=advanceTime(at,5)
     // Storm refills after shots on its tick. A contact restarts the
     // timer even when another shield absorbs all of the damage.
     if(h.stormUntil>at){
-      if(refill<at)storm[0]=stormCapacity(h,refill)
+      if(pastTurn(hit,refill))storm[0]=stormCapacity(h,refill)
       refill=advanceTime(at,shieldDelay)
-    }
-    if((healing||fluxAt)&&u===g.storm){
-      if(defender===h)defender=Object.create(h)
-      defender.wounded=at+5
     }
     if(!amount){
       if(healing)healing.interrupt(u,0,at)
@@ -444,10 +528,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
       }
     }
     if(hymn&&amount>0&&hp>0&&at>=hymn.ready){
-      hymn.ready=at+hymnCooldown
+      hymn.ready=advanceTime(at,hymnCooldown)
       hymn.order=Infinity
-      hymn.next=at+1
-      hymn.left=2
+      hymn.next=advanceTime(at,passiveInterval)
+      hymn.left=passivePulses
     }
     // Shark Cannon and enhanced attacks can trigger Mana Shield on
     // the initial impact and spend it on bonus damage in the same tick.
@@ -465,16 +549,34 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   }
   // Activating Redemption cancels the caster's own recall. Casting on
   // another hero leaves that hero's channel intact until contact.
-  let recall=rescue&&h===g.player?0:recallTick(defender,t)
+  let recall=rescue&&h===g.player?0:recallTick(defender,t),spring
+  const lock=events&&hits[hits.length-1]?.meteorLock
   for(const hit of hits){
     const {shot,at}=hit
     if(events){
       if(recall>t&&recall<at-1e-8){
-        events.push({hit,blocked:'Recall'})
-        break
+        // A selected meteor follows its target to spawn. A fan or a
+        // placed whirlwind at the old position can no longer connect.
+        if(lock==null||recall<lock-1e-8){
+          events.push({hit,blocked:'Recall'})
+          break
+        }
+        if(!spring){
+          const returned=impactTime(t,recall-t)
+          spring={...h.spawn,team:h.team,max:maximum,springPulseAt:returned}
+          defender=Object.assign(Object.create(defender),h.spawn)
+        }
+      }
+      if(spring){
+        if(hit.meteorLock==null&&hit.source?.kind!=='meteor')continue
+        // The queue lands before healing on the contact tick. Account
+        // for the immediate spring pulse and completed intervals only.
+        spring.hp=hp
+        springRecovery(spring,advanceTime(at,-1/tickRate),at-t)
+        hp=spring.hp
       }
     }
-    if(heal&&hp>0)hp=heal(hp,at,defender)
+    if(heal&&hp>0)hp=heal(hp,at,defender,hit.afterTurn)
     if(blood&&hp>0)hp=convert(hp,at)
     // A guaranteed recovery between two contacts uses its own tick,
     // without consuming a spell guard or counting as another strike.
@@ -496,31 +598,43 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     // separately on each contact so a later hit cannot save an earlier KO.
     // Only grant Firstlight once its triggering attack has connected.
     // A closer secondary arrow may already have returned damage.
-    if(hit.counterShield&&!(light[1]>at&&light[0]>hit.counterShield)){
-      light[0]=hit.counterShield
-      light[1]=at+3
+    const grant=hit.counterShield
+    if(grant&&!(light[1]>grant.at&&light[0]>grant.amount)){
+      light[0]=grant.amount
+      light[1]=advanceTime(grant.at,firstlightDuration)
     }
     if(hit.counterHeal)hp=Math.min(maximum,hp+hit.counterHeal*recoveryRate(h,at,hp))
+    if(hit.thrusts)for(const thrust of hit.thrusts){
+      const amount=spearHeal(h,thrust.pass,hp)
+      hp=Math.min(maximum,hp+amount*recoveryRate(h,thrust.at,hp))
+    }
     if(hit.counterGrowth){
       maximum+=hit.counterGrowth
       hp+=hit.counterGrowth
     }
-    if(events&&(at<guard||h.invulnerable>at||!hit.dagger&&h.untargetableUntil>at)){
+    if(events&&(at<guard||h.invulnerable>at||!hit.dagger&&!hit.crimson&&h.untargetableUntil>at)){
       events.push({hit,blocked:'Immune'})
       continue
     }
     // The final turn protects through the shot pass. Only the unused
     // spin portion drops after that tick, leaving the earth layer intact.
-    if(hammer&&spin&&at>spinEnd){
+    const spinning=hammer&&!pastTurn(hit,spinEnd)
+    if(hammer&&spin&&!spinning){
       shield[0]-=spin
       spin=0
     }
-    if(refresh<at){
+    if(pastTurn(hit,refresh)){
       shield[0]=ice?iceCapacity(h):earthShield(h)+spin
       shield[1]=Infinity
-      refresh=Infinity
+      // A delayed cast can cross multiple Earth refills. Preserve the
+      // shot-before-refresh order on each boundary, even across gaps.
+      if(earth){
+        const cycles=Math.floor((at-refresh)/earthInterval)
+        refresh=advanceTime(refresh,cycles*earthInterval)
+        if(pastTurn(hit,refresh))refresh=advanceTime(refresh,earthInterval)
+      }else refresh=Infinity
     }
-    if(hammer&&at>t&&at<=spinEnd){
+    if(spinning&&at>t){
       const cutoff=beforeHammer(hit)?at-1/tickRate:at
       while(hammer.count<spinPulses&&cutoff+1e-8>=hammerPulseAt(hammer,hammer.count)){
         if(!gainSpinStack(hammer))continue
@@ -538,7 +652,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
       continue
     }
     let power=hit.dagger?slingBurst(hit.dagger,maximum,hp):hit.power
-    if(hit.wildfire)power*=2-hp/h.max
+    if(hit.mirror)power=mirrorDamage(hp)
+    if(hit.crimson)power+=frozenBonus(hit.u,defender,at)
+    if(hit.storm)power=stormDamage(defender)+frozenBonus(hit.u,defender,at)
+    if(hit.wildfire)power*=wildfireFactor(hp,h.max)
     if(shot?.struck){
       groups??=new Set()
       if(shot.struck.has(h)||groups.has(shot.struck))power*=shot.reduction?repeatHeart:repeatFlame
@@ -547,17 +664,12 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     if(shot?.burn){
       if(!(burningUntil>at))burning=0
       power+=burning*shot.burn
-      burning=Math.min(10,burning+1)
-      burningUntil=at+3
+      burning=Math.min(burningLimit,burning+1)
+      burningUntil=advanceTime(at,burningDuration)
     }
-    // Stuns resolve before damage. Silence and Afterglow's slow check immunity after it.
-    const resistsStun=indomitable>at
-    const barrier=hit.stun&&!resistsStun&&iceArmorGrant(h,at,iceReady)
-    if(barrier){
-      iceBarrier[0]=barrier
-      iceBarrier[1]=advanceTime(at,iceArmorDuration)
-      iceReady=advanceTime(at,iceArmorCooldown)
-    }
+    // A river slam checks for launch only after the hit has landed.
+    let resistsStun=indomitable>at
+    if(hit.stun&&!hit.pit&&!resistsStun)grantIce(at)
     if(hit.item==='Impact'&&!resistsStun){
       if(defender===h)defender=Object.create(h)
       defender.frozen=Math.max(defender.frozen||0,advanceTime(at,hit.freeze))
@@ -566,6 +678,14 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     const before=damage
     cleansed=chills=false
     if(power>0)apply(hit,power)
+    if(hit.pit&&hp>0&&damage>before){
+      if(hit.u.dark){
+        if(defender===h)defender=Object.create(h)
+        pitPenalty(defender,hit.u,hit.source,at)
+      }
+      resistsStun=indomitable>at
+      if(hit.stun&&!resistsStun)grantIce(at)
+    }
     // A blocked leap never starts Fury. The stomp can already be
     // committed while the axe is still waiting for first contact.
     if(hit.grantsFury){
@@ -611,6 +731,10 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
         continue
       }
       // Holy Vanguard samples slows after impacts on the same tick.
+      if(hit.u?.vanguard&&h.hero.id===166&&!(indomitable>at||protection.immune>at)){
+        if(defender===h)defender=Object.create(h)
+        slowFromVanguard(defender,at)
+      }
       if(hit.ordnance&&h.hero.id===166&&!event.controlImmune){
         if(defender===h)defender=Object.create(h)
         slowOrdnance({time:at},defender,hit.ordnance,hit.rank)
@@ -652,7 +776,7 @@ function underAttack(g,h){
 
 function fluxReady(g,u){
   const t=g.time
-  return u.hero.id===118&&u.ranks[1]>0&&u.cd[1]<=t&&u.mana>=u.hero.cost[1]&&
+  return u.hero.id===118&&u.ranks[1]>0&&u.cd[1]<=t&&u.mana>=skillCost(u,1)&&
     !(u.flux?.until>t||u.beam>t||controlLock(u,t,'skill')||motionBlocksSkill(u,1,t))
 }
 
@@ -662,7 +786,7 @@ export function fluxProjection(g,u,h,start,hits=incomingHits(g,h)){
   if(!hits?.length||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return
   const events=[]
   const {health,remaining,fluxLoss,fluxRoom,fluxRecoveryRate}=simulateHits(g,h,hits,h.hp,h,{
-    events,viewer:h.team,save:Object.create(h),fluxStart:start,fluxAt:advanceTime(start,2)
+    events,viewer:h.team,save:Object.create(h),fluxStart:start,fluxAt:advanceTime(start,fluxDuration)
   })
   if(!health&&events.at(-1)?.hit.at<=start)return {fallen:true}
   const amount=health?Math.min(fluxRoom,fluxLoss*fluxRate(u.ranks[1]-1)*fluxRecoveryRate):0

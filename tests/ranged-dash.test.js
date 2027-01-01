@@ -80,12 +80,12 @@ test('a shield refresh at windup can absorb both hands even when the tower switc
   assert.ok(v.shield>0)
 })
 
-test('Volley selects a dashing secondary on the first attack tick, respecting fog',()=>{
+test('Volley selects a dashing secondary on the release tick, respecting fog',()=>{
   const fight=scene(169,117,3),{g,u,v}=fight
   Object.assign(u,{multi:4,chastise:3,chastiseUntil:4})
   const primary=g.add(1,'minion',{x:u.x+3,y:u.y},5000,0,0)
   primary.stun=10
-  // The first terrain step brings this defender into the fan.
+  // The dash reaches the sector during windup.
   v.x=u.x+g.attackReach(u)+.2
   assert.ok(g.cast(v,0,{x:-1,y:0,distance:5}))
   const volley=hidden=>targetMarker(g,primary,null,hidden)?.bow
@@ -93,7 +93,11 @@ test('Volley selects a dashing secondary on the first attack tick, respecting fo
   assert.ok(volley(new Set())?.targets.includes(v))
   assert.ok(g.tapLock(primary,'precise'))
   g.tick(1/30)
-  assert.ok(g.shots.some(s=>s.secondary&&s.v===v))
+  assert.ok(!g.shots.some(s=>s.secondary&&s.v===v))
+  assert.ok(volley(new Set())?.targets.includes(v))
+  const at=g.shots.find(s=>s.u===u).launch.at
+  while(g.time+1e-8<at)g.tick(1/30)
+  assert.ok(g.shots.some(s=>s.secondary&&s.v===v&&!s.launch))
 })
 
 test('Sunpool tracks a sliding neighbor from outside the ring without exposing hidden heroes',()=>{

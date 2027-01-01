@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {afterglow,areaLanding,arrowsOfGold,goldenBlessing,breeze,shape,skillLockChange} from './aim.js'
@@ -49,7 +50,7 @@ export function blastPreview(g){
   if(slot==null||slot>2||!u.hp||g.botPlayer||g.replay||g.winner!=null||i.cancel||i.castError)return
   const q=i.bufferedSkill,spec=shape(u.hero,slot)
   if(i.preview?i.shape!==spec:q?.i!==slot||q.life!==u.life||q.until<t)return
-  if(!u.ranks?.[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.teleport||u.recall)return
+  if(!u.ranks?.[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||u.teleport||u.recall)return
   const delay=skillDelay(g,slot)
   if(delay&&(!delay.queue||!delay.ticks))return
   const wait=(delay?.ticks??0)/tickRate
@@ -189,7 +190,7 @@ function contact(g,v,plan,point,priority,at,fan){
   if(!event||event.blocked==='Recall')return
   let result=event.blocked,remaining=event.hp??v.hp,absorbed=0
   const launch=wind&&!result&&remaining>0&&!event.controlImmune&&!event.cleansed?windLaunch*controlDuration(v,at):0
-  const rate=wind||hammer||blessing?0:gold?plan.slow:ordnance?ordnanceSlow(rank):afterglowSlow(rank,scale)
+  const rate=wind||hammer||blessing?0:gold?plan.slow:ordnance?ordnanceSlow(air?'air':'grenade',rank):afterglowSlow(rank,scale)
   const controlImmune=v.hero?event.controlImmune:v.indomitable>at
   const slow=!result&&remaining>0&&!controlImmune?rate:0
   if(!result){
@@ -345,8 +346,8 @@ function coverage(g,hidden,preview,plan,radius){
       lines.push((v.name||'Monster')+' · '+hit.label)
     }
     const count=contacts.size,duration=blessingDuration+'s'
-    const hint=(count?count+(count===1?' target':' targets'):'No visible hit')+' · '+duration+' shield'
-    return {plan,contacts,trails,shieldLabel,hint,description:[shieldLabel+' for '+duration,...lines].join(' · ')}
+    const hint=(count?count+(count===1?' target':' targets'):'No visible hit')+' · '+duration+' speed boost'
+    return {plan,contacts,trails,shieldLabel,hint,description:[shieldLabel+' until broken',duration+' speed boost',...lines].join(' · ')}
   }
   if(air){
     // Keep the next scan in the status line. The impact estimate belongs

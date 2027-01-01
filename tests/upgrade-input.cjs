@@ -180,7 +180,7 @@ async function main(){
       await p.waitForSelector('#skillWheel')
       await p.evaluate(()=>draw(1))
       assert.ok(await p.evaluate(()=>g.input.aiming))
-      await p.evaluate(()=>{u.xp=170;draw(1)})
+      await p.evaluate(()=>{u.xp=298;draw(1)})
       await p.waitForSelector('.upgrade.s0')
       // A compatibility click landing on the newly visible plus has no
       // matching press. Only an intentional new contact can use it.

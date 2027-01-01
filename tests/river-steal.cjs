@@ -38,7 +38,9 @@ async function run(){
           const b=this.bosses[0],u=this.player
           Object.assign(u,b.spawn,{common:'smite'})
           const before=u.gold
-          this.hurt(this.heroes[5],b,b.hp-1200,true)
+          // Leave exactly 1,200 HP for Smite regardless of boss defenses.
+          this.hurt(this.heroes[5],b,b.hp-1200,false,true)
+          window.beforeSmite=b.hp
           this.useCommon(u,{smiteUnit:b})
           window.reward=u.gold-before
           for(let i=0;i<9;i++)tick.call(this,1/30)
@@ -46,7 +48,8 @@ async function run(){
       })
       await press('.confirm button')
       await p.waitForFunction(()=>window.game&&document.querySelector('#score b'))
-      assert.equal(await p.evaluate(()=>reward),118)
+      assert.equal(await p.evaluate(()=>beforeSmite),1200)
+      assert.equal(await p.evaluate(()=>reward),111)
       await p.waitForFunction(()=>document.querySelector('#announcement strong')?.textContent==='Crucial Kill Theft')
       assert.match(await p.textContent('#announcement small'),/Wang Zhaojun · Shadow Overlord \+60g/)
       await p.waitForFunction(()=>game.time>=600.65&&[...document.querySelectorAll('#announcement img')].every(i=>i.naturalWidth))

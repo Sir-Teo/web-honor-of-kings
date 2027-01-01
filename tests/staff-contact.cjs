@@ -69,7 +69,7 @@ async function run(){
       })
       await press('.confirm button')
       await page.waitForFunction(()=>window.actor&&window.game)
-      for(const distance of [6,1])for(let i=0;i<3;i++){
+      for(const distance of [5,.5])for(let i=0;i<3;i++){
         await page.evaluate(d=>attack(d),distance)
         await page.waitForFunction(()=>drawTime===game.time)
         assert.equal(await page.evaluate(()=>check().delta),0)
@@ -78,7 +78,7 @@ async function run(){
         const hit=await page.evaluate(()=>check())
         assert.equal(hit.clip,'Atk4_'+(i+2))
         assert.ok(hit.delta>0)
-        assert.equal(hit.dashed,distance===6)
+        assert.equal(hit.dashed,distance===5)
         assert.equal(hit.offset,hit.expected)
         assert.ok(hit.error<.0001,JSON.stringify(hit))
         if(flat)assert.ok(hit.painted)

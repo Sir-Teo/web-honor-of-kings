@@ -123,19 +123,21 @@ test('point-blank Burst delivers every hit with one flash and no scheduled shots
   g.tick(.48)
   const e=g.add(1,'minion',{x:u.x,y:u.y},30000,0,0)
   const hurt=g.hurt.bind(g)
-  let hits=0
-  g.hurt=(owner,v,...args)=>{if(v===e)hits++;return hurt(owner,v,...args)}
+  const hits=[]
+  g.hurt=(owner,v,...args)=>{if(v===e)hits.push(args[0]);return hurt(owner,v,...args)}
   g.tick(.02)
-  assert.equal(hits,29)
+  assert.equal(hits.length,30)
+  assert.equal(hits[0],150)
+  assert.ok(hits.slice(1).every(power=>power===54))
   g.tick(.066)
-  assert.equal(hits,58)
+  assert.equal(hits.length,59)
   g.tick(.066)
-  assert.equal(hits,count)
+  assert.equal(hits.length,count+1)
   assert.equal(g.fx.filter(f=>f.kind==='barrageEnd'&&f.contact).length,1)
   g.tick(.55)
   assert.equal(g.feathers.length,0)
   g.tick(2)
-  assert.equal(hits,count)
+  assert.equal(hits.length,count+1)
 })
 
 test('rewinding across Burst restores regular arrows, radial arrows and detached impact trails',()=>{

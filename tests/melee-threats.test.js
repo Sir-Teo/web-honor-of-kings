@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {rideNimbus} from '../web/wukong.js'
+import {recallReadout} from '../web/recall-hud.js'
 import {heroes} from '../web/heroes.js'
 import {meleeLanding} from '../web/melee-threats.js'
 import {incomingFire,incomingHits,teamAid} from '../web/team-aid.js'
@@ -8,6 +10,8 @@ import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
 import {startEnemyCast} from '../web/practice-cast.js'
 import {purchase,indexOf} from '../web/equipment.js'
 import {tickRate} from '../web/match-clock.js'
+import {invading,junglePenalty} from '../web/jungle-guard.js'
+import {towerPenalty} from '../web/structures.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,a+' vs '+b)
@@ -24,7 +28,7 @@ function scene(id,d=2,defender=174){
   return {g,u,h,step,body}
 }
 
-for(const pick of heroes.filter(h=>h.range<=4))test(pick.name+' melee cue follows attack speed and the live contact tick',()=>{
+for(const pick of heroes.filter(h=>!h.ranged))test(pick.name+' melee cue follows attack speed and the live contact tick',()=>{
   for(const speed of [0,50,200]){
     const {g,u,h,step}=scene(pick.id)
     u.bonus={speed,crit:100}
@@ -44,6 +48,120 @@ for(const pick of heroes.filter(h=>h.range<=4))test(pick.name+' melee cue follow
     close(h.max-h.hp,fire.hpLoss)
     assert.equal(g.time,fire.last)
     assert.equal(incomingFire(g,h).damage,0)
+  }
+})
+
+function dashAcross(g,h,y){
+  const m=Object.assign(g.add(1,'minion',{x:h.x,y},4000,0,1),{stun:5,lane:0})
+  h.empowered=g.time+3
+  g.attack(h,m)
+  assert.ok(h.staffDash)
+}
+
+for(const [id,d,stacks,enter,leave] of [
+  [166,2,0,[6],[]],[167,4,0,[9],[]],[193,4,0,[9],[]],[537,2,0,[6],[]],
+  [538,2,1,[4,8,15,23],[1]],[538,2,2,[5,12,24],[3]],[538,4,3,[8],[]]
+])test(hero(id).name+' follows a committed dash across each melee contact'+(stacks?' with '+stacks+' stacks':''),()=>{
+  for(const path of ['lock','leave','enter']){
+    const {g,u,h,step,body}=scene(id,d,167)
+    g.wave=Infinity
+    g.playerActions=()=>{}
+    g.settings.leadAim=false
+    if(id===167||id===193)u.empowered=2
+    if(stacks)Object.assign(u,{stacks,willUntil:5,baseSpeed:0})
+    g.attack(u,path==='lock'?h:body(50,50))
+    if(stacks===3)step(22)
+    if(path==='enter')h.y=54
+    dashAcross(g,h,path==='enter'?49:55)
+    const expected=path==='enter'?enter:leave
+    const sample=()=>[g.seed,h.x,h.y,h.hp,u.critCharge,h.staffDash?.to.y,g.queue.length]
+    const before=sample(),t=g.time,plan=incomingFire(g,h)
+    const times=()=>incomingHits(g,h)?.map(hit=>Math.round((hit.at-t)*tickRate))??[]
+    assert.deepEqual(times(),expected)
+    assert.deepEqual(sample(),before)
+    const actual=[]
+    for(let i=1;i<=25;i++){
+      if(i<=8)assert.deepEqual(times(),expected.filter(n=>n>=i))
+      const hp=h.hp
+      step()
+      if(hp>h.hp)actual.push(i)
+    }
+    assert.deepEqual(actual,expected)
+    close(h.max-h.hp,plan.hpLoss)
+  }
+})
+
+test('Devara checks the moving lock before or after its dash step according to hero order',()=>{
+  for(const early of [false,true]){
+    const {g,u,h,step}=scene(537,2.3,167)
+    if(early)g.heroes.reverse()
+    g.attack(u,h)
+    dashAcross(g,h,54.1)
+    const forecast=incomingFire(g,h)
+    assert.equal(forecast.hpLoss>0,early)
+    step(6)
+    close(h.max-h.hp,forecast.hpLoss)
+  }
+})
+
+test('Flash uses its chosen landing while a moving neighbor changes Kaizer isolation',()=>{
+  const {g,u,h,step}=scene(193,2,167)
+  const ally=g.makeHero(hero(167),h.team,1)
+  Object.assign(ally,{x:50,y:54,revealed:10})
+  g.heroes.push(ally)
+  g.units.push(ally)
+  g.attack(u,h)
+  const alone=incomingFire(g,h).hpLoss
+  dashAcross(g,ally,49)
+  const group=incomingFire(g,h).hpLoss
+  close(group*1.5,alone)
+  assert.equal(meleeLanding(g,h,{x:50,y:54}).clear,true)
+  step(9)
+  close(h.max-h.hp,group)
+})
+
+test('the first damaging spear pass grounds a rider for later passes while immunity preserves flight',()=>{
+  for(const immune of [0,.3]){
+    const {g,u,h,step}=scene(538,2,167)
+    g.wave=Infinity
+    g.playerActions=()=>{}
+    Object.assign(u,{stacks:2,willUntil:5,baseSpeed:0})
+    Object.assign(h,{spawn:{x:50,y:81},immune,recall:7})
+    assert.ok(rideNimbus(h,0))
+    const cloud=structuredClone(h.nimbus)
+    g.attack(u,h)
+    const forecast=incomingFire(g,h)
+    assert.deepEqual(incomingHits(g,h).map(hit=>hit.at*tickRate),immune?[3]:[3,12,24])
+    assert.equal(recallReadout(g,'Nimbus').state,immune?'active':'danger')
+    assert.deepEqual(h.nimbus,cloud)
+    step(25)
+    close(h.max-h.hp,forecast.hpLoss)
+    assert.equal(!!h.nimbus,!!immune)
+  }
+})
+
+test('Nimbus warns about a crossing staff aimed at a soldier only if the rider will still be in the box',()=>{
+  for(const crossing of [false,true]){
+    const {g,u,h,step,body}=scene(167,4,167)
+    g.wave=Infinity
+    g.playerActions=()=>{}
+    Object.assign(h,{y:crossing?52:49,spawn:{x:50,y:19},recall:7,shield:2000,shieldUntil:8})
+    assert.ok(rideNimbus(h,0))
+    u.empowered=2
+    g.attack(u,body(50,50))
+    const read=()=>recallReadout(g,'Nimbus')
+    assert.equal(read().state,crossing?'danger':'active')
+    if(crossing)assert.match(read().text,/Hit in 0\.3s/)
+    g.settings.shotWarnings=false
+    assert.equal(read().state,'active')
+    g.settings.shotWarnings=true
+    step(8)
+    assert.equal(read().state,crossing?'danger':'active')
+    if(crossing)assert.match(read().text,/Hit in 0\.1s/)
+    step()
+    assert.equal(h.hp,h.max)
+    assert.equal(h.shield<2000,crossing)
+    assert.equal(!!h.nimbus,!crossing)
   }
 })
 
@@ -72,12 +190,28 @@ test('locked swings withdraw on loss of sight, escape, interruption and a new li
       assert.equal(h.hp,hp)
       continue
     }
-    if(change==='range')h.x=u.x+u.range+.61
+    if(change==='range')h.x=u.x+u.range+1.21
     assert.equal(incomingFire(g,h).damage,0,change)
     assert.equal(windsThreat(g,h),undefined,change)
     step(9)
     if(change!=='hidden')assert.equal(h.hp,h.max,change)
   }
+})
+
+test('Purify during a staff charge removes the pending mark damage from Winds and the actual hit',async()=>{
+  const {applyPurify}=await import('../web/purify.js')
+  const {g,u,h,step}=scene(167,4)
+  u.empowered=5
+  const mark=h.mark={owner:u,damage:240,until:4,left:3}
+  g.attack(u,h)
+  const before=windsThreat(g,h).saved
+  step(4)
+  applyPurify(h,g.time,2)
+  const after=windsThreat(g,h).saved
+  assert.ok(before>after)
+  step(5)
+  close(h.max-h.hp,after)
+  assert.equal(mark.left,3)
 })
 
 test('staff, Valiant Charge and Tempest predict contact from the landing and update when the target escapes',()=>{
@@ -206,7 +340,8 @@ test('enhanced Devara punch separates early magic damage from blockable physical
   assert.ok(plan.loss>0)
   assert.ok(g.cast(h,1))
   step(10)
-  close(h.max-h.hp,plan.loss)
+  close(h.max-h.hp,85+85*(u.level-1)/14)
+  assert.equal(Math.round(h.max-h.hp),plan.loss)
 })
 
 test('Ying flurries only count remaining contacts, including late entrants, without spending crit charge',()=>{
@@ -327,7 +462,7 @@ test('a retreating bot needs time to recognize a lethal staff strike before comm
   }
 })
 
-function wildfire(distance=12){
+function wildfire(distance=11.5){
   const fight=scene(538,distance)
   Object.assign(fight.u,{stacks:3,willUntil:5,baseSpeed:0})
   return fight
@@ -352,7 +487,7 @@ test('Wildfire keeps its contact clock and crit order across launch',()=>{
   step(18)
   assert.equal(u.critCharge,50)
   u.stun=2
-  u.y+=4
+  u.y+=2
   close(incomingFire(g,h).hpLoss,plan.hpLoss)
   step(8)
   assert.equal(h.hp,hp)
@@ -360,6 +495,30 @@ test('Wildfire keeps its contact clock and crit order across launch',()=>{
   close(hp-h.hp,plan.hpLoss)
   assert.equal(u.critCharge,0)
   assert.equal(incomingFire(g,h).damage,0)
+})
+
+test('a launched Wildfire keeps its path but rechecks jungle and tower protection when Ying moves',()=>{
+  const {g,u,h,step}=wildfire()
+  g.attack(u,h)
+  step(30)
+  const protectedHit=incomingFire(g,h)
+  const penalty=towerPenalty(g,u)
+  assert.ok(penalty>0)
+  assert.equal(invading(u,g.time),true)
+  u.y+=4
+  assert.equal(towerPenalty(g,u),penalty)
+  assert.equal(invading(u,g.time),false)
+  const clear=incomingFire(g,h)
+  close(clear.hpLoss*(1-junglePenalty),protectedHit.hpLoss)
+  u.y-=8
+  assert.equal(towerPenalty(g,u),0)
+  assert.equal(invading(u,g.time),false)
+  const released=incomingFire(g,h)
+  assert.equal(released.last,protectedHit.last)
+  close(released.hpLoss*(1-penalty),clear.hpLoss)
+  const before=h.hp
+  step(9)
+  close(before-h.hp,released.hpLoss)
 })
 
 test('Flash distinguishes landing inside Wildfire, escaping and an already spent hit',()=>{
@@ -430,7 +589,7 @@ test('Ying can walk out of reach during a locked basic attack',()=>{
   u.baseSpeed=0
   g.attack(u,h)
   const shot=g.shots.find(s=>s.u===u&&s.meleeAt!=null)
-  h.x=u.x+shot.reach+.55
+  h.x=u.x+shot.reach+1.15
   assert.ok(incomingFire(g,h).damage>0)
   u.observed={x:u.x,y:u.y,dx:-1,dy:0,speed:3,at:g.time,life:u.life}
   assert.equal(incomingFire(g,h).damage,0)
@@ -450,7 +609,7 @@ test('late spear contacts keep crit order across passes without changing the liv
     const hits=incomingHits(g,h),plan=incomingFire(g,h)
     assert.equal(hits.length,count)
     assert.equal(hits[0].at,first/tickRate)
-    assert.equal(hits[0].power,2*hits[1].power)
+    assert.equal(hits[0].power,1.85*hits[1].power)
     assert.equal(u.critCharge||0,0)
     assert.ok(hits.every(hit=>hit.source.seen.size===0))
     const hp=h.hp

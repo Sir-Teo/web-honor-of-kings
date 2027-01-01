@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
@@ -9,7 +10,6 @@ import {intimidateForecast} from '../web/intimidate-forecast.js'
 import {rescueTeam} from '../web/bot-common.js'
 import {disable} from '../web/rewards.js'
 import {tickRate} from '../web/match-clock.js'
-import {rideNimbus} from '../web/wukong.js'
 import {shroudThreat} from '../web/defensive-skills.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
@@ -61,7 +61,7 @@ function thunderScene(legacy=false,enhanced=true){
   Object.assign(h,{x:58,y:50,common:'intimidate',revealed:95})
   g.attack(u,primary)
   function advance(n=1){for(let i=0;i<n;i++)g.tick(1/tickRate)}
-  advance(6)
+  advance(enhanced?6:3)
   return {g,u,h,primary,advance}
 }
 
@@ -92,16 +92,18 @@ test('the released thunder wave sweeps once at its live width without doubling t
 })
 
 test('Intimidate must cover the Legacy arc as well as the wave, even on a shared tick',()=>{
-  for(const x of [58,58.75])for(const hp of [57,115]){
+  for(const x of [58,58.75])for(const hp of [145,215]){
     const {g,h,advance}=thunderScene(true)
     Object.assign(h,{x,y:52,hp})
     advance()
-    const [wave,arc]=incomingHits(g,h)
+    const [wave,physical,arc]=incomingHits(g,h)
     assert.ok(wave.source===g.thunderWaves[0]&&arc.source===g.shots[0])
-    assert.ok(wave.magic&&!arc.magic&&arc.secondary)
+    assert.ok(wave.magic&&!physical.magic&&physical.secondary&&!arc.magic&&arc.secondary)
+    assert.equal(physical.source,wave.source)
+    close(physical.at,wave.at)
     close(arc.at-wave.at,x===58?1/tickRate:0)
     const plan=intimidateForecast(g,h)
-    assert.equal(!!plan,hp===115)
+    assert.equal(!!plan,hp===215)
     assert.ok(g.useCommon(h))
     advance(5)
     close(g.time,arc.at)
@@ -118,7 +120,7 @@ test('a regular Legacy bolt needs a visible caster and a surviving primary lock 
     assert.equal(incomingHits(g,h),undefined)
     u.revealed=95
     if(mode==='lost')primary.life++
-    if(mode==='untargetable')primary.untargetableUntil=g.time+2/tickRate
+    if(mode==='untargetable')primary.untargetableUntil=g.time+5/tickRate
     if(mode!=='hit')assert.equal(incomingHits(g,h),undefined)
     advance(Math.round((fire.last-g.time)*tickRate))
     close(before-h.hp,mode==='hit'?fire.hpLoss:0)
@@ -139,8 +141,8 @@ test('all three visible arcs keep one reaction clock and never hit a hero twice'
   const [shot]=g.shots
   const first=incomingHits(g,g.heroes[7]).find(hit=>hit.source===shot)
   const before=h.hp,fire=incomingFire(g,h)
-  close(fire.last-first.at,8/tickRate)
-  for(let i=0;i<13;i++){
+  close(fire.last-first.at,4/tickRate)
+  for(let i=0;i<9;i++){
     const hits=incomingHits(g,h)
     assert.ok(hits.length===1&&hits[0].source===shot)
     close(hits[0].at,fire.last)
@@ -179,7 +181,7 @@ test('pending Legacy arcs recheck caster life, visibility and the nearest visibl
 test('Intimidate can save a secondary wave target only when the attack is visible',()=>{
   for(const cast of [false,true]){
     const {g,u,h,advance}=thunderScene()
-    h.hp=57
+    h.hp=145
     advance()
     Object.assign(u,{revealed:0,hiddenUntil:95})
     assert.equal(incomingHits(g,h),undefined)
@@ -425,7 +427,7 @@ test('committed hearts follow the pre-walk body, dash or interrupted Nimbus with
     else if(id==='ride'){
       h.spawn={x:51,y:sign===-1?20:80}
       h.recall=6
-      assert.ok(rideNimbus(h,g.time-.65))
+      linearFlight(h,g.time)
     }else assert.ok(g.cast(h,id===193?1:0,dir))
     const state=()=>[h.hp,h.shield,h.x,h.y,h.recall,h.nimbus?.safe.y,h.stacksMagic,g.seed,
       g.dajiShots.map(p=>[p.x,p.y,p.struck.size])]
@@ -445,7 +447,8 @@ test('committed hearts follow the pre-walk body, dash or interrupted Nimbus with
 
 test('a Charm stops a runner before the following hearts unless protected',()=>{
   for(const guard of [null,'shroud','indomitable']){
-    const {g,h,a,step,arrivals}=heartScene(1,167,7.9)
+    const {g,h,a,step,arrivals}=heartScene(1,167,7.5)
+    h.y+=.4
     step(3)
     assert.ok(g.cast(a,2))
     step(6)
@@ -534,8 +537,8 @@ function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=
   if(fragile)Object.assign(blade,{hp:1,combatUntil:30})
   g.attack(a,primary)
   const step=(n=1)=>{while(n-->0)g.tick(1/tickRate)}
-  step(8)
-  assert.ok(g.shots[0].thunder)
+  step(enhanced?8:2)
+  assert.ok(enhanced?g.shots[0].thunder:a.thunderWindup.legacy)
   const dir={x:0,y:self&&offset>=3?-1:1}
   if(id===537)assert.ok(g.cast(blade,0,dir))
   else if(id!==193){
@@ -556,26 +559,26 @@ function movingThunder(role,offset,{enhanced=false,follow=false,fragile=false,x=
 test('Wish, a locked bolt and Echo each follow their own contact tick through attack dashes',()=>{
   for(const [role,offset,options,expected] of [
     ['wave',0,{enhanced:true,follow:true},[]],
-    ['wave',4,{enhanced:true,follow:true},[12]],
-    ['echo',5.5,{},[14]],['echo',1.5,{follow:true},[]],
-    ['lock',0,{},[16]],['lock',0,{enhanced:true,follow:true},[16,16]],
-    ['primary',7,{follow:true},[16]],['relay',1.5,{},[14]],
-    ['relay',7,{x:52},[18]],['relay',7,{x:52,fragile:true},[]],
-    ['relay',4,{enhanced:true},[16]],['relay',4,{enhanced:true,fragile:true},[12]],
-    ['wave',0,{id:537,enhanced:true},[]],['wave',3,{id:166,enhanced:true},[13]],
-    ['echo',4,{id:537,enhanced:true},[11,12]],['echo',4,{id:167,enhanced:true},[12,13]],
-    ['lock',0,{id:537,enhanced:true},[15,15]],['primary',7,{id:166},[15]],
-    ['relay',1.5,{id:167},[14]],['relay',7,{id:166,x:52,fragile:true},[18]],
+    ['wave',4,{enhanced:true,follow:true},[12,12]],
+    ['echo',5.5,{},[6]],['echo',1.5,{follow:true},[6]],['echo',10,{follow:true},[]],
+    ['lock',0,{},[6]],['lock',0,{enhanced:true,follow:true},[16,16]],
+    ['primary',7,{follow:true},[6]],['relay',1.5,{},[8]],
+    ['relay',7,{x:52},[8]],['relay',7,{x:52,fragile:true},[]],['relay',8,{x:52,fragile:true},[]],
+    ['relay',4,{enhanced:true},[14]],['relay',4,{enhanced:true,fragile:true},[12]],
+    ['wave',0,{id:537,enhanced:true},[]],['wave',3,{id:166,enhanced:true},[13,13]],
+    ['echo',4,{id:537,enhanced:true},[11,11,12]],['echo',4,{id:167,enhanced:true},[12,13,13]],
+    ['lock',0,{id:537,enhanced:true},[15,15]],['primary',7,{id:166},[]],
+    ['relay',1.5,{id:167},[6]],['relay',7,{id:166,x:52,fragile:true},[]],
     ['relay',4,{id:167,enhanced:true,fragile:true},[12]]
   ]){
     const {g,h,blade,step}=movingThunder(role,offset,options)
-    const shot=g.shots[0],wave=g.thunderWaves[0]
-    const state=()=>[g.time,g.seed,shot.x,shot.y,wave?.age,wave?.seen.size,g.queue.length,
+    const shot=g.shots[0],wave=g.thunderWaves[0],start=Math.round(g.time*tickRate)
+    const state=()=>[g.time,g.seed,shot?.x,shot?.y,wave?.age,wave?.seen.size,g.queue.length,
       h.hp,h.shield,blade.hp,blade.x,blade.y,blade.tempestDash?.end]
     const before=state()
     const hits=()=>incomingHits(g,h)?.map(hit=>Math.round(hit.at*tickRate)).sort((a,b)=>a-b)??[]
     const fire=incomingFire(g,h),guard=h.shield
-    assert.deepEqual(hits(),expected)
+    assert.deepEqual(hits(),expected,JSON.stringify([role,offset,options]))
     assert.deepEqual(state(),before)
     const actual=[],hurt=g.hurt
     g.hurt=function(u,v,...args){
@@ -584,7 +587,7 @@ test('Wish, a locked bolt and Echo each follow their own contact tick through at
       if(v===h&&h.taken-h.shield>taken)actual.push(Math.round(g.time*tickRate))
       return result
     }
-    for(let i=9;i<=21;i++){
+    for(let i=start+1;i<=21;i++){
       if(g.queue.some(job=>job.fn.echo))assert.deepEqual(hits(),expected.filter(n=>n>=i))
       step()
     }
@@ -596,9 +599,9 @@ test('Wish, a locked bolt and Echo each follow their own contact tick through at
 
 test('Flash fixes only its landing while the Legacy primary or relay can keep moving',()=>{
   for(const [role,y,options,sign,tick,deadline=tick] of [
-    ['primary',1.5,{follow:true},1,16],['primary',0,{},-1,0,14],
-    ['relay',5.5,{x:52},1,18],['relay',4,{follow:true},1,18],
-    ['primary',1.5,{id:166},1,15],['primary',0,{id:537},-1,0,15],['relay',5.5,{id:167,x:52},1,18]
+    ['primary',1.5,{follow:true},1,6],['primary',0,{},-1,6],['primary',-2,{},-1,0,6],
+    ['relay',5.5,{x:52},1,8],['relay',4,{follow:true},1,8],
+    ['primary',1.5,{id:166},1,6],['primary',0,{id:537},-1,0,6],['relay',5.5,{id:167,x:52},1,8]
   ]){
     const {g,h,step}=movingThunder(role,y,options)
     const v={x:0,y:sign},point=flashLanding(h,v)
@@ -606,7 +609,7 @@ test('Flash fixes only its landing while the Legacy primary or relay can keep mo
     assert.equal(cue.label,tick?'In Echo chain':'Clears Echo')
     assert.equal(cue.at,deadline/tickRate)
     assert.ok(g.useCommon(h,v))
-    step(deadline-9)
+    step(deadline-3)
     assert.equal(h.taken,0)
     step()
     assert.equal(h.taken>0,!!tick)
@@ -616,7 +619,7 @@ test('Flash fixes only its landing while the Legacy primary or relay can keep mo
 test('a lost or concealed charge cannot relay Echo beyond its original reach',()=>{
   const {g,h,blade,step}=movingThunder('relay',7,{x:52,id:166})
   const threat=()=>incomingHits(g,h)?.[0]?.at
-  assert.equal(threat(),18/tickRate)
+  assert.equal(threat(),8/tickRate)
   const visible=g.concealed.bind(g)
   g.concealed=(e,team)=>e===blade||visible(e,team)
   assert.equal(threat(),undefined)

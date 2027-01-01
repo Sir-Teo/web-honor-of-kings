@@ -375,3 +375,23 @@ test('tap Brilliance covers a visible incoming dash or delayed release without r
     assert.deepEqual(actual,expected)
   }
 })
+
+test('the beam counts only damaging pulses when Destiny blocks the early ticks',()=>{
+  const {u,v,result,cast,step}=scene()
+  v.weapons=new Set([1127])
+  v.hp=45
+  const forecast=result()
+  assert.equal(forecast.lethal,true)
+  assert.equal(forecast.count,2)
+  assert.equal(v.curtainUntil??0,0)
+  assert.equal(v.hp,45)
+  cast()
+  step(9)
+  assert.equal(v.hp,1)
+  assert.ok(v.curtainUntil>0)
+  step(29)
+  assert.ok(v.hp>0)
+  step(1)
+  assert.equal(v.hp,0)
+  assert.ok(u.beam>0)
+})

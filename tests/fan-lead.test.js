@@ -383,7 +383,8 @@ function crossing(id,y=50,x=50){
   function start(v={x:0,y:1}){
     if(id===537)assert.ok(g.cast(a,0,v))
     else{
-      const target=g.add(0,'minion',{x:a.x+5.5*v.x,y:a.y+5.5*v.y},5000,1,1)
+      const d=id===167?4.6:5.5
+      const target=g.add(0,'minion',{x:a.x+d*v.x,y:a.y+d*v.y},5000,1,1)
       a[id===166?'charge':'empowered']=g.time+4
       g.attack(a,target)
       assert.ok(a.staffDash||a.chargeDash)

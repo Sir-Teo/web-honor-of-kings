@@ -1,6 +1,6 @@
 import {projectSequence} from './team-aid.js'
 import {heartTargets,dajiDamage,reductionPerStack,charmDuration} from './daji.js'
-import {heartCount,dajiRelease,heartRadius,charmReach} from './daji-timing.js'
+import {heartCount,dajiRelease,heartRadius,heartReach,charmReach} from './daji-timing.js'
 import {dajiContact,heartArrival,soulSweep,soulTouchdown} from './daji-contacts.js'
 import {takeoffTick,halberdLandingPoint} from './lu-bu.js'
 import {drawInterrupted} from './control.js'
@@ -93,21 +93,21 @@ export function heartDraws(g,u,current,queued=false){
   const last=draws.at(-1),targets=new Set(current)
   const horizon=last.at-g.time
   const reach=heartRadius+(position?maxStrideSpeed*horizon:0)+(steer?maxStrideSpeed*horizon:0)
-  let changed=false,ready=!wait
+  let changed=false,ready=false
   for(const e of g.units){
     if(e.kind==='base'||e.kind==='tower'||e.invulnerable>last.at||
       enemyDistance(u,e,u,reach,last.at,halberdLandingPoint(e,last.at))<0||g.concealed(e,u.team))continue
     const lift=takeoffTick(e,g.time)
-    const eligible=(origin,at)=>{
+    const eligible=(origin,at,radius)=>{
       const land=halberdLandingPoint(e,at)
       return !(e.invulnerable>at)&&(at<lift||!!land)&&
-        enemyDistance(u,e,origin,heartRadius,at,land??position?.(e,at))>=0
+        enemyDistance(u,e,origin,radius,at,land??position?.(e,at))>=0
     }
-    if(!ready&&eligible(center,cast))ready=true
+    if(!ready&&eligible(center,cast,heartReach))ready=true
     const initial=targets.has(e)
     for(const draw of draws){
       const {origin,at,pool}=draw
-      const inside=eligible(origin,at)
+      const inside=eligible(origin,at,heartRadius)
       if(inside){pool.push(e);targets.add(e)}
       if(initial!==inside)changed=true
     }

@@ -1,7 +1,9 @@
 import * as T from './lib/three.module.min.js'
-import {effectPool,impactSprites,sample} from './effect-pool.js'
+import {effectPool,impactSprites,sample,spriteTile} from './effect-pool.js'
+import {scarAction,scarArt} from './assets/frostscar.js'
 import {particleFrame} from './particle-frame.js'
 import {inSight} from './vision.js'
+import {shockPoint} from './frost-shock.js'
 
 // Stable samples let the renderer replay a burst at any frame without
 // advancing game RNG or maintaining a second simulation clock.
@@ -119,13 +121,50 @@ function charged(pools,layers,hand,age,reduced){
   }
 }
 
+// The red prefab has a stationary mesh and a sheet of four ice patterns.
+// Its green counterpart has no renderers. Use the same rim material and
+// visually matched ice atlas as the winter effects.
+function scarMark(scene,rim,ice,pools){
+  const {snow}=scarArt
+  // This shared rim uses RGB intensity over an opaque black background.
+  rim.wrapS=rim.wrapT=T.RepeatWrapping
+  const edge=pools.edge=effectPool(scene,scarArt.rim.mesh,rim,{blending:T.AdditiveBlending})
+  const plane={name:'Frost_snow',position:[-.5,0,-.5,.5,0,-.5,.5,0,.5,-.5,0,.5],
+    uv:[0,1,1,1,1,0,0,0],index:[0,1,2,0,2,3]}
+  const flakes=pools.flakes=effectPool(scene,plane,ice,{blending:T.AdditiveBlending})
+  const tiles={...snow,columns:2,rows:2,life:1}
+  return (f,age,reduced)=>{
+    const layer=scarArt.rim,frame=particleFrame(layer,age)
+    if(!frame)return
+    const mesh=edge.take(frame.alpha)
+    mesh.material.color.setRGB(frame.rgb[0]/255,0,0)
+    mesh.position.set(f.p.x,.13,f.p.y)
+    mesh.rotation.x=-Math.PI/2
+    mesh.scale.setScalar(frame.width*layer.size*scarAction.scale)
+    // Reconstruct just the currently living particles on a seek.
+    const last=reduced?0:Math.floor(age*snow.rate)
+    for(let i=last;i>=0&&i>last-snow.count;i--){
+      const seed=i+1+f.start
+      const phase=reduced?.4:(age-i/snow.rate)/pick(snow.lifetime,seed*.357)
+      const spark=particleFrame(tiles,phase)
+      if(!spark)continue
+      const mark=flakes.take(spark.alpha*frame.alpha)
+      mark.position.set(f.p.x,snow.lift,f.p.y)
+      mark.rotation.y=pick(snow.angle,seed*.618)
+      mark.scale.setScalar(spark.width*pick(snow.size,seed*.7549)*scarAction.scale)
+      mark.material.color.setRGB(...spark.rgb.map(x=>x/255))
+      spriteTile(mark,ice,tiles,phase,false,false)
+    }
+  }
+}
+
 export async function frostItemEffects(scene,game){
   const eco=game.settings.quality==='eco'
   const loader=new T.TextureLoader()
   const load=name=>loader.loadAsync('assets/'+name+'.png')
-  const [layers,glow,ice,ring,line,aura,wave,mask]=await Promise.all([
+  const [layers,glow,ice,ring,rim,tiles,line,aura,wave,mask]=await Promise.all([
     fetch(eco?'assets/frost-items-eco.json':'assets/frost-items.json').then(r=>r.json()),
-    load('level-glow_shan'),load('frost-ice'),load('frost-ring'),
+    load('level-glow_shan'),load('frost-ice'),load('frost-ring'),load('winter-rim'),load('winter-freeze'),
     ...(eco?[]:['line','aura','wave','mask'].map(key=>load('frost-'+key)))
   ])
   const sprite=(key,map)=>impactSprites(scene,'Frost_'+key,map,true)
@@ -142,7 +181,37 @@ export async function frostItemEffects(scene,game){
     pools.glow=sprite('glow',glow)
     pools.aura=sprite('aura',aura)
   }
+  // The original mobile materials use detached noise maps. Keep their
+  // meshes, transforms and tints, with a blue core and a luminous shell.
+  const crystals=layers.projectile.map(({part,rotation,tint,size},i)=>{
+    const pool=pools['crystal'+i]=effectPool(scene,part,null,i?{blending}:{})
+    return {pool,rotation,tint,size}
+  })
+  pools.halo=sprite('halo',glow)
+  function flight(f,time,reduced,visible){
+    const p=shockPoint(f,time)
+    if(!visible(p)||!inSight(game,p,game.player.team))return
+    const angle=Math.atan2(f.end.x-f.p.x,f.end.y-f.p.y)
+    for(const [i,{pool,rotation,tint,size}] of crystals.entries()){
+      const mesh=pool.take(i?tint[3]*.6:.95)
+      mesh.material.color.setRGB(tint[0]*(i?1:.24),tint[1]*(i?1:.7),tint[2],T.SRGBColorSpace)
+      mesh.position.set(p.x,p.height,p.y)
+      mesh.quaternion.fromArray(rotation)
+      mesh.rotateOnWorldAxis(up,angle)
+      mesh.scale.setScalar(size)
+    }
+    for(let i=0;i<(eco||reduced?1:5);i++){
+      const point=i?shockPoint(f,time-.018*i):p
+      const glow=pools.halo.take()
+      glow.position.set(point.x,point.height,point.y)
+      glow.scale.setScalar(i?1.25-i*.18:1.6)
+      glow.material.color.set(0x80dfff)
+      glow.material.opacity=i?.55-i*.09:.66
+    }
+  }
+  const up=new T.Vector3(0,1,0)
   const hand=new T.Vector3(),sockets=new WeakMap()
+  const mark=scarMark(scene,rim,tiles,pools)
   const all=Object.values(pools)
   // Align the bright arc (93 px from the UV corner) with the hit radius
   // at peak opacity. The faint tail keeps expanding along the size curve.
@@ -153,18 +222,32 @@ export async function frostItemEffects(scene,game){
       if(!u.master?.scar||u.master.until<=game.time||!u.hp||hidden.has(u)||!visible(u))continue
       const body=models.get(u)
       if(!body?.visible)continue
-      if(!sockets.has(body))sockets.set(body,body.getObjectByName('Bip001 Prop1')||body.getObjectByName('Bip001 R Hand'))
-      const socket=sockets.get(body)
-      if(!socket)continue
-      socket.getWorldPosition(hand)
-      charged(pools,layers,hand,Math.max(0,time-u.master.start),reduced)
+      const age=Math.max(0,time-u.master.start)
+      if(age>=scarAction.glow/1000)continue
+      if(!sockets.has(body)){
+        const bones=scarAction.hands.map(name=>body.getObjectByName(name)).filter(Boolean)
+        const prop=!bones.length&&body.getObjectByName('Bip001 Prop1')
+        if(prop)bones.push(prop)
+        sockets.set(body,bones)
+      }
+      for(const socket of sockets.get(body)){
+        socket.getWorldPosition(hand)
+        charged(pools,layers,hand,age,reduced)
+      }
     }
     for(const f of game.fx){
+      if(f.kind==='frostFlight'){
+        flight(f,time,reduced,visible)
+        continue
+      }
       if(!f.frostItem||!visible(f.p)||!inSight(game,f.p,game.player.team))continue
       const shock=f.frostItem==='shock'
       const age=Math.max(0,time-f.start)
       if(age>=f.duration)continue
-      const fade=reduced?.55*(1-age/f.duration):1
+      if(!shock&&f.team!=null&&f.team!==game.player.team)mark(f,age,reduced)
+      const burst=shock?f.duration:scarAction.burst/1000
+      if(age>=burst)continue
+      const fade=reduced?.55*(1-age/burst):1
       const key=shock?'glow':'flash',light=layers[key]
       if(light){
         const flash=particle(light,reduced?.09:age,1)

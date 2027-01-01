@@ -8,7 +8,7 @@ async function check(browser,width,height){
   let release
   const stalled=new Promise(done=>release=done)
   try{
-    await p.route(/\/(warrior0-dead|archer1-atk1|wizard0-stun)\.json$/,async r=>{
+    await p.route(/\/(warrior0-dead|wizard1-atk1|wizard0-stun)\.json$/,async r=>{
       await stalled
       await r.continue()
     })
@@ -36,10 +36,10 @@ async function check(browser,width,height){
     await p.waitForFunction(()=>window.scene?.t===1&&scene.drawn.has(scene.game.player))
     assert.equal(files.length,0)
     await p.evaluate(()=>scene.game.time=2)
-    await p.waitForFunction(()=>Object.keys(scene.pools).length===6)
+    await p.waitForFunction(()=>Object.keys(scene.pools).length===4)
     // Neither color needs attacks or reactions before first sight.
-    assert.equal(files.length,24)
-    assert.ok(files.every(f=>/^(warrior|archer|wizard)[01](?:-body\.png|(?:-idle|-run)?\.json)$/.test(f)))
+    assert.equal(files.length,16)
+    assert.ok(files.every(f=>/^(warrior|wizard)[01](?:-body\.png|(?:-idle|-run)?\.json)$/.test(f)))
     await p.evaluate(()=>{
       const g=scene.game
       g.time=g.wave;g.spawnWave()
@@ -57,11 +57,11 @@ async function check(browser,width,height){
     const initial=await p.evaluate(()=>firstFrame)
     console.log('first draw',width,initial.filter(Boolean).length,'/',initial.length)
     if(process.env.CAPTURE)await p.screenshot({path:'.work/canvas-wave-'+width+'.png'})
-    assert.deepEqual(initial,Array(20).fill('Run'))
+    assert.deepEqual(initial,Array(18).fill('Run'))
     await p.waitForFunction(()=>['wizard0','wizard1'].every(s=>scene.models.get(wave.find(u=>u.skin===s)).clips.Hit))
     const warrior=await p.evaluateHandle(()=>scene.models.get(wave.find(u=>u.skin==='warrior0')))
-    const archer=await p.evaluateHandle(()=>{
-      const a=wave.find(u=>u.skin==='archer1'),m=scene.models.get(a)
+    const wizard=await p.evaluateHandle(()=>{
+      const a=wave.find(u=>u.skin==='wizard1'),m=scene.models.get(a)
       Object.assign(a,{moving:false,attackAt:10,next:11,swing:0})
       const [w,other]=wave.filter(u=>u.skin==='wizard0')
       w.stun=11
@@ -74,7 +74,7 @@ async function check(browser,width,height){
       return m
     })
     await p.waitForFunction(()=>scene.t===10.1)
-    assert.deepEqual(await p.evaluate(m=>[m.last,scene.models.get(wave.find(u=>u.skin==='wizard0')).last,scene.models.has(wave.find(u=>!u.hp))],archer),['Idle','Idle',false])
+    assert.deepEqual(await p.evaluate(m=>[m.last,scene.models.get(wave.find(u=>u.skin==='wizard0')).last,scene.models.has(wave.find(u=>!u.hp))],wizard),['Idle','Idle',false])
     await p.evaluate(()=>{
       const u=wave.find(u=>!u.hp)
       u.hp=u.max
@@ -84,8 +84,8 @@ async function check(browser,width,height){
     await p.waitForFunction(()=>scene.t===10.2)
     assert.ok(await p.evaluate(m=>scene.models.get(wave.find(u=>u.skin==='warrior0'))===m&&m.last==='Run',warrior))
     release()
-    await p.waitForFunction(()=>scene.models.get(wave.find(u=>u.skin==='wizard0')).last==='Stun'&&scene.models.get(wave.find(u=>u.skin==='archer1')).last==='Atk1')
-    assert.ok(await p.evaluate(m=>scene.models.get(wave.find(u=>u.skin==='archer1'))===m,archer))
+    await p.waitForFunction(()=>scene.models.get(wave.find(u=>u.skin==='wizard0')).last==='Stun'&&scene.models.get(wave.find(u=>u.skin==='wizard1')).last==='Atk1')
+    assert.ok(await p.evaluate(m=>scene.models.get(wave.find(u=>u.skin==='wizard1'))===m,wizard))
     assert.equal(files.filter(f=>f==='wizard1-hit.json').length,2)
     assert.equal(new Set(files).size,files.length-1)
     assert.deepEqual(errors,[])

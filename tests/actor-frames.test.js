@@ -25,8 +25,8 @@ test('actors stop on the recorded pose even when the next compressed sample diff
       count++
     }
   }
-  assert.equal(count,604)
-  assert.equal(changed,38)
+  assert.equal(count,608)
+  assert.equal(changed,39)
   const effect={rows:[[0],[1]]}
   assert.equal(playableClip('effect','open',effect),effect)
 })

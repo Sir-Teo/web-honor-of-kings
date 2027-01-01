@@ -43,10 +43,13 @@ async function run(){
       await inspect('drill')
       assert.equal(await p.locator('.campPath').count(),0)
       assert.equal(await p.textContent('[data-start]'),'Start camp drill')
-      assert.match(await p.textContent('.campInfo'),/102 solo gold · 120 XP/)
+      assert.match(await p.textContent('.campInfo'),/107 solo gold · 181 XP · \+225 HP · 90s respawn/)
       assert.match(await p.textContent('.campInfo'),/70s · 20% cooldown reduction · 3% mana\/s/)
       await press('[data-camp="crimson"]')
-      assert.match(await p.textContent('.campInfo'),/70s · 15–30% slow · 51 true damage\/s/)
+      await inspect('crimson')
+      assert.equal(await p.locator('.campVs').evaluate(el=>el.getClientRects().length),1)
+      assert.match(await p.textContent('.campInfo'),/181 XP · \+225 HP/)
+      assert.match(await p.textContent('.campInfo'),/70s · 15–30% slow · 56 true damage\/s \(102 vs monsters\)/)
       await press('[data-camp="azure"]')
       assert.match(await p.textContent('.jungleRule'),/^Foes/)
       await press('[data-side="1"]')
@@ -81,7 +84,7 @@ async function run(){
       await p.waitForFunction(()=>!document.querySelector('dialog[open]'))
       assert.ok(await p.evaluate(()=>{
         const c=game.camps.find(c=>c.buff==='bear'&&c.side===1)
-        return c.hp===4100&&game.camps.filter(c=>c.hp).length===1&&
+        return c.hp===3927&&game.camps.filter(c=>c.hp).length===1&&
           Math.abs(Math.hypot(game.player.x-c.x,game.player.y-c.y)-3.9)<.01
       }))
       if(touch)await press('#score')
@@ -94,7 +97,8 @@ async function run(){
       assert.match(await p.textContent('.campInfo'),/2 monsters/)
       assert.match(await p.textContent('.campInfo'),/Quills at 460 ms · Big boar slows/)
       await press('[data-camp="lizard"]')
-      assert.match(await p.textContent('.campInfo'),/Venom at 300 ms · 5–15% slow/)
+      assert.match(await p.textContent('.campInfo'),/Holds ground · Venom at 300 ms · 5–15% slow/)
+      await inspect('venom')
       await press('[data-camp="cheetah"]')
       assert.match(await p.textContent('.campInfo'),/Swipe at 256 \/ 429 ms · Dodge sideways/)
       await inspect('swipe')
@@ -144,8 +148,34 @@ async function run(){
       await press('[data-jungle]')
       await press('[data-camp="bear"]')
       await inspect('walk')
-      assert.equal(await p.textContent('[data-camp="bear"] .campGold'),'90g')
-      assert.match(await p.textContent('.campInfo'),/90 solo gold · 429.8 XP/)
+      assert.equal(await p.textContent('[data-camp="bear"] .campGold'),'86g')
+      assert.match(await p.textContent('.campInfo'),/86 solo gold · 362.6 XP/)
+      await p.evaluate(()=>{
+        const bear=game.camps.find(c=>c.side===0&&c.buff==='bear')
+        game.golem(bear,0)
+        const a=game.heroes[1]
+        Object.assign(a,bear.spawn)
+        bear.aggro=a
+        game.time+=.25
+        window.bear=bear
+        window.originBefore={x:game.player.x,y:game.player.y}
+      })
+      await p.waitForSelector('.campShare')
+      assert.equal(await p.textContent('.campShare b'),'Out of range')
+      await p.evaluate(()=>{Object.assign(game.player,bear.spawn);game.time+=.25})
+      await p.waitForSelector('.campShare b:has-text("You get")')
+      assert.equal(await p.textContent('.campShare b'),'You get 46g · 151.2 XP')
+      assert.ok(await p.locator('.campShare').evaluate(el=>
+        el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().bottom<=innerHeight))
+      await capture('live-share')
+      await p.evaluate(()=>{
+        bear.aggro=null
+        game.time+=.25
+        Object.assign(game.heroes[1],game.heroes[1].spawn)
+        Object.assign(game.player,originBefore)
+      })
+      await p.waitForSelector('.campShare',{state:'detached'})
+      assert.match(await p.textContent('.campInfo'),/86 solo gold · 362.6 XP/)
       const line=p.locator('.campPath polyline').first()
       const path=await line.getAttribute('points')
       assert.ok(await p.evaluate(()=>{
@@ -208,7 +238,7 @@ async function run(){
         const site=game.camps.find(c=>c.side===0&&c.buff==='bear').spawn
         const {goal,attackMove,target}=game.input.order
         const distance=Math.hypot(goal.x-site.x,goal.y-site.y)
-        return !game.practice&&!target&&!attackMove&&distance>2.9&&distance<game.player.range&&
+        return !game.practice&&!target&&!attackMove&&Math.abs(distance-(Math.min(3.5,Math.min(game.player.range,game.player.hero.range)-.2)))<1e-6&&
           !document.querySelector('dialog[open]')
       }))
       assert.deepEqual(errors,[])

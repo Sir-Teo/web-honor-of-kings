@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {deployWave} from '../web/waves.js'
 import {Match} from '../web/game.js'
 import {purchase,indexOf,sell} from '../web/equipment.js'
 import {attackHits,farmHits} from '../web/counter-contacts.js'
@@ -317,11 +318,11 @@ test('crystal shots can take or set up a siege last hit without a tower charge o
     assert.equal(g.auxiliaryTarget('minion'),target)
     assert.equal(lanePlan(g,u,m).target,target)
     g.attack(u,target)
-    for(let tick=1;tick<=5;tick++){
+    for(let tick=1;tick<=13;tick++){
       g.tick(1/tickRate)
-      assert.equal(m.hp,tick<5?before:Math.max(0,before-crystal.atk))
+      assert.equal(m.hp,tick<13?before:Math.max(0,before-crystal.atk))
     }
-    for(let tick=6;tick<=15;tick++)g.tick(1/tickRate)
+    for(let tick=14;tick<=15;tick++)g.tick(1/tickRate)
     assert.equal(target.hp,0)
     assert.equal(g.fx.filter(f=>f.lastHit).length,1)
   }
@@ -397,7 +398,7 @@ test('Wildfire scales with missing health after an earlier tower shot',()=>{
   const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
   g.shots.push({u:tower,v:m,life:m.life,x:m.x-1.5,y:m.y,speed:tickRate,damage:m.max/2})
   const {hp,damage}=laneForecast(g,u,m,d)
-  assert.ok(Math.abs(damage-1.5*lastHitDamage(g,m))<1e-7)
+  assert.ok(Math.abs(damage-2*lastHitDamage(g,m))<1e-7)
   g.attack(u,m)
   for(let i=0;i<30;i++)g.tick(1/tickRate)
   assert.ok(Math.abs(m.hp-(hp-damage))<1e-7)
@@ -574,7 +575,7 @@ test('a queued spear loses its last-hit hint if the extra reach expires before r
 
 test('a released allied basic attack takes a minion before the player can finish it',()=>{
   const {g,u,m,d,minion}=setup()
-  const ally=g.heroes.slice(1,5).find(h=>h.hero.range>4&&![110,537].includes(h.hero.id))
+  const ally=g.heroes.slice(1,5).find(h=>h.hero.ranged&&![110,537].includes(h.hero.id))
   assert.ok(ally)
   Object.assign(ally,{x:m.x-4,y:m.y})
   const other=minion()
@@ -596,6 +597,92 @@ test('a released allied basic attack takes a minion before the player can finish
   for(let i=0;i<24;i++)g.tick(1/tickRate)
   assert.equal(m.hp,0)
   assert.equal(other.hp,0)
+})
+
+function crossfire(tick){
+  const g=new Match(heroes.find(h=>h.id===169),{arcana:{},autoAttack:false}),u=g.player
+  Object.assign(u,{x:50,y:50,lane:1})
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  deployWave(g,1,1)
+  const [m,other,bow]=g.units.slice(-3)
+  Object.assign(bow,{skin:'archer1',interval:1.3})
+  Object.assign(m,{x:58.2,y:50,hp:35})
+  Object.assign(other,{x:55,y:52,hp:50})
+  deployWave(g,0,1)
+  const ally=g.units.at(-3)
+  Object.assign(ally,{x:57.2,y:50,hp:30})
+  // The bow launches at 233 ms and its leading edge starts one unit
+  // ahead. Aim just inside the requested impact tick.
+  Object.assign(bow,{x:ally.x,y:ally.y-1-8*((tick-.2)/tickRate-.233)})
+  g.attack(bow,ally)
+  g.attack(ally,m)
+  const step=n=>{while(n-->0)g.tick(1/tickRate)}
+  return {g,u,m,other,ally,bow,step}
+}
+
+test('a warrior slain before contact leaves the last hit available, including after the arrow launches',()=>{
+  for(const tick of [14,15,16]){
+    const {g,u,m,other,ally,bow,step}=crossfire(tick)
+    const target=tick<15?m:other,draw=ally.windup
+    const check=()=>{
+      const {seed}=g,bolt=bow.windup,shots=g.shots.map(s=>[s.x,s.y,s.done])
+      assert.equal(lastHitHint(g,m),target===m)
+      assert.equal(lastHitGuide(g).unit,target)
+      assert.equal(g.auxiliaryTarget('minion'),target)
+      assert.equal(lanePlan(g,u,m).target,target)
+      const copy=Object.create(m)
+      const schedule=shotSchedule(g,u.team,new Map([[m,copy]]))
+      for(let i=1;i<=15;i++)advanceLaneShots(g,schedule,i,g.time+i/tickRate)
+      assert.equal(copy.hp,target===m?35:0)
+      assert.equal(g.seed,seed)
+      assert.equal(ally.windup,draw)
+      assert.equal(bow.windup,bolt)
+      assert.deepEqual(g.shots.map(s=>[s.x,s.y,s.done]),shots)
+    }
+    check()
+    step(7)
+    assert.equal(bow.windup,null)
+    check()
+    step(8)
+    assert.equal(m.hp,target===m?35:0)
+    assert.equal(ally.hp,tick>15?30:0)
+  }
+})
+
+test('an interrupted counterattack cannot save a minion, but a released arrow survives its archer',()=>{
+  for(const tick of [6,7]){
+    const {g,m,bow,step}=crossfire(14)
+    const tower=g.defenses.find(d=>d.team===0&&d.kind==='tower')
+    bow.hp=30
+    g.shots.push({u:tower,v:bow,x:bow.x,y:bow.y-tick/3,life:bow.life,speed:10,damage:100})
+    assert.equal(lastHitHint(g,m),tick===7)
+    step(15)
+    assert.equal(bow.hp,0)
+    assert.equal(m.hp,tick===7?35:0)
+  }
+})
+
+test('the last-hit estimate respects sight, immunity, expired projectiles and combined damage during a draw',()=>{
+  const {g,m,bow,ally,step}=crossfire(14)
+  bow.stun=1
+  const tower=g.defenses.find(d=>d.team===1&&d.kind==='tower')
+  const shot={u:tower,v:ally,x:ally.x+2,y:ally.y,life:ally.life,speed:30,damage:20}
+  g.shots.push(shot)
+  assert.equal(lastHitHint(g,m),false)
+  const second={...shot,x:90,speed:300}
+  g.shots.push(second)
+  assert.equal(lastHitHint(g,m),false)
+  second.x=ally.x+3
+  second.expires=.01
+  assert.equal(lastHitHint(g,m),false)
+  second.expires=.5
+  assert.equal(lastHitHint(g,m),true)
+  ally.invulnerable=.05
+  assert.equal(lastHitHint(g,m),false)
+  ally.invulnerable=0
+  step(15)
+  assert.equal(m.hp,35)
 })
 
 test('at seven units a ballista hits on tick 18 and the last-hit hint leads the winning press by one tick',()=>{
@@ -624,7 +711,7 @@ test('at seven units a ballista hits on tick 18 and the last-hit hint leads the 
       if(tick===17)assert.equal(target.hp===300,press===3)
     }
     assert.equal(target.hp,0)
-    assert.equal(u.gold,300+(press===3?72:48))
+    assert.equal(u.gold,300+(press===3?70:47))
   }
 })
 
@@ -632,12 +719,12 @@ for(const [id,buff] of [[166,'charge'],[167,'empowered'],[193,'empowered']])
 test(heroes.find(h=>h.id===id).name+' includes tower shots between dash landing and the ninth tick hit',()=>{
   const {g,u,m}=setup(id)
   Object.assign(u,{[buff]:3,ranks:[1,1,1]})
-  Object.assign(m,{x:56,siege:true})
+  Object.assign(m,{x:u.x+g.attackReach(),siege:true})
   const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
   g.shots.push({u:tower,v:m,life:m.life,x:m.x+8,y:m.y,speed:30,damage:200})
   const damage=lastHitDamage(g,m)
   m.hp=damage+100
-  assert.equal(laneForecast(g,u,m,6).hp,m.hp-130)
+  assert.equal(laneForecast(g,u,m,g.attackReach()).hp,m.hp-130)
   assert.equal(lastHitHint(g,m),true)
   g.attack(u,m)
   for(let i=0;i<8;i++)g.tick(1/tickRate)
@@ -666,7 +753,7 @@ test('Dian Wei last-hit timing follows the axe while a charge is still moving',(
 })
 
 test('Wildfire forecasts include attack speed up to launch, then a fixed wave speed',()=>{
-  for(const speed of [0,100,200])for(const d of [3,5,5.01,10,12]){
+  for(const speed of [0,100,200])for(const d of [3,5,5.01,10,11.5]){
     const {g,u,m}=setup(538)
     m.x=u.x+d
     Object.assign(u,{baseSpeed:speed,stacks:3,willUntil:5})
@@ -1092,5 +1179,204 @@ test('a cooldown that ends between released icicles activates only once, even wi
     for(let i=0;i<12;i++)g.tick(1/tickRate)
     assert.ok(Math.abs(m.hp-hp)<1e-6,item+' predicted '+hp+' actual '+m.hp)
     assert.ok(ally[key]>g.time)
+  }
+})
+
+test('each hero can secure a last hit with Reign on the tick after primary damage',()=>{
+  for(const {id,name} of heroes){
+    const {g,u,m,d}=setup(id)
+    g.wave=Infinity
+    const ordinary=laneForecast(g,u,m,d).damage
+    m.hp=Math.ceil(ordinary)+40
+    assert.equal(lastHitHint(g,m),false,name)
+    Object.assign(u,{reign:90,boltReady:0})
+    const before=[m.hp,u.boltReady,g.queue.length,g.seed]
+    const first=laneContacts(g,u,m,d).at[0]
+    assert.equal(lastHitHint(g,m),true,name)
+    const forecast=laneForecast(g,u,m,d,1,undefined,1)
+    assert.equal(forecast.finish,(first+2)/tickRate,name)
+    assert.deepEqual([m.hp,u.boltReady,g.queue.length,g.seed],before)
+    g.attack(u,m)
+    for(let n=0;n<first;n++)g.tick(1/tickRate)
+    assert.ok(m.hp>0,name)
+    assert.equal(lastHitHint(g,m),false,name+' already has a bolt queued')
+    g.tick(1/tickRate)
+    assert.equal(m.hp,0,name)
+    assert.ok(Math.abs(u.boltReady-(3+(first+1)/tickRate))<1e-8,name)
+  }
+})
+
+test('an earlier allied shot can deny Reign but a homing shot tied with the discharge loses the race',()=>{
+  for(const delta of [0,1,2]){
+    const {g,u,m,d}=setup()
+    g.wave=Infinity
+    m.hp=190
+    Object.assign(u,{reign:90,boltReady:0})
+    const tower=g.defenses.find(a=>a.kind==='tower'&&a.team===u.team)
+    const contact=laneContacts(g,u,m,d).at[0]
+    g.shots.push({u:tower,v:m,life:m.life,x:m.x-contact-delta,y:50,speed:30,damage:500})
+    const hit=laneForecast(g,u,m,d)
+    assert.equal(hit.hp>0&&hit.hp<=hit.damage,delta>0)
+    g.attack(u,m)
+    for(let n=0;n<=contact;n++)g.tick(1/tickRate)
+    assert.equal(m.hp,0)
+    assert.equal(g.fx.some(f=>f.reign),delta>0)
+  }
+})
+
+test('released icicles share one Reign cooldown with the projected follow-up attack',()=>{
+  for(const ready of [0,1]){
+    const {g,u,m,d}=setup(152)
+    g.wave=Infinity
+    Object.assign(u,{hits:2,reign:90})
+    const {at}=laneContacts(g,u,m,d)
+    u.boltReady=at[ready]/tickRate
+    const first=laneForecast(g,u,m,d)
+    g.attack(u,m)
+    for(let n=0;n<7;n++)g.tick(1/tickRate)
+    assert.equal(g.shots.filter(s=>s.u===u&&!s.launch).length,3)
+    const next=laneForecast(g,u,m,d)
+    assert.ok(Math.abs(next.hp-(m.hp-first.damage))<1e-6)
+    const body={...m}
+    const schedule=shotSchedule(g,u.team,new Map([[m,body]]))
+    for(let i=1;i<=20;i++)advanceLaneShots(g,schedule,i,g.time+i/tickRate)
+    assert.ok(Math.abs(body.hp-next.hp)<1e-6)
+    for(let n=0;n<20;n++)g.tick(1/tickRate)
+    assert.ok(Math.abs(m.hp-next.hp)<1e-6)
+    assert.equal(u.boltReady,3+(at[ready]+1)/tickRate)
+    assert.equal(next.damage,lastHitDamage(g,m))
+  }
+})
+
+test('Last Hit accounts for Storm before each hero’s contact and leaves same-tick lightning until after the swing',()=>{
+  for(const {id,name} of heroes)for(const offset of [-1,0]){
+    const {g,u,m,d}=setup(id)
+    g.wave=Infinity
+    const first=laneContacts(g,u,m,d).at[0]
+    assert.ok(first>1,name)
+    const hp=m.hp
+    Object.assign(u,{stormUntil:90,stormBolt:(first+offset)/tickRate})
+    const preview=laneForecast(g,u,m,d)
+    assert.equal(preview.hp,offset?hp-m.max*.2:hp,name)
+    assert.equal(m.hp,hp)
+    assert.equal(u.stormBolt,(first+offset)/tickRate)
+    g.attack(u,m)
+    for(let i=1;i<first;i++)g.tick(1/tickRate)
+    assert.ok(Math.abs(preview.hp-m.hp)<1e-6,name)
+    g.tick(1/tickRate)
+    assert.ok(m.hp<hp-m.max*.2,name)
+  }
+})
+
+test('Storm previews include allied true damage and respect guards, vision, expiry and cooldown',()=>{
+  for(const mode of ['ally','expire','spent','guard','hidden']){
+    const {g,u,m,d}=setup()
+    const a=g.heroes.find(h=>h!==u&&h.team===u.team)
+    Object.assign(a,{x:m.x-1,y:m.y,stormBolt:2/tickRate,stormUntil:mode==='expire'?2/tickRate:90})
+    m.hp=m.max*.2
+    if(mode==='spent')a.stormBolt=3
+    if(mode==='guard')m.teleportGuards=1
+    if(mode==='hidden')g.concealed=(e,team)=>e===m||Match.prototype.concealed.call(g,e,team)
+    const expected=mode==='ally'?0:m.hp
+    assert.equal(laneForecast(g,u,m,d).hp,expected,mode)
+    g.tick(1/tickRate)
+    g.tick(1/tickRate)
+    assert.equal(m.hp,expected,mode)
+  }
+})
+
+test('equipment damage can stop a draw on the release tick before the projectile pass',()=>{
+  for(const tick of [14,15]){
+    const {g,m,ally,bow,step}=crossfire(tick)
+    bow.stun=1
+    const u=g.heroes.find(h=>h.team===1)
+    Object.assign(u,{x:56,y:50,weapons:new Set([1128]),nextShop:Infinity})
+    g.shots.push({u,v:ally,x:ally.x,y:ally.y-tick/3,life:ally.life,speed:10,handX:0,damage:5})
+    assert.equal(lastHitHint(g,m),tick===14)
+    step(14)
+    assert.ok(ally.hp>0)
+    assert.equal(lastHitHint(g,m),tick===14)
+    step(2)
+    assert.equal(ally.hp,0)
+    assert.equal(m.hp,tick===14?35:0)
+  }
+})
+
+test('Crimson damage before a last hit changes both the button and bot target, a tied pulse follows the attack',()=>{
+  for(const delta of [-1,0,1]){
+    const {g,u,m,d,minion}=setup()
+    const other=minion(),owner=g.heroes[1]
+    const strike=laneContacts(g,u,m,d).at[0]
+    const step=n=>{while(n-->0)g.tick(1/tickRate)}
+    m.hp=20
+    other.hp=45
+    m.burn={owner,next:(strike+delta)/tickRate,left:1}
+    const before={...m.burn}
+    assert.equal(laneForecast(g,u,m,d).hp,delta<0?-15:20)
+    assert.equal(lanePlan(g,u,m).target,delta<0?other:m)
+    assert.equal(lastHitHint(g,m),delta>0)
+    assert.equal(lastHitGuide(g).unit,delta>0?m:other)
+    assert.equal(g.auxiliaryTarget('minion'),delta>0?m:other)
+    assert.deepEqual(m.burn,before)
+    g.attack(u,m)
+    step(strike-1)
+    assert.equal(m.hp,delta<0?0:20)
+    step(1)
+    assert.equal(m.hp,0)
+  }
+})
+
+test('an archer can trade through a lethal burn on release but not a tick earlier',()=>{
+  for(const tick of [14,15]){
+    const {g,m,ally,bow,step}=crossfire(14)
+    bow.stun=1
+    const owner=g.heroes.find(h=>h.team===1)
+    ally.burn={owner,next:tick/tickRate,left:1}
+    assert.equal(lastHitHint(g,m),tick===14)
+    assert.equal(ally.burn.left,1)
+    step(15)
+    assert.equal(ally.hp,0)
+    assert.equal(m.hp,tick===14?35:0)
+  }
+})
+
+test('a released basic can refresh a due Crimson pulse before a reserved arrow, a secondary cannot',()=>{
+  for(const secondary of [false,true]){
+    const {g,u,m,d}=setup(),a=g.heroes[1]
+    g.wave=Infinity
+    Object.assign(a,{x:50,y:51,crimson:2,level:10})
+    m.hp=1500
+    m.burn={owner:u,next:1/30,left:1}
+    g.shots.push({u:a,v:m,x:m.x+1,y:m.y,handX:0,life:m.life,speed:30,damage:12,secondary})
+    const forecast=laneForecast(g,u,m,d,30,undefined,1)
+    assert.equal(m.burn.left,1)
+    assert.equal(m.burn.owner,u)
+    for(let i=0;i<30;i++)g.tick(1/tickRate)
+    g.attack(u,m)
+    const n=laneContacts(g,u,m,d).at[0]
+    for(let i=1;i<n;i++)g.tick(1/tickRate)
+    assert.equal(m.burn,null)
+    assert.ok(Math.abs(forecast.hp-m.hp)<1e-7)
+  }
+})
+
+test('a Crimson slow changes which side of the burn tick a homing arrow reaches',()=>{
+  for(const secondary of [false,true]){
+    const {g,u,m}=setup(),a=g.heroes[1],d=3.65
+    Object.assign(a,{x:50,y:52,crimson:20})
+    Object.assign(m,{x:u.x+d,speed:3.5,skin:'warrior1',moving:true,hp:5000,
+      retaliation:{attacker:u,life:u.life,until:4},burn:{owner:a,next:7/tickRate,left:1}})
+    g.wave=Infinity
+    g.bot=(e,dt)=>{if(e===m)Match.prototype.bot.call(g,e,dt)}
+    g.shots.push({u:a,v:m,x:m.x+1,y:m.y,speed:30,damage:1,handX:0,life:m.life,secondary})
+    const before={...m.burn},forecast=laneForecast(g,u,m,d,0,undefined,1)
+    assert.equal(m.chillStacks,undefined)
+    assert.deepEqual(m.burn,before)
+    const tick=secondary?7:8
+    g.attack(u,m)
+    for(let n=1;n<tick;n++)g.tick(1/tickRate)
+    assert.ok(Math.abs(forecast.hp-m.hp)<1e-7,JSON.stringify([secondary,forecast.hp,m.hp]))
+    g.tick(1/tickRate)
+    assert.ok(m.hp<4900)
   }
 })

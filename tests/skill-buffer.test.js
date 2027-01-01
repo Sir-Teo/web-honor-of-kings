@@ -796,7 +796,7 @@ test('a disable expiring on the very next tick does not interrupt the pending ac
 test('interruptible draws give up the remaining windup when silenced before launch',()=>{
   for(const [id,first,next] of [
     [109,0,1],[109,1,0],[112,0,1],[112,1,0],[169,1,0],[169,2,0],[153,1,0],
-    [152,0,1],[152,1,0],[152,2,0],[537,1,0],[184,1,0],[118,0,1],[118,2,1]
+    [152,0,1],[152,1,0],[152,2,0],[537,1,0],[184,1,0],[118,0,1],[118,2,1],[142,1,0]
   ]){
     const {g,u,e,input,step}=setup(id)
     Object.assign(e,{x:54,y:50,revealed:10})

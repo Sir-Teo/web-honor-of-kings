@@ -78,6 +78,15 @@ test('an aggressor gets one acquisition per lock, including leaving and re-enter
   assert.equal(d.focusAt,9)
 })
 
+test('the boss alert plays the complete clip and yields to a new personal warning',()=>{
+  const pose=threatPoses(),b={alertAt:5},alert='Battle_EnemyInGrass'
+  assert.equal(pose(b,alert,5.1).scale,1)
+  assert.equal(pose(b,alert,5+22/60).scale,.31209)
+  assert.equal(pose(b,alert,5+22/60,true).scale,1)
+  assert.equal(pose(b,'Battle_MonsterIcon',5.38).scale,.07132)
+  assert.equal(pose({replayThreat:{start:5}},alert,5+22/60).scale,.31209)
+})
+
 test('threat icons follow the BloodHud entrance once and clear immediately on interruption',()=>{
   const pose=threatPoses(),a={life:1},b={}
   const start=pose(a,true,3)

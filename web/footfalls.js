@@ -10,7 +10,7 @@ function gait(u,t){
   if(id===193&&u.armorUntil>t)return footfalls['193Run_Suit']
   if(id===166&&u.valiantUntil>t)return footfalls['166Spell1_Run']
   if(id===538&&spearAge(u,t)<3)return footfalls['538Run01']
-  if(id===129&&u.rush>t||id===153&&u.fadeSpeed>t)return footfalls[id+'Run2']
+  if(id===129&&u.rush>t||id===153&&u.hiddenUntil>t)return footfalls[id+'Run2']
   return footfalls[id]
 }
 

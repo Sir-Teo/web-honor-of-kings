@@ -1,9 +1,10 @@
+import {committedRoute} from './strike-motion.js'
 import {projectHalberd} from './lu-bu.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {intercept,rocketBox,rocketStep,rocketCenter,rocketBlast,sunBox,sunBlast} from './projectiles.js'
 import {dropsBefore,applyDrop,walkAfterDrop} from './ordnance-path.js'
 import {controlDuration} from './boots.js'
-import {sunSpeed,sunSlow,sunStun} from './hou-yi.js'
+import {sunSpeed,slowArrow,sunStun} from './hou-yi.js'
 import {inSight} from './vision.js'
 import {inField,fieldDiagonal} from './nav.js'
 import {projectileStride} from './stride.js'
@@ -42,7 +43,7 @@ function screen(g,body,shot,at,stun){
   if(!rocket&&body.hp&&!event.cleansed){
     const runner=body.runner??=Object.create(e)
     if(stun&&!event.controlImmune)body.stun=at+stun*controlDuration(e,at)
-    sunSlow({time:at},runner,.3+.15*shot.rank,1)
+    slowArrow({time:at},runner,shot.rank)
   }
 }
 
@@ -59,17 +60,19 @@ export function globalSplashes(g,team,horizon,hidden){
   for(const p of g.sunArrows??[])add(p,false)
   if(!shots.length)return blasts
   const bodies=[]
+  const viewer=team===g.player.team?g.player:shots[0].u
   for(const e of g.heroes){
     if(!e.hp||e.retired||e.team===team||hidden?.has(e)||g.concealed(e,team))continue
-    const track=!e.halberd&&!e.recall&&team===g.player.team&&projectileStride(g,g.player,e)
+    const dash=!e.halberd&&!e.recall&&committedRoute(g,viewer,e)
+    const track=!dash&&!e.halberd&&!e.recall&&team===g.player.team&&projectileStride(g,g.player,e)
     const dir=track&&{x:track.dx,y:track.dy}
     const body={x:e.x,y:e.y,hp:e.hp,team:e.team,target:e,invulnerable:e.invulnerable,
-      recall:e.recall,path:track&&{dir,speed:track.speed},prior:[]}
+      recall:e.recall,dash,path:track&&{dir,speed:track.speed},prior:[]}
     if(e.nimbus)copyNimbus(body,e)
     bodies.push(body)
   }
   if(!bodies.length)return blasts
-  const jumping=bodies.filter(b=>b.target.halberd)
+  const moving=bodies.filter(b=>b.target.halberd||b.dash)
   const drops=dropsBefore(g,horizon+1e-8,team)
   // Cannon resolves before marked bombs, Sun Arrow after them.
   function bombs(time){
@@ -82,7 +85,15 @@ export function globalSplashes(g,team,horizon,hidden){
   for(let n=1;left;n++){
     const time=advanceTime(g.time,n/tickRate)
     if(time>horizon+1e-8)break
-    for(const b of jumping)projectHalberd(b,b.target,time)
+    for(const b of moving){
+      if(b.target.halberd)projectHalberd(b,b.target,time)
+      else if(b.dash){
+        if(b.stun>time){b.dash=null;continue}
+        const point=b.dash(time)
+        b.x=point.x
+        b.y=point.y
+      }
+    }
     for(const p of shots){
       if(p.done)continue
       if(!p.rocket&&drops.length)bombs(time)

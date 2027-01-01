@@ -27,12 +27,13 @@ async function run(){
         proto.clearRect=function(...args){
           if(this.canvas.id==='overlay'){
             window.frameCount=(window.frameCount||0)+1
-            window.mark=null
+            window.mark=window.rim=null
           }
           return clearRect.apply(this,args)
         }
         proto.drawImage=function(image,...args){
-          if((this.canvas.dataset.layer==='ground'||this.canvas.id==='overlay')&&image.src?.endsWith('/burning.png')){
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/burning-rim.png'))window.rim=true
+          if(this.canvas.id==='overlay'&&image.src?.endsWith('/burning.png')){
             window.mark=args[0]/64+4*args[1]/64
           }
           return drawImage.call(this,image,...args)
@@ -87,6 +88,7 @@ async function run(){
       if(!hasTouch)await p.mouse.move(width*.6,height*.5)
       await cast(1)
       await p.waitForFunction(()=>game.cinders.length&&game.heroes[5].stun>game.time&&window.mark===0)
+      assert.equal(await p.evaluate(()=>window.rim),null)
       await p.evaluate(()=>window.barrage=true)
       await cast(0)
       await p.waitForFunction(()=>window.freeze&&stage.children.filter(m=>m.name==='huoqiu_fly_01'&&m.visible).length===5)
@@ -98,9 +100,12 @@ async function run(){
       await p.evaluate(()=>window.capture=true)
       await cast(2)
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell3_2')
-      assert.deepEqual(await p.evaluate(()=>[game.heroes[5].burning,window.mark]),[10,10])
+      assert.deepEqual(await p.evaluate(()=>[game.heroes[5].burning,window.mark,window.rim]),[10,10,true])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/angela'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>stage.getObjectByName('anqila_qiu01_RM').visible))
+      const guard=p.locator('#buffs [data-effect="shieldUntil"]')
+      await guard.waitFor()
+      assert.match(await guard.getAttribute('aria-label'),/Blazing Brilliance · Control immunity · 2\.5s · [0-9]+ shield/)
       const stick=await p.locator('#stick').boundingBox()
       if(hasTouch)await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{
         x:stick.x+stick.width/2,y:stick.y+stick.height*.15,id:1
@@ -112,6 +117,8 @@ async function run(){
         window.capture=window.freeze=false
       })
       await p.waitForFunction(()=>window.freeze&&!stage.getObjectByName('anqila_qiu01_RM').visible)
+      await guard.waitFor({state:'detached'})
+      assert.ok(await p.evaluate(()=>game.player.indomitable<=game.time))
       assert.ok(await p.locator('.spell.s2').evaluate(b=>{
         const left=parseFloat(b.style.getPropertyValue('--recast'))
         const ring=getComputedStyle(b,'::before')
@@ -167,8 +174,10 @@ async function run(){
         return !u.beam&&u.x<49.5&&u.indomitable>game.time&&shell.visible&&
           Math.abs(shell.position.x-u.x)<.01&&!stage.getObjectByName('anqila_van_01').visible
       })
+      assert.equal(await guard.getAttribute('data-timer'),'2.5s')
       await p.evaluate(()=>{for(let n=0;n<76;n++)advance(1/30)})
       await p.waitForFunction(()=>!game.player.shield&&!stage.getObjectByName('anqila_qiu01_RM').visible)
+      await guard.waitFor({state:'detached'})
       await press('#pause')
       await press('.pauseMenu nav button:has-text("Skills")')
       assert.match(await p.innerText('.abilityList'),/per pulse/)

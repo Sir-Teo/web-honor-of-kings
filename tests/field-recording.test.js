@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {visibleCoins} from '../web/roaming.js'
+import {repairing} from '../web/structures.js'
 import {fieldPlayback} from '../web/field-playback.js'
 import {recordMatch,recent} from '../web/history.js'
 import {loadReplay} from '../web/replay-store.js'
@@ -27,6 +28,125 @@ function at(g,time){
 function replay(g){
   return fieldPlayback(g,structuredClone(finishRecording(g).field))
 }
+
+test('crystal repair waits out each combat lock on reverse seeks and respects the recorded range',()=>{
+  const g=recording(),base=g.bases[1]
+  for(const d of g.defenses)if(d.team===1&&d.lane===1)d.hp=0
+  at(g,1)
+  g.hurt(g.player,base,100)
+  at(g,2)
+  at(g,6)
+  g.hurt(g.player,base,100)
+  at(g,7)
+  at(g,12)
+  const track=structuredClone(finishRecording(g).field)
+  const red=track.actors.find(a=>a.kind==='base'&&a.team===1)
+  assert.equal(red.range,9.3)
+  red.range=11 // Earlier builds recorded an eleven-unit crystal ring.
+  const {game,seek}=fieldPlayback(g,track)
+  for(const [time,active] of [[2,false],[6,true],[7,false],[11,true],[10,false],[6,true],[5,false]]){
+    seek(time,0)
+    assert.equal(game.bases[1].range,11)
+    assert.equal(repairing(game.bases[1],time),active)
+  }
+})
+
+test('melee weapon reach follows the recorded buff on reverse seeks and consumption',()=>{
+  for(const [id,key,reach] of [[117,'hammer',4],[193,'armorUntil',3]]){
+    const g=new Match(heroes.find(h=>h.id===id)),u=g.player
+    beginRecording(g)
+    at(g,1)
+    u[key]=4
+    at(g,2)
+    u[key]=0
+    at(g,3)
+    at(g,4)
+    const {game,seek}=replay(g)
+    for(const [time,r] of [[1,2.8],[2,reach],[3,2.8],[2.9,reach],[1,2.8]]){
+      seek(time,0)
+      assert.equal(game.attackReach(),r)
+    }
+  }
+})
+
+test('Wish replay preserves the stationary strike origin after movement and reverse seeks',()=>{
+  const g=new Match(heroes.find(h=>h.id===537)),u=g.player,v=g.heroes[5]
+  g.bot=g.defend=g.playerActions=()=>{}
+  Object.assign(u,{x:50,y:50,thunderHit:4,legacyUntil:4})
+  Object.assign(v,{x:56,y:50,revealed:4})
+  beginRecording(g)
+  g.attack(u,v)
+  const release=u.thunderWindup.at
+  g.tick(release)
+  captureFrame(g)
+  u.y+=3
+  g.tick(.45)
+  captureFrame(g)
+  g.tick(1)
+  captureFrame(g)
+  const {game,seek}=replay(g)
+  for(const age of [.41,.8,1.4,.21]){
+    seek(release+age,0)
+    const wave=game.fx.find(f=>f.waveForm!=null)
+    assert.equal(!!wave,age<1.316)
+    if(wave){
+      assert.deepEqual([wave.waveForm,wave.p.x,wave.p.y,wave.dx],[1,50,50,1])
+      assert.ok(Math.abs(wave.dy)<1e-8)
+      assert.equal(wave.duration,1.316)
+    }
+  }
+})
+
+test('Legacy links restore both actor bindings on forward and backward seeks',()=>{
+  const g=new Match(heroes.find(h=>h.id===537)),u=g.player,[v,w]=g.heroes.slice(5)
+  g.bot=g.defend=g.playerActions=()=>{}
+  Object.assign(u,{x:50,y:50,legacyUntil:4})
+  Object.assign(v,{x:56,y:50,revealed:4})
+  Object.assign(w,{x:56,y:54,revealed:4})
+  beginRecording(g)
+  g.attack(u,v)
+  const release=u.thunderWindup.at
+  g.tick(release)
+  captureFrame(g)
+  v.x+=1
+  at(g,release+.1)
+  g.tick(.22)
+  captureFrame(g)
+  const {game,seek}=replay(g)
+  for(const [age,count] of [[.1,2],[.25,1],[.31,0],[.1,2]]){
+    seek(release+age,0)
+    const links=game.fx.filter(f=>f.legacyLink)
+    assert.equal(links.length,count)
+    if(count===2){
+      const [a,b]=links
+      assert.ok(a.owner===game.player&&a.target===game.heroes[5])
+      assert.ok(b.owner===a.target&&b.target===game.heroes[6])
+      assert.equal(a.target.x,57)
+      assert.deepEqual([a.height,a.endHeight,b.height,b.endHeight],[2.5,1,1.5,1.5])
+    }
+  }
+})
+
+test('Devara replay seeks preserve Wish reach across both expirations and release',()=>{
+  const g=new Match(heroes.find(h=>h.id===537)),u=g.player
+  beginRecording(g)
+  at(g,1)
+  Object.assign(u,{thunderHit:4,legacyUntil:3,range:8,shield:130,shieldUntil:4,thunderShieldSource:2})
+  at(g,2)
+  u.thunderShieldSource=0
+  u.range=6.5
+  at(g,3)
+  u.thunderHit=0
+  u.range=6
+  at(g,3.5)
+  at(g,4)
+  const {game,seek}=replay(g)
+  for(const [time,reach] of [[1,6],[2,8],[3,6.5],[3.5,6],[2.99,8],[3.2,6.5],[1,6]]){
+    seek(time,0)
+    assert.equal(game.attackReach(),reach)
+    assert.equal(game.player.thunderShieldSource,time<2?undefined:time<3?2:0)
+  }
+})
 
 test('held replay properties survive reverse seeks and re-entry into a troop lifetime',()=>{
   const g=recording(),m=g.add(0,'minion',{x:45,y:50},500,10,6)
@@ -139,6 +259,8 @@ test('Shadow warnings keep the live distance band and restart time across reveal
   beginRecording(g)
   enemy.hiddenUntil=31
   at(g,1)
+  enemy.x=58
+  at(g,1.02)
   enemy.x=55
   at(g,1.03)
   enemy.revealed=1.08
@@ -156,6 +278,10 @@ test('Shadow warnings keep the live distance band and restart time across reveal
     assert.equal(shadowThreat(game,game.player),level)
     assert.equal(game.player.replayShadowWarning?.at,start)
     assert.equal(shadowThreat(game,game.heroes[6]),0)
+  }
+  for(const [t,row] of [[1.025,38],[1.01,40],[1.021,38]]){
+    seek(t,6)
+    assert.deepEqual(game.player.replayShadowWarning,{level:1,row,at:1})
   }
   for(const actor of track.actors)delete actor.changes.replayShadowWarning
   const old=fieldPlayback(g,track)
@@ -178,6 +304,24 @@ test('Gao’s proximity gauge drains, resets and rewinds independently of the sp
   for(const [t,left] of [[4.5,3],[3.5,1.5],[1.5,3],[2.5,2.5],[5,0]]){
     seek(t,0)
     assert.equal(shadowRemaining(game.player,t),left)
+  }
+})
+
+test('seeking across Shadow recovery uses the recorded meter without simulating enemy positions',()=>{
+  const g=new Match(heroes.find(h=>h.id===153)),p=g.player
+  beginRecording(g)
+  Object.assign(p,{hiddenUntil:32,detected:2})
+  at(g,2)
+  Object.assign(p,{detected:0,shadowSpent:2,shadowRefill:4.3})
+  at(g,4)
+  Object.assign(p,{detected:6.3,shadowSpent:1.25,shadowRefill:0})
+  at(g,6.3)
+  g.reveal(p)
+  at(g,8.05)
+  const {game,seek}=replay(g)
+  for(const [t,left] of [[7.3,.75],[4.15,1],[5.3,1.375],[3,2],[6.3,1.75],[8.05,0]]){
+    seek(t,0)
+    assert.ok(Math.abs(shadowRemaining(game.player,t)-left)<1e-8)
   }
 })
 
@@ -393,7 +537,9 @@ test('seeking through the Fire Falcon sweep restores the warning, impact and for
   assert.equal(game.falcon.impact.hit,true)
   const end=game.player.x
   seek(33.6,0)
-  assert.equal(game.falcon.action,'Spell2')
+  assert.equal(game.falcon.action,'Spell1')
+  assert.equal(game.falcon.impact.radius,4)
+  assert.equal(game.falcon.impact.clip,1.53)
   assert.equal(game.falcon.impact.hit,false)
   assert.ok(game.player.x>end)
   seek(32,0)

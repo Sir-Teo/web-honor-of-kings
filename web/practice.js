@@ -1,3 +1,4 @@
+import {grantReign} from './reign.js'
 import {trainingPosition} from './respawn.js'
 import {trainSpirit} from './vision-spirit.js'
 import {awaken,awakened} from './awakening.js'
@@ -13,7 +14,7 @@ import {endRecall} from './wukong.js'
 import {nextPit,spawnRiverBoss,spawnStorm,bossName,riverPhase,riverTick} from './river.js'
 import {riverSites} from './assets/terrain/camps.js'
 import {phaseOf} from './river-clock.js'
-import {beginRiverAttack,riverMoves} from './river-attacks.js'
+import {beginRiverAttack,beginCounter,riverMoves} from './river-attacks.js'
 import {dist} from './kits.js'
 import {awakenCamp} from './jungle.js'
 import {idleOpponent} from './practice-cast.js'
@@ -308,6 +309,8 @@ export function practiceTeleport(g,x,y,u=g.player,scout=false){
 // Cancel the old attempt before reusing an actor. In particular, the
 // player keeps the same life on teleport so old missiles could follow.
 function resetMonsters(g,members){
+  g.fx=g.fx.filter(f=>f.kind!=='campSwipe'||!members.includes(f.owner))
+  g.campHeals=g.campHeals.filter(s=>!members.includes(s.u))
   g.shots=g.shots.filter(s=>!members.includes(s.u)&&!members.includes(s.v))
   g.queue=g.queue.filter(job=>!members.includes(job.u))
   if(members.includes(g.input.lock?.target)||members.includes(g.input.autoTarget?.target))g.lockTarget(null)
@@ -356,11 +359,13 @@ export function drillLock(g,b){
   return ''
 }
 
-const validMove=(b,kind)=>kind==='slam'||kind===({overlord:'sweep',tyrant:'pulse'})[b.buff]
+const validMove=(b,kind)=>kind==='slam'||kind==='counter'&&b.buff!=='storm'||kind===({overlord:'sweep',tyrant:'pulse',storm:'pulse'})[b.buff]
 
-function enterPit(g,site){
+function enterPit(g,b,site,kind){
+  // The dragon's centered slam reaches five units.
+  const distance=b===g.storm&&kind==='slam'?3:5.5
   const side=site.x<50?-1:1
-  if(!practiceTeleport(g,site.x+5.5*side,site.y))return false
+  if(!practiceTeleport(g,site.x+distance*side,site.y))return false
   g.player.face={x:-side,y:0}
   g.lockTarget(null)
   return true
@@ -369,7 +374,7 @@ function enterPit(g,site){
 function startEncounter(g,b,kind){
   b.deadUntil=g.time
   if(!kind){
-    g.notice(bossName(b)+' · Attack to engage')
+    g.notice(bossName(b)+' · Attack to engage',b)
     return
   }
   b.face={x:b.spawn.x<50?-1:1,y:0}
@@ -385,8 +390,13 @@ function startEncounter(g,b,kind){
       delete g.practice.pitTrial
       return
     }
-    beginRiverAttack(g,b,p,kind)
-    trial.zone=b.impact
+    if(kind==='counter'){
+      beginCounter(g,b,p)
+      trial.zone=b.retaliation
+    }else{
+      beginRiverAttack(g,b,p,kind)
+      trial.zone=b.impact
+    }
   })
   g.notice(bossName(b)+' · '+riverMoves[kind])
   // Hand over to the field countdown when the windup begins.
@@ -395,12 +405,12 @@ function startEncounter(g,b,kind){
 
 // The scoreboard only restarts its selected boss, keeping the schedule.
 export function practiceBoss(g,b,kind){
-  if(drillLock(g,b)||!kind||!validMove(b,kind)||!enterPit(g,b.spawn))return false
+  if(drillLock(g,b)||!kind||!validMove(b,kind)||!enterPit(g,b,b.spawn,kind))return false
   const {training,pitIndex}=b,dark=nextPit(g,b)?.dark??b.dark
   resetMonsters(g,[b])
   b.training=training
   if(b===g.storm)spawnStorm(g,b,pitIndex)
-  else spawnRiverBoss(Object.assign(b,{dark}))
+  else spawnRiverBoss(Object.assign(b,{dark}),g.time)
   startEncounter(g,b,kind)
   return true
 }
@@ -418,6 +428,14 @@ export function practiceSpirit(g,s){
   g.player.face={x:-dx/d,y:-dy/d}
   trainSpirit(g,s)
   g.notice(ally?'Move onto the blue spirit':'Stay on the red spirit for 1.5s')
+  return true
+}
+
+// Practice grants only the selected reward. Keep the hero in place and
+// leave the river, team payout and Primal Bond untouched.
+export function practiceReign(g,stage){
+  if(!g.practice||stage!==0&&stage!==1||!canTeleport(g,g.player)||g.player.reign>g.time)return false
+  grantReign(g.player,g.time,stage===1)
   return true
 }
 
@@ -445,7 +463,7 @@ export function practiceRiver(g,stage,pit,kind=null){
   if(!mode||![0,1,2].includes(stage)||![0,1].includes(pit))return false
   const storm=stage===2,b=storm?g.storm:mode.fixedBosses[pit]
   const site=riverSites[b.buff][storm?pit:stage]
-  if((kind!==null&&!validMove(b,kind))||!enterPit(g,site))return false
+  if((kind!==null&&!validMove(b,kind))||!enterPit(g,b,site,kind))return false
   const change=stage!==mode.river?.stage
   resetMonsters(g,change?[...mode.fixedBosses,g.storm]:[b])
   mode.river={stage,pit}
@@ -457,7 +475,7 @@ export function practiceRiver(g,stage,pit,kind=null){
   }else{
     g.storm.deadUntil=Infinity
     for(const boss of g.bosses)if(change||boss===b){
-      spawnRiverBoss(Object.assign(boss,{training:true,dark:stage===1,deadUntil:g.time}))
+      spawnRiverBoss(Object.assign(boss,{training:true,dark:stage===1,deadUntil:g.time}),g.time)
     }
   }
   startEncounter(g,b,kind)

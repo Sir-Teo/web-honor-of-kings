@@ -1,10 +1,11 @@
 import {beamHits,beamGap,beamReach,beamWidth,pulseDelay} from './beam.js'
 import {channeling,beamPulses,beamSources} from './beam-forecast.js'
 import {impactTime,tickRate} from './match-clock.js'
-import {previewWait} from './skill-buffer.js'
+import {previewWait,queuedSkill} from './skill-buffer.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {projectileStride,strideSamples} from './stride.js'
 import {shape} from './aim.js'
+import {pendingFlashSkill} from './flash-windup.js'
 import {turnedFlame,cinderPulses} from './angela.js'
 import {flashLanding,flashTurn} from './common.js'
 import {dist} from './kits.js'
@@ -13,10 +14,18 @@ import {cinderAim,cinderFrames,cinderHits} from './cinder-contacts.js'
 import {flameHeadings,flameMotion,flameOrigin} from './flame-motion.js'
 
 function drawing(g,u,landing){
-  const pending=[]
+  const pending=[],slot=pendingFlashSkill(g,u)
+  if(slot==null)return pending
   for(const p of g.fireballs){
-    if(p.u!==u||p.launched||p.life!==u.life)continue
-    pending.push(landing?{...p,...turnedFlame(p,landing)}:{...p})
+    if(p.u!==u||p.slot!==slot||p.launched||p.life!==u.life)continue
+    const copy={...p}
+    if(landing)Object.assign(copy,turnedFlame(p,landing))
+    else if(p.drawing){
+      copy.x=u.x
+      copy.y=u.y
+      copy.from={x:u.x,y:u.y}
+    }
+    pending.push(copy)
   }
   return pending
 }
@@ -55,8 +64,8 @@ export function flameFlash(g,u,target,direct){
 
 // Draw a held cast along its first damaging pulse. The live channel
 // already shows its current facing and keeps only unspent pulses.
-function beamPreview(g,u,hidden,live){
-  const spec=shape(u.hero,2),aim=live?u.face:g.input.preview
+function beamPreview(g,u,hidden,live,aim){
+  const spec=shape(u.hero,2)
   if(!u.ranks[2]||g.botPlayer||!aim||!aim.x&&!aim.y)return
   const origin=live?u:flameOrigin(g,u,2)
   let steps
@@ -90,18 +99,24 @@ function beamPreview(g,u,hidden,live){
   return {slot:2,origin,aim:live?aim:steps[0].source.face,spec,draw:live?u.beamShot:null,plan:{contacts,trails,total:steps.length}}
 }
 
-// Once the cast commits, neither walking nor retargeting can move its
-// origin. A held Flash rotates copies of the original lanes in place of
-// building a new volley with a fresh delay and default convergence.
+// A queued tap can still track a target. Once cast, a held Flash rotates
+// copies of the original lanes with their existing delay and convergence.
 export function flamePreview(g,blink,hidden){
   const {player:u,input}=g
   if(u.hero.id!==142||!u.hp||g.replay||g.winner!=null)return
   const held=input.preview&&!input.cancel&&!input.castError
-  if(u.beam>g.time)return beamPreview(g,u,hidden,true)
-  if(held&&input.shape===shape(u.hero,2))return beamPreview(g,u,hidden,false)
+  if(u.beam>g.time)return beamPreview(g,u,hidden,true,u.face)
+  if(held&&input.shape===shape(u.hero,2))return beamPreview(g,u,hidden,false,input.preview)
   const flash=held&&input.shape===shape(u.hero,3,'flash')
+  const q=!input.aiming&&!g.botPlayer&&input.bufferedSkill&&queuedSkill(g,input.bufferedSkill.i)
   let pending,draw,slot,aim
-  if(!held||flash){
+  if(q){
+    slot=q.i
+    const result=g.resolveCast(u,slot,q.aim,q.portrait,q.selection,q.move)
+    if(result.error)return
+    aim=result.aim??{...result.v,distance:result.range}
+    if(slot===2)return beamPreview(g,u,hidden,false,aim)
+  }else if(!held||flash){
     if(!g.fireballs.length)return
     pending=drawing(g,u,blink?.origin)
     draw=pending[0]

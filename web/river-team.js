@@ -4,14 +4,14 @@ import {bossName} from './river.js'
 import {dist} from './kits.js'
 import {activeCall,liveCall} from './signals.js'
 import {inSight} from './vision.js'
-import {dangerGap,dangerSources} from './river-attacks.js'
+import {dangerGap,dangerZones,riverPending} from './river-attacks.js'
 import {smitePriority,closingForSmite} from './objective-smite.js'
 import {rememberMessage} from './team-messages.js'
 import {nearbyThreat} from './objective-response.js'
 import {arrivalAt} from './travel-time.js'
 import {basicDeadline} from './attack-speed.js'
 import {commonSkills} from './common.js'
-import {phaseOf} from './river-clock.js'
+import {phaseOf,knownPit} from './river-clock.js'
 
 const radius=28,windowSeconds=7
 
@@ -23,10 +23,11 @@ function occupied(g,u){
 // A jungler approaching a pit can ask for help before the first hit. A player
 // engaging a boss also gets support even when the jungler is elsewhere.
 function lead(g,b,team){
+  const site=knownPit(g,b,team)
   const p=manualHero(g)
-  if(team===p?.team&&p.hp&&!p.recall&&!occupied(g,p)&&b.playerHit>g.time-4&&dist(p,b)<=14)return p
+  if(team===p?.team&&p.hp&&!p.recall&&!occupied(g,p)&&b.playerHit>g.time-4&&dist(p,site)<=14)return p
   return g.heroes.find(u=>u.team===team&&u.hp&&!u.retreat&&!u.recall&&
-    u.camp===b&&!occupied(g,u)&&dist(u,b)<=22)
+    u.camp===b&&!occupied(g,u)&&dist(u,site)<=22)
 }
 
 function neededInLane(g,u,b){
@@ -51,20 +52,21 @@ function smitePlan(g,u,b,until){
 }
 
 function recruit(g,team,b,leader,last){
+  const site=knownPit(g,b,team)
   const end=b.training?Infinity:phaseOf(b).until??Infinity
   // riverPhase retires this boss before heroes act on the departure tick.
   const until=Math.min(g.time+windowSeconds,end-1e-8)
-  const covered=leader&&smitePlan(g,leader,b,until)
+  const covered=leader&&smitePlan(g,leader,site,until)
   const choices=[]
   for(const u of g.heroes){
     if(u.team!==team||u===leader||u.camp?.boss&&u.camp!==b)continue
-    const distance=dist(u,b)
-    if(distance>radius||!eligible(g,u,b))continue
-    const smite=smitePlan(g,u,b,until)
+    const distance=dist(u,site)
+    if(distance>radius||!eligible(g,u,site))continue
+    const smite=smitePlan(g,u,site,until)
     const reach=g.attackReach(u)
     let at=smite?.at??Infinity
     if(!smite||reach>commonSkills.smite.radius)
-      at=Math.min(at,Math.max(basicDeadline(u),arrivalAt(g,u,b,reach)))
+      at=Math.min(at,Math.max(basicDeadline(u),arrivalAt(g,u,site,reach)))
     if(!(at<until))continue
     // Score time to a useful position. Keep the existing travel allowances
     // in map units, and only retain a seat for the same life at this pit.
@@ -97,14 +99,15 @@ export function organizeRiver(g){
     if(!target)continue
     const same=last?.objective===target&&last.life===target.life
     const responders=recruit(g,team,target,leader,same?last:null)
+    const {x,y}=knownPit(g,target,team)
     if(team===g.player.team&&leader&&leader!==g.player&&!same&&!(g.nextRiverPing>g.time)){
-      g.riverPing={type:'attack',x:target.x,y:target.y,objective:target,life:target.life,
+      g.riverPing={type:'attack',x,y,objective:target,life:target.life,
         label:leader.hero.name+' · Attack '+bossName(target),at:g.time,until:g.time+3}
       g.nextRiverPing=g.time+18
       rememberMessage(g,'Attack '+bossName(target),'assets/signal-attack.png',leader)
     }
     g.riverTeams[team]={type:'attack',objective:target,life:target.life,responders,
-      x:target.x,y:target.y,leader}
+      x,y,leader}
   }
 }
 
@@ -127,6 +130,7 @@ export function riverOrder(g,u){
 // finishing range, help secure it instead of chasing a retreating hero.
 export function riverTarget(g,u,order){
   const b=order.objective
+  if(knownPit(g,b,u.team)!==b)return null
   if(b.hp>b.max*.2&&!closingForSmite(g,u,b)){
     const threat=nearbyThreat(g,u,b)
     if(threat)return threat
@@ -158,25 +162,32 @@ export function escapeHeading(u,b,zone,unsafe){
 }
 
 export function evadeSlam(g,u,dt){
-  for(const b of dangerSources(g)){
-    const zone=b.impact
+  const zones=dangerZones(g)
+  let hold
+  for(const [b,zone] of zones){
     if(zone?.kind==='gust'&&u.indomitable>zone.at)continue
     // A dodge step can carry the bot beyond the warning margin.
     // Hold it clear so it cannot dash back into the slam before impact.
-    if(!b.hp||!zone||zone.hit||zone.at<g.time)continue
+    if(!riverPending(zone,u))continue
     const gap=dangerGap(u,zone)
     if(gap>(u.dodge?.zone===zone?1.5:.5))continue
     if(u.invulnerable>zone.at||u.recall&&u.recall<zone.at||!inSight(g,zone,u.team))continue
-    if(gap>.15){
-      // Don't immediately path back into the warning to resume combat.
-      const call=activeCall(g,u)
-      const engaged=call?call.objective===b:u.camp===b||riverOrder(g,u)?.objective===b
-      if(!u.recall&&!u.retreat&&engaged&&dist(u,b)<=u.range)g.attack(u,b)
-      return true
+    // Being clear of the first ring does not make it safe to stop.
+    if(gap>.15){hold??=b;continue}
+    if(u.dodge?.zone!==zone||u.dodge.recheck<=g.time){
+      const unsafe=zones.length>1?point=>zones.some(([,other])=>other!==zone&&riverPending(other,u)&&
+        dangerGap(point,other)<.15&&inSight(g,other,u.team)):null
+      const heading=escapeHeading(u,b,zone,unsafe)??escapeHeading(u,b,zone)
+      u.dodge={zone,heading,recheck:g.time+.2}
     }
-    if(u.dodge?.zone!==zone||u.dodge.recheck<=g.time)
-      u.dodge={zone,heading:escapeHeading(u,b,zone),recheck:g.time+.2}
     g.walk(u,u.dodge.heading,dt)
+    return true
+  }
+  if(hold){
+    // Keep fighting from outside the danger area without walking back in.
+    const call=activeCall(g,u)
+    const engaged=call?call.objective===hold:u.camp===hold||riverOrder(g,u)?.objective===hold
+    if(!u.recall&&!u.retreat&&engaged&&dist(u,hold)<=u.range)g.attack(u,hold)
     return true
   }
   u.dodge=null

@@ -5,6 +5,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {wealth,purchase,indexOf} from '../web/equipment.js'
 import {passiveGold} from '../web/economy.js'
+import {nextIncome} from '../web/passive-income.js'
 import {passiveXP,xpNeeded} from '../web/skill-order.js'
 import {roamTick} from '../web/roaming.js'
 import {marchSpeed} from '../web/waves.js'
@@ -79,11 +80,28 @@ test('Guerrilla checks total wealth when an ally spends their cash',()=>{
   assert.equal(wealth(a),300)
 })
 
+test('a payout jumps once on each APK rate boundary and preview matches payment',()=>{
+  let prior=0
+  for(const [at,xp] of [[30,2],[60,3],[240,4],[420,5],[600,6],[780,7],[2100,7]]){
+    assert.equal(passiveXP(at-1.1,at-.1),prior)
+    assert.equal(passiveXP(at-.9,at-.001),0)
+    assert.deepEqual(nextIncome(at-.01),{at,xp,gold:3})
+    assert.equal(passiveXP(at-.001,at-1e-10),xp)
+    assert.equal(passiveGold(at-.001,at-1e-10),3)
+    assert.equal(passiveXP(at-1e-10,at+.99),0)
+    assert.deepEqual(nextIncome(at),{at:at+1,xp,gold:3})
+    prior=xp
+  }
+  assert.deepEqual(nextIncome(0),{at:30,xp:2,gold:3})
+  assert.equal(passiveXP(900,780),0)
+})
+
 test('XP costs keep rising after the ultimate and late rates integrate over replay seeks',()=>{
   for(let i=2;i<15;i++)assert.ok(xpNeeded(i)>xpNeeded(i-1))
-  assert.equal(xpNeeded(4),475)
-  assert.equal(xpNeeded(14),1685)
-  const sum=57+180*(3+4.05+5.05+5.58)+120*6.625
+  assert.deepEqual(Array.from({length:14},(_,i)=>xpNeeded(i+1)),
+    [160,298,446,524,613,713,825,950,1088,1240,1406,1585,1778,1984])
+  assert.equal(xpNeeded(15),Infinity)
+  const sum=60+180*(3+4+5+6)+121*7
   near(passiveXP(0,900),sum)
   let total=0
   for(let i=0;i<27000;i++)total+=passiveXP(i/30,(i+1)/30)

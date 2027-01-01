@@ -189,7 +189,9 @@ test('a self-only guard prediction requires a usable spell and no other save or 
   g.botPlayer=true
   assert.equal(intimidateForecast(g,u),undefined)
   g.botPlayer=false
-  Object.assign(g.heroes[6],{x:u.x+5,y:u.y,revealed:95,weakenedUntil:95,intimidatedUntil:95,weakness:.25})
+  Object.assign(g.heroes[6],{x:u.x+4.501,y:u.y,revealed:95,weakenedUntil:95,intimidatedUntil:95,weakness:.25})
+  assert.ok(intimidateForecast(g,u))
+  g.heroes[6].x=u.x+4.5
   assert.equal(intimidateForecast(g,u),undefined)
 })
 

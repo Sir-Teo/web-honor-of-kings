@@ -1,4 +1,4 @@
-import {visibleField,fieldContact,nextScan,scanEnd,groundPulse,remainingPulses,cudgelLabel} from './pulse-fields.js'
+import {visibleField,fieldContact,nextScan,scanEnd,fixedField,remainingPulses,cudgelLabel} from './pulse-fields.js'
 import {blastMotion} from './river-motion.js'
 import {halberdPoint} from './lu-bu.js'
 import {dist} from './kits.js'
@@ -16,9 +16,9 @@ import {crossesRing,distanceOut} from './ground-route.js'
 // contacts, then a short walk and, on ties, a step toward home.
 export function fieldExit(g,u,fields,manual=false){
   if(walkLocked(g,u))return
-  // A Cudgel visit cannot repeat. Check the actual movement budget
+  // Cudgel and equipment bursts hit once. Check the movement budget
   // before the first contact, including attack recovery and input lag.
-  if(fields.length===1&&fields[0].kind==='cudgel'){
+  if(fields.length===1&&(fields[0].kind==='cudgel'||fields[0].item)){
     const f=fields[0]
     const at=fieldContact(u,f)
     if(at!=null)return groundExit(g,u,f,at,manual?undefined:1/tickRate)
@@ -73,9 +73,9 @@ function insideFields(g,u,dt){
 
 export function pulseCaption(hit,t){
   const {zone,entering,leaving,left,at}=hit
-  if(zone.kind==='cudgel'){
+  if(zone.kind==='cudgel'||zone.item){
     const state=entering?' · Entering':leaving?' · Moving clear':''
-    return hit.name+state+' · '+impactCountdown(at,t)
+    return (hit.name||fieldName(zone))+state+' · '+impactCountdown(at,t)
   }
   const state=entering?'Entering':leaving?'Moving clear':pulseLabel(left)
   return (zone.kind==='seal'?'Seal':fieldName(zone))+' · '+state+' · '+impactCountdown(at,t)
@@ -101,7 +101,7 @@ export function fieldWarning(g,flashing=false){
       pulses.push({zone:f,name:cudgelLabel(u,hit.at),entering:!inside,leaving:false,...hit})
       continue
     }
-    if(u.halberd&&groundPulse(f)&&!flashing){
+    if(u.halberd&&fixedField(f)&&!flashing){
       // The landing is already committed. An overlapping flight path
       // is harmless and cannot steer clear or consume a visit.
       const at=fieldContact(u,f,recall)
@@ -114,7 +114,7 @@ export function fieldWarning(g,flashing=false){
     if(here!=null)fields.push(f)
     // The landed seal stays in place. Moving auras and the one-shot
     // Cudgel use different collision rules.
-    if(!groundPulse(f)&&!(f.kind==='seal'&&walking))continue
+    if(!fixedField(f)&&!(f.kind==='seal'&&walking))continue
     let at=here,route,leaving=false
     if(walking){
       path??=dash||steeringPath(g,u)

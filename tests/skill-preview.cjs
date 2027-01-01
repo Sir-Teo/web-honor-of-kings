@@ -29,6 +29,69 @@ async function main(){
       await press('.skillPreview label')
       assert.equal(await volley.textContent(),'4s · 269 per shot · 323 at 3 stacks · 161 per extra target')
       assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      for(const [name,first,last] of [
+        ['Afterglow','25% center slow for 2s','25% rim slow for 2s'],
+        ['Burning Sun Arrow','0.75–3.5s stun on first hero','60% slow for 1s']
+      ]){
+        await press('.skillPreview nav [aria-label="'+name+'"]')
+        const rows=p.locator('.rankScroll tbody tr')
+        assert.ok((await rows.first().innerText()).includes(first))
+        assert.ok((await rows.last().innerText()).includes(last))
+        assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+        if(process.env.CAPTURE&&name==='Burning Sun Arrow')
+          await p.screenshot({path:'.work/sun-clock-'+width+'-'+process.env.WEBKIT+'.jpg'})
+      }
+      await press('.skillPreview header button')
+      await press('.roster button:has-text("Luban No.7")')
+      await press('.skills button:nth-child(3)')
+      await press('#skillDetails')
+      const effects=p.locator('.rankScroll tbody td:last-child')
+      assert.deepEqual((await effects.allTextContents()).map(t=>t.split(' · ').at(-1)),
+        ['25% slow for 1s','37.5% slow for 1s','50% slow for 1s'])
+      assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('.skillPreview nav [aria-label="Shark Cannon"]')
+      assert.match(await effects.first().textContent(),/5% of missing HP as magic damage/)
+      assert.match(await effects.last().textContent(),/10% of missing HP as magic damage/)
+      await press('.skillPreview nav [aria-label="Blowfish Grenade"]')
+      assert.match(await effects.nth(1).textContent(),/30% slow for 2s/)
+      await press('.skillPreview header button')
+      await press('.roster button:has-text("Wang Zhaojun")')
+      await press('.skills button:nth-child(1)')
+      await press('#skillDetails')
+      const iceLevels=await p.locator('.rankScroll tbody td:first-of-type').allTextContents()
+      assert.equal(iceLevels.length,6)
+      for(const [i,level] of iceLevels.entries()){
+        const rates='Move speed −25% · Attack speed −'+(25+2*(Number(level)-1))+'%'
+        assert.ok((await effects.nth(i).textContent()).endsWith(rates),rates)
+      }
+      await press('.skillPreview nav [aria-label="Frigid Prison"]')
+      assert.match(await effects.last().textContent(),/2.5s freeze · [0-9]+ extra damage per hit while frozen/)
+      assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/prison-ranks-'+width+'-'+process.env.WEBKIT+'.jpg'})
+      await press('.skillPreview header button')
+      await press('.roster button:has-text("Consort Yu")')
+      await press('.skills button:nth-child(3)')
+      await press('#skillDetails')
+      assert.deepEqual((await effects.allTextContents()).map(t=>t.split(' · ').at(-1)),
+        ['20% attack speed for 4s','30% attack speed for 4s','40% attack speed for 4s'])
+      assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      await press('.skillPreview nav [aria-label="Protecting Winds"]')
+      assert.match(await effects.first().textContent(),/12.5% passive attack speed · 25% while active · 20% movement speed/)
+      assert.match(await effects.last().textContent(),/25% passive attack speed · 50% while active · 40% movement speed/)
+      assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/yu-winds-'+width+'-'+process.env.WEBKIT+'.jpg'})
+      await press('.skillPreview header button')
+      await press('.roster button:has-text("Daji")')
+      await press('.skills button:nth-child(3)')
+      await press('#skillDetails')
+      const panel=p.locator('.skillPreview')
+      assert.match(await panel.innerText(),/within 8 units of an enemy.*within 9 units/)
+      assert.match(await effects.last().textContent(),/per repeat hit/)
+      assert.ok(await p.locator('.rankScroll').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/daji-ranges-'+width+'-'+process.env.WEBKIT+'.jpg'})
+      await press('.skillPreview nav [aria-label="Strike a Pose"]')
+      assert.match(await panel.innerText(),/within 7\.5 units/)
+      assert.match(await effects.first().textContent(),/1\.5s stun/)
       await press('.skillPreview header button')
       await press('.roster button:has-text("Angela")')
       await press('.skills button:nth-child(3)')
@@ -61,7 +124,8 @@ async function main(){
       if(hasTouch)await press('.skillPreview nav button:nth-child(2)')
       else await p.keyboard.press('ArrowLeft')
       assert.equal(await p.locator('.rankScroll tbody tr').count(),6)
-      assert.match(await text(),/60 MP/)
+      assert.match(await text(),/60–110 MP/)
+      assert.deepEqual(await p.locator('.rankScroll .rankMana').allTextContents(),['60 MP','70 MP','80 MP','90 MP','100 MP','110 MP'])
       if(process.env.CAPTURE)await p.screenshot({path:'.work/ranks'+width+'.jpg'})
       assert.ok(await p.evaluate(()=>{
         const scroll=document.querySelector('.rankScroll')
@@ -114,21 +178,27 @@ async function main(){
       await press('.roster button:has-text("Gao Changgong")')
       await press('.skills button:nth-child(4)')
       await press('#skillDetails')
-      assert.match(await text(),/18s/)
+      assert.deepEqual(await p.locator('.rankScroll tbody td:nth-child(3)').allTextContents(),Array(4).fill('24s'))
       assert.equal(await p.locator('.rankScroll tbody tr').count(),4)
       if(width===320){
         await press('.skillPreview header button')
-        const overflow=await p.evaluate(async()=>{
-          const {heroes}=await import('./heroes.js')
-          const {showSkillPreview}=await import('./skill-preview-ui.js')
+        // Use the roster so the check also runs on the bundled client.
+        const overflow=await p.evaluate(()=>{
           const dialog=document.querySelector('dialog'),problems=[]
-          for(const hero of heroes){
-            showSkillPreview(dialog,hero,0,{orders:{},arcana:{}},()=>{})
+          const cards=document.querySelectorAll('.roster button')
+          if(!cards.length)throw Error('Missing roster')
+          for(const card of cards){
+            const name=card.querySelector('span').textContent
+            card.click()
+            document.querySelector('.skills button').click()
+            document.querySelector('#skillDetails').click()
+            if(!dialog.open||dialog.querySelector('header strong')?.textContent!==name)
+              throw Error('Missing details for '+name)
             for(const tab of dialog.querySelectorAll('nav button')){
               tab.click()
               const scroll=dialog.querySelector('.rankScroll')
               if(scroll.scrollWidth>scroll.clientWidth+1||dialog.scrollWidth>dialog.clientWidth+1||
-                dialog.scrollHeight>dialog.clientHeight+1)problems.push([hero.name,tab.title])
+                dialog.scrollHeight>dialog.clientHeight+1)problems.push([name,tab.title])
             }
             dialog.close()
           }

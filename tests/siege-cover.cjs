@@ -122,13 +122,13 @@ async function run(){
       await p.evaluate(()=>{
         g.time+=1/30
         g.player.next=g.time+.18
-        base.hp=30
+        base.hp=15
         base.repairAt=g.time
         window.hint=null
       })
       const queue=p.locator('#attackTower.finalHit[aria-description="Queue final hit"]')
       await queue.waitFor()
-      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 30 HP')
+      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 15 HP')
       assert.ok(await p.evaluate(()=>hint.x>=hint.half&&hint.x<=innerWidth-hint.half))
       await p.waitForFunction(unobstructed)
       assert.ok(await p.evaluate(()=>{
@@ -164,7 +164,7 @@ async function run(){
         window.hint=null
       })
       await queue.waitFor()
-      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 30 HP')
+      await p.waitForFunction(()=>window.hint?.text==='Queue final hit · 15 HP')
       await p.evaluate(()=>window.live=true)
       if(touch)await press('#attackTower')
       else await p.keyboard.press('c')

@@ -116,42 +116,57 @@ test('the flight path, sight radius and countdown follow the same cast in any di
   assert.ok(Math.abs(d()-spec.reach)<.1)
   advance(2)
   assert.equal(status(),undefined)
-  assert.ok(!g.scouts.includes(ship))
+  assert.ok(!g.scouts.includes(ship.sight))
 })
 
 test('Air Support scans on the same tick at every cast phase and keeps scouting after the last scan',()=>{
   for(let phase=0;phase<30;phase++){
-    const {g,u,e}=setup()
-    e.hp=e.max=50000
+    const {g,u,e,other}=setup()
+    e.hp=e.max=other.hp=other.max=50000
     g.time=phase/30
     assert.ok(g.cast(u,2,east))
     const ship=g.airships[0]
     const status=()=>statusList(g).find(x=>x.key==='airSupport')
-    assert.match(status().detail,/Scanning · 14 scans left/)
+    assert.match(status().detail,/Scanning · 19 scans left/)
     // Follow the center so each scan has a target. Record actual bomb
     // warnings independently of the timer in the status panel.
     const scans=[]
     for(let tick=1;tick<=420;tick++){
       g.time=(phase+tick)/30
-      e.x=ship.x
+      e.x=other.x=ship.x
       const previous=g.bombs.at(-1)
       advanceLuban(g,1/30)
       if(g.bombs.length&&g.bombs.at(-1)!==previous)scans.push(tick)
-      if(tick===29)assert.match(status().detail,/Next scan in 0.03s · 13 scans left/)
-      if(tick===389)assert.match(status().detail,/Next scan in 0.03s · 1 scan left\./)
-      if(tick===390){
+      if(tick===22)assert.match(status().detail,/Next scan in 0.03s · 18 scans left/)
+      if(tick===404)assert.match(status().detail,/Next scan in 0.03s · 1 scan left\./)
+      if(tick===405){
         assert.match(status().detail,/No more scans/)
         assert.ok(g.bombs.length)
       }
       if(tick===419)assert.equal(status().label,'Air Support 1s')
     }
-    assert.deepEqual(scans,[1,30,60,90,120,150,180,210,240,270,300,330,360,390])
+    assert.deepEqual(scans,[1,23,45,68,90,113,135,158,180,203,225,248,270,293,315,338,360,383,405])
     assert.equal(g.airships.length,0)
     assert.equal(status(),undefined)
   }
 })
 
-test('Air Support scouts continuously, drops avoidable bombs and expires at 14s',()=>{
+test('Air Support samples sight independently of target searches and aircraft movement',()=>{
+  const {g,u,advance}=setup()
+  g.cast(u,2,east)
+  const [scout]=g.scouts,[ship]=g.airships
+  for(let tick=1;tick<420;tick++){
+    advance(1)
+    const sampled=Math.ceil(Math.floor(tick/7.5)*7.5)
+    assert.ok(Math.abs(scout.x-(41.5+.05*sampled))<1e-8)
+    assert.ok(Math.abs(ship.x-(41.5+.05*tick))<1e-8)
+    assert.equal(scout.until,ship.until)
+  }
+  advance(1)
+  assert.equal(g.scouts.length,0)
+})
+
+test('Air Support skips repeat marks even when the first bomb misses and expires at 14s',()=>{
   const {g,u,e,advance}=setup()
   u.ranks[2]=3
   e.x=45
@@ -159,17 +174,18 @@ test('Air Support scouts continuously, drops avoidable bombs and expires at 14s'
   assert.equal(u.cd[2],20)
   advance(2)
   const scout=g.scouts[0]
-  assert.ok(Math.abs(scout.x-41.6)<1e-6)
+  assert.equal(scout.x,41.5)
   assert.equal(g.bombs.length,1)
   e.x=47
   advance(21)
   assert.equal(e.hp,4000)
   assert.ok(scout.x>42.5)
-  advance(27)
+  assert.equal(g.bombs.length,0)
+  advance(42)
   assert.equal(e.hp,4000)
   advance(1)
   assert.equal(e.hp,2960)
-  assert.equal(e.bombRate,.35)
+  assert.equal(e.bombRate,.5)
   assert.ok(e.bombSlow>g.time)
   advance(375)
   assert.equal(g.airships.length,0)
@@ -296,18 +312,18 @@ test('sidestepping after release dodges the shot even if its caster cancels the 
 })
 
 test('Suppressive Fire scales each non-hero hit in the skill panel, forecast and actual burst',()=>{
-  for(const [level,base] of [[1,120],[8,180],[15,240]]){
+  for(const [level,base] of [[1,120],[2,128.5715],[8,180.0005],[15,240.001]]){
     const {g,u,advance}=setup()
     Object.assign(u,{level,atk:300,bonus:{attack:100},barrage:true})
     const m=g.add(1,'minion',{x:46,y:50},3000,0,0)
     const shot=base+150
-    assert.ok(passiveDetails(u).includes(shot+' vs. minions'))
-    assert.equal(lastHitDamage(g,m),shot*3)
+    assert.ok(passiveDetails(u).includes(Math.round(shot)+' vs. minions'))
+    assert.ok(Math.abs(lastHitDamage(g,m)-shot*3)<1e-8)
     g.attack(u,m)
     advance(5)
-    assert.equal(m.hp,m.max-shot)
+    assert.ok(Math.abs(m.hp-(m.max-shot))<1e-8)
     advance(30)
-    assert.equal(m.hp,m.max-3*shot)
+    assert.ok(Math.abs(m.hp-(m.max-3*shot))<1e-8)
   }
 })
 

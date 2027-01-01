@@ -1,6 +1,6 @@
 import {mechOrigin} from './strike-aim.js'
 import {mechContacts,mechSlow} from './liu-shan.js'
-import {clawArea,clawContact,slamContact,slamRadius,spinRadius,spinTicks,mechPulseAt,slowingPulse} from './mech-timing.js'
+import {clawArea,clawContact,slamContact,slamRadius,spinRadius,spinTicks,mechPulseAt,slowingPulse,spinSlowDuration,clawStun,slamLaunch} from './mech-timing.js'
 import {strikeRange} from './strike-shapes.js'
 import {controlDuration} from './boots.js'
 import {advanceTime,impactTime} from './match-clock.js'
@@ -25,7 +25,7 @@ export function mechFrames(g,team,seconds,include){
       const point=u===g.player&&walk?walk(at):u
       const center=slot?point:jump
       if(include(center,radius,u,u))
-        events.push({u,at,slot,cast,center,point,name,slow,stun:slot===2?0:1})
+        events.push({u,at,slot,cast,center,point,name,slow,stun:slot===2?0:slot?clawStun:slamLaunch})
     }
     if(claw)add(time(claw.start+clawContact),1,claw,strikeRange(clawArea)+1e-8,'Robo Smash')
     if(jump)add(landing,0,jump,slamRadius,'Slam')
@@ -50,7 +50,7 @@ export function mechFrames(g,team,seconds,include){
         hit(event,b,roll)
         if(blocked)continue
         if(slow&&b.hp&&!(b.indomitable>at)){
-          b.mechSlow=advanceTime(at,.5*controlDuration(b,at))
+          b.mechSlow=advanceTime(at,spinSlowDuration*controlDuration(b,at))
           b.mechRate=mechSlow(u)
         }
         if(!b.teleportGuards&&!g.practice?.guard.has(b.original??b))roll=null

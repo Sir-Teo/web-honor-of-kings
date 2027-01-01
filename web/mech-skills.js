@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js'
-import {colorMask,effectPool,sample} from './effect-pool.js'
+import {colorMask,effectPool,sample,sampleCutoff} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
 import {transform} from './mech-spin.js'
 import {fieldLift} from './attack-motion.js'
@@ -12,13 +12,7 @@ function prepare(m,track){
   mat.map=mat.map.clone()
   m.userData.mechTrack=track.map
   if(track.cutoff){
-    m.userData.sampleCutoff=track.cutoff
-    mat.customProgramCacheKey=()=>'mech-cutoff-'+track.cutoff
-    mat.onBeforeCompile=shader=>{
-      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
-        `#include <map_fragment>
-         if(sampledDiffuseColor.a < ${track.cutoff}) discard;`)
-    }
+    sampleCutoff(m,track.cutoff)
   }else if(track.mask){
     if(track.drift)mat.alphaMap=mat.alphaMap.clone()
     colorMask(m,track.distort)

@@ -1,3 +1,5 @@
+import {rankTiming} from './rank-table.js'
+import {manaRange} from './skill-mana.js'
 import {onPanelClose} from './dialog.js'
 import {editOrder} from './skill-order-ui.js'
 import {activeLoadout} from './loadouts.js'
@@ -47,7 +49,7 @@ export function showSkillPreview(dialog,h,selected,settings,save,begin){
   function draw(){
     const {title,text}=skills[selected]
     const passive=selected===skills.length-1
-    const cost=passive?'Passive':selected<3&&h.mana?h.cost[selected]+' MP':'No mana cost'
+    const cost=passive?'Passive':selected<3&&h.mana?manaRange(h,selected):'No mana cost'
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))
     const levels=passive&&previewPassive(h,settings,arcana.checked)
     const table=passive&&h.id===538?spearTable(levels):passive?`<table class="passiveLevels">
@@ -55,7 +57,7 @@ export function showSkillPreview(dialog,h,selected,settings,save,begin){
       <tbody>${levels.map(r=>`<tr><th scope="row">${r.level}</th><td>${r.detail}</td></tr>`).join('')}</tbody>
       </table>`:`<table>
       <thead><tr><th>Rank</th><th>Hero Lv.</th><th>Cooldown</th><th>Effect</th></tr></thead>
-      <tbody>${previewRanks(h,settings,arcana.checked)[selected].map(r=>`<tr><th scope="row">${r.rank}</th><td>${r.level}</td><td>${+r.cooldown.toFixed(2)}s</td><td>${r.details.join(' · ')}</td></tr>`).join('')}</tbody>
+      <tbody>${previewRanks(h,settings,arcana.checked)[selected].map(r=>`<tr><th scope="row">${r.rank}</th><td>${r.level}</td><td>${rankTiming(r,h.costStep[selected])}</td><td>${r.details.join(' · ')}</td></tr>`).join('')}</tbody>
       </table>`
     const casting=desktop&&selected<3
     scroll.innerHTML=`<h2>${title}<small>${cost}</small></h2><p>${text}</p>${casting?'<div class="castOptions"></div>':''}${table}

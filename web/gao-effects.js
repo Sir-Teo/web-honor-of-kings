@@ -1,9 +1,9 @@
 import {strikeLaunch} from './gao-motion.js'
-import {splitSlash} from './double-motion.js'
+import {splitMaps,splitPools} from './split-effects.js'
 import * as T from './lib/three.module.min.js'
 import {groundEffects,effectPool,sample} from './effect-pool.js'
 import {particleFrame} from './particle-frame.js'
-import {slingPoint} from './gao.js'
+import {slingPoint,slingDuration} from './gao.js'
 import {inSight,visibleDouble} from './vision.js'
 import {loadSwings} from './weapon-swings.js'
 import {strikeBlades} from './strike-blades.js'
@@ -11,15 +11,17 @@ import {strikeBlades} from './strike-blades.js'
 export async function gaoPools(scene,quality){
   const loader=new T.TextureLoader()
   const low=quality==='eco'
-  const [swings,data,dagger,trail,light,pulse,edge,mark,flash]=await Promise.all([
+  const [swings,data,maps,dagger,trail,light,pulse,edge,mark,flash]=await Promise.all([
     loadSwings(scene,153,quality,loader).catch(console.warn),
     fetch('assets/gao.json').then(r=>r.json()),
+    splitMaps(loader,low),
     ...['sling-blade',low?null:'sling-trail','kaizer-trail','thunder-core','gao-strike',low?null:'sling-ring','sling-glow']
       .map(k=>k&&loader.loadAsync('assets/'+k+'.png'))
   ])
   const pools=swings?{swings}:{}
+  pools.split=splitPools(scene,data,low,{...maps,trail,ribbon:edge})
   pools.blades=strikeBlades(scene,data.blades,edge,quality==='eco')
-  for(const [name,map] of Object.entries({dagger,trail,swipe:light,split:light,double:light,mark,flash,charge:pulse,dash:light,strike:light})){
+  for(const [name,map] of Object.entries({dagger,trail,swipe:light,mark,flash,charge:pulse,dash:light,strike:light})){
     if(!map)continue
     pools[name]=effectPool(scene,data[name],map,{blending:T.AdditiveBlending})
   }
@@ -74,7 +76,7 @@ export async function gaoEffects(scene,game){
     for(const e of game.units){
       if(!(e.dagger?.until>t)||hidden.has(e)||!visible(e))continue
       if(e.dagger.owner!==game.player&&e!==game.player)continue
-      slingBurst(pools,now+3-e.dagger.until,reduced,(key,size,opacity)=>
+      slingBurst(pools,now+slingDuration-e.dagger.until,reduced,(key,size,opacity)=>
         place(key,displayPoint(e),.72,0,size,opacity))
     }
     for(const u of game.heroes){
@@ -82,8 +84,7 @@ export async function gaoEffects(scene,game){
       if(!reduced&&u.hp&&!hidden.has(u)&&seen(u))pools.swings?.battle(u,t,now,displayPoint(u))
       const d=u.double,p=u.strike
       if(visibleDouble(game,u,game.player.team)&&visible(d)){
-        const age=t-d.start,opacity=splitSlash(age)
-        if(opacity)place('double',d,1,-Math.atan2(d.v.y,d.v.x)+(age-.08)*2/.31-1,4,opacity)
+        pools.split.shadow(t-d.start,d.contact,d,Math.atan2(d.v.x,d.v.y),reduced)
       }
       if(!p||hidden.has(u)||!visible(u))continue
       if(t<p.launch)place('charge',displayPoint(u),.22,t*5,4,1-(p.launch-t)/strikeLaunch)
@@ -103,7 +104,7 @@ export async function gaoEffects(scene,game){
           place('strike',f.end,.85,age*16,f.r/1.87,1-age*4)
         }
       }else if(seen(f.p)){
-        if(f.gao==='split')place('split',f.p,1,a*5,f.r/.75,fade)
+        if(f.gao==='split')pools.split.open(t-f.start,f.p,f.yaw??0,reduced)
         else{
           if(pools.swings||reduced)continue
           const dx=f.p.x-f.end.x,dy=f.p.y-f.end.y

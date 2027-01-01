@@ -26,7 +26,7 @@ async function main(){
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
-      const {air,blade}=await p.evaluate(async()=>{
+      const {air,blade,finish}=await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const {heroes}=await import('./heroes.js')
         const {beginRecording,captureFrame,finishRecording}=await import('./map-recording.js')
@@ -56,13 +56,26 @@ async function main(){
           if(monkey.leap&&g.time-monkey.leap.start>.2&&!air)air=g.time
           if(sword.blade?.x!=null)blade=g.time
         }
+        // Record an actual execution after the ordinary double expires.
+        // The prior victim is outside this second dash.
+        Object.assign(monkey,{x:44,y:46})
+        monkey.cd[1]=0
+        const camp=g.camps[0]
+        Object.assign(camp,{x:40,y:46,hp:10,deadUntil:0})
+        if(!g.cast(monkey,1,west))throw Error('Cannot stage execution')
+        for(let i=0;i<26;i++){
+          g.tick(1/30)
+          captureFrame(g)
+        }
+        if(camp.hp||!monkey.double.execute)throw Error('Vault did not execute camp')
+        const finish=monkey.double.start+.135
         const track=structuredClone(finishRecording(g).field)
         const root=document.createElement('div')
         root.className='trackField'
         root.style.cssText='position:fixed;inset:0;z-index:10000;width:100%;height:100%'
         document.body.append(root)
         window.stage=await replayStage(root,g,track,()=>{})
-        return {air,blade}
+        return {air,blade,finish}
       })
       assert.ok(air&&blade,JSON.stringify({air,blade}))
       await p.waitForFunction(()=>{
@@ -76,10 +89,12 @@ async function main(){
         return {
           clip:m.last,double:m.double.visible,
           vault:frame.skillScene.children.filter(c=>c.visible&&c.name.startsWith('Furious Advance ')&&c.isMesh)
-            .map(({name,geometry:g})=>[name,...['position','uv','color'].map(key=>{
-              const a=g.attributes[key]
-              return Array.from(a.array.subarray(0,g.drawRange.count/6*4*a.itemSize))
-            })]),
+            .map(({name,geometry:g,position,scale,quaternion,userData,material})=>userData.particleBatch?
+              [name,...['position','uv','color'].map(key=>{
+                const a=g.attributes[key]
+                return Array.from(a.array.subarray(0,g.drawRange.count/6*4*a.itemSize))
+              })]:[name,position.toArray(),scale.toArray(),quaternion.toArray(),
+                material.opacity,material.map.offset.x,userData.dissolve?.x]),
           skin:m.double.visible?[m.double.doubleMaterial.opacity,...m.double.doubleMaterial.doubleRim.toArray()]:null,
           blade:s.blades.find(b=>b.visible)?.position.toArray()||null,
           rush:frame.skillScene.children.filter(c=>c.visible&&c.name===rush)
@@ -99,6 +114,13 @@ async function main(){
       assert.ok(Math.abs(jump.skin[0]-.44)<.001&&jump.skin[1]>1.6&&jump.skin[2]>.8&&jump.skin[3]>.3)
       const flight=await sample(blade)
       assert.ok(flight.blade?.every(Number.isFinite))
+      const execution=await sample(finish)
+      assert.ok(execution.double)
+      const names=execution.vault.map(([name])=>name)
+      assert.ok(!names.includes('Furious Advance arc'))
+      for(const name of ['ci','lizi1','wind_03','xianxian03','trail1'])
+        assert.ok(names.includes('Furious Advance finish '+name),name+' missing at '+finish)
+      assert.equal((await sample(finish+.48)).double,false)
       const start=await sample(30)
       assert.deepEqual(start.rush,[])
       assert.deepEqual(start.vault,[])
@@ -109,6 +131,7 @@ async function main(){
       assert.deepEqual(await sample(air),jump)
       assert.deepEqual(await sample(air+.075),impact)
       assert.deepEqual(await sample(blade),flight)
+      assert.deepEqual(await sample(finish),execution)
       await p.evaluate(()=>stage.dispose())
       assert.deepEqual(errors,[])
       console.log(flat?'Canvas':'WebGL','dash, leap, double and blade restored after rewind')

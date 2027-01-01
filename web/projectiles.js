@@ -1,3 +1,4 @@
+import {groundReach} from './ground-range.js'
 import {gaoActions} from './assets/gao-actions.js'
 import {sunBinActions} from './assets/sun-bin-actions.js'
 import {lubanActions} from './assets/luban-actions.js'
@@ -14,7 +15,7 @@ export function homingWait(s,t,target=s.v){
 
 // Used by flight, target leading and defensive movement.
 const {cannon,grenade}=lubanActions
-export const blowfish={kind:'area',reach:9,width:grenade.radius/1000,
+export const blowfish={kind:'area',reach:groundReach(112,0),width:grenade.radius/1000,
   release:grenade.release/1000,flight:grenade.flight/1000,delay:(grenade.release+grenade.flight)/1000}
 const initial=cannon.speed/1000,acceleration=cannon.acceleration/1000
 const box=({width,depth,offset})=>({radius:width/2000,front:(depth/2+offset)/1000})
@@ -61,11 +62,16 @@ export const sunBlast=blast/1000
 // The airship starts ahead of Luban and moves for the full scouting window.
 const {air}=lubanActions
 const offset=air.offset/1000,duration=air.duration/1000
-// The browser checks once per second, starting on the first flight tick.
-const scanInterval=1
+const scanInterval=air.scan/1000
 export const airSupport={kind:'line',reach:offset+duration*air.speed/1000,width:air.radius/1000,offset,duration,
-  interval:scanInterval,scans:Math.ceil(duration/scanInterval)}
+  interval:scanInterval,repeat:air.repeat/1000,sight:air.sight/1000,scans:Math.ceil(duration/scanInterval)}
 export const scansLeft=ship=>Math.max(0,Math.ceil((ship.until-ship.next-1e-8)/scanInterval))
+// The repeat gate belongs to this flight and this life. Compare scheduled
+// scan times, since successive scans alternate between 22 and 23 ticks.
+export function canMark(ship,e){
+  const mark=ship.marks?.get(e)
+  return !mark||mark.life!==e.life||ship.next+1e-8>=mark.again
+}
 export const airBomb={release:air.release/1000,delay:air.delay/1000,radius:air.blast/1000}
 export function supportDistance(age){
   const {offset,reach,duration}=airSupport

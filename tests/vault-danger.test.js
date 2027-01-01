@@ -1,8 +1,8 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {rideNimbus} from '../web/wukong.js'
 import {vaultWarning} from '../web/vault-danger.js'
 import {incomingHits,utilityThreats} from '../web/team-aid.js'
 import {shroudThreat,windsThreat} from '../web/defensive-skills.js'
@@ -14,13 +14,14 @@ const hero=id=>heroes.find(h=>h.id===id)
 function scene(tier=0,id=167,y=50){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(174))
   const [h,u]=g.heroes
-  Object.assign(h,{x:50,y,hp:5000,max:5000,nextShop:100,ranks:[1,1,1],common:'flash'})
+  Object.assign(h,{x:49.5,y,hp:5000,max:5000,nextShop:100,ranks:[1,1,1],common:'flash'})
   Object.assign(u,{x:42,y,revealed:10,ranks:[1,1,1],nextShop:100})
   u.bonus.speed=tier*40
   g.wave=Infinity
   g.defend=g.bot=()=>{}
   function step(n=1){while(n-->0)g.tick(1/30)}
   assert.ok(g.cast(u,2))
+  h.x=50 // Move out of cast range while the archer is already airborne.
   return {g,h,u,step}
 }
 
@@ -116,9 +117,9 @@ test('Flash is tracked up to the inclusive takeoff limit, and can break the lock
   for(const extra of [0,.01]){
     const {g,h,u,step}=scene(0,167,48)
     step(6)
-    h.x=54+extra
+    h.x=49.5+extra
     const east={x:1,y:0},point=flashLanding(h,east)
-    assert.equal(point.x,58+extra)
+    assert.equal(point.x,53.5+extra)
     const guide=landingGuide(g,point)
     assert.deepEqual(guide.labels,[extra?'Clears Vaulting Shot':'Still targeted'])
     assert.ok(g.useCommon(h,east))
@@ -195,7 +196,7 @@ test('Vault bolts track the pre-movement pose and can expire behind the cloud',(
     step(12)
     h.stun=0
     h.recall=g.time+5
-    rideNimbus(h,g.time-age)
+    linearFlight(h,g.time+.65-age)
     // Isolate the full route. Damage from the first bolt would otherwise
     // interrupt the ride and change the path of every later one.
     const landed=[],frames=[]
@@ -254,9 +255,9 @@ test('a walk after Flash can break the vault lock before contact but not on the 
   for(const left of [1,2]){
     const {g,h,u,step}=scene(0,167,48)
     step(9-left)
-    h.x=54
+    h.x=49.5
     assert.ok(g.useCommon(h,{x:1,y:0}))
-    assert.equal(h.x,58)
+    assert.equal(h.x,53.5)
     assert.ok(vaultWarning(g))
     g.input.move.x=1
     assert.equal(!!vaultWarning(g),left===1)

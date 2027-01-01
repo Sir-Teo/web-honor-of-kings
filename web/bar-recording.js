@@ -6,6 +6,7 @@ import {protectionFrame,status,threatIcon} from './health.js'
 import {shieldTotal,bloodlineBonus} from './kits.js'
 import {passiveXP} from './skill-order.js'
 import {monsterSmite} from './objective-smite.js'
+import {pitAlertIcon} from './tower-aim.js'
 import {coverStatus} from './vision.js'
 
 // Save status changes at the combat tick even when a stationary unit
@@ -38,9 +39,11 @@ export function watchBar(g,u,cache,channel,sight,healing){
   }
   if(!u.hero&&(u.buff||u.kind==='minion')){
     const threat=threatIcon(u,g.player,t)
-    if(cache.threat!==threat){
+    const alertAt=threat===pitAlertIcon?u.alertAt:undefined
+    if(cache.threat!==threat||cache.alertAt!==alertAt){
       cache.threat=threat
-      channel(record,'replayThreat',threat?{icon:threat,start:t}:null,t)
+      cache.alertAt=alertAt
+      channel(record,'replayThreat',threat?{icon:threat,start:alertAt??t}:null,t)
     }
   }
   if(!u.hero&&!u.boss)return
@@ -93,8 +96,8 @@ export function watchBar(g,u,cache,channel,sight,healing){
     channel(record,'replayBadgeAt',badge?t:null,t)
   }
   if(u!==g.player)return
-  // Passive experience accrues every tick. One anchor per reward or
-  // level change keeps the dial continuous without a 30 Hz XP track.
+  // Replay the whole-second income ticks from each XP anchor. Only
+  // other rewards, level changes and catch-up shifts need new anchors.
   const anchor=cache.experience,xpBonus=catchUpPercent(g,u)
   if(anchor?.xpBonus!==xpBonus||Math.abs(u.xp-anchor.xp-withCatchUp(passiveXP(anchor.at,t),xpBonus))>1e-6){
     cache.experience={at:t,xp:u.xp,xpBonus}

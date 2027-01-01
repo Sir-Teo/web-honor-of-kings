@@ -31,7 +31,7 @@ function setup(action,id,y,{x,reverse=false,leadAim=false,delay=0}={}){
   if(id===537){
     assert.ok(g.cast(v,0,south))
   }else{
-    const target=g.add(0,'minion',{x:v.x,y:v.y+5.5},5000,1,1)
+    const target=g.add(0,'minion',{x:v.x,y:v.y+(id===167?4.6:5.5)},5000,1,1)
     v[id===166?'charge':'empowered']=g.time+4
     g.attack(v,target)
     assert.ok(v.chargeDash||v.staffDash)

@@ -26,12 +26,13 @@ async function run(){
         '$&;window.bars=otherBars')
       await route.fulfill({response,body})
     })
+    await require('./flight-fixture.js').serveFlightFixture(p)
     await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
     await p.tap('#play')
     await p.tap('.roster button:has-text("Consort Yu")')
     await p.evaluate(async()=>{
       const {Match}=await import('./game.js'),tick=Match.prototype.tick
-      const {rideNimbus}=await import('./wukong.js')
+      const {lateFlight}=await import('./flight-fixture.js')
       Match.prototype.tick=function(){
         if(window.game)return
         const g=window.game=this
@@ -45,9 +46,9 @@ async function run(){
         window.place=(d,wait=0,immune=false)=>{
           Object.assign(v,{x:u.x+d,y:u.y,hp:5000,max:5000,revealed:40,recall:g.time+5,indomitable:immune?30:0})
           u.shotReady=g.time+wait/30
-          rideNimbus(v,g.time-.65)
+          lateFlight(v,g.time,9)
         }
-        place(11)
+        place(6.5)
       }
     })
     await p.tap('.confirm button')
@@ -83,10 +84,10 @@ async function run(){
     await tap.down()
     await tap.move(35,0)
     for(const [name,d,wait,immune,expected] of [
-      ['lock',11,0,false,'Lock breaks before contact'],
-      ['queue',11,6,false,'Out of range at release'],
+      ['lock',6.5,0,false,'Lock breaks before contact'],
+      ['queue',6.5,6,false,'Out of range at release'],
       ['clear',3,0,true,'No bolts before landing'],
-      ['catch',6,0,false,'6 bolts · ']
+      ['catch',3,0,false,'6 bolts · ']
     ]){
       await p.evaluate(([d,w,i])=>place(d,w,i),[d,wait,immune])
       await p.waitForFunction(text=>document.querySelector('.spell.s2')?.getAttribute('aria-description')?.includes(text),expected)

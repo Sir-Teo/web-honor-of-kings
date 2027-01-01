@@ -1,6 +1,9 @@
 import {caiYanActions} from './assets/cai-yan-actions.js'
 
-const {hymn,tune,note}=caiYanActions
+const {hymn,tune,note,passive}=caiYanActions
+export const wardDuration=tune.ward/1000
+export const passiveInterval=passive.interval/1000,passiveDuration=passive.speed.duration/1000
+export const passivePulses=passiveDuration/passiveInterval
 export const hymnRadius=hymn.radius/1000,tuneRadius=tune.radius/1000
 export const hymnDuration=hymn.duration/1000,tuneDuration=tune.duration/1000
 export const hymnInterval=hymn.interval/1000,tuneInterval=tune.interval/1000

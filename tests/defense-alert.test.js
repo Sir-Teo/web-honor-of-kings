@@ -58,8 +58,8 @@ test('leaving the ring and losing the tower change the chain but keep the commit
   const at=flight().at
   d.hp=0
   const {impact}=defenseAlert(g)
-  assert.equal(impact.label,'−512 HP')
-  assert.equal(impact.remaining,hp-512)
+  assert.equal(impact.label,'−513 HP')
+  assert.equal(impact.remaining,hp-513)
   while(g.time<at){
     assert.equal(flight().at,at)
     assert.equal(u.hp,hp)
@@ -88,7 +88,7 @@ test('the health preview spends each shield once across simultaneous shots and e
   assert.equal(u.rescue,0)
   const next=defenseAlert(g)
   assert.equal(next.name,'Tower')
-  assert.equal(next.impact.label,'−512 HP')
+  assert.equal(next.impact.label,'−513 HP')
   step(19)
   assert.equal(u.hp,next.impact.remaining)
   assert.equal(defenseAlert(g),undefined)
@@ -144,7 +144,7 @@ test('a released hero projectile can spend the shield before a tower hit, with o
 test('mixed fire follows steering, Sprint and successive slows through the last tower contact',()=>{
   const boosted={multi:64,chastise:3,chastiseUntil:64,hits:2,nextBolt:64,thunderHit:5}
   const covered=new Set()
-  for(const hero of heroes.filter(h=>h.range>4))for(const distance of [3,5,6.5]){
+  for(const hero of heroes.filter(h=>h.ranged))for(const distance of [3,5,6.5]){
     for(const x of [-1,0,1])for(const sprint of [false,true])for(const boost of [undefined,boosted]){
       const {g,u,d,enemy,step}=underFire(hero.id,distance,6,boost)
       const released=()=>g.shots.some(s=>s.u===enemy&&s.v===u)&&!g.shots.some(s=>s.launch)
@@ -259,8 +259,8 @@ test('Hurricane Hammer can turn an already lethal tower forecast into a survivin
   const state=()=>[g.seed,g.time,u.hp,u.shield,u.spinBarrier,u.hurricane.count,u.hurricane.speed]
   const before=state()
   const {impact}=defenseAlert(g)
-  assert.equal(impact.label,'−132 HP')
-  assert.equal(impact.remaining,18)
+  assert.equal(impact.label,'−133 HP')
+  assert.equal(impact.remaining,17)
   assert.equal(incomingFire(g,u).health,impact.remaining)
   assert.deepEqual(state(),before)
   step(21)
@@ -324,7 +324,7 @@ test('a mech pulse beats the first hammer shield but the same-tick crystal shot 
 })
 
 test('the first arrival respects mitigation, physical immunity and shield expiry at contact',()=>{
-  for(const [protection,label] of [['guard','−410 HP'],['immune','Immune'],['shield','Shielded'],['expired','−512 HP']]){
+  for(const [protection,label] of [['guard','−410 HP'],['immune','Immune'],['shield','Shielded'],['expired','−513 HP']]){
     const {g,u,step,flight}=scene()
     const at=flight().at
     if(protection==='guard')u.guardUntil=at+1
@@ -339,15 +339,15 @@ test('the first arrival respects mitigation, physical immunity and shield expiry
 
 test('passive recovery before a bolt can prevent a defeat and stops at the first contact',()=>{
   const blade=heroes.find(h=>h.id===193)
-  for(const mode of ['rested','fighting','armor']){
+  for(const mode of ['rested','tied','waiting','fighting','armor']){
     const {u,g,step}=scene(blade)
     const max=u.max
-    Object.assign(u,{hp:500,combatUntil:mode==='fighting'?g.time+2:0,ranks:[0,1,1]})
+    Object.assign(u,{hp:500,combatUntil:mode==='fighting'?g.time+2:mode==='waiting'?0:g.time-(mode==='tied'?.3:.5),ranks:[0,1,1]})
     if(mode==='armor')Object.assign(u,{hp:max+700,max:max+750,armorHealth:750,armorUntil:g.time+.4})
     const before={hp:u.hp,max:u.max,armor:u.armorHealth,until:u.combatUntil}
     const {impact}=defenseAlert(g)
-    assert.equal(impact.lethal,mode==='fighting')
-    if(mode==='armor')assert.equal(impact.remaining,max-512)
+    assert.equal(impact.lethal,mode==='fighting'||mode==='waiting'||mode==='tied')
+    if(mode==='armor')assert.equal(impact.remaining,max-513)
     assert.deepEqual({hp:u.hp,max:u.max,armor:u.armorHealth,until:u.combatUntil},before)
     step(21)
     assert.ok(Math.abs(impact.remaining-u.hp)<1e-6,mode)
@@ -428,7 +428,7 @@ test('replays, spectators and basic alerts never infer future health from a reco
   u.recall=flight().at-.1
   assert.equal(defenseAlert(g).impact,undefined)
   u.recall=flight().at
-  assert.equal(defenseAlert(g).impact.loss,512)
+  assert.equal(defenseAlert(g).impact.loss,513)
   u.life++
   assert.equal(defenseAlert(g),undefined)
 })
@@ -466,8 +466,8 @@ test('an alert points back from a free part of the safe area even on short phone
   assert.equal(fireSlot(0,0,safe,[safe],[]),undefined)
 })
 
-test('a charged tower shot follows Nimbus until contact or all the way home',()=>{
-  for(const gap of [-6,6]){
+test('a charged tower shot can catch Nimbus or expire on the way to the landed rider',()=>{
+  for(const [gap,remaining] of [[-6,3],[-6,7],[6,7]]){
     const {g,u,d,step,flight}=scene(heroes.find(h=>h.id===167))
     const [bolt]=g.shots
     for(const other of g.defenses)if(other!==d)other.hp=0
@@ -475,50 +475,83 @@ test('a charged tower shot follows Nimbus until contact or all the way home',()=
     assert.ok(Math.abs(bolt.flyAt-g.time-battlefieldActions.tower.charge/1000)<1e-8)
     d.hp=0
     const r=Math.hypot(d.x-u.spawn.x,d.y-u.spawn.y)
-    Object.assign(u,{x:d.x+(d.x-u.spawn.x)*gap/r,y:d.y+(d.y-u.spawn.y)*gap/r,recall:g.time+5})
-    assert.ok(rideNimbus(u,g.time-.5))
+    Object.assign(u,{x:d.x+(d.x-u.spawn.x)*gap/r,y:d.y+(d.y-u.spawn.y)*gap/r,recall:g.time+remaining})
+    assert.ok(rideNimbus(u,g.time))
     const state=()=>[g.time,g.seed,bolt.x,bolt.y,bolt.towerPath.length,u.x,u.y,u.nimbus.safe.x,u.nimbus.safe.y]
-    const before=state(),{at,impact}=defenseAlert(g),hp=u.hp
+    const before=state(),warning=defenseAlert(g),hp=u.hp
     assert.deepEqual(state(),before)
-    const caught=gap>0
-    assert.equal(at<u.recall,caught)
-    assert.equal(!!impact,caught)
-    assert.equal(incomingHits(g,u)?.find(hit=>hit.structure)?.at,caught?at:undefined)
-    assert.ok(at<g.time+7)
+    if(remaining===3){
+      assert.equal(warning,undefined)
+      assert.equal(defenseAlert(g,false),undefined)
+      assert.equal(incomingHits(g,u)?.find(hit=>hit.structure),undefined)
+      while(g.time<bolt.expires){
+        assert.ok(g.shots.includes(bolt))
+        assert.equal(flight(),undefined)
+        step()
+      }
+      assert.ok(u.landedAt&&u.landedAt<bolt.expires)
+      assert.ok(!g.shots.includes(bolt))
+      step(4)
+      assert.equal(u.hp,hp)
+      continue
+    }
+    const {at,impact}=warning
+    assert.ok(at<u.recall&&at<=bolt.expires&&impact)
+    assert.equal(Math.round((at-g.time)*30),gap<0?38:16)
     while(g.time<at){
+      if(at<=g.time+.9)assert.equal(incomingHits(g,u)?.find(hit=>hit.structure)?.at,at)
       assert.equal(flight()?.at,at)
       assert.equal(u.hp,hp)
       step()
     }
-    assert.equal(!!u.landedAt,!caught)
+    assert.ok(!u.landedAt)
     assert.equal(flight(),undefined)
     assert.ok(u.hp<hp)
-    if(caught)assert.equal(u.hp,impact.remaining)
+    assert.equal(u.hp,impact.remaining)
   }
 })
 
-test('a crystal still tracks the rider after Nimbus breaks its lock',()=>{
+test('expired contacts cannot extend a warning, inflate the count or spend a shield',()=>{
+  const {g,u,d,flight}=scene()
+  const [bolt]=g.shots,at=flight().at
+  Object.assign(u,{shield:80,shieldUntil:g.time+1})
+  const late={...bolt,expires:at-1/30}
+  const crystal={...bolt,u:g.bases[d.team],expires:at}
+  g.shots=[late,crystal]
+  for(const warning of [defenseAlert(g),flight(),defenseAlert(g,false)]){
+    assert.equal(warning.label,'Crystal shot incoming')
+  }
+  const {impact}=defenseAlert(g)
+  assert.equal(impact.count,1)
+  g.shots=[crystal]
+  assert.deepEqual(defenseAlert(g).impact,impact)
+  g.shots=[late]
+  assert.equal(defenseAlert(g),undefined)
+  assert.equal(flight(),undefined)
+})
+
+test('a crystal tracks Nimbus until the bolt expires without predicting a hit',()=>{
   const {g,u,step,flight}=scene(heroes.find(h=>h.id===167))
   const base=g.bases[1]
   for(const d of g.defenses)if(d.kind==='tower')d.hp=0
   g.shots.length=0
-  Object.assign(u,{x:base.x-7,y:base.y+5,recall:g.time+5})
-  assert.ok(rideNimbus(u,g.time-.65))
+  Object.assign(u,{x:base.x-7,y:base.y+5,recall:g.time+2})
+  assert.ok(rideNimbus(u,g.time))
   const warning=towerDanger(g)
   assert.ok(warning?.d===base)
   step()
   assert.equal(base.attackAt,warning.at)
   assert.equal(towerDanger(g),undefined)
-  const {at,name}=flight(),hp=u.hp
-  assert.equal(name,'Crystal')
-  assert.ok(at>u.recall&&at<g.time+6)
-  while(g.time<at){
-    assert.equal(flight()?.at,at)
-    assert.equal(u.hp,hp)
+  const shot=g.shots.find(s=>s.u===base),hp=u.hp
+  assert.equal(shot.expires,g.time+4.95)
+  g.defend=()=>{}
+  for(let i=0;i<149;i++){
+    assert.equal(flight(),undefined)
+    assert.ok(!shot.done)
     step()
   }
-  assert.ok(u.landedAt&&u.hp<hp)
-  assert.equal(flight(),undefined)
+  assert.ok(shot.done&&u.landedAt)
+  assert.equal(u.hp,hp)
 })
 
 test('the incoming countdown tracks a held heading through the APK charge, release and last flight step',()=>{
@@ -531,7 +564,7 @@ test('the incoming countdown tracks a held heading through the APK charge, relea
     const before=snapshot(),expected=defenseAlert(g)
     assert.deepEqual(snapshot(),before)
     assert.equal(bolt.speed,battlefieldActions.tower.speed/1000)
-    assert.equal(expected.impact.label,x===1?'Shielded':'−512 HP')
+    assert.equal(expected.impact.label,x===1?'Shielded':'−513 HP')
     for(let i=0;i<40&&!bolt.done;i++){
       const {at,impact}=defenseAlert(g)
       assert.equal(at,expected.at)
@@ -852,7 +885,7 @@ test('Souleater pays for its conversion before tower damage on the same tick',()
     step(delay)
     const {impact,at}=defenseAlert(g)
     assert.equal(u.shield,350)
-    assert.equal(impact.remaining,delay<9?18:0)
+    assert.equal(impact.remaining,delay<9?17:0)
     assert.equal(impact.lethal,delay>=9)
     if(delay===9)assert.equal(at,u.soulNext)
     step(21)
@@ -886,7 +919,7 @@ test('released tower and crystal bolts follow Blade Tempest before checking shie
     g.wave=Infinity
     g.time=60
     Object.assign(d,{x:54,y:48})
-    Object.assign(u,{x:48,y:48,ranks:[1,1,1],shield:2000,shieldUntil:60+(crystal?7:23)/30})
+    Object.assign(u,{x:48,y:48,ranks:[1,1,1],shield:2000,shieldUntil:60+(crystal?16:23)/30})
     g.tick(1/30)
     const bolt=g.shots.find(s=>s.u===d&&s.v===u)
     assert.ok(bolt)
@@ -928,4 +961,26 @@ test('an interrupted Blade Tempest no longer moves the incoming tower contact',(
   assert.equal(incomingHits(g,u).find(h=>h.structure).at,still)
   step(21)
   assert.ok(!u.tempestDash&&u.hp<u.max)
+})
+
+test('Crimson slows a retreat once per projectile even when Hou Yi fires three shafts',()=>{
+  for(const count of [1,3])for(const resist of [false,true]){
+    for(const gap of [5.8,6,6.2,6.4,6.6]){
+      const {g,u,d,step}=underFire(169,6.5,gap,{multi:count===3?64:0,crimson:64})
+      if(resist)u.indomitable=62
+      while(g.time<60.4&&g.shots.some(s=>s.launch))step()
+      g.input.move.x=-1
+      const bolt=g.shots.find(s=>s.u===d)
+      const plan=defenseAlert(g),danger=towerDanger(g,null,null,plan)
+      assert.equal(plan.slows?.length??0,resist?0:1)
+      assert.equal(u.chillStacks,undefined)
+      const at=incomingHits(g,u)?.find(hit=>hit.source===bolt)?.at
+      while(!bolt.done&&g.time<61.02)step()
+      assert.equal(g.time,plan.followUps.at(-1).at)
+      assert.equal(g.time,at)
+      assert.equal(u.chillStacks,resist?undefined:1)
+      while(g.time<61.02)step()
+      assert.equal(d.attackAt>61,!!danger?.d)
+    }
+  }
 })

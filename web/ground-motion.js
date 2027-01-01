@@ -4,9 +4,12 @@ import {open,travel,castPoint} from './nav.js'
 // their own movement paths and must not skip frames of the next run.
 export function walkGround(u,v,distance){
   const x=u.x,y=u.y
-  if(u.skyLanding){
+  if(u.skyLanding||u.wildLanding){
     Object.assign(u,castPoint(u,v,distance))
-    if(open(u.x,u.y))u.skyLanding={x:u.x,y:u.y}
+    if(open(u.x,u.y)){
+      if(u.skyLanding)u.skyLanding={x:u.x,y:u.y}
+      if(u.wildLanding)u.wildLanding={x:u.x,y:u.y}
+    }
   }else travel(u,v,distance)
   const moved=Math.hypot(u.x-x,u.y-y)
   const walking=u.hero||u.squad

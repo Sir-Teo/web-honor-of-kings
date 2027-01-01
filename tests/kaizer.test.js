@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {manaRegen} from '../web/progression.js'
+import {bladeRecovery} from '../web/movement.js'
+import {skillDetails} from '../web/skill-details.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {readFileSync} from 'node:fs'
@@ -21,6 +24,47 @@ function arena(){
 }
 const east={x:1,y:0}
 
+test('Blade Tempest restores both bars in whole pulses and restarts after taking damage',()=>{
+  const {g,u,a,advance}=arena()
+  Object.assign(u,{hp:1000,mana:0,combatUntil:0})
+  const natural=manaRegen(u)/5
+  const pulse=()=>{
+    const {hp,mana}=u
+    advance(59)
+    assert.equal(u.hp,hp)
+    assert.ok(Math.abs(u.mana-mana-natural*59/60)<1e-6)
+    advance(1)
+    assert.ok(Math.abs(u.hp-hp-u.max/100)<1e-6)
+    assert.ok(Math.abs(u.mana-mana-natural-u.maxMana/100)<1e-6)
+  }
+  pulse()
+  advance(30)
+  g.hurt(a,u,10,true)
+  assert.equal(u.combatUntil,6.5)
+  advance(300)
+  assert.equal(g.time,u.combatUntil)
+  pulse()
+})
+
+test('Blade Tempest counts crossed intervals once even off the simulation grid',()=>{
+  const {u}=arena()
+  u.combatUntil=.017
+  assert.equal(bladeRecovery(u,1.016,.5),0)
+  assert.equal(bladeRecovery(u,1.017,.001),.01)
+  assert.equal(bladeRecovery(u,1.03,.013),0)
+  assert.equal(bladeRecovery(u,3.017,1.987),.02)
+  u.ranks[1]=0
+  assert.equal(bladeRecovery(u,4.017,1),0)
+})
+
+test('Kaizer skill values include bonus stats and the attack gained on transformation',()=>{
+  const {u}=arena()
+  u.bonus={attack:100,health:500}
+  assert.deepEqual(skillDetails(u,0,0),['685 damage','30% bounce slow','725 HP on return','+30% attack and move speed'])
+  assert.deepEqual(skillDetails(u,1,0),['380 per slash (570 isolated)','+325 on dash (+488 isolated)','+20 move speed out of combat'])
+  assert.deepEqual(skillDetails(u,2,0),['525 blast damage','148 per burn','+1000 HP','+200 attack','120 blocked per hit'])
+})
+
 test('Vortex Brand bounces once per enemy and rewards only a completed return',()=>{
   const {g,u,a,b,advance}=arena(),hits=[]
   g.hurt=(owner,target,n)=>hits.push([target.x,n])
@@ -34,7 +78,7 @@ test('Vortex Brand bounces once per enemy and rewards only a completed return',(
   assert.deepEqual(hits,[[56,685]])
   advance(18)
   assert.deepEqual(hits,[[56,685],[58,685]])
-  assert.equal(a.brandPenalty,.8)
+  assert.equal(a.brandPenalty,.9)
   assert.equal(b.brandPenalty,.3)
   assert.equal(u.hp,hp)
   assert.equal(u.cd[0],full)
@@ -257,7 +301,7 @@ test('the dash guide matches the real landing and cannot reveal a hidden enemy',
       assert.equal(tempestGuide(g),undefined)
       continue
     }
-    if(mode==='target'||mode==='stealth')a.x=56
+    if(mode==='target'||mode==='stealth')a.x=54
     if(mode==='stealth')a.hiddenUntil=2
     if(mode==='wall')Object.assign(u,{x:39,y:49})
     if(mode==='turn')u.face={x:0,y:-1}

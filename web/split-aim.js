@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {skillDelay} from './skill-buffer.js'
 import {shape,skillLockChange} from './aim.js'
 import {slingPreview} from './sling-aim.js'
@@ -5,7 +6,7 @@ import {strikeBefore} from './gao-aim.js'
 import {gaoOrigin} from './dash.js'
 import {splitFields,splitHero,shadowDamage} from './gao.js'
 import {splitStart,splitRadius} from './gao-motion.js'
-import {splitContact} from './double-motion.js'
+import {shadowLaunch,shadowArrival} from './double-motion.js'
 import {advanceTime,tickRate,impactTime,impactCountdown} from './match-clock.js'
 import {sweepTargets} from './sweep-aim.js'
 import {slingExpiry,slingMark} from './contact-control.js'
@@ -23,14 +24,14 @@ function splitPlan(g){
   const held=i.preview&&i.shape===spec
   const q=!i.preview&&i.bufferedSkill?.i===0&&i.bufferedSkill
   if(held||q){
-    if(!u.ranks[0]||u.cd[0]>t||u.mana<u.hero.cost[0]||u.recall||u.teleport)return
+    if(!u.ranks[0]||u.cd[0]>t||u.mana<skillCost(u,0)||u.recall||u.teleport)return
     const delay=skillDelay(g,0)
     if(delay&&(!delay.queue||!delay.ticks))return
     const wait=(delay?.ticks??0)/tickRate,cast=advanceTime(t,wait)
     if(q&&(q.life!==u.life||q.until+1e-8<cast||skillLockChange(g,q)))return
     const center=gaoOrigin(g,u,0,wait)
     const power=shadowDamage(u.ranks[0]-1,u.bonus?.attack||0,0)
-    const {field,shadow}=splitFields(center,cast,power)
+    const {field,shadow}=splitFields(center,cast,power,i.preview||q?.aim||u.face)
     return {slot:0,spec,center,held,queued:!!q,field,shadow,open:cast+splitStart,choose:shadow.select}
   }
   if(i.preview||i.aiming||i.bufferedSkill)return
@@ -67,9 +68,10 @@ function resolve(g,plan,entry,until){
       guardEnd=shroudGuardEnd(hit.at)
       continue
     }
+    // A second dagger replaces the old mark without triggering it.
+    if(hit.slot===1){fresh=true;spent=false;continue}
     hit.stun=!spent&&(fresh||!!slingMark(u,v,hit.at))
     if(hit.stun)spent=true
-    if(hit.slot===1){fresh=true;spent=false}
   }
   const events=v.hero?projectSequence(g,v,hits):farmHits(g,v,hits)
   let remaining=v.hp,loss=0,count=0,absorbed=0,blocked,stun=false,result,at
@@ -113,7 +115,8 @@ export function splitGuide(g,hidden){
   const tick=n=>advanceTime(t,n/tickRate)
   const last=Math.max(1,Math.ceil((Math.max(field.until,shadow?.until??0)-t)*tickRate))
   const units=new Map()
-  for(const entry of sweepTargets(g,hidden,center,splitRadius,last))units.set(entry.v,entry)
+  // Include the chase after selection in the existing lead samples.
+  for(const entry of sweepTargets(g,hidden,center,splitRadius,last+Math.ceil(.35*tickRate)))units.set(entry.v,entry)
   const prior=strikeBefore(g,(v,at)=>units.get(v)?.points?.[Math.round((at-t)*tickRate)]??v)
   if(prior)for(const entry of units.values())
     entry.prior=prior(entry.v,Infinity)
@@ -127,9 +130,13 @@ export function splitGuide(g,hidden){
   // Once selected the shadow follows that life outside the original
   // circle. Never use a hidden lock to reveal another target.
   let focus=shadow?.target,chosen=!!focus,random=false
-  if(focus&&targetable(focus,impactTime(t,choose-t),shadow.life)&&!hidden.has(focus)){
-    if(!units.has(focus))units.set(focus,{v:focus})
-    units.get(focus).follow=impactTime(t,choose-t)
+  if(focus&&!hidden.has(focus)&&focus.life===shadow.life&&focus.hp){
+    const entry=units.get(focus)??{v:focus}
+    const at=shadowArrival(t,shadow.flight,focus,entry.points)
+    if(Number.isFinite(at)&&targetable(focus,at,shadow.life)){
+      entry.follow=at
+      units.set(focus,entry)
+    }
   }
   for(let n=1;n<=last;n++){
     const at=tick(n)
@@ -154,7 +161,9 @@ export function splitGuide(g,hidden){
     focus=splitHero(list,v=>units.get(v).hp)??(list.length===1?list[0]:null)
     if(!focus){random=true;continue}
     const start=shadow.select!=null&&at===impactTime(t,choose-t)?shadow.select:at
-    units.get(focus).follow=impactTime(t,start+splitContact-t)
+    const entry=units.get(focus)
+    const hit=shadowArrival(t,shadowLaunch(center,shadow.face,start),focus,entry.points,n)
+    if(Number.isFinite(hit))entry.follow=hit
   }
   const contacts=new Map(),trails=[]
   for(const entry of units.values()){

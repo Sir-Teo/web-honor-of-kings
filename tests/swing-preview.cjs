@@ -74,15 +74,15 @@ async function check(browser,width,height){
         this.time=120
         const [v,other]=this.heroes.slice(5).filter(e=>![117,152,105].includes(e.hero.id))
         window.u=Object.assign(this.player,{x:50,y:50,empowered:125,critCharge:0})
-        window.foe=Object.assign(v,{x:56,y:50,revealed:130})
-        window.wearer=Object.assign(other,{x:56,y:51.45,revealed:130})
+        window.foe=Object.assign(v,{x:54,y:50,revealed:130})
+        window.wearer=Object.assign(other,{x:54,y:51.45,revealed:130})
         if(crossing){
           this.sample=()=>false
           Object.assign(this.settings,{leadAim:true,autoAttack:false,shotWarnings:true})
           Object.assign(u,{empowered:cleave||dash?125:0,baseSpeed:0,hammer:hammer?125:0,slam:slam?125:0,earth:130,shield:0,nextShop:Infinity})
           u.ranks[0]=1
-          Object.assign(v,{x:dash?56:cleave?55:52,nextShop:Infinity})
-          Object.assign(other,{x:dash?56:cleave?52.8:52,y:ying?53.2:dash?52.5:cleave?55.75:54.2,nextShop:Infinity})
+          Object.assign(v,{x:dash?54:cleave?54.8:52,nextShop:Infinity})
+          Object.assign(other,{x:dash?54:cleave?52.8:52,y:ying?53.2:dash?52.5:cleave?55.75:54.2,nextShop:Infinity})
           window.track=(e,dx,dy)=>e.observed={x:e.x,y:e.y,life:e.life,at:120,dx,dy,speed:5}
           track(other,0,-1)
           this.walkSpeed=()=>5
@@ -227,7 +227,7 @@ async function check(browser,width,height){
         if(!dash)foe.x=u.x+u.range-.05
         if(dash)track(foe,0,-1)
         else track(foe,1,0)
-        if(dash)foe.observed.speed=15
+        foe.observed.speed=dash?15:8
       },dash)
       // The hammer depends on its lock. A slam still lands in its
       // original circle and can draw reflection from the bystander.
@@ -235,7 +235,7 @@ async function check(browser,width,height){
       if(!canvas)await p.waitForFunction(slam=>rings().length===Number(slam),slam)
       await capture(dash?dash+'-escape':slam?'slam-escape':'escaping')
       await p.evaluate(dash=>{
-        foe.x=dash?56:52
+        foe.x=dash?54:52
         foe.observed=null
         Object.assign(wearer,{hiddenUntil:130,revealed:0})
       },dash)

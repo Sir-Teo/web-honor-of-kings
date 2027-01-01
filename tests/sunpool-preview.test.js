@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
@@ -260,7 +261,7 @@ function sunpoolRide(id,leadAim,elapsed,dx,dy,primary=false){
   Object.assign(b,{x:50,y:53.7})
   const rider=primary?v:a
   Object.assign(rider,{hero:heroes.find(h=>h.id===167),recall:6})
-  assert.ok(rideNimbus(rider,-elapsed))
+  linearFlight(rider,.65-elapsed)
   const hits=[],hurt=g.hurt
   g.hurt=function(source,target,...args){
     if(source===p&&args[4]==='Daybreak')hits.push({target,at:g.time})

@@ -206,14 +206,22 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
     for action,asset in clips.items():
         file=f'{hero}-{action.lower()}.json'
         data=source(file,asset)
+        if hero=='lizard' and action in ('Born','Look'):
+            # The stationary 5v5 variant uses the same bones as the
+            # roaming rig, with a different entrance and a doubt pose.
+            stop=source('lizard-stop-rig','9bf22a13e91a173a')
+            ref,=[o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip']
+            assert struct.pack('<q',ref) in stop
         bow=hero in ('archer0','archer1') and action in ('Atk1','Atk2')
-        if hero=='falcon' and action=='Spell2':
+        if hero=='falcon' and action in ('Spell1','Spell2'):
             # Only the detailed 5v5 bird binds the gust. Both meshes share
             # the same animated hierarchy, so sample it on the battle rig.
             detail_rig=source('falcon-spell-rig','fec94daf6cbfaf41')
             ref,=[o.path_id for o in UnityPy.load(data).objects if o.type.name=='AnimationClip']
             assert struct.pack('<q',ref) in detail_rig
-        if bow or hero=='bear' or action=='Hit' or (hero in ('tyrant','overlord') and action in ('Spell2','Leave')):
+        boss_motion = (hero in ('tyrant','overlord') and action in ('Spell2','Leave') or
+                       hero in ('tyrant','storm') and action=='Run')
+        if bow or hero=='bear' or action=='Hit' or boss_motion:
             # Tyrant references an AnimatorController. Overlord and the
             # bear, and camp hit reactions reference the clips directly.
             from struct import pack
@@ -226,8 +234,8 @@ def mesh(name,key,hero,detail=False,*,golem_effect=False):
             else:
                 assert pack('<q',ref) in prefab
         clip=decode(clip_data(hero,action,data),nodes)
-        if hero=='falcon' and action=='Spell2':
-            assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(113,54,30)
+        if hero=='falcon' and action in ('Spell1','Spell2'):
+            assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(113,35 if action=='Spell1' else 54,30)
         if bow:
             assert (len(clip['tracks']),len(clip['rows']),clip['rate'])==(42,26,30)
             assert any(nodes[node]['name']=='Bone06' and prop=='position' for node,prop in clip['tracks'])

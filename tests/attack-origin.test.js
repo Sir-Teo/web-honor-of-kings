@@ -43,9 +43,9 @@ test('a moving caster releases every shot along the held pose before tracking mo
   }
 })
 
-test('both Devara stances anchor lightning at the posed hand and track the far endpoint',()=>{
+test('both Devara stances anchor projectile attacks at the posed hand and track the far endpoint',()=>{
   for(const legacyUntil of [0,2]){
-    const {g,u,v}=attack(537,{legacyUntil})
+    const {g,u,v}=attack(537,{legacyUntil,thunderHit:legacyUntil})
     const {at,hand}=u.thunderWindup
     g.time=at
     advanceThunderAttack(g,u)

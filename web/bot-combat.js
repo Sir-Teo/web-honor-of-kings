@@ -1,4 +1,3 @@
-import {daybreakBonus} from './daybreak.js'
 import {queuedDashHero} from './dash-contacts.js'
 import {dashDanger} from './dash-danger.js'
 import {dreadProtected} from './volley-danger.js'
@@ -6,7 +5,8 @@ import {piercingDanger} from './piercing-danger.js'
 import {fanPath,fanAim,assistedFan} from './fan-contacts.js'
 import {botFan} from './fan-aim.js'
 import {homingArrival} from './homing-arrival.js'
-import {projectilePoint} from './kaizer.js'
+import {attackBoundary} from './attack-limits.js'
+import {projectilePoint,tempestLanding,tempestReach} from './kaizer.js'
 import {projectSequence} from './team-aid.js'
 import {curtainReady} from './weapons.js'
 import {sanctuaryReady} from './sanctuary.js'
@@ -30,14 +30,14 @@ import {flameRelease} from './angela.js'
 import {tapTime,timeLanding} from './time-aim.js'
 import {botBrand} from './brand-aim.js'
 import {timeBomb,timeLapse,rocketContact,rocketWindup,rocketBox,blowfish,sunBox,daggerSpeed} from './projectiles.js'
-import {vaultPath,slamRadius,vaultContactReach} from './wukong.js'
+import {vaultPath,slamRadius,vaultContactReach,staffLanding,staffReach} from './wukong.js'
 import {imminent,groundExit,insideWarning,groundProtected,walkStep} from './ground-danger.js'
 import {visibleField,fieldContact} from './pulse-fields.js'
 import {dodgeFlash} from './bot-common.js'
 import {linked,linkRange} from './starburst.js'
 import {frameSight,inSight,visibleWarning} from './vision.js'
 import {rememberMessage} from './team-messages.js'
-import {covered,shotMultiplier,towerAttack} from './structures.js'
+import {covered,shotMultiplier,defenseAttack} from './structures.js'
 import {meleeActions} from './assets/melee-actions.js'
 import {moonDuration} from './moonguard.js'
 import {yuImpact} from './ranged.js'
@@ -50,7 +50,7 @@ import {shotArrival} from './shot-forecast.js'
 import {attackRate,unitAttackInterval,basicReady} from './attack-speed.js'
 import {dist,shieldTotal} from './kits.js'
 import {barrageReady} from './luban.js'
-import {afterglow,shape,areaLanding} from './aim.js'
+import {afterglow,shape,areaLanding,targetedLeap} from './aim.js'
 import {dashGuide} from './dash.js'
 import {leapLanding,leapBack} from './dian-wei.js'
 import {brandRelease,brandSpeed,brandDistance,brandBoxes,tempestZones} from './kaizer-motion.js'
@@ -79,7 +79,7 @@ import {ramDistance,ramDepth} from './lian-po-timing.js'
 import {judgmentPush} from './devara.js'
 import {judgmentPlan} from './judgment-aim.js'
 import {judgmentRadius,judgmentBlastTime} from './judgment.js'
-import {firstCamp,pursuitMargin,wouldReset} from './jungle.js'
+import {firstCamp,pursuitMargin,wouldReset,wakesCamp,displacedFromHome} from './jungle.js'
 
 // The same skill can refresh an unspent basic attack. Take the attack first
 // when it is ready, especially between Wukong's three staff strikes.
@@ -189,9 +189,15 @@ export function unsafeEngage(g,u,i,aim,opponent){
   return unsafeLanding(g,u,end,opponent)
 }
 
-// Valiant Charge picks its target on the basic attack, after the speed buff.
+// The follow-up picks its own destination, even when the cast was safe.
+// A strike in place does not cross a tower boundary.
 export function unsafeCharge(g,u,v){
-  return dist(u,v)<=chargeReach&&unsafeLanding(g,u,chargeLanding(u,v),v)
+  const id=u.hero.id
+  let end
+  if(id===166&&dist(u,v)<=attackBoundary(chargeReach))end=chargeLanding(u,v)
+  if(id===167&&dist(u,v)<=attackBoundary(staffReach))end=staffLanding(u,v)
+  if(id===193&&dist(u,v)<=attackBoundary(tempestReach))end=tempestLanding(u,v,null,u.armorUntil>g.time)
+  return !!end&&(end.x!==u.x||end.y!==u.y)&&unsafeLanding(g,u,end,v)
 }
 
 function unsafeLanding(g,u,end,opponent){
@@ -214,7 +220,7 @@ function unsafeLanding(g,u,end,opponent){
     const exit=g.time+.5+(depth+.5)/speedToward(g,u,d,true)
     let chain=d.focus===u?d.chain||0:0
     for(let at=Math.max(g.time,d.next);at<=exit;at+=unitAttackInterval(d,at)){
-      const power=d.kind==='tower'?towerAttack(d.tier,at):d.atk
+      const power=defenseAttack(d,at)
       damage+=power*shotMultiplier({chain:chain++})
     }
   }
@@ -244,10 +250,19 @@ export function rotation(g,u,v,d){
   return rotations[id]||standard
 }
 
+// Outside ordinary fighting distance, start a fight only if the
+// center can reach the hero. In combat, a hit on the rim counts too.
+export function botCastRange(u,v,d,i){
+  if(d<(u.hero.id===184&&v.hero?14:u.range>5?12:7))return true
+  if(!v.hero)return false
+  const spec=shape(u.hero,i)
+  return spec.kind==='area'&&d<=spec.reach
+}
+
 export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
   const id=u.hero.id
   const spec=shape(u.hero,i)
-  if(groundSpell(u.hero,spec)&&d>spec.reach+spec.width)return false
+  if(spec.kind==='area'&&d>spec.reach+spec.width)return false
   if(id===537&&i===1&&d>shape(u.hero,i).reach+judgmentRadius)return false
   if(id===537&&i===1&&v.sector){
     // Divine Judgment can knock an entire pack out of its pursuit
@@ -256,11 +271,13 @@ export function inPosition(u,v,d,i,reach=u.range,t=Infinity){
       if(!member.hp||member.returning||Math.hypot(member.x-v.x,member.y-v.y)>judgmentRadius)continue
       const point={x:member.x,y:member.y}
       judgmentPush(u,point,u.face)
+      if(!member.aggro&&!wakesCamp(member,u)&&displacedFromHome(member,point))return false
       if(pursuitMargin(member.sector,point)<.2)return false
     }
   }
   // Keep long cooldowns for fights, major objectives and mech sieges.
   if(i===2&&!v.hero&&!v.boss&&!(id===114&&(v.kind==='tower'||v.kind==='base')))return false
+  if(targetedLeap(id,i))return d<=spec.reach&&(id===129||!!v.hero)
   if(id===538&&i!==1)return d<=(i===2?ultimateShape(u,t):shape(u.hero,0)).reach
   if(id===153&&(!i&&d>splitRadius||i===2&&(!v.hero||d<4)))return false
   if(id===105&&!i)return d<=ramDistance+ramDepth
@@ -544,7 +561,7 @@ function finishesBeforeFan(g,u,v){
     const at=homingArrival(s,t,v,s.flyAt,route)
     if(at>=impactTime(t,fanRelease)||s.expires<at||dash&&at>dash.end||
        curtainReady(v,at)||sanctuaryReady(v,at))continue
-    const hit={u,at,power:s.damage,source:s}
+    const hit={u,at,power:s.damage,source:s,magic:!!(s.ice||s.spark),secondary:s.secondary}
     if(projectSequence(g,v,[hit],v,u.team)[0]?.hp===0)return true
   }
   return false
@@ -930,11 +947,11 @@ export function kite(g,u,v,d,dt,wave){
   if(level==='Easy')return
   // While physical attacks are blocked, marksmen can make space for
   // their next shot. Never interrupt a windup or move into a warning.
-  const waiting=!wave&&v.immune>t&&u.hero.range>4&&t>=u.busy&&basicBlocked(u,v,t)
+  const waiting=!wave&&v.immune>t&&u.hero.ranged&&t>=u.busy&&basicBlocked(u,v,t)
   if(!waiting&&(u.hero.id===537||!u.action?.startsWith('Atk')||t>=Math.max(u.next,u.busy)))return
   const motion=u.swingMotion
   if(t<u.busy&&(!motion||motion.action!==u.action||motion.start!==u.attackAt||t<motion.contact))return
-  if(u.hero.range<=4){
+  if(!u.hero.ranged){
     // Follow a retreating opponent between swings. Reserve the distance
     // they can move during the next windup, without stepping into danger.
     const track=v.observed
@@ -943,7 +960,7 @@ export function kite(g,u,v,d,dt,wave){
     const speed=track.speed*(track.dx*dir.x+track.dy*dir.y)
     if(speed<=0)return
     const windup=meleeActions.timings[u.hero.id].contact/(1000*attackRate(u,t))
-    const distance=Math.min(d-1.25,d+speed*(Math.max(0,u.next-t)+windup)-u.range)
+    const distance=Math.min(d-1.25,d+speed*(Math.max(0,u.next-t)+windup)-g.attackReach(u,Math.max(t,u.next||0)))
     if(distance<=0)return
     const step=Math.min(distance,g.walkSpeed(u,dir)*dt)
     const x=u.x+dir.x*step,y=u.y+dir.y*step
@@ -952,7 +969,7 @@ export function kite(g,u,v,d,dt,wave){
     g.walk(u,dir,dt,distance)
     return
   }
-  const reach=u.range+daybreakBonus(u,t)
+  const reach=g.attackReach(u,t)
   const gap=(wave||waiting?reach-.5:reach*(level==='Hard'?.72:.62))-d
   makeSpace(g,u,v,d,dt,gap,wave)
 }
@@ -961,7 +978,7 @@ export function kite(g,u,v,d,dt,wave){
 // reach while opening the gap, even if there is no prior attack animation.
 export function waitOutCounter(g,u,v,d,dt){
   if(opponentLevel(g,u)==='Easy')return
-  makeSpace(g,u,v,d,dt,u.range+daybreakBonus(u,g.time)-.5-d)
+  makeSpace(g,u,v,d,dt,g.attackReach(u)-.5-d)
 }
 
 // Kiting uses direct steps, bypassing the field checks in walkTo.
@@ -984,7 +1001,7 @@ function makeSpace(g,u,v,d,dt,gap,wave){
     Math.hypot(e.x-u.x,e.y-u.y)<e.range+3&&!g.concealed(e,u.team))
   const away=Math.atan2(u.y-v.y,u.x-v.x)
   let best=.05,heading
-  const length=wave?Math.min(1.2,gap,u.range+daybreakBonus(u,g.time)-dist(u,wave)):Math.min(1.2,gap)
+  const length=wave?Math.min(1.2,gap,g.attackReach(u)-dist(u,wave)):Math.min(1.2,gap)
   if(length<=0)return
   const fields=kiteFields(g,u,dt)
   for(const turn of fields?[0,1,-1,2,-2,3,-3]:[0,1,-1,2,-2]){
@@ -1053,7 +1070,11 @@ export function kiteCamp(g,u,v,d,dt){
   if(u.range<=5||!v.sector||v.aggro!==u||u.swingMotion?.strafe!=null||
      d>=v.range+.35||!d||opponentLevel(g,u)==='Easy')return
   const heading={x:(u.x-v.x)/d,y:(u.y-v.y)/d}
-  const step=Math.min(v.range+.35-d,g.walkSpeed(u,heading)*dt)
+  // A quill can outrange a marksman. Stay inside basic attack reach
+  // instead of repeatedly stepping out and chasing back in.
+  const gap=Math.min(v.range+.35,g.attackReach(u)-.1)-d
+  if(gap<=0)return
+  const step=Math.min(gap,g.walkSpeed(u,heading)*dt)
   const to={x:u.x,y:u.y}
   travel(to,heading,step)
   if(wouldReset(v,to)||unsupported(g,u,to.x,to.y))return

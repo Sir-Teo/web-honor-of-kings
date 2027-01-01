@@ -1,9 +1,10 @@
+import {linearFlight} from './flight-fixture.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
-import {indexOf,purchase} from '../web/equipment.js'
+import {indexOf,purchase,refreshGear} from '../web/equipment.js'
 import {flashLanding} from '../web/common.js'
 import {shape,burst} from '../web/aim.js'
 import {requestSkill} from '../web/skill-buffer.js'
@@ -340,6 +341,24 @@ test('Burst follows steering before release, through a buffer and up to the last
   }
 })
 
+test('Burst hits once before the arrows, even against control immunity',()=>{
+  for(const immune of [false,true]){
+    const {g,u,v,step,view,release}=recast()
+    g.feathers=[]
+    refreshGear(v)
+    Object.assign(v,{x:u.x,y:u.y+4.9,hp:3000,indomitable:immune?3:0})
+    const before=v.hp,preview=view().contacts.get(v)
+    assert.ok(preview.pulse>0)
+    release()
+    step(14)
+    assert.equal(v.hp,before)
+    step(1)
+    assert.ok(Math.abs(before-v.hp-preview.pulse)<1e-7)
+    assert.equal(!!v.dread,!immune)
+    assert.equal(!!preview.fear,!immune)
+  }
+})
+
 test('Dread checks the inclusive edge, spell block, immunity and control resistance on its contact tick',()=>{
   for(const [state,label] of [[{},'Fear 0.5s'],[{boots:1422},'Fear 0.38s'],
     [{shroud:1.51},'Shroud'],[{indomitable:1.51},'Indomitable'],[{invulnerable:1.51},'Immune'],
@@ -459,10 +478,15 @@ test('Lead Aim follows a visible runner across the edge without reading future m
   }
 })
 
-// Record only the radial callbacks. Forward arrows may still be in flight
-// when the player holds Burst or while its buffered input is waiting.
+// Count the opening hit in the damage total but keep arrow ticks separate.
+// Forward arrows from the first cast are not part of the Burst estimate.
 function recordBurst(g,u){
-  const shots=new Map(),fire=u.volley.fire
+  const shots=new Map(),fire=u.volley.fire,pulse=u.volley.burst
+  u.volley.burst=v=>{
+    const hp=v.hp,result=pulse(v)
+    shots.set(v,{ticks:[],loss:hp-v.hp})
+    return result
+  }
   u.volley.fire=(...args)=>{
     fire(...args)
     const shot=g.feathers.at(-1)
@@ -509,7 +533,7 @@ test('All three radial waves use their own release position, remaining ammo and 
     }
     if(frames===150&&walk){
       assert.ok(held.contacts.get(targets[0]).fear)
-      assert.equal(held.contacts.get(targets[0]).label,'Fear 0.5s')
+      assert.match(held.contacts.get(targets[0]).label,/^Fear 0\.5s · −\d+ HP$/)
     }
     g.input.preview=null
     assert.ok(requestSkill(g,2))
@@ -570,9 +594,9 @@ test('A defeated blocker exposes a target outside the fear radius to later radia
   const m=Object.assign(g.add(1,'minion',{x:u.x,y:u.y+4},500,1,1),{hp:20,speed:0,lane:u.lane})
   const hidden=view(new Set([m]))
   const held=view(),shots=recordBurst(g,u)
-  assert.equal(held.contacts.get(m).label,'Fear 0.5s · KO')
+  assert.equal(held.contacts.get(m).label,'KO · −20 HP')
   assert.equal(held.contacts.get(v).fear,undefined)
-  assert.equal(held.contacts.get(v).count+1,hidden.contacts.get(v).count)
+  assert.equal(held.contacts.get(v).count,hidden.contacts.get(v).count)
   assert.equal(held.hint,'Dread in 0.5s · 0 heroes')
   release()
   step(30)
@@ -883,7 +907,7 @@ test('tap and queue lead Nimbus across the lane without steering a drag or alter
   for(const wait of [0,5]){
     const {g,u,v,i,step,view,record}=practice(false,167)
     Object.assign(v,{x:38,y:56,recall:6})
-    assert.ok(rideNimbus(v,g.time))
+    linearFlight(v,g.time+.65)
     const before=structuredClone(v.nimbus)
     g.settings.leadAim=false
     const direct=i.preview=g.resolveCast(u,2).v
@@ -920,7 +944,7 @@ test('manual volleys follow visible flight through Shroud and ground a shielded 
     const {g,v,view,step,cast,record}=practice(false,167)
     g.settings.leadAim=false
     Object.assign(v,{x:43,y:56,recall:6})
-    assert.ok(rideNimbus(v,g.time))
+    linearFlight(v,g.time+.65)
     if(guard==='shroud')v.shroud=4
     else if(guard==='immune')v.invulnerable=1.26
     else Object.assign(v,{shield:5000,shieldUntil:5})
@@ -942,7 +966,7 @@ test('Burst rechecks the last safe Nimbus landing before simultaneous rays',()=>
   for(const guard of ['shield','shroud']){
     const {g,u,v,step,view,release}=recast(30,167)
     Object.assign(v,{x:55,y:56,recall:7})
-    assert.ok(rideNimbus(v,g.time-.1))
+    linearFlight(v,g.time+.55)
     if(guard==='shroud')v.shroud=4
     else Object.assign(v,{shield:5000,shieldUntil:5})
     const before=structuredClone(v.nimbus)

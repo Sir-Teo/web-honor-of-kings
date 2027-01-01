@@ -1,3 +1,5 @@
+import {liuShanActions} from './assets/liu-shan-actions.js'
+import {effectDamage,effectRate,effectValue,healthValue} from './effect-values.js'
 import {coversStrike} from './strike-shapes.js'
 import {markLaunch} from './control.js'
 import {controlDuration} from './boots.js'
@@ -5,7 +7,7 @@ import {advanceTime} from './match-clock.js'
 import {contact} from './impact-audio.js'
 import {basicHit} from './weapons.js'
 import {clawShape,clawArea,clawStart,clawContact,clawRecovery,slamContact,slamRadius,slamForward,slamRecovery,
-  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,mechPulseAt,slowingPulse,empowerDuration,ahead} from './mech-timing.js'
+  spinStart,spinDuration,spinEnd,spinInterval,spinRadius,spinTicks,mechPulseAt,slowingPulse,spinSlowDuration,slamLaunch,clawStun,empowerDuration,ahead} from './mech-timing.js'
 import {restore,shieldTotal} from './kits.js'
 import {blockSkill} from './wukong.js'
 import {disable} from './rewards.js'
@@ -13,15 +15,18 @@ import {exposeAttack} from './vision.js'
 import {beginCastMotion} from './cast-motion.js'
 
 export {clawStart,clawContact,slamContact,spinDuration,spinInterval}
-export const shieldDuration=3,slamDuration=80/60,spinPulseDuration=13/30
+const {shield,speed,passive,slam,claw,spin}=liuShanActions
+export const shieldDuration=shield.duration/1000,slamDuration=80/60,spinPulseDuration=13/30
 
-export const repairAmount=u=>280+(u.level-1)*28
-export const mechShield=u=>650+130*(u.ranks[0]-1)+.16*(u.bonus?.health||0)
-export const mechSpeed=(u,t)=>u.overcharge>t?(.5+.1*(u.ranks[0]-1))*(u.overcharge-t)/shieldDuration:0
-export const mechSlow=u=>.15+.075*(u.ranks[2]-1)
+export const repairAmount=u=>effectValue(passive.repair,u.level-1)
+export const mechShield=u=>healthValue(shield,u.ranks[0]-1,u)
+export const mechSpeed=(u,t)=>u.overcharge>t?effectRate(speed,u.ranks[0]-1)*(u.overcharge-t)/shieldDuration:0
+export const mechSlow=u=>effectRate(spin.slow,u.ranks[2]-1)
 export function mechDamage(u,i){
   const rank=u.ranks[i]-1
-  return [350+50*rank+1.22*u.atk,400+80*rank+u.atk,380+190*rank+1.1*(u.bonus?.attack||0)][i]
+  if(i===2)return effectDamage(spin.damage,rank,u.bonus?.attack||0)
+  const row=i===1?claw.damage:slam.damage
+  return effectValue(row,rank)+row.attack/10000*u.atk
 }
 
 // Keep immune heroes out of the aim preview. At impact we need to know
@@ -52,11 +57,11 @@ function impact(g,u,e,i,cast,slow=false){
   exposeAttack(g,u,e)
   if(!(e.indomitable>t)){
     if(i<2){
-      const duration=structure?1.2:controlDuration(e,t)
+      const duration=structure?passive.disrupt/1000:(i?clawStun:slamLaunch)*controlDuration(e,t)
       disable(g,u,e,t+duration,'stun',cast)
-      if(!structure&&!i)markLaunch(e,t,1)
+      if(!structure&&!i)markLaunch(e,t,slamLaunch)
     }else if(slow&&!structure){
-      e.mechSlow=advanceTime(t,.5*controlDuration(e,t))
+      e.mechSlow=advanceTime(t,spinSlowDuration*controlDuration(e,t))
       e.mechRate=mechSlow(u)
     }
   }
@@ -71,15 +76,15 @@ export function castMech(g,u,i,v){
   const start=g.time
   if(!i){
     u.shield=mechShield(u)
-    u.shieldUntil=u.overcharge=start+shieldDuration
-    u.slam=start+empowerDuration
+    u.shieldUntil=u.overcharge=advanceTime(start,shieldDuration)
+    u.slam=advanceTime(start,empowerDuration)
     u.busy=start
   }else if(i===1){
     u.busy=start+clawRecovery
     u.claw={start,face:v,damage:mechDamage(u,1)}
   }else{
     u.busy=start+spinStart
-    u.mechSpin={start,face:v,count:0,damage:mechDamage(u,2)}
+    u.mechSpin={start,end:advanceTime(start,spinEnd),face:v,count:0,damage:mechDamage(u,2)}
   }
 }
 
@@ -113,5 +118,8 @@ export function advanceMech(g,u){
     g.effect('ring',u,u,'#8ffaff',spinPulseDuration,spinRadius).mech=true
     for(const e of mechContacts(g,u,2))impact(g,u,e,2,spin,slow)
   }
-  if(spin&&t>=spin.start+spinEnd)u.mechSpin=null
+  if(spin){
+    if(u.slam&&u.slam<=t)u.slam=0
+    if(t>=spin.end)u.mechSpin=null
+  }
 }

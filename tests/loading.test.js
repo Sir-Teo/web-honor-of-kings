@@ -98,7 +98,7 @@ test('opening details reflect actual ranks, Arcana, planned unlocks and passives
     if(h.id===153){
       assert.match(player[2].text,/Rank 1 · 21\.6s/)
       assert.match(opponent[2].text,/Rank 1 · 24s/)
-      assert.match(player[3].text,/Rank 2 · 22s/)
+      assert.match(player[3].text,/Rank 2 · 24s/)
     }
   }
 })

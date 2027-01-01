@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
 import {controlDuration} from './boots.js'
 import {coversStrike} from './strike-shapes.js'
@@ -7,18 +8,21 @@ import {halberdPosition,halberdLandingPoint} from './lu-bu.js'
 import {strikeCaption,strikeLaunch,mechOrigin,strikePoint,strikeRelease,tapSmash} from './strike-aim.js'
 import {skillDelay} from './skill-buffer.js'
 import {mechDamage,mechSlow} from './liu-shan.js'
-import {ahead,clawArea,clawShape,clawContact,slamContact,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
+import {ahead,clawArea,clawShape,clawContact,clawStun,slamContact,slamRadius,
+  spinSlowDuration,mechPulseAt,slowingPulse,spinRadius,spinTicks} from './mech-timing.js'
 import {advanceTime,impactCountdown,impactTime,pulseLabel,tickRate} from './match-clock.js'
 import {enemyDistance} from './targeting.js'
 import {dist,shieldTotal} from './kits.js'
-import {projectSequence} from './team-aid.js'
-import {curtainReady} from './weapons.js'
+import {projectSpellSequence} from './team-aid.js'
+import {stridePositions} from './stride.js'
+import {strikeDash} from './strike-motion.js'
+import {weaponParts} from './strikes.js'
 import {sanctuaryReady} from './sanctuary.js'
 
 function opening(g,slot){
   const {player:u,input:i,time:t}=g,q=i.bufferedSkill
   if(i.preview?i.shape!==shape(u.hero,slot):q?.i!==slot||q.life!==u.life)return
-  if(!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||u.teleport||u.recall)return
+  if(!u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||u.teleport||u.recall)return
   const delay=skillDelay(g,slot)
   if(delay&&(!delay.queue||!delay.ticks))return
   const start=advanceTime(t,(delay?.ticks??0)/tickRate)
@@ -41,36 +45,142 @@ function opening(g,slot){
 
 const percent=rate=>Math.round(rate*1000)/10+'% slow'
 
-function contact(g,target,point,plan){
-  const {at,center,damage,slow,smash}=plan
+// The empowered attack rolls its weapon once in spawn order. A
+// protected or hidden unit cannot take the roll in a visible guide.
+function slamWeapon(g,jump,at,hidden){
+  const {player:u}=g,roll=jump.roll
+  if(!roll||roll.used||roll.life!==u.life)return
+  for(const v of g.units){
+    if(!v.hp||v.team===u.team||v.kind==='tower'||v.kind==='base'||hidden.has(v)||v.shroud>at||
+      v.immune>at||v.invulnerable>at||v.teleportGuards||g.practice?.guard.has(v))continue
+    const point=strikePoint(g,v,at)
+    if(point&&enemyDistance(u,v,jump,slamRadius,at,point)>=0)return v
+  }
+}
+
+// A held or queued skill can overlap an already committed attack.
+// Sample the caster separately for every pulse, including a Flash or
+// launch between contacts. Ties follow advanceMech's claw, slam, spin.
+function overlapping(g,plan,jump,position,flash,hidden){
+  const {player:u,time:t}=g,{at,smash}=plan
+  const frames=[]
+  if(!smash&&u.claw){
+    const when=impactTime(t,u.claw.start+clawContact-t)
+    if(when<=at)frames.push({at:when,center:position(when),damage:u.claw.damage,slot:1,face:flash?.face||u.claw.face})
+  }
+  if(jump&&jump<=at)frames.push({at:jump,center:u.mechJump,damage:u.mechJump.damage,slot:0,
+    weapon:slamWeapon(g,u.mechJump,jump,hidden)})
+  if(smash&&u.mechSpin){
+    const spin=u.mechSpin
+    for(let n=spin.count;n<spinTicks;n++){
+      const when=impactTime(t,mechPulseAt(spin,n)-t)
+      if(when>at)break
+      frames.push({at:when,center:position(when),damage:spin.damage,slot:2,slow:slowingPulse(n)?mechSlow(u):0})
+    }
+  }
+  return frames.sort((a,b)=>a.at-b.at)
+}
+
+function strike(g,target,frame,slot){
+  const guard=target.teleportGuards||g.practice?.guard.has(target)
+  return {at:frame.at,u:g.player,slot,stun:slot!==2,attackPoint:frame.center,spell:true,
+    melee:slot===0,power:guard?0:frame.damage}
+}
+
+// Only successful hits change the remaining walk. A blocked pulse
+// cannot slow a runner, and a dash keeps its scripted speed.
+function approach(g,v,at,frames){
+  const hits=[]
+  let body,stopped,walk
+  function point(time){
+    if(stopped)return stopped
+    if(walk)return walk(v,time)
+    return strikePoint(g,v,time)
+  }
+  for(const f of frames){
+    const p=point(f.at)
+    if(!p||v.immune>f.at||v.invulnerable>f.at||v.untargetableUntil>f.at)continue
+    if(f.slot===1?!coversStrike(clawArea,f.center,f.face,p):dist(f.center,p)>(f.slot?spinRadius:slamRadius))continue
+    const hit=strike(g,v,f,f.slot)
+    hits.push(hit)
+    if(f.weapon===v)weaponParts(g.player,v,f.at,(power,magic)=>{
+      if(power)hits.push({u:g.player,at:f.at,power,magic,secondary:true,slot:0})
+    },f.center.roll.master)
+    if(f.at===at)continue
+    const {events,curtainUntil}=projectSpellSequence(g,v,hits)
+    const event=events.find(e=>e.hit===hit)
+    if(!event||event.blocked==='Recall')return
+    if(event.blocked)continue
+    if(!events.at(-1).hp||curtainUntil){
+      stopped=p
+      break
+    }
+    if(event.controlImmune||event.cleansed||v.indomitable>f.at)continue
+    if(hit.stun){
+      stopped=p
+      continue
+    }
+    if(!f.slow||!g.settings.leadAim||v.nimbus||v.halberd||strikeDash(v))continue
+    if(!body){
+      body=Object.create(v)
+      const from=f.at
+      walk=stridePositions(g,g.player,(target,time,dir,speed)=>{
+        if(time<from)return speed
+        const normal=g.walkSpeed(target,dir,time)
+        return normal?speed*g.walkSpeed(body,dir,time)/normal:speed
+      })
+    }
+    body.mechSlow=advanceTime(f.at,spinSlowDuration*controlDuration(v,f.at))
+    body.mechRate=f.slow
+    body.lastFight=f.at
+  }
+  return {point:point(at),hits}
+}
+
+function contact(g,target,point,plan,hits){
+  const {at,slow,smash}=plan
   const guard=target.teleportGuards||g.practice?.guard.has(target)
   // The mech checks physical immunity before spending a Shroud.
   const immune=target.immune>at||target.invulnerable>at
-  const strike={at,u:g.player,slot:smash?1:2,stun:smash,attackPoint:center,spell:true,power:guard?0:damage}
-  const event=immune?{blocked:'Immune'}:projectSequence(g,target,[strike])[0]
-  if(!event||event.blocked==='Recall')return
-  let remaining=event.hp??target.hp,absorbed=0,result=event.blocked
-  if(!result){
-    const grant=smash&&!event.controlImmune&&iceArmorGrant(target,at)
-    const spent=Math.max(0,event.damage-event.hpLoss)
-    absorbed=Math.min(shieldTotal(target,g.time),grant?visibleIceAbsorption(target,at,grant,event.damage,spent):spent)
-    if(guard)result='Guarded'
-    else if(!remaining){
-      if(curtainReady(target,at)){result='Destiny';remaining=1}
-      else result=sanctuaryReady(target,at)?'Revive':'KO'
-    }else if(!event.hpLoss)result='Shielded'
+  const focused=strike(g,target,plan,smash?1:2)
+  const index=smash?hits.findIndex(h=>h.at===at):-1
+  if(index<0)hits.push(focused)
+  else hits.splice(index,0,focused)
+  const {events,curtainUntil}=immune?{events:[{hit:focused,blocked:'Immune'}]}:projectSpellSequence(g,target,hits)
+  const last=events.at(-1)
+  if(!last||last.blocked==='Recall')return
+  const event=events.find(e=>e.hit===focused)??last
+  const remaining=last.hp??target.hp
+  let absorbed=0,loss=0,count=0,grant=0
+  for(const e of events){
+    if(e.blocked)continue
+    if(!e.hit.secondary)count++
+    loss+=e.hpLoss
+    if(e.hit.stun&&!e.controlImmune)grant ||= iceArmorGrant(target,e.hit.at)
+    const spent=Math.max(0,e.damage-e.hpLoss)
+    absorbed+=grant?visibleIceAbsorption(target,e.hit.at,grant,e.damage,spent):spent
+    grant=Math.max(0,grant-spent)
   }
-  const control=remaining&&!event.blocked&&!event.cleansed&&!event.controlImmune&&!(target.indomitable>at)
+  absorbed=Math.min(shieldTotal(target,g.time),absorbed)
+  let result
+  if(!count)result=events[0].blocked
+  else if(guard)result='Guarded'
+  else if(!remaining)result=sanctuaryReady(target,at)?'Revive':'KO'
+  else if(curtainUntil)result='Destiny'
+  else if(!loss)result='Shielded'
+  const control=event.hit===focused&&remaining&&!event.blocked&&!event.cleansed&&!event.controlImmune&&!(target.indomitable>at)
   const rate=control?slow:0
-  const stun=control&&smash?controlDuration(target,at):0
+  const stun=control&&smash?clawStun*controlDuration(target,at):0
   let effect=rate?percent(rate):'Pulse'
   if(smash){
     effect=event.cleansed?'Cleansed':event.controlImmune?'Unstoppable':'Smash'
     if(stun)effect='Stun '+Number(stun.toFixed(2))+'s'
   }
-  const label=effect+' · '+(result||'−'+Math.round(event.hpLoss)+' HP')
+  if(event.hit!==focused)effect=['Slam','Smash','Spin'][event.hit.slot]
+  if(count>1)effect=count+' hits · '+effect
+  const label=effect+' · '+(result||'−'+Math.round(loss)+' HP')
   const color=result==='KO'?'#ffab98':result?'#b5d9ec':rate?'#ffda72':'#a3ffb7'
-  return {target,point,at,remaining,absorbed,label,color,slow:rate,stun}
+  return {target,point,at,remaining,absorbed,label,color,slow:rate,stun,count}
 }
 
 // The last half second of the spin is recovery. Stop showing contacts
@@ -103,17 +213,15 @@ function forecast(g,hidden,flash,slot){
     return {plan,contacts,trails,hint,description:hint,interrupted:launch}
   }
   let dodge
-  // On a tie the claw lands first, then the slam, then the spin. Wait
-  // for earlier hits to settle Shroud and shields before shading HP.
-  const spin=u.mechSpin
-  const earlier=smash?jump&&jump<at||spin?.count<spinTicks&&impactTime(t,mechPulseAt(spin,spin.count)-t)<at:
-    jump&&jump<=at||u.claw&&impactTime(t,u.claw.start+clawContact-t)<=at
+  const frames=overlapping(g,plan,jump,time=>launch&&time>=launch.at?launch.point:position(time),flash,hidden)
   const searchCenter=smash?ahead(center,face,clawShape.offset):center
   const radius=smash?Math.hypot(clawShape.depth,clawShape.width)+1e-8:spinRadius
   const insideArea=p=>smash?coversStrike(clawArea,center,face,p):dist(center,p)<=spinRadius
-  if(!earlier)for(const v of g.heroes){
+  for(const v of g.heroes){
     if(v.team===u.team||!v.hp||hidden.has(v))continue
-    const point=strikePoint(g,v,at)
+    const path=approach(g,v,at,frames)
+    if(!path)continue
+    const {point,hits}=path
     if(!point){
       if(insideArea(halberdPosition(v,at)))dodge=v
       continue
@@ -121,7 +229,7 @@ function forecast(g,hidden,flash,slot){
     const inside=enemyDistance(u,v,searchCenter,radius,at,point)>=0&&(!smash||insideArea(point))
     if(point!==v&&(inside||insideArea(v)))trails.push({target:v,p:point,inside})
     if(!inside)continue
-    const hit=contact(g,v,point,plan)
+    const hit=contact(g,v,point,plan,hits)
     if(!hit)continue
     if(v.halberd&&halberdLandingPoint(v,at)){
       hit.landing=point

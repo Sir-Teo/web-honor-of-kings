@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {unitBars,unitParts,barSources} from '../web/assets/unit-bars.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions} from '../web/unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampThreats,fitCampCaptions} from '../web/unit-bars.js'
 
 const game={time:90,player:{hp:100,team:0,x:0,y:0},settings:{},units:[],locked:()=>false}
 const measure=(x,y,props={},selection=false,threat=null)=>unitBar(game,
@@ -49,6 +49,27 @@ test('minion and tower bars stay over their own unit and reserve their full foot
   // Towers paint over the wave, and a locked minion over both.
   assert.equal(units.at(-1),locked)
   assert.equal(units.at(-2),tower)
+})
+
+test('a camp swipe beside two heroes keeps the threat icon, HP and caption in separate rows',()=>{
+  for(const mirror of [false,true]){
+    const x=v=>mirror?740-v:v
+    const box=(l,r,top,bottom)=>({left:mirror?x(r):l,right:mirror?x(l):r,top,bottom})
+    const blocks=[box(304,413,91.57,123.57),box(329,411,52,74)]
+    const heroes=blocks.map(bounds=>({bounds}))
+    const b=unitBar(game,{kind:'wild',buff:'bear',wild:{},team:2,hp:100},x(344.43),102.24,.32,40,null,'Battle_MonsterIcon')
+    Object.assign(b,{left:59,right:59,above:27,campHalf:59})
+    const occupied=blocks.slice(),controls=[box(255,352,29,49)]
+    placeUnitBars([b],occupied,740,320)
+    fitCampThreats([b],heroes,occupied,controls,740,320)
+    assert.equal(b.bounds,occupied.at(-1))
+    assert.equal(b.threatLeft,!mirror)
+    assert.ok(Math.abs(b.x-x(344.43))<=70)
+    const edge=mirror?b.x-b.width/2:b.x+b.width/2
+    assert.ok(mirror?edge>blocks[0].right:edge<blocks[0].left)
+    assert.ok(b.bounds.top>=blocks[1].bottom&&b.bounds.top+16<=blocks[0].top)
+    assert.ok(Math.abs(b.x-b.labelX)<=b.campHalf/2)
+  }
 })
 
 test('boss bars clear top controls on short screens without detaching or moving ordinary anchors',()=>{
@@ -257,6 +278,32 @@ test('two active tower timers can lift a full row above a hero without an overla
   assert.equal(b.scale,.374)
 })
 
+test('a tower above a hero keeps its row as Disrupt timers expire under the score',()=>{
+  const score={left:332,right:560,top:4,bottom:32}
+  const hero={left:345,right:454,top:80,bottom:112}
+  const scale=740/9/186
+  const match={...game,locked:()=>true}
+  let last
+  for(const count of [2,1,0]){
+    const b=unitBar(match,{kind:'tower',hp:800,max:1200,team:1},354,89,scale,82)
+    b.baseY=166
+    b.core={left:344,right:364,top:98,bottom:118}
+    if(count){
+      b.labels=Array(count)
+      b.labelHalf=37
+      b.above+=count*14+3
+    }
+    fitTowerBar(match,b,740,320,[score],[hero])
+    placeUnitBars([b],[],740,320)
+    assert.equal(b.x,354)
+    assert.ok(b.bounds.top>score.bottom&&b.bounds.bottom<hero.top)
+    assert.ok(b.scale>=.32&&b.scale<=scale)
+    if(count<2)assert.equal(b.scale,scale)
+    if(last)assert.ok(Math.abs(b.y+b.h/2-last)<2)
+    last=b.y+b.h/2
+  }
+})
+
 test('a tower never moves into view from outside the camera or through a full HUD',()=>{
   for(const [y,baseY] of [[-90,-3],[22,0],[120,195],[10,80],[16,340]]){
     const b=measure(200,y,{kind:'tower'})
@@ -411,4 +458,70 @@ test('tower bars stay anchored if the controls are clear or a nearby hero fills 
     fitTowerBar(game,b,320,568,hud,[hero])
     assert.deepEqual([b.x,b.y,b.scale,b.guard],[155,394,.5,b.style.guard])
   }
+})
+
+test('Falcon and Sprite strips clear the hero even with no threat icon or caption',()=>{
+  const hero={left:103,right:198,top:273,bottom:296}
+  for(const buff of ['falcon','sprite'])for(const caption of [false,true]){
+    const u={kind:'neutral',buff,wild:{},sideObjective:true,team:2,hp:100}
+    const b=unitBar(game,u,174,277,.32,36,null,null)
+    if(caption)Object.assign(b,{left:49,right:49,campHalf:49,above:b.above+16})
+    const occupied=[hero]
+    placeUnitBars([b],occupied,320,568)
+    fitCampThreats([b],[{bounds:hero}],occupied,[],320,568)
+    assert.ok(b.bounds.bottom<hero.top)
+    assert.equal(b.x,174)
+    assert.equal(b.y+b.below,b.bounds.bottom)
+    assert.equal(b.bounds,occupied.at(-1))
+    if(caption)assert.equal(b.labelX,b.x)
+  }
+})
+
+test('Fire Beak health clears the hero stack count without moving its warning or tap area',()=>{
+  for(const mirror of [false,true]){
+    const x=v=>mirror?844-v:v
+    const box=(a,b,top,bottom)=>({left:mirror?x(b):x(a),right:mirror?x(a):x(b),top,bottom})
+    const hero=box(347,504,113.5,150.5),body=box(410,433,149.5,183.5)
+    const bars=[{bounds:hero,campBody:body}]
+    const b={x:x(456),y:164.5,width:46,h:6,above:27,below:17,left:mirror?49:45,right:mirror?45:49,
+      labelX:x(456),campHalf:45,threat:'Battle_MonsterIcon',threatLeft:mirror}
+    const occupied=[hero]
+    placeUnitBars([b],occupied,844,390)
+    const original={...b.bounds}
+    fitCampCaptions([b],bars,occupied,[],844,null,null,390)
+    assert.deepEqual(b.bounds,original)
+    assert.equal(b.x,x(456))
+    assert.equal(b.labelX,x(552))
+    assert.equal(b.labelY,171.5)
+    const slot=occupied.at(-1)
+    assert.deepEqual([slot.left,slot.right,slot.top,slot.bottom],[b.labelX-45,b.labelX+45,159.5,175.5])
+    assert.equal(b.threatLeft,mirror)
+  }
+})
+
+test('Tempest reserves the full opening frame for control immunity without widening its tap strip',()=>{
+  const props={tempest:true,vanguard:true,indomitable:92}
+  const immune=measure(170,110,props)
+  const ordinary=measure(170,110,{...props,indomitable:90})
+  assert.equal(immune.resisting,true)
+  assert.ok(immune.above>=29)
+  assert.ok(ordinary.above<immune.above)
+  assert.equal(immune.width,ordinary.width)
+})
+
+test('a Sprite caption trapped between the shop and hero lifts its entire selectable strip',()=>{
+  const hero={left:338,right:478,top:169,bottom:208}
+  const shop={left:0,right:287,top:0,bottom:280}
+  const u={kind:'neutral',buff:'sprite',wild:{},sideObjective:true,team:2,hp:5385}
+  const b=unitBar(game,u,359,207,.38,70,null,null)
+  Object.assign(b,{left:72,right:72,campHalf:72,above:b.above+16})
+  const occupied=[hero]
+  placeUnitBars([b],occupied,1280,720)
+  fitCampThreats([b],[{bounds:hero}],occupied,[shop],1280,720)
+  const campBody={left:398,right:451,top:202,bottom:270}
+  fitCampCaptions([b],[{bounds:hero,campBody}],occupied,[shop],1280,null,null,720)
+  assert.ok(b.bounds.bottom<hero.top)
+  assert.equal(b.y+b.below,b.bounds.bottom)
+  assert.equal(b.y-b.above,b.bounds.top)
+  assert.equal(b.bounds,occupied.at(-1))
 })

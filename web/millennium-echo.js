@@ -1,16 +1,19 @@
-import {echoRise,echoRadius} from './devara-motion.js'
+import {echoRadius} from './devara-motion.js'
 import {devaraActions} from './assets/devara-actions.js'
 import {enemyDistance} from './targeting.js'
 import {halberdPoint} from './lu-bu.js'
 import {open} from './nav.js'
+import {magicDamage,healthValue} from './effect-values.js'
 
-// The five strikes are spaced evenly across the exported rise animation.
-export const boltCount=5
-export const boltDelay=i=>i*echoRise/boltCount
-export const boltRange=devaraActions.echo.search/1000
-export const boltPower=(rank,magic)=>100+50*rank+.22*magic
-export const boltShield=(rank,u)=>160+80*rank+.025*(u.bonus?.health||0)
-export const landingPower=(rank,magic)=>200+100*rank+.45*magic
+const {echo}=devaraActions
+export const boltCount=echo.count
+export const boltInterval=echo.interval/1000
+export const boltDelay=i=>i*boltInterval
+export const boltRange=echo.search/1000
+export const echoSpeed=echo.speed/10000
+export const boltPower=(rank,magic)=>magicDamage(echo.bolt,rank,magic)
+export const boltShield=(rank,u)=>healthValue(echo.shield,rank,u)
+export const landingPower=(rank,magic)=>magicDamage(echo.landing,rank,magic)
 export const echoLanding=u=>open(u.x,u.y)?u:u.landing
 
 // Resolve each scan separately. Missing a bolt during flight never

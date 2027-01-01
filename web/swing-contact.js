@@ -35,7 +35,7 @@ export function swingContact(g,u,v,plan,at,{hidden,point,clock=g,start=g.time,vi
   }
   const position=e=>e.halberd?halberdPoint(e,at):point?point(e,at):e
   const lock=position(v)
-  const connects=plan.tempest?dist(origin,lock)<=plan.reach:swingInReach(plan,origin,lock)
+  const connects=swingInReach(plan,origin,lock)
   if(!connects)return {lock,targets:[]}
   let bodies=g.enemies(u,point?Infinity:strikeRange(plan)+1e-8,origin)
   if(landings){

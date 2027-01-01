@@ -14,6 +14,7 @@ import {impactTime} from './match-clock.js'
 import {dodgesMeteor} from './meteor-contacts.js'
 import {meteorHit,stormRelease} from './qiao-timing.js'
 import {dajiForecast} from './heart-forecast.js'
+import {stormContacts} from './meteor-aim.js'
 import {qiaoDamage} from './xiao-qiao.js'
 
 // The outward and return contacts can share a tick or be far enough
@@ -58,19 +59,20 @@ export function cinderForecast(g,u,v,hits,draw){
 
 function flameForecast(g,u,v,times,slot,draw,stun=false){
   if(v.teleportGuards||g.practice?.guard.has(v))return {count:0,protection:'Immune'}
-  let {count,first,blocked}=barrageHits(v,times)
-  if(!count)return {count,protection:blocked?'Shroud':'Immune'}
+  const {first,blocked}=barrageHits(v,times)
+  if(first==null)return {count:0,protection:blocked?'Shroud':'Immune'}
   if(v.recall>g.time&&v.recall<first-1e-8)return {count:0,protection:'Recall'}
   const shot={burn:draw?.burn??burnPerStack(u),struck:slot?null:new Set()}
   const power=draw?.power??flameDamage(u,slot)
   const hits=times.filter(at=>!(v.invulnerable>at||v.untargetableUntil>at))
     .map(at=>({at,u,shot,power,magic:true,spell:true,stun:stun&&at===first}))
-  const {hpLoss,last,health}=projectCast(g,v,hits)
+  // Count actual contacts through the first lethal hit, including a
+  // same-tick volley. A later pulse can outlast Destiny's protection.
+  const {hpLoss,last,health,events,curtainUntil}=projectSpellSequence(g,v,hits)
+  const count=events.filter(e=>!e.blocked).length
+  if(health&&curtainUntil)return {count,hpLoss,protection:'Destiny'}
   if(!hpLoss)return {count,hpLoss,protection:'Shielded'}
   if(health)return {count,hpLoss}
-  // Stop counting beam pulses when the target falls.
-  if(slot===2&&last<times.at(-1))count=barrageHits(v,times.filter(at=>at<=last)).count
-  if(curtainReady(v,last))return {count,hpLoss:Math.max(0,hpLoss-1),protection:'Destiny'}
   if(sanctuaryReady(v,last))return {count,hpLoss,protection:'Revive'}
   return {count,hpLoss,lethal:true}
 }
@@ -105,11 +107,19 @@ export function piercingForecast(g,u,contact){
 
 // A preview is conditional on selection. In a group only one hero is
 // chosen for each fall. Selection and impact are separate scheduled ticks.
-export function firstMeteor(g,u,target,search=impactTime(g.time,stormRelease)){
+export function firstMeteor(g,u,target,search=impactTime(g.time,stormRelease),contacts=stormContacts(g,u)){
   const at=impactTime(search,meteorHit)
   if(dodgesMeteor(target,g.time,at))return {protection:'Takeoff dodge'}
-  return spellForecast(g,u,{target,at,power:qiaoDamage(u,2),magic:true,
-    recalling:target.recall>g.time&&target.recall<at-1e-8})
+  if(target.teleportGuards||g.practice?.guard.has(target))return {protection:'Immune'}
+  const strike={u,at,power:qiaoDamage(u,2),meteorLock:search,magic:true,spell:true}
+  const hits=contacts(target,at,true)
+  const {events,curtainUntil}=projectSpellSequence(g,target,[...hits,strike])
+  const last=events.at(-1)
+  if(last?.blocked==='Recall')return {protection:'Recall'}
+  if(last?.hit!==strike)return {protection:'Earlier KO'}
+  if(last.blocked)return {protection:last.blocked}
+  if(curtainUntil>at)return {protection:'Destiny'}
+  return spellResult(target,at,last.hpLoss,last.hp)
 }
 
 function spellForecast(g,u,contact){
@@ -153,7 +163,7 @@ export function shotForecast(g,u,v,distance,arrival,splash=false,prior){
   if(v.teleportGuards||g.practice?.guard.has(v))return {...result,protection:'Immune'}
   const bonus=u.bonus?.attack||0
   const power=rocket?rocketDamage(rank,bonus):sunDamage(rank,bonus)
-  const stun=!rocket&&!splash&&!(v.indomitable>at)?sunStun(distance)*controlDuration(v,at):0
+  const stun=!rocket&&!splash?sunStun(distance)*controlDuration(v,at):0
   const shot=rocket?{kind:'rocket',rank}:null
   const strike={u,at,power,spell:true,shot,stun}
   const events=projectSequence(g,v,prior?.length?[...prior,strike]:[strike])
@@ -168,7 +178,9 @@ export function shotForecast(g,u,v,distance,arrival,splash=false,prior){
     }else if(sanctuaryReady(v,at))result.protection='Revive'
     else result.lethal=true
   }else if(!hit.hpLoss)result.protection=v.immune>at&&(!rocket||hit.hp===v.max)?'Physical':'Shielded'
-  if(result.remaining&&!hit.cleansed)result.stun=stun
+  // An earlier projectile can break Angela's beam shield. Resolve
+  // control immunity at this contact, after the earlier hits.
+  if(result.remaining&&!hit.cleansed&&!hit.controlImmune)result.stun=stun
   // An ordinary shield absorbs damage after contact breaks the channel.
   // Winds stops the physical hit, but a stun or missing-HP magic can
   // still land. Never credit this shot for an earlier interruption.
@@ -179,10 +191,10 @@ export function shotForecast(g,u,v,distance,arrival,splash=false,prior){
   return result
 }
 
-export function shotCaption(hit,stunDecimals=1){
+export function shotCaption(hit,stunDecimals=2){
   if(hit.recalling)return 'Recall before impact · '+hit.delay.toFixed(1)+'s'
   const outcome=hit.protection||(hit.lethal?'KO':Math.ceil(hit.remaining)+' HP')
-  const stun=hit.stun?' · '+hit.stun.toFixed(stunDecimals)+'s stun':''
+  const stun=hit.stun?' · '+Number(hit.stun.toFixed(stunDecimals))+'s stun':''
   return 'Hit in '+hit.delay.toFixed(1)+'s · '+outcome+stun+(hit.breaksRecall?' · Stops Recall':'')+(hit.landing?' · Landing':'')
 }
 

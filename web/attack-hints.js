@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {attackScene} from './attack-landing.js'
 import {attackHint as clip} from './assets/attack-hints.js'
 import {attackButtons} from './assets/attack-buttons.js'
 import {crystalFinish,structureBlocked} from './structures.js'
@@ -9,7 +11,7 @@ import {defensePath} from './attack-forecast.js'
 import {canLoseCover,tapProvokesDefense} from './tower-risk.js'
 import {dist} from './kits.js'
 import {barrageReady,barrageRounds} from './luban.js'
-import {queuedAttack,auxiliaryMode} from './targeting.js'
+import {queuedAttack,auxiliaryMode,queuedCastBlocksAttack} from './targeting.js'
 import {afterPrecisionLift,tapPosition,tapRangeRisk,stopToStay} from './attack-reach.js'
 
 const diameter=attackButtons.tower.size
@@ -44,7 +46,7 @@ function structureLight(button){
 export function lastHitGuide(g,reach,previews=new Map(),unit){
   const {player:u,time:t,input}=g
   const press=advanceTime(t,1/tickRate)
-  if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||input.bufferedSkill||u.recall||u.windup||
+  if(g.replay||g.botPlayer||g.winner!=null||!u.hp||input.bufferedAttack||queuedCastBlocksAttack(input)||u.recall||u.windup||
      u.stun>press||u.moonUntil>press||u.chargingAt!=null||actionBlocked(g,u,press))return
   const deadline=basicDeadline(u)
   if(swingBlocked(u,press)){
@@ -58,7 +60,7 @@ export function lastHitGuide(g,reach,previews=new Map(),unit){
     // An incoming hit can put a soldier into finishing range before
     // recovery ends, even while its current health bar is still red.
     const start=Math.ceil((deadline-t)*tickRate-1e-8),d=dist(u,unit)
-    if(d>g.attackReach(u,t+start/tickRate))return
+    if(d>attackBoundary(g.attackReach(u,t+start/tickRate)))return
     const hit=previews.get(unit)??laneForecast(g,u,unit,d,start,previews,1)
     if(hit.hp<=0||hit.hp>hit.damage)return
     const tracked=hit.reach??minionReach(g,unit,1,start,previews)
@@ -92,7 +94,7 @@ export function crystalGuide(g,target){
   if(target!==undefined&&target?.kind!=='base')return
   const press=advanceTime(t,1/tickRate)
   if(settings.lastHitHints===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.windup||
-     input.bufferedAttack||input.bufferedSkill||input.aiming||input.preview||input.cancel||input.movePreview||
+     input.bufferedAttack||queuedCastBlocksAttack(input)||input.aiming||input.preview||input.cancel||input.movePreview||
      actionBlocked(g,u,press)||swingBlocked(u,press))return
   const base=crystalFinish(g,u,attackBuffer,1)
   if(!base)return
@@ -116,7 +118,7 @@ export function attackRisks(g,reach,previews,lane,structure){
   const {player:u,time:t,input,settings}=g
   const press=advanceTime(t,1/tickRate)
   if(settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||!u.hp||u.recall||
-     input.aiming||input.preview||input.cancel||input.movePreview||input.bufferedSkill||
+     input.aiming||input.preview||input.cancel||input.movePreview||queuedCastBlocksAttack(input)||
      u.stun>press||u.moonUntil>press||u.chargingAt!=null||actionBlocked(g,u,press)||swingBlocked(u,press)||
      !basicReady(u,press+attackBuffer))return
   const queued=input.bufferedAttack&&queuedAttack(g)
@@ -135,6 +137,7 @@ export function directAttackRisk(g,target){
 // A direct tap replaces any reservation. Forecast only attackable
 // choices, sharing one scan and the field's current sight across the arc.
 export function directAttackRisks(g,targets,hidden){
+  g=attackScene(g)
   if(!targets.length||g.settings.shotWarnings===false||g.replay||g.botPlayer||g.winner!=null||
      !basicReady(g.player,g.time+attackTapWindow))return
   if(g.input.bufferedAttack){
@@ -252,7 +255,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
     if(warn&&g.heroes)for(let i=0;i<g.heroes.length;i++){
       const e=g.heroes[i]
       const route=e.hammerDash||e.sweepDash||e.leap||e.dianMotion||e.star||e.nimbus||e.staffDash||
-        e.chargeDash||e.lightningDash||e.tempestDash||e.halberd
+        e.chargeDash||e.lightningDash||e.tempestDash||e.vault||e.halberd
       if(motions[i]!==route){motions[i]=route;motionChanged=true}
     }
     const changed=steps||motionChanged||flick!==input.flick||moveX!==input.move.x||moveY!==input.move.y||tick!==time||
@@ -278,11 +281,13 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
       advanced=settings.advanced
       warnings=warn
       enabled=show
-      const reach=g.attackReach()
-      const lane=active?g.auxiliaryTarget('minion',reach,1,previews):undefined
-      const target=active?g.auxiliaryTarget('tower',reach):undefined
-      const hint=active?lastHitGuide(g,reach,previews,lane):undefined
-      const risk=warn?attackRisks(g,reach,previews,lane,target):undefined
+      const scene=attackScene(g)
+      if(scene!==g)previews=new Map()
+      const reach=scene.attackReach()
+      const lane=active?scene.auxiliaryTarget('minion',reach,1,previews):undefined
+      const target=active?scene.auxiliaryTarget('tower',reach):undefined
+      const hint=active?lastHitGuide(scene,reach,previews,lane):undefined
+      const risk=warn?attackRisks(scene,reach,previews,lane,target):undefined
       if(risk||display?.risk)for(const key of ['basic','minion','tower']){
         if(risk?.[key]===display?.risk?.[key])continue
         const button=buttons[key]
@@ -291,7 +296,7 @@ export function bindAttackHints(g,buttons,reduced,describeControl){
         describeControl(button)
       }
       const guide=display?.lastHit
-      const crystal=show?crystalGuide(g,target):undefined
+      const crystal=show?crystalGuide(scene,target):undefined
       display={risk,lastHit:hint,crystal}
       if(hint?.wait!==guide?.wait||hint?.gold!==guide?.gold||hint?.stop!==guide?.stop||hint?.escaping!==guide?.escaping||
          hint?.isolation!==guide?.isolation){

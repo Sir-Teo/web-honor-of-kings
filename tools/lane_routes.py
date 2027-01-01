@@ -57,7 +57,7 @@ def export_lanes(objects, records, nodes, name):
         return points
 
     export_guard(nodes, components, children, position)
-    export_camps(nodes, components, name, children, position)
+    export_camps(nodes, components, name, children, position, objects, transforms)
     routes = []
     for team,color in enumerate(['Blue','Red'],1):
         lanes = []

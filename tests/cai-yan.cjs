@@ -17,12 +17,13 @@ async function main(){
         const body=(await response.text())
           .replace('renderer.render(scene,camera)','window.world=scene;renderer.render(scene,camera)')
           .replace('if(first)ring','window.intercept=first;if(first)ring')
-          .replace('if(recipient)ring','window.healTarget=recipient;if(recipient)ring')
+          .replace('const first=chain[0].target','$&;window.intercept=first')
+          .replace('const {name,targets}=healingAim',"$&;window.healTarget=name==='Tune'&&targets[0]?.target")
         await route.fulfill({response,body})
       })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#play')
-      await press('.roster button:nth-child(17)')
+      await press('.roster button:has-text("Cai Yan")')
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
@@ -58,7 +59,15 @@ async function main(){
         }
         await p.waitForFunction(()=>game.input.preview?.x>.99)
         if(index===1)await p.waitForFunction(()=>window.intercept===game.heroes[5])
-        if(index===2)await p.waitForFunction(()=>window.healTarget===game.heroes[1])
+        if(index===2){
+          await p.waitForFunction(()=>window.healTarget===game.heroes[1])
+          const ally=p.locator('#allies .teammate[data-coverage="Tune"]')
+          const magic=await p.evaluate(()=>game.player.magic||0)
+          const hp=Math.round(90+.45*magic),defense=Math.round(200+.3*magic)
+          assert.equal(await ally.getAttribute('aria-description'),
+            'Tune in range · +'+hp+' HP · +'+defense+' both defenses on first pulse')
+          if(process.env.CAI_CAPTURE)await p.screenshot({path:process.env.CAI_CAPTURE+'aim'+width+'.jpg'})
+        }
         if(hasTouch)await touch('touchEnd',[])
         else await p.keyboard.up(key)
       }

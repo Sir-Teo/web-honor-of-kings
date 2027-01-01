@@ -13,16 +13,42 @@ function push(){
   Object.assign(p,{x:tower.x-2,y:tower.y})
   return {g,p,tower,minion}
 }
-test('both teams start every lane with the S10 outer and inner tower health',()=>{
+test('both teams use the PVP_16 defense records in every lane',()=>{
   const {g}=push()
+  for(const c of g.bases){
+    assert.deepEqual([c.hp,c.max,c.atk,c.range],[9000,9000,420,9.3])
+    assert.deepEqual(c.baseDefense,{armor:200,resist:200})
+  }
   for(const team of [0,1])for(const lane of [0,1,2]){
-    for(const [tier,hp] of [[3,7500],[2,8500]]){
+    for(const [tier,hp] of [[3,7500],[2,8500],[1,9000]]){
       const d=g.defenses.find(u=>u.team===team&&u.lane===lane&&u.tier===tier)
       assert.equal(d.hp,hp)
       assert.equal(d.max,hp)
+      assert.equal(d.atk,tier===1?630:510)
+      assert.equal(d.range,8.9)
+      assert.deepEqual(d.baseDefense,{armor:200,resist:200})
     }
   }
 })
+test('armor, resistance and penetration resolve before a tower plate absorbs the hit',()=>{
+  const {g,p,tower}=push()
+  g.time=300
+  Object.assign(p,{x:tower.x-8,y:tower.y+8})
+  tower.shield=300
+  g.hurt(p,tower,200)
+  assert.equal(tower.shield,150)
+  assert.equal(tower.hp,tower.max)
+  p.bonus.physicalPierce=200
+  g.hurt(p,tower,200)
+  assert.equal(tower.shield,0)
+  assert.equal(tower.hp,tower.max-50)
+  g.hurt(p,tower,200,true)
+  assert.equal(tower.hp,tower.max-200)
+  p.bonus.magicPierce=200
+  g.hurt(p,tower,200,true)
+  assert.equal(tower.hp,tower.max-400)
+})
+
 test('both sides acquire after the same last step into tower or crystal range',()=>{
   for(const kind of ['tower','base'])for(const leaving of [false,true])for(const reverse of [false,true]){
     const g=new Match(heroes[0])
@@ -77,7 +103,7 @@ test('outer shields and dive protection use the same 30 Hz clock as the HUD',()=
   const {g,p,tower}=push()
   const advance=steps=>{for(let i=0;i<steps;i++)g.time+=1/tickRate}
   advance(tickRate*239-1)
-  g.hurt(p,tower,2500)
+  g.hurt(p,tower,2500/.75)
   assert.equal(tower.shield,1875)
   advance(tickRate-1)
   g.defend(tower)
@@ -91,41 +117,55 @@ test('outer shields and dive protection use the same 30 Hz clock as the HUD',()=
   assert.equal(plateThresholds(tower,g.time),0)
   assert.equal(protectionRate(g.time,1),.1)
   g.hurt(p,tower,4000)
-  assert.equal(tower.hp,3525)
+  assert.equal(tower.hp,4425)
   assert.equal(tower.shield,0)
   advance(360*tickRate-1)
   assert.equal(protectionRate(g.time,1),.1)
   advance(1)
   assert.equal(protectionRate(g.time,1),.05)
 })
-test('tower payouts follow the lane tier, including an outer last hit and a wave finish',()=>{
-  for(const heroFinish of [true,false]){
-    const {g,p,minion}=push()
+test('both teams get tier rewards plus a nearby pool regardless of a hero or minion finish',()=>{
+  for(const side of [0,1])for(const heroFinish of [true,false]){
+    const g=new Match(heroes[0])
     g.time=300
-    g.heroes[2].hp=0
-    for(const [tier,base] of [[3,60],[2,97],[1,120]]){
-      const d=g.defenses.find(u=>u.team&&u.tier===tier&&u.lane===1)
-      const before=g.heroes.map(h=>h.gold)
+    const [p,a,b,c,far]=g.heroes.filter(h=>h.team===side)
+    const minion=g.add(side,'minion',p,2000,0,2)
+    for(const [tier,base,xp,solo] of [[3,50,120,75],[2,65,160,97],[1,80,200,120]]){
+      const d=g.defenses.find(u=>u.team!==side&&u.tier===tier&&u.lane===1)
+      const before=g.heroes.map(h=>[h.gold,h.xp])
+      for(const h of [p,minion,a,b,c,far])Object.assign(h,{x:d.x,y:d.y})
+      a.x+=10
+      b.x+=10.001
+      c.hp=0
+      far.x-=30
+      if(heroFinish)a.x+=.001
+      const local=g.fx.length
       g.hurt(heroFinish?p:minion,d,1e6)
       assert.equal(d.hp,0)
-      for(const [i,h] of g.heroes.entries())
-        assert.equal(h.gold-before[i],h.team?0:tier===3&&heroFinish&&h===p?75:base)
+      for(const [i,h] of g.heroes.entries()){
+        const near=h===p||!heroFinish&&h===a
+        const expected=near?(heroFinish?solo:Math.floor(base*1.25)):base
+        assert.equal(h.gold-before[i][0],h.team===side?expected:0)
+        assert.equal(h.xp-before[i][1],h.team===side?xp+(near?xp/(heroFinish?5:10):0):0)
+      }
+      const coins=g.fx.slice(local).filter(f=>f.kind==='gold')
+      assert.deepEqual(coins.map(f=>f.text),side?[]:['+'+(heroFinish?solo:Math.floor(base*1.25))+'g'])
     }
   }
 })
 test('outer tower gains a decaying shield once per quarter during early protection',()=>{
   const {g,p,tower}=push()
-  g.hurt(p,tower,tower.max/3)
+  g.hurt(p,tower,tower.max/3/.75)
   assert.equal(tower.hp,tower.max*.75)
   assert.equal(tower.shield,tower.max*.25)
   g.hurt(p,tower,100)
   assert.equal(tower.hp,tower.max*.75)
   g.time=1;g.defend(tower)
-  assert.equal(tower.shield,tower.max*.2-75)
+  assert.equal(tower.shield,tower.max*.2-75*.75)
   g.time=241;tower.shield=0
   g.hurt(p,tower,2100)
   assert.equal(tower.shield,0)
-  assert.equal(tower.hp,tower.max*.75-1890)
+  assert.equal(tower.hp,tower.max*.75-1890*.75)
 })
 test('constant tower and crystal fire stays on the one-second beat for ten minutes',()=>{
   const {g,tower}=push()
@@ -175,7 +215,7 @@ test('tower switches from minions to an aggressor and resets consecutive fire on
 test('unsupported siege gets reduced damage and tower destruction slows the wave',()=>{
   const {g,p,tower,minion}=push()
   minion.hp=0;g.time=610;g.hurt(p,tower,200)
-  assert.equal(tower.hp,tower.max-200*.95*.45)
+  assert.equal(tower.hp,tower.max-200*.95*.45*.75)
   minion.hp=100
   g.hurt(p,tower,1e6)
   assert.equal(minion.siegeSpeed,.7)
@@ -236,7 +276,7 @@ test('timed protection applies only within tower range',()=>{
   p.x=tower.x-(tower.range+1)/Math.SQRT2
   p.y=tower.y+(tower.range+1)/Math.SQRT2
   g.hurt(p,tower,100)
-  assert.equal(tower.hp,tower.max-100)
+  assert.equal(tower.hp,tower.max-75)
 })
 test('crystal combat postpones recovery, which caps at full health',()=>{
   const {g,p,minion}=push(),c=g.bases[1]
@@ -244,13 +284,13 @@ test('crystal combat postpones recovery, which caps at full health',()=>{
   Object.assign(minion,{x:c.x,y:c.y})
   Object.assign(p,{x:c.x-2,y:c.y})
   g.hurt(p,c,100)
-  assert.equal(c.hp,c.max-100)
+  assert.equal(c.hp,c.max-75)
   g.bot=()=>{};g.wave=Infinity
   g.time=4;g.tick(.1)
   assert.equal(c.focus,minion)
   minion.hp=0;p.x=50;p.y=50
   g.time=9;g.tick(.2)
-  assert.ok(Math.abs(c.hp-(c.max-94.5))<.001)
+  assert.ok(Math.abs(c.hp-(c.max-69.5))<.001)
   g.hurt(p,c,100)
   const hp=c.hp
   g.time+=4;g.tick(.1)
@@ -370,16 +410,16 @@ test('structure guards follow live minion cover, lane locks and crystal exposure
   const hp=base.hp
   assert.equal(guarded(g,base),false)
   g.hurt(p,base,100)
-  assert.equal(base.hp,hp-100)
+  assert.equal(base.hp,hp-75)
   siege.hp=0
   g.hurt(p,base,100)
-  assert.equal(base.hp,hp-145)
+  assert.equal(base.hp,hp-145*.75)
 })
 
 test('outer tower plate marks clear on break or timeout and shields decay across skipped ticks',()=>{
   const {g,p,tower}=push()
   assert.equal(plateThresholds(tower,0),3)
-  g.hurt(p,tower,tower.max/3)
+  g.hurt(p,tower,tower.max/3/.75)
   assert.equal(plateThresholds(tower,g.time),2)
   g.time=3.8;g.defend(tower)
   assert.equal(tower.shield,tower.max*.1)
@@ -428,7 +468,7 @@ test('tower dives scale with living attackers and switch rates at 4 and 10 minut
     for(const [v,magic] of [[enemy,false],[enemy,true],[tower,false]]){
       v.hp=v.max
       g.hurt(p,v,400,magic)
-      assert.equal(v.hp,v.max-expected)
+      assert.equal(v.hp,v.max-expected*(v===tower?.75:1))
     }
   }
   g.time=2
@@ -473,24 +513,41 @@ test('tower protection includes the ice bonus before shields absorb magic damage
   assert.equal(v.hp,5000-(250+150)*.75+60)
 })
 
-test('tower attack grows in half-minute steps and uses the right tier on both sides',async()=>{
+test('all twenty attack rows apply at half-minute boundaries to both teams',async()=>{
   const {towerAttack}=await import('../web/structures.js')
   const g=new Match(heroes[0])
-  for(const tower of g.defenses.filter(d=>d.kind==='tower')){
-    const high=tower.tier===1
-    const start=high?630:510,cap=high?724:539
-    assert.equal(tower.atk,start)
-    assert.equal(towerAttack(tower.tier,59.99),start)
-    for(let t=60;t<=600;t+=30){
-      g.time=t-1e-10
-      const previous=tower.atk
-      g.defend(tower)
-      assert.ok(tower.atk>previous)
-      assert.equal(tower.atk,towerAttack(tower.tier,t+29.99))
+  for(const d of g.defenses){
+    const tier=d.kind==='base'?0:d.tier
+    const expected=tier===0?[420,423,426,429,433,436,439,442,446,449,452,456,459,462,465,469,472,475,478,483]:
+      tier===1?[630,634,639,644,649,654,659,664,669,674,679,684,688,693,698,703,708,713,718,724]:
+      [510,513,517,521,525,529,533,537,538,538,538,538,539,539,539,539,540,540,540,540]
+    assert.equal(d.atk,expected[0])
+    for(const [i,power] of expected.entries()){
+      g.time=(i+1)*30-1e-10
+      g.defend(d)
+      assert.equal(d.atk,power)
+      assert.equal(towerAttack(tier,g.time+29.99),power)
     }
-    assert.equal(tower.atk,cap)
-    assert.equal(towerAttack(tower.tier,1500),cap)
+    assert.equal(towerAttack(tier,1500),expected.at(-1))
   }
+})
+
+test('crystal fire uses growth at launch and keeps an earlier bolt at its original power',async()=>{
+  const {nextShotPower}=await import('../web/structures.js')
+  const g=new Match(heroes[0]),c=g.bases[1],p=g.player
+  Object.assign(p,{x:c.x-6,y:c.y})
+  g.time=59.99
+  g.defend(c)
+  assert.equal(g.shots[0].damage,420)
+  assert.equal(nextShotPower(c,g.time),Math.round(423*1.6))
+  g.time=61
+  g.defend(c)
+  assert.equal(g.shots[0].damage,420)
+  assert.equal(g.shots[1].damage,423*1.6)
+  g.time=600
+  c.chain=0
+  g.defend(c)
+  assert.equal(g.shots.at(-1).damage,483)
 })
 
 test('shots keep launch power across growth steps and ignore armor on impact',async()=>{
@@ -504,9 +561,9 @@ test('shots keep launch power across growth steps and ignore armor on impact',as
   g.time=59.99
   g.defend(tower)
   assert.equal(g.shots[0].damage,510)
-  assert.equal(nextShotPower(tower,g.time),Math.round(512*1.6))
+  assert.equal(nextShotPower(tower,g.time),Math.round(513*1.6))
   g.tick(1/30)
-  assert.equal(tower.atk,512)
+  assert.equal(tower.atk,513)
   assert.equal(g.shots[0].damage,510)
   for(let i=0;i<11;i++)g.tick(1/30)
   assert.equal(p.hp,10000)
@@ -515,11 +572,11 @@ test('shots keep launch power across growth steps and ignore armor on impact',as
   g.time=600
   tower.chain=0
   g.defend(tower)
-  assert.equal(g.shots.at(-1).damage,539)
-  assert.equal(nextShotPower(tower,g.time),862)
+  assert.equal(g.shots.at(-1).damage,540)
+  assert.equal(nextShotPower(tower,g.time),864)
   g.time=601
   g.defend(tower)
-  assert.equal(Math.round(g.shots.at(-1).damage),862)
+  assert.equal(Math.round(g.shots.at(-1).damage),864)
 })
 
 test('new tower focus prefers troops, keeps spawn order on ties and skips invalid targets',()=>{

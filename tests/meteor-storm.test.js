@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {skillDetails} from '../web/skill-details.js'
+import {statusList} from '../web/status-list.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {bloomTrail,meteorSpan,trailStrip} from '../web/meteor-storm.js'
@@ -124,6 +126,112 @@ test('only the selected meteor counts as incoming and follows its target out of 
   assert.ok(!incomingHits(g,victim))
 })
 
+test('rank details match the fan falloff and repeated meteor damage from the same cast',()=>{
+  const {g,u,e,step,cast}=scene()
+  Object.assign(u,{magic:200,ranks:[6,6,3]})
+  Object.assign(e,{max:10000,hp:10000})
+  assert.deepEqual(skillDetails(u,0,0),['995 first hit','796 second hit','498 minimum per hit'])
+  assert.deepEqual(skillDetails(u,2,0),['800 first hit','400 per repeat hit','Up to 4 hits per enemy','Search every 0.5s for 6s'])
+  const haste=()=>statusList(g).find(r=>r.key==='breeze')
+  cast()
+  step(1)
+  assert.equal(haste(),undefined)
+  step(1)
+  assert.equal(haste().label,'+25% speed · 6.0s')
+  step(12)
+  assert.equal(e.hp,9200)
+  assert.equal(haste().timer,'5.6s')
+  step(15)
+  assert.equal(e.hp,8800)
+  step(153)
+  assert.equal(haste(),undefined)
+})
+
+test('Shroud stops the first storm and its immunity rejects an overlapping first meteor',()=>{
+  const {g,u,e,step,cast}=scene()
+  assert.ok(g.cast(e,0))
+  assert.equal(firstMeteor(g,u,e).protection,'Shroud')
+  cast()
+  step(2)
+  u.cd[2]=0
+  const held=meteorAim(g,u,true)
+  assert.equal(firstMeteor(g,u,e,held.at,held.contacts).protection,'Immune')
+  cast()
+  step(12)
+  assert.ok(e.shield>0&&e.invulnerable>g.time)
+  const shield=e.shield
+  step(2)
+  assert.equal(e.shield,shield)
+  assert.equal(e.meteorCount,undefined)
+})
+
+test('the opening meteor spends only the shield remaining after a flying fan or placed wind',()=>{
+  for(const [slot,shield,expected] of [[0,700,335],[1,350,350]]){
+    const {g,u,e,step,cast}=scene()
+    Object.assign(u,{x:50,y:50})
+    Object.assign(e,{x:56.5,y:50,shield,shieldUntil:3})
+    assert.ok(g.cast(u,slot,{x:1,y:0,distance:6.5}))
+    step(14)
+    const seed=g.seed,hp=e.hp,held=meteorAim(g,u,true)
+    const result=firstMeteor(g,u,e,held.at,held.contacts)
+    assert.equal(result.hpLoss,expected)
+    assert.deepEqual([e.hp,e.shield,g.seed],[hp,shield,seed])
+    cast()
+    step(13)
+    assert.equal(e.hp,hp)
+    step(1)
+    assert.equal(hp-e.hp,result.hpLoss)
+  }
+})
+
+test('the wind can eliminate a hero before the search or after selection but before impact',()=>{
+  for(const ticks of [14,15,16]){
+    const {g,u,e,step,cast}=scene()
+    Object.assign(u,{x:50,y:50})
+    Object.assign(e,{x:54,y:50,hp:100})
+    const m=g.add(1,'minion',{x:48,y:50},4000,1,1)
+    m.speed=0
+    assert.ok(g.cast(u,1,{x:1,y:0,distance:4}))
+    step(ticks)
+    const plan=meteorAim(g,u,true)
+    assert.deepEqual(plan.pool,ticks===14?[e]:[m])
+    if(ticks===14)assert.equal(firstMeteor(g,u,e,plan.at,plan.contacts).protection,'Earlier KO')
+    const choices=[]
+    g.sample=pool=>{choices.push(pool);return pool[0]}
+    cast()
+    step(2)
+    assert.deepEqual(choices,[plan.pool])
+    step(12)
+    assert.equal(e.hp,0)
+    assert.equal(m.hp,ticks===14?4000:3600)
+  }
+})
+
+test('a meteor locked before Recall follows to the spring with healing only on completed ticks',()=>{
+  for(const ticks of [1,2,5,6,7,13,14,15]){
+    const {g,u,e,step,cast}=scene()
+    Object.assign(e,{hp:200,max:5000,recall:ticks/30})
+    const plan=meteorAim(g,u,true)
+    assert.equal(plan.pool.includes(e),ticks>=2)
+    const preview=firstMeteor(g,u,e,plan.at,plan.contacts)
+    if(ticks===1)assert.equal(preview.protection,'Recall')
+    else{
+      assert.equal(preview.hpLoss,ticks<14?400:200)
+      assert.equal(!!preview.lethal,ticks>=14)
+    }
+    assert.equal(e.hp,200)
+    assert.equal(e.recall,ticks/30)
+    cast()
+    step(13)
+    if(ticks>=2&&ticks<14)assert.equal(e.hp,ticks<=5?700:450)
+    const hp=e.hp
+    step(1)
+    if(ticks===1)assert.ok(!e.meteorCount)
+    // Returning on tick six puts pulse two after the hit on tick 14.
+    else assert.equal(e.hp,hp-preview.hpLoss+(ticks===6?250:0))
+  }
+})
+
 test('one real block skips the immune search and preserves the first full-power hit',()=>{
   const {g,u,e,step,tally,cast}=scene()
   cast()
@@ -132,7 +240,7 @@ test('one real block skips the immune search and preserves the first full-power 
   assert.equal(shroudThreat(g,e).source,first.source)
   assert.equal(tally().count,0)
   assert.ok(g.cast(e,0))
-  assert.equal(firstMeteor(g,u,e).protection,'Shroud')
+  assert.equal(firstMeteor(g,u,e).protection,'Immune','a second storm would land during the block immunity')
   assert.equal(incomingFire(g,e).hpLoss,0)
   step(12)
   assert.ok(!tally())

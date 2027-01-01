@@ -123,7 +123,7 @@ async function run(){
       await check(wave,1)
       await p.evaluate(()=>step(.2))
       await check(wave,0)
-      await p.evaluate(()=>{enemy.x=53;g.cast(me,1);step(.266)})
+      await p.evaluate(()=>{enemy.x=52.5;g.cast(me,1);enemy.x=53;step(.266)})
       await checkHand(p,false,1)
       await p.evaluate(()=>{step(.54);step(.16)})
       await check('Plane_a_0002',low?2:3)

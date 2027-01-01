@@ -167,11 +167,11 @@ test('Lu Bu previews use the planned or live build and apply current healing pen
   assert.deepEqual(skillDetails(p,2,g.time),['1540 damage','+300 defenses','285 HP per hero'])
   p.hp=1000
   p.wounded=5
-  assert.equal(liveSkillRanks(g,0).at(-1).details[1],'143 HP per enchanted hit')
-  assert.equal(liveSkillRanks(g,2)[0].details[2],'78 HP per hero')
+  assert.equal(liveSkillRanks(g,0).at(-1).details[1],'29 HP per enchanted hit')
+  assert.equal(liveSkillRanks(g,2)[0].details[2],'16 HP per hero')
   g.cast(p,0,east)
   tick(20)
-  assert.equal(p.hp,1142.5)
+  assert.equal(p.hp,1028.5)
 })
 
 test('Souleater conversion follows shield damage and stops one second before expiry',()=>{
@@ -192,7 +192,7 @@ test('Souleater conversion follows shield damage and stops one second before exp
   assert.equal(soulActive(p,g.time),true)
   tick(30)
   assert.equal(soulActive(p,g.time),false)
-  assert.equal(p.hp,1218.75+p.hero.regen)
+  assert.equal(p.hp,1218.75+98)
 })
 
 test('Souleater caps at three souls and cannot drain a replacement shield',()=>{
@@ -490,10 +490,10 @@ test('Souleater forecasts use the shield left by each hit and convert before a s
     const before=state(),forecast=projectIncoming(g,p,hits)
     const plan=healingForecast(p,0,g)
     assert.equal(plan.rows[0].left,4)
-    assert.equal(plan.rows[0].first,full?0:770/16)
+    assert.equal(plan.rows[0].first,full?0:770/80)
     assert.equal(plan.rows[0].cost,770/4)
     const status=statusList(g).find(s=>s.key==='soulUntil')
-    assert.deepEqual(status.label,['770 shield',full?'−193 shield in 1.0s':'+48 HP in 1.0s'])
+    assert.deepEqual(status.label,['770 shield',full?'−193 shield in 1.0s':'+10 HP in 1.0s'])
     assert.equal(healthSegments(p,0,true,plan).pending,0)
     assert.deepEqual(state(),before)
     for(const [i,hit] of hits.entries()){
@@ -501,6 +501,28 @@ test('Souleater forecasts use the shield left by each hit and convert before a s
       g.hurt(e,p,hit.power,false,true)
       assert.equal(p.hp,forecast[i].hp)
     }
+  }
+})
+
+test('Souleater absorbs a hit one tick before expiry but cannot absorb the next tick',()=>{
+  for(const delay of [0,5,25]){
+    const {g,p,e,tick}=setup()
+    g.time=delay/30
+    assert.ok(g.cast(p,1,east))
+    const hp=p.hp
+    assert.equal(p.soulUntil,(delay+123)/30)
+    const hits=[122,123].map(frame=>({at:(delay+frame)/30,u:e,power:100,pure:true}))
+    const forecast=projectIncoming(g,p,hits)
+    assert.deepEqual(forecast.map(row=>row.hp),[hp,hp-100])
+    tick(122)
+    assert.equal(p.soulNext,null)
+    assert.equal(p.shield,770*.75**4)
+    g.hurt(e,p,100,false,true)
+    assert.equal(p.hp,hp)
+    tick(1)
+    assert.equal(p.shield,0)
+    g.hurt(e,p,100,false,true)
+    assert.equal(p.hp,hp-100)
   }
 })
 
@@ -517,8 +539,12 @@ test('Souleater keeps Recovery separate, expires without a fifth pulse and ignor
   assert.ok(Math.abs(p.hp-100-plan.hp)<1e-8)
   assert.equal(p.soulNext,null)
   assert.equal(healingForecast(p,g.time,g),undefined)
-  assert.equal(statusList(g).find(s=>s.key==='soulUntil').label[1],'Expires in 1.0s')
-  tick(30)
+  assert.equal(statusList(g).find(s=>s.key==='soulUntil').label[1],'Expires in 0.10s')
+  tick(2)
+  assert.ok(p.shield>0&&soulActive(p,g.time))
+  tick(1)
+  assert.equal(g.time,4.1)
+  assert.equal(p.shield,0)
   assert.ok(!statusList(g).some(s=>s.key==='soulUntil'))
   const otherScene=setup()
   otherScene.p.hp=300

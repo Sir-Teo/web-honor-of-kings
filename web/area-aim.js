@@ -1,4 +1,4 @@
-import {strikeDash,strikeDashPoint} from './strike-motion.js'
+import {strikeDash,strikeDashPoint,committedMove} from './strike-motion.js'
 import {open,travel} from './nav.js'
 import {previewWait,castOrigin} from './skill-buffer.js'
 import {areaLanding,arrowsOfGold,breeze,shape,targetedLeap} from './aim.js'
@@ -141,7 +141,7 @@ export function groundPoint(g,v,delay){
   // new field. Instant effects still sample the current cast position.
   if(strikeDash(v)&&delay>0)return strikeDashPoint(g,v,impactTime(g.time,delay))
   if(v.halberd&&g.player.hero.id===106)return v
-  if(v.nimbus&&delay&&g.player.hero.id===112)return ordnancePath(g,impactTime(g.time,delay))(v)??v
+  if(delay&&g.player.hero.id===112&&(v.nimbus||committedMove(v,g.time)))return ordnancePath(g,impactTime(g.time,delay))(v)??v
   if(!g.settings?.leadAim||!delay)return v
   // Predict through an earlier shell or a slow wearing off. Keep the
   // normal stride for an isolated shot and for runners inside terrain.

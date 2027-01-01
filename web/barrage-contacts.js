@@ -1,7 +1,7 @@
 import {flameMotion,flameIntercept,flameOrigin,flameRelease} from './flame-motion.js'
 import {shroudGuardEnd} from './wukong.js'
 import {firePath,fireLanes,fireFocus,fireContact,maxFocus} from './angela-path.js'
-import {flameTargets} from './angela.js'
+import {flameTargets,flameDamage,burnPerStack} from './angela.js'
 import {impactTime} from './match-clock.js'
 import {projectSpellSequence} from './team-aid.js'
 
@@ -22,30 +22,37 @@ function fireLaneHit(g,p,hidden){
 // Each projectile stops on its first hero, but a defeated blocker
 // cannot catch another lane. Resolve tied arrivals in projectile order.
 export function barrageFlight(g,shots,h,hidden){
+  return traceVolley(g,shots,hidden,h)
+}
+
+// A defender still needs every threat to itself for shield and escape
+// checks. An attacker can distribute the entire volley across survivors.
+function traceVolley(g,shots,hidden,defender,cast,motion){
   const hits=new Map(),blocked=new Map(),fallen=new Set()
   const missing=e=>fallen.has(e)||hidden(e)
   const trace=p=>{
-    const hit=fireLaneHit(g,p,missing)
+    const hit=motion?flameIntercept(motion,p,fallen):fireLaneHit(g,p,missing)
     if(hit)hits.set(p,hit)
     else hits.delete(p)
   }
   for(const p of shots)trace(p)
-  const waiting=shots.filter(p=>hits.get(p)?.target!==h&&hits.has(p))
+  const waiting=shots.filter(p=>hits.has(p)&&hits.get(p).target!==defender)
   while(waiting.length>1){
     let first=0
     for(let i=1;i<waiting.length;i++)if(hits.get(waiting[i]).at<hits.get(waiting[first]).at)first=i
     const [p]=waiting.splice(first,1),{target,at}=hits.get(p)
     if(target.teleportGuards||g.practice?.guard.has(target))continue
     const group=blocked.get(target)??[]
-    group.push({at,u:p.u,power:p.power,magic:true,spell:true,slot:0,shot:p,source:p})
+    const shot=cast??p
+    group.push({at,u:p.u,power:shot.power,magic:true,spell:true,slot:0,shot,source:p})
     blocked.set(target,group)
-    if(projectSpellSequence(g,target,group,h.team).health>0)continue
+    if(projectSpellSequence(g,target,group,defender?.team??p.u.team).health>0)continue
     fallen.add(target)
     for(let i=waiting.length-1;i>=0;i--){
       const q=waiting[i]
       if(hits.get(q).target!==target)continue
       trace(q)
-      if(!hits.has(q)||hits.get(q).target===h)waiting.splice(i,1)
+      if(!hits.has(q)||hits.get(q).target===defender)waiting.splice(i,1)
     }
   }
   return hits
@@ -58,7 +65,11 @@ export function barrageAim(g,u,aim,hidden,motion,pending,origin=motion?.origin??
   for(const p of lanes){
     p.u=u
     p.release??=release
-    const hit=motion?flameIntercept(motion,p):fireLaneHit(g,p,hidden)
+  }
+  const cast=pending?.[0]??{power:flameDamage(u,0),burn:burnPerStack(u),struck:new Set()}
+  const hits=traceVolley(g,lanes,hidden,null,cast,motion)
+  for(const p of lanes){
+    const hit=hits.get(p)
     p.length=hit?.reach??p.left+p.front
     if(!hit)continue
     const {target,at}=hit

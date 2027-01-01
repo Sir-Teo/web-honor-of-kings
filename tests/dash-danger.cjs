@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict')
 const {launchChrome}=require('./launch-browser.cjs')
 const skillGesture=require('./skill-gesture.cjs')
+const sendTouch=require('./send-touch.cjs')
 const webgl=process.env.WEBGL==='1'
 const url=process.argv[2]||'http://127.0.0.1:4180/'
 
@@ -46,7 +47,7 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     const note=()=>p.innerText('.castNotes small')
     assert.match(await note(),/In Strike’s path/)
     await press('.castOptions [aria-keyshortcuts=A]')
-    assert.match(await note(),/one basic attack.*in range \(0\.7 away · 3\.3 reach\)/)
+    assert.match(await note(),/one basic attack.*in range \(0\.7 away · 2\.8 reach\)/)
     await press('.castOptions [aria-keyshortcuts=F]')
     assert.match(await note(),/Aim fixed here/)
     assert.ok(await p.evaluate(()=>document.querySelector('.castMenu').scrollWidth<=innerWidth))
@@ -108,8 +109,24 @@ async function check(browser,width,height,id,slot=id===538?1:0,ending){
     const guard=()=>p.locator('.spell.s1').getAttribute('aria-description')
     await step(75)
     assert.ok(!(await guard())?.includes('detonation'))
-    await step(35)
     const badge=p.locator('#buffs [data-effect=dagger]')
+    const finger=touch&&await sendTouch(p)
+    if(touch){
+      const {x,y,width:w,height:h}=await badge.boundingBox()
+      await finger('touchStart',{id:1,x:x+w/2,y:y+h/2})
+    }else await badge.hover()
+    const panel=p.locator('#effectInfo[data-effect=dagger]')
+    await panel.waitFor({state:'visible'})
+    assert.match(await panel.innerText(),/Slow now 60%.*physical damage before defenses/)
+    await step(35)
+    assert.match(await panel.innerText(),/Slow now 30%/)
+    assert.ok(await panel.evaluate(el=>{
+      const box=el.getBoundingClientRect()
+      return box.left>=0&&box.top>=0&&box.right<=innerWidth&&box.bottom<=innerHeight&&el.scrollWidth<=el.clientWidth
+    }))
+    if(process.env.CAPTURE)await p.screenshot({path:'.work/sling-status-'+width+'.png'})
+    if(touch)await finger('touchEnd')
+    else await p.mouse.move(width/2,height/2)
     assert.match(await guard(),/Guard Sling detonation in 0\.7s/)
     assert.equal(await badge.getAttribute('data-timer'),'0.7s')
     assert.match(await badge.getAttribute('aria-label'),/Sling 0\.7s/)

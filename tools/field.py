@@ -710,6 +710,26 @@ def export_bar_atlases():
             export_bar_icons(atlas,rects)
 
 
+def export_lizard_warning():
+    from bow_impacts import particle_image
+    from level_up import size_keys
+    from struct import pack
+    prefab = source('lizard-warning/prefab','b4287ff9e6fb31a8')
+    mat, = UnityPy.load(source('lizard-warning/material','98d0ee5c8ad47dca')).objects
+    tex, = UnityPy.load(source('lizard-warning/texture','72763342608137e8')).objects
+    assert pack('<q', mat.path_id) in prefab
+    assert dict(mat.read().m_SavedProperties.m_TexEnvs)['_MainTex'].m_Texture.path_id == tex.path_id
+    image = 'lizard-warning.png'
+    raw = source(image,'c5df0174f7372258')
+    sources[image]['match'] = 'visual'
+    particle_image(tex.read(),raw).save(out/image)
+    emitter, = [o.read() for o in UnityPy.load(prefab).objects if o.type.name=='ParticleSystem']
+    init = emitter.InitialModule
+    assert init.maxNumParticles == 1 and emitter.SizeModule.enabled and not emitter.UVModule.enabled
+    data = dict(life=init.startLifetime.scalar, size=size_keys(emitter.SizeModule.curve,init.startSize.scalar))
+    (out/'lizard-warning.js').write_text('export const lizardWarning='+json.dumps(data,separators=(',',':'))+'\n')
+
+
 def export_field():
     export_battle_hud()
     export_side_detail()
@@ -882,6 +902,7 @@ def export_field():
     ]:
         mesh(name+'.json',model,name)
         texture(name+'-body.png',key,256,256)
+    export_lizard_warning()
     for name,model,key in [
         ('azure','5893adc1ca303b95','b3e3e37601f08f5f'),
         ('crimson','5db868b9ef67ec62','c45f880296335459'),

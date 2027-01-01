@@ -47,7 +47,7 @@ async function run(){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:48,level:4,ranks:[2,1,1]})
-            Object.assign(this.heroes[5],{x:57,y:48,hp:10000,max:10000})
+            Object.assign(this.heroes[5],{x:56,y:48,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
           if(this.fx.some(f=>f.dian===window.holdAt&&f.dian&&this.time-f.start>.12))window.freeze=true
@@ -60,7 +60,7 @@ async function run(){
       await p.evaluate(()=>window.capture=true)
       const guide=async()=>{
         await p.waitForFunction(()=>castMarks().some(m=>m.name==='aim-line.png'&&
-          Math.abs(m.x-7.9)<.001&&Math.abs(m.y)<.001&&m.halfLength===2&&
+          Math.abs(m.x-6.9)<.001&&Math.abs(m.y)<.001&&m.halfLength===2&&
           Math.abs(m.r-1.875)<1e-6&&Math.abs(m.angle+Math.PI/2)<1e-6))
         if(process.env.CAPTURE)await p.screenshot({path:'.work/dw-guide'+width+(process.env.CANVAS?'c':'')+'.jpg'})
       }

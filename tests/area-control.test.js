@@ -5,10 +5,11 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {controlTargets,controlCaption,controlHint} from '../web/area-control.js'
 import {combatSpell} from '../web/bot-common.js'
+import {shape} from '../web/aim.js'
 import {beginTeleport,portalTick} from '../web/portal.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
-import {intimidateBatches} from '../web/intimidate-effects.js'
+import {intimidateBatches,guardOpacity} from '../web/intimidate-effects.js'
 import * as T from '../web/lib/three.module.min.js'
 
 function fight(common='stun'){
@@ -125,13 +126,64 @@ test('bots chain on the last tick and skip untargetable, hidden and immune heroe
   assert.equal(v.stun,g.time+.75)
 })
 
+test('control previews, bot decisions and contacts agree on the APK circle edges',()=>{
+  for(const [key,radius] of [['stun',4],['intimidate',4.5]]){
+    const {g,u,v,b,preview}=fight(key)
+    assert.equal(shape(u.hero,3,key).reach,radius)
+    u.hp=u.max/2
+    v.x=u.x+radius+.001
+    assert.deepEqual(preview(),[])
+    assert.equal(combatSpell(g,u),false)
+    Object.assign(b,{x:u.x-radius,y:u.y,revealed:30})
+    assert.deepEqual(preview(),[key==='stun'?'Stun 0.75s':'−25%'])
+    assert.ok(combatSpell(g,u))
+    const end=key==='stun'?'stun':'weakenedUntil'
+    assert.ok(b[end]>g.time)
+    assert.ok(!(v[end]>g.time))
+    assert.equal(g.fx.find(f=>f.areaSpell===key).r,radius)
+  }
+})
+
+test('Intimidate follows its caster, catches late entrants and stops at the guard deadline',()=>{
+  const {g,u,v,b,ally}=fight('intimidate')
+  g.bot=g.defend=()=>{}
+  g.wave=Infinity
+  Object.assign(v,{x:56,hiddenUntil:26,revealed:0})
+  Object.assign(b,{x:53,y:50,invulnerable:24})
+  assert.ok(g.useCommon(u))
+  assert.ok(!v.weakenedUntil&&!b.weakenedUntil)
+  u.x=51.5
+  g.tick(1/30)
+  assert.equal(v.weakenedUntil,24)
+  assert.equal(v.intimidatedUntil,25+1/30)
+  assert.equal(v.weakness,.25)
+  g.tick(1/30)
+  assert.equal(v.weakness,.25)
+  assert.equal(v.intimidatedUntil,25+1/30)
+  v.common='cleanse'
+  assert.ok(g.useCommon(v))
+  g.tick(1/30)
+  assert.ok(!v.weakenedUntil)
+  ally.x=53
+  assert.ok(g.useCommon(ally))
+  assert.equal(v.weakness,.125)
+  assert.equal(v.weakenedUntil,24.1)
+  g.hurt(b,ally,ally.hp+100000,false,true)
+  assert.equal(ally.hp,0)
+  g.time=24-1/30
+  g.tick(1/30)
+  assert.equal(g.time,24)
+  assert.ok(!b.weakenedUntil)
+  assert.ok(!u.guardContacts&&!ally.guardContacts)
+})
+
 test('Intimidate warns when a repeat replaces the stronger penalty, even in a crowd',()=>{
   const {g,u,v,b,ally,preview}=fight('intimidate')
   assert.deepEqual(preview(),['−25%'])
   assert.ok(g.useCommon(ally))
   assert.deepEqual(preview(),['25→12.5%'])
   assert.equal(controlHint(g,u).detail,'Half strength · Full in 5.0s')
-  Object.assign(b,{x:50,y:44,revealed:30})
+  Object.assign(b,{x:50,y:45.5,revealed:30})
   assert.equal(controlHint(g,u).detail,'2 heroes · 1 at half strength')
   u.hp=u.max/2
   assert.equal(combatSpell(g,u),false)
@@ -172,6 +224,9 @@ function graphics(game,eco=false){
 
 test('Intimidate guard has independent scroll phases and retires on KO, lost vision or expiry',()=>{
   const {g,u,ally}=fight('intimidate')
+  assert.equal(guardOpacity(.408),1)
+  assert.equal(guardOpacity(.206),.5)
+  assert.equal(guardOpacity(.004),0)
   const draw=graphics(g)
   g.useCommon(u)
   g.time=20.5

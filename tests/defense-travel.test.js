@@ -21,10 +21,10 @@ function scene(t=100,home=false){
   const bot=g.bot.bind(g)
   g.bot=(u,dt)=>{if(!u.team)bot(u,dt)}
   const step=(n=1)=>{while(n-->0)g.tick(dt)}
-  function portal(y=12){
+  function portal(offset=0){
     g.sprite.deadUntil=605
     g.portal.open=true
-    Object.assign(a,{x:12,y,lane:0})
+    Object.assign(a,g.sprite.spawn,{y:g.sprite.spawn.y+offset,lane:0})
     portalTick(g)
   }
   const pressure=()=>Object.assign(enemy,{x:d.x+1,y:d.y,revealed:t+10})
@@ -38,7 +38,7 @@ function scene(t=100,home=false){
 test('the portal estimate includes walking, claiming the circle and waiting out a busy turn',()=>{
   for(const mode of ['walk','claim','busy']){
     const {g,a,portal,call,step}=scene()
-    portal(mode==='walk'?6:12)
+    portal(mode==='walk'?6:0)
     if(mode==='claim')g.portal.owner=null
     if(mode==='busy')a.busy=g.time+.5
     const c=call(),at=c.defenseArrivals.get(a)

@@ -1,5 +1,6 @@
+import {skillCost} from './skill-mana.js'
 import {heartTargets} from './daji.js'
-import {charmReach,heartRadius,heartCount,dajiRelease} from './daji-timing.js'
+import {charmReach,heartReach,heartRadius,heartCount,dajiRelease} from './daji-timing.js'
 import {walkLocked,unsafeWalk,walkBudget} from './ground-danger.js'
 import {clearLine} from './nav.js'
 import {dist} from './kits.js'
@@ -31,7 +32,7 @@ export function heartStep(g,u,targets,focus,bot=false){
       for(const e of nearby){
         const distance=dist(e,end)
         if(distance>heartRadius+margin)continue
-        if(target||distance>heartRadius-margin||!choices.includes(e)){target=null;break}
+        if(target||distance>heartReach-margin||!choices.includes(e)){target=null;break}
         target=e
       }
       if(!target)continue
@@ -48,7 +49,7 @@ export function heartStep(g,u,targets,focus,bot=false){
 const burst=dajiRelease(2,heartCount-1)
 export function isolateHearts(g,u,v,dt){
   const t=g.time
-  if(opponentLevel(g,u)==='Easy'||u.hp<u.max*.4||u.mana<u.hero.cost[2]||u.silence>t||
+  if(opponentLevel(g,u)==='Easy'||u.hp<u.max*.4||u.mana<skillCost(u,2)||u.silence>t||
     u.swingMotion?.contact>t||u.shotReady>t)return
   const targets=heartTargets(g,u,2)
   if(targets.length<2)return

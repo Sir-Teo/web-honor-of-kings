@@ -48,16 +48,22 @@ test('Split uses HP after the cut, breaks ties in spawn order and follows the se
   assert.equal(guide().contacts.get(b).loss,view.contacts.get(b).loss)
   assert.equal(open.seen.size,0)
   step(6)
-  assert.equal(guide().hint,'Shadow in 0.23s')
+  assert.equal(guide().hint,'Shadow in 0.3s')
   assert.ok(!guide().contacts.has(a))
   step(2)
+  const before=guide().contacts.get(b).at
   b.x=65
-  assert.equal(guide().hint,'Shadow in 0.17s')
+  const after=guide().contacts.get(b).at
+  assert.ok(after>before)
+  assert.equal(after,17/30)
+  assert.equal(guide().hint,'Shadow in 0.3s')
   assert.equal(guide(new Set([b])),undefined)
   b.life++
   assert.equal(guide(),undefined)
   b.life--
-  step(5)
+  step(8)
+  assert.ok(b.hp>view.contacts.get(b).remaining)
+  step(1)
   assert.equal(b.hp,view.contacts.get(b).remaining)
   assert.equal(guide(),undefined)
 })
@@ -163,6 +169,15 @@ test('Split follows a visible stride at the edge and retires canceled and unaffo
   assert.equal(guide(),undefined)
 })
 
+test('refreshing Sling leaves Ice Armor for Split in both the preview and the match',()=>{
+  const match=scene(),{g,u,a}=match
+  a.iceArmor=true
+  a.dagger={owner:u,life:u.life,until:2,base:140,rate:.12,heal:10}
+  checkDamage(match,'refreshed mark',()=>assert.ok(g.cast(u,1,east)))
+  assert.ok(a.dagger.triggered)
+  assert.ok(a.iceReady>g.time)
+})
+
 test('a dagger in flight can flip the shadow target and apply a stun before Split hits',()=>{
   const {g,u,a,b,hold,guide,cast,step}=scene()
   b.x=47
@@ -200,7 +215,8 @@ function checkDamage({g,a,b,hold,cast,guide,step},context,prepare){
   prepare?.()
   check(hold(),'held')
   cast()
-  for(let n=0;n<17;n++){
+  // Include buffered casts and a chase across the far side of the ring.
+  for(let n=0;n<24;n++){
     check(guide(),n)
     step(1)
   }

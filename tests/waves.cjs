@@ -44,7 +44,7 @@ async function main(){
       await press('[data-panel="2"]')
       const report=page.locator('.wave-report')
       assert.deepEqual(await report.locator('td span').allTextContents(),['Cannon','Tempest Vanguard','Super','Tempest Vanguard','Cannon','Tempest Vanguard'])
-      assert.deepEqual(await report.locator('time').allTextContents(),['~10:24','~10:19','~10:19','~10:15','~10:23','~10:19'])
+      assert.deepEqual(await report.locator('time').allTextContents(),['~10:24','~10:26','~10:17','~10:19','~10:23','~10:26'])
       await report.scrollIntoViewIfNeeded()
       await page.waitForFunction(()=>[...document.querySelectorAll('.wave-report img')].every(i=>i.naturalWidth>0))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/river-time'+width+'.jpg'})
@@ -60,7 +60,7 @@ async function main(){
       await press('[data-panel="2"]')
       assert.deepEqual(await report.locator('td span').allTextContents(),['Super','Cannon','Super','Cannon','Super','Cannon'])
       assert.deepEqual(await report.locator('.waveValue').allTextContents().then(v=>v.filter((_,i)=>!(i%2))),
-        Array(3).fill('317g · 215 XP'))
+        Array(3).fill('308g · 336 XP'))
       await press('#resume')
       assert.deepEqual(errors,[])
       console.log(id,quality,width,'OK')

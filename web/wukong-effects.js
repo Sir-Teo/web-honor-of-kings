@@ -115,8 +115,10 @@ export async function wukongEffects(scene,game,camera){
     for(const u of game.heroes){
       if(u.hero.id!==167||!u.hp)continue
       const d=u.double
-      if(d&&!d.execute&&visibleDouble(game,u,game.player.team)&&visible(d))
-        pools.vault.impact(now-d.start,d.x,.08,d.y,Math.atan2(d.v.x,d.v.y),1.25,camera,reduced)
+      if(d&&visibleDouble(game,u,game.player.team)&&visible(d)){
+        const strike=d.execute?pools.vault.execute:pools.vault.impact
+        strike(now-d.start,d.x,.08,d.y,Math.atan2(d.v.x,d.v.y),1.25,camera,reduced)
+      }
       if(hidden.has(u)||!visible(u))continue
       if(!reduced)pools.swings?.battle(u,t,now,displayPoint(u))
       if(u.empowered>t)pools.power.attach(models.get(u)?.staff,t)

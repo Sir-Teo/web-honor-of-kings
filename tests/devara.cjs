@@ -32,7 +32,8 @@ async function run(){
           if(!this.time){
             window.game=this;this.bot=this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:50,y:38,level:4,ranks:[2,1,1]})
-            Object.assign(this.heroes[5],{x:58,y:50,hp:10000,max:10000})
+            // Judgment pushes a target at 5 to 7.9, just inside Legacy's 8-unit reach.
+            Object.assign(this.heroes[5],{x:55,y:50,hp:10000,max:10000})
           }
           if(!window.freeze)tick.call(this,dt)
           if(window.echoPhase==='dash'&&this.player.lightningDash&&this.time-this.player.lightningDash.at>.14)window.freeze=true
@@ -99,6 +100,7 @@ async function run(){
       await p.evaluate(()=>window.capture=window.freeze=false)
       await p.waitForFunction(()=>actor.last==='Spell2_1'&&actor.transformed.visible)
       await p.waitForFunction(()=>!game.judgments.length&&game.player.busy<game.time)
+      assert.deepEqual(await p.evaluate(()=>[game.attackReach(),game.attackTarget()===game.heroes[5]]),[8,true])
       if(hasTouch)await press('#attack')
       else await p.keyboard.press('Space')
       await p.waitForSelector('.spell.s1.extra')

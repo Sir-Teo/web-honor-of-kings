@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {drawInterrupted} from './control.js'
 import {shape} from './aim.js'
@@ -96,7 +97,7 @@ export function slingPreview(g,flash,hidden,{committed=false}={}){
   const origin=shot?.drawing?flash||u:shot||gaoOrigin(g,u,1,wait)
   let v=shot?.v||input.preview
   if(q){
-    if(u.teleport||u.recall||g.time+wait>q.until+1e-8||!u.ranks[1]||u.cd[1]>g.time||u.mana<u.hero.cost[1])return
+    if(u.teleport||u.recall||g.time+wait>q.until+1e-8||!u.ranks[1]||u.cd[1]>g.time||u.mana<skillCost(u,1))return
     const aim=queuedHeading(g,q,origin)
     if(!aim)return
     v=strikeFacing(u,aim.dir)

@@ -57,7 +57,7 @@ async function main(){
           this.settings.skillLabels=true
           this.time=10
           window.step=()=>tick.call(this,1/30)
-          Object.assign(this.player,{x:50,y:50,xp:140})
+          Object.assign(this.player,{x:50,y:50,xp:160})
           step()
           this.time+=.1
         }
@@ -137,7 +137,7 @@ async function main(){
       assert.equal(await p.locator(button+' .skillLabel').count(),1)
       await p.evaluate(()=>{
         game.settings.auto=true
-        game.player.xp=250
+        game.player.xp=298
         step()
         game.time=game.player.autoAt
         step()

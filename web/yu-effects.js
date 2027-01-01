@@ -128,7 +128,7 @@ export async function yuEffects(scene,game,camera){
       if(!(b.flyAt>flight.time)&&seen(b))oak(oakPoint(b),yaw,age,oakTail(game,b),.82,reduced)
     }
     for(const s of flight.shots){
-      if(s.u.hero?.id!==174||s.launch||!seen(s))continue
+      if(s.spark||s.u.hero?.id!==174||s.launch||!seen(s))continue
       if(s.yuBolt)pools.vault.flying(s,flight.time,camera.quaternion,reduced,seen)
       else{
         const p=rangedPoint(s)

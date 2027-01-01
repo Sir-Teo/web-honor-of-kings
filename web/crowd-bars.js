@@ -1,6 +1,7 @@
 import {topSlot} from './target-info.js'
 import {timerHalfWidth,timerHeight} from './charge-timer.js'
-import {healthSegments} from './health.js'
+import {healthSegments,unitFillWidth} from './health.js'
+import {fitWaveBar} from './unit-bars.js'
 
 // Only a streaming hero in flight can move its portrait away from
 // the ground marker. Keep the face close to the projected leap, even
@@ -287,13 +288,17 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
     left:Math.max(1,left-reach-1),right:Math.min(w-1,left+width+reach+1),top,bottom:h-2
   },avoid,width,height,left,0,{gap:1,depth:0})
   // A reserved effect slot may leave room only for the settled label.
-  // Lower that narrow frame by at most six pixels, still above the body.
+  // Allow two extra pixels for Spear Will under the landscape effects
+  // row. The strip must still clear the projected body.
   // When both heroes meet directly under the monster, raise the
   // compact strip above the player and stack the camp above Resist.
   // Echo shows a cast timer below Resolve while Resist is active.
   // Leave space for both tracks when the ally is directly over the player.
   const cast=bar.resistingCast,depth=cast?32+timerHeight:43,right=cast?timerHalfWidth:97
-  for(const [k,drop] of [[bar.heroScale,0],[.32,0],[.32,6],[.32,cast?-22:-18]]){
+  const rows=[[bar.heroScale,0],[.32,0],[.32,6]]
+  if(size)rows.push([.32,8])
+  rows.push([.32,cast?-22:-18])
+  for(const [k,drop] of rows){
     const y=Math.round(bar.y)+drop,rise=drop?30:42
     const up=Math.ceil(17*k),down=Math.ceil(depth*k),dial=Math.ceil(149*k)
     // On the raised row the dial can sit just past a neighboring camp timer.
@@ -321,11 +326,17 @@ function fitResist(bar,camp,box,blocks,occupied,w,h){
     if(size&&fixed.some(o=>crosses(group,o)))continue
     const taken=fixed.concat(group)
     if(near&&!crosses(near,status))taken.push(near)
-    const tile=size&&(drop&&slot(status.top-size-2,size,size,bar.x-size/2,32,taken)||
+    let tile=size&&(drop&&slot(status.top-size-2,size,size,bar.x-size/2,32,taken)||
       slot(y-up-size-2,size,size,bar.x-size/2,90,taken))
-    if(size&&!tile)continue
-    const row=above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
+    const lift=()=>above(camp.x,camp.y,camp.x-box.left,box.right-camp.x,camp.above,camp.below,
       fixed.concat(strip,status,tile||[]),w,drop<0?cast?74:66:60)
+    let row=(!size||tile)&&lift()
+    // The tile above Resist may occupy the only clear row for the
+    // golem. Try it beside the settled caption before giving up.
+    if(!row&&size&&drop>0){
+      tile=slot(status.top,size,size,bar.x-size/2,90,fixed.concat(group))
+      if(tile)row=lift()
+    }
     if(!row)continue
     bar.x=bar.bounds.x=x
     bar.compact={y,k,settled:!!drop}
@@ -414,7 +425,43 @@ function clearPlayerDial(row,old,foe,heroes,blocks){
 
 // Run after anchoring and before recording touch targets. Names can
 // be offset beside a team message, so account for both edges.
-export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
+export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,flightTime,time=flightTime){
+  arrangeCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,flightTime)
+  if(!offsets)return
+  // Keep the projection and tap column live. Only ease the extra lift
+  // when a plain enemy crosses the player's strip. Do this after choosing
+  // every destination, so other rows never chase an in-between position.
+  for(const b of heroes){
+    const {u,x,y,compact,bounds}=b
+    if(!b.plainEnemy||b.underPortrait||b.readout||compact?.beside||
+       x<0||x>w||y<0||y>=h){
+      offsets.delete(u)
+      continue
+    }
+    const target=y-(compact?.y??y),mirrored=!!b.rightLevel
+    let lift=target,prev=offsets.get(u)
+    // Match time stays fixed during a practice pause. Redraw the
+    // same row on a repeat frame, but honor a new placement immediately.
+    if(prev&&prev.life===u.life&&prev.w===w&&prev.h===h&&time-prev.time<.25&&
+       (time>prev.time||time===prev.time&&prev.target===target)&&
+       Math.abs(prev.x-x)<48&&Math.abs(prev.y-y)<36){
+      // The tap area also expands sideways on the dial swap.
+      const step=Math.min(mirrored===prev.mirrored?7:2,(time-prev.time)*210)
+      lift=Math.max(prev.lift-step,Math.min(prev.lift+step,target))
+    }
+    if(!prev)offsets.set(u,prev={})
+    Object.assign(prev,{life:u.life,w,h,x,y,time,lift,mirrored,target})
+    if(lift===target)continue
+    const shift=target-lift
+    b.compact={...compact,k:compact?.k??b.heroScale,y:y-lift}
+    bounds.top+=shift
+    bounds.bottom+=shift
+    if(bounds.y!=null)bounds.y+=shift
+    if(bounds.barTop!=null)bounds.barTop+=shift
+  }
+}
+
+function arrangeCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   if(!heroes.length&&!units.some(b=>b.u.kind==='minion'))return
   const bounds=b=>{
     const x=b.labelX??b.x
@@ -481,18 +528,20 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   // for the icon, duration and selected HP before and after a tap.
   for(const b of heroes){
     if(!b.statusEnemy||b.compact||b.sideStatus||b.pairRecall||!b.u.hp||b.y<0||b.y>=h)continue
-    // Two badges can collide before the HP centers separate. Keep
-    // truly centered stacks together for the hold-to-choose gesture.
-    const front=heroes.some(a=>a.primary&&a.u.team!==b.u.team&&framesOverlap(a,b,3)&&
-      Math.abs(a.x-b.x)>=(a.y-a.bounds.top>=24?60:93)*Math.max(a.heroScale,b.heroScale))
+    // Keep centered stacks together for the picker. A lone Sling
+    // target needs the extra row even directly above Gao, where
+    // the level-up banner can hide both the stun and the timer.
+    const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&framesOverlap(a,b,3)&&
+      (b.slingTimer||Math.abs(a.x-b.x)>=(a.y-a.bounds.top>=24?60:93)*Math.max(a.heroScale,b.heroScale)))
     if(!front||heroes.some(a=>a!==b&&a.pairEnemy&&framesOverlap(a,b)))continue
     const x=Math.round(b.x),y=Math.round(b.y)
     const fixed=obstacles().slice()
     for(const m of units)fixed.push(bounds(m))
     const scale=Math.min(.4,b.heroScale)
+    const lift=b.slingTimer&&front.levelBanner?64:52
     for(const k of scale>.32?[scale,.32,.25]:[.32,.25]){
       const rise=k<.32?16:21
-      const row=above(x,y,149*k,102*k,rise,48*k,fixed,w,52,b.bounds)
+      const row=above(x,y,149*k,102*k,rise,48*k,fixed,w,lift,b.bounds)
       if(!row||row.bottom>h-2)continue
       statusRow(b,x,row.y,k,rise,row)
       break
@@ -525,7 +574,17 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       }
       // Prefer the right-side dial if the narrow strip can clear
       // the player with a shift of at most one dial radius.
-      if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right)continue
+      if(a.x<x&&x+93*k-(186-30)*scale>a.bounds.right){
+        // A second enemy on the far side can already occupy the dial's
+        // destination. Lift the middle strip and reserve its tap caption.
+        // Different hero heights can project the same ground position
+        // a fraction of a pixel apart. Keep those targets in the picker.
+        if(overlap>=8*k&&covered>0&&heroes.some(e=>e.x>x+1&&e.pairEnemy&&!e.compact&&framesOverlap(b,e,2))){
+          buried=true
+          break
+        }
+        continue
+      }
       if(overlap<8*k)continue
       // A pair can share a row even when the edge of one fill
       // falls just short of the normal half-strip threshold.
@@ -1064,11 +1123,12 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!row&&b.plainAlly){
       const front=heroes.find(a=>a.primary&&a.x<b.x&&a.y-(a.bounds.barTop??a.bounds.top)>=28&&
         crosses(a.bounds,box,3))
-      // A rising model can push this row against chat during a lunge.
-      // The narrower frame must still cover the original anchor.
+      // As the ally approaches, the anchor can pass the dial center.
+      // Keep it at least one pixel inside the painted edge so the HP
+      // strip stays beside the control until there is room above it.
       if(front)for(const size of [k,.30]){
         const x=Math.ceil(front.bounds.right)+1+Math.ceil(149*size)
-        if(x<=b.x||x-b.x>123*size)continue
+        if(x<=b.x||x-b.x>149*size-1)continue
         const slot=above(x,b.y,149*size,97*size,17*size,43*size,obstacles(),w,44,box)
         if(!slot||slot.bottom>h)continue
         b.x=box.x=x
@@ -1108,9 +1168,14 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     if(!front)continue
     // Use stable sizes while moving. Reserve the original touch height
     // wherever the new badge extends past the old right edge.
-    for(const k of [.4,.32]){
+    for(let k of [.4,.32]){
       if(k>scale)continue
-      const anchor=Math.round(b.x+93*scale-186*k)
+      // When the dial swaps sides, keep the HP endpoint anchored
+      // if a slightly shorter strip fits without a lateral shove.
+      const edge=b.x+93*scale
+      if(k===.32&&scale>=.4&&Math.floor(Math.round(edge-186*k)-4*k)<front.bounds.right&&
+         Math.round(edge-186*.3)-4*.3>front.bounds.right)k=.3
+      const anchor=Math.round(edge-186*k)
       // On a narrow screen even the smallest frame can leave a few
       // pixels of low HP under the player. Allow up to one dial radius.
       let left=k===.32&&Math.floor(anchor-4*k)<front.bounds.right?Math.ceil(front.bounds.right+1+4*k):anchor
@@ -1141,7 +1206,9 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
   function placeBeside(b,start,y,k){
     const row=above(start,y,56*k,203*k,26,48*k,obstacles(),w,24,b.bounds)
     if(!row||row.bottom>h-2)return false
-    b.x=b.bounds.x=start+93*k
+    // Keep the projected tap center when it already paints on this
+    // pixel. Losing a nearby control badge can switch layouts mid-tap.
+    if(Math.round(b.x-93*k)!==start)b.x=b.bounds.x=start+93*k
     b.readout=null
     b.compact={y:row.y,k,beside:true}
     b.hideName=true
@@ -1201,7 +1268,11 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
       !b.u.hp||b.x<0||b.x>w||b.y<0||b.y>=h)continue
     const y=Math.round(b.y),scale=b.heroScale
     // A portrait below the fill can still block the taller level dial.
-    const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+43*scale&&p.bottom>y)
+    // A moving bar can clear the portrait while its tap area runs
+    // under Cancel. Reserve the same gap through the 24px lift below.
+    const overCancel=hud.some(p=>p.cancel&&p.top<y+43*scale&&p.bottom>y-17*scale&&
+      p.left<b.x+97*scale&&p.right>b.x-149*scale)
+    const portrait=hud.find(p=>p.enemyPortrait&&p.top<y+43*scale&&p.bottom>y-(overCancel?24:0))
     // In landscape a tall control badge can block the last row above
     // both heroes even when the portrait is just below the HP track.
     if(!portrait&&w<=h)continue
@@ -1210,7 +1281,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     // left dial overlaps the player. A lunge can leave the dial a few
     // pixels below the player with both tap targets still overlapping.
     const front=heroes.find(a=>a.primary&&a.u.team!==b.u.team&&a.x<b.x&&
-      a.bounds.right<edge&&(b.underPortrait||a.x+97*a.heroScale>b.x-135*scale&&framesOverlap(a,b,2)||
+      a.bounds.right<edge&&(b.underPortrait||portrait&&overCancel||a.x+97*a.heroScale>b.x-135*scale&&framesOverlap(a,b,2)||
         a.bounds.right>b.x-93*scale&&a.bounds.bottom>y-26&&a.bounds.top<y+16*scale))
     if(!front)continue
     if(!portrait&&(front.y-(front.bounds.barTop??front.bounds.top)<28||
@@ -1387,21 +1458,21 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
 
   // A hero standing behind the soldier can cover the last-hit strip.
   // Check the painted frame without extending it to names or timers.
-  // Keep the column fixed and never displace a neighboring soldier.
-  // The 16 px row fits the plain frame and its selection highlight.
-  // Control, reward and threat icons keep their original anchor.
+  // Prefer the original column and reserve room for attached icons.
   let measured=false,hasLaneBody=false
   function soldierLift(b){
     const {u,x,y,width}=b
-    if(!(u.hp<u.max||b.finish)||y<=0||y>=h||b.timer||b.above+b.below>16)return 0
-    const left=x-width/2,end=left+width*u.hp/u.max
+    if(!(u.hp<u.max||b.finish)||y<=0||y>=h||b.timer)return 0
+    const tall=b.above+b.below>16
+    if(tall&&(!b.laneBody||!b.threat&&!b.bonus||b.above>11||b.below>b.h+11))return 0
+    const left=x-width/2,end=left+unitFillWidth(u,width)
     const covered=heroes.find(a=>{
-      if(!b.finish&&(!a.primary||a.u.team===u.team))return false
+      if(!b.finish&&!b.laneBody&&(!a.primary||a.u.team===u.team))return false
       return coversFill(a,left,end,y,b.h)
     })
-    // Only separate a last-hit strip when a neighbor crosses the fill.
+    // Separate neighbors only when one frame crosses the other fill.
     // Leave overlapping empty tails anchored.
-    if(!covered&&!b.finish)return 0
+    if(!covered&&(!b.finish&&!b.laneBody||tall))return 0
     if(!measured){
       const blocked=obstacles()
       lanes??=new Map()
@@ -1431,7 +1502,7 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     }
     const own=lanes.get(b)
     // above() already adds a one-pixel rim to the candidate.
-    const tight=covered&&b.finish&&!b.highlight&&b.style
+    const tight=covered&&b.finish&&!tall&&!b.highlight&&b.style
     const half=tight?Math.max(width/2,b.style.frame[0]*b.scale/2-1):0
     const stacked=covered&&b.laneBody&&heroes.find(a=>(a.plainAlly||a.castingAlly)&&a.compact&&a.bounds.right>left&&a.bounds.left<end)
     // A raised enemy reserves a lock caption above the channel.
@@ -1456,9 +1527,21 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
         }
       }
     }
+    if(!row&&b.laneBody)row=fitWaveBar(b,own,blocks,heroes,w,h,limit,covered)
     if(!row||row.bottom>h-2)return 0
     // Reserve the destination before easing. A second white strip must
     // not chase its neighbor while that neighbor moves into the free row.
+    if(row.x!=null){
+      own.left=row.left
+      own.right=row.right
+      b.x=row.x
+      if(row.flip){
+        b.threatLeft=true
+        const left=b.left
+        b.left=b.right
+        b.right=left
+      }
+    }
     own.top=row.y-b.above
     own.bottom=row.y+b.below
     return y-row.y
@@ -1467,19 +1550,83 @@ export function fitCombatBars(heroes,units,occupied,hud,strip,w,h,offsets,time){
     const {u}=b
     if(u.kind!=='minion')continue
     if(b.laneBody)hasLaneBody=true
+    const anchor=b.x
     let lift=soldierLift(b)
     // Only smooth the offset. The camera and the marching soldier
     // still feed the anchor directly, even at a low frame rate.
     if(offsets){
       let prev=offsets.get(u)
-      if(prev&&prev.life===u.life&&prev.w===w&&prev.h===h&&time>=prev.time&&time-prev.time<.25){
+      // During a Last Hit hold a wounded soldier may become the next
+      // target on any tick. A sliding strip can cross another click
+      // area even when both destination rows are clear.
+      if(!b.farming&&!b.timer&&b.above<=11&&prev&&prev.life===u.life&&prev.w===w&&prev.h===h&&
+         time>=prev.time&&time-prev.time<.25){
         const step=Math.min(5,(time-prev.time)*150)
-        lift=Math.max(prev.lift-step,Math.min(prev.lift+step,lift))
+        const dx=prev.dx||0
+        const rise=lift-prev.lift,slide=b.x-anchor-dx
+        const ratio=Math.min(1,step/(Math.hypot(rise,slide)||1))
+        const eased=prev.lift+rise*ratio,column=anchor+dx+slide*ratio
+        // Never spend the short last-hit window animating a white
+        // strip behind a hero. The first visible tap must work.
+        const left=column-b.width/2,end=left+unitFillWidth(u,b.width)
+        if(!b.laneBody||!b.finish||!heroes.some(a=>coversFill(a,left,end,b.y-eased,b.h))){
+          lift=eased
+          b.x=column
+        }
       }
       if(!prev)offsets.set(u,prev={})
-      Object.assign(prev,{time,lift,w,h,life:u.life})
+      Object.assign(prev,{time,lift,dx:b.x-anchor,w,h,life:u.life})
     }
     if(lift)b.y-=lift
+  }
+
+  // The watched hero paints last. A lone badge can still hide HP on
+  // a strip behind it. Wait for the final rows so neither strip nor
+  // its tap target moves when the badge appears or disappears.
+  for(const b of heroes){
+    if(!b.primaryControl||b.compact||b.sideStatus!=null||b.smallControl||b.controlShift)continue
+    const k=b.heroScale,x=Math.round(b.x-93*k)+93*k,y=Math.round(b.y)
+    const label={left:x-42,right:x+42,top:y-29,bottom:y-2}
+    if(!heroes.some(a=>a!==b&&crosses(label,a.bounds)))continue
+    const fixed=obstacles().filter(o=>o!==b.bounds&&o!==b.body)
+    for(const m of units)fixed.push(bounds(m))
+    // Try sliding the full badge over the same bar before dropping
+    // the text. Keep its duration strip and opening frame clear too.
+    if(b.bounds.right-b.bounds.left>=84){
+      for(const center of [b.bounds.left+42,b.bounds.right-42]){
+        const shifted={left:center-42,right:center+42,top:b.bounds.top,bottom:y-2}
+        if(shifted.left<2||shifted.right>w-2||fixed.some(o=>crosses(shifted,o)))continue
+        b.controlShift=center-x
+        break
+      }
+      if(b.controlShift)continue
+    }
+    // Stay inside the reserved horizontal space, including the level
+    // dial on the left. A compact icon can grow to 146% on entry.
+    for(const center of [x,b.bounds.left+13,b.bounds.right-13]){
+      const icon={left:center-12,right:center+12,top:y-28,bottom:y-2}
+      if(icon.left<2||icon.right>w-2||fixed.some(o=>crosses(icon,o)))continue
+      b.smallControl=true
+      b.controlShift=center-x
+      break
+    }
+  }
+
+  // The two versions of Dispel share an icon. Keep the 30% or 35%
+  // reduction legible in a narrower slot when the full badge cannot fit.
+  for(const b of heroes){
+    if(!b.primaryDispel||!b.smallControl||b.compact||b.sideStatus!=null)continue
+    const k=b.heroScale,x=Math.round(b.x-93*k)+93*k,y=Math.round(b.y)
+    const fixed=obstacles().filter(o=>o!==b.bounds&&o!==b.body)
+    for(const m of units)fixed.push(bounds(m))
+    for(const center of [x+b.controlShift,b.bounds.left+26,b.bounds.right-26]){
+      const slot={left:center-26,right:center+26,top:y-28,bottom:y-2}
+      if(slot.left<2||slot.right>w-2||slot.left<b.bounds.left||slot.right>b.bounds.right||
+         fixed.some(o=>crosses(slot,o)))continue
+      b.controlShift=center-x
+      b.dispelLabel=true
+      break
+    }
   }
 
   if(!hasLaneBody&&!heroes.some(b=>b.resistingAlly&&!b.compact))return

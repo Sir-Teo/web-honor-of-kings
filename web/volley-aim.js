@@ -1,3 +1,5 @@
+import {dreadContact} from './volley-impact.js'
+import {skillCost} from './skill-mana.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusBefore,recallTick} from './wukong.js'
 import {windBonus} from './boots.js'
 import {arrowContact} from './volley-impact.js'
@@ -198,7 +200,7 @@ function windowFor(g,u,hidden,flash){
   if(flash){
     if(!u.volley?.left||q?.follow==='burst')return
   }else if(i.preview||q){
-    if(u.volley||u.teleport||u.recall||!u.ranks[2]||u.cd[2]>t||u.mana<u.hero.cost[2])return
+    if(u.volley||u.teleport||u.recall||!u.ranks[2]||u.cd[2]>t||u.mana<skillCost(u,2))return
     if(i.preview?i.shape!==spec:q.i!==2||q.life!==u.life||q.until<t||q.follow)return
     const delay=skillDelay(g,2)
     if(delay&&(!delay.queue||!delay.ticks))return
@@ -271,7 +273,7 @@ function burstWindow(g,u,flash){
   const first=v?volleyCount-v.left:0
   const extra=v?Math.max(0,volleyDue(recast-v.start)-first):0
   return {spec:burst,slot:2,live:!v,at,recast,start:v?.start??recast,direction:v?.direction??scatter.direction,
-    power:v?.damage??scatter.power,ammo:v?v.left-extra:scatter.count,arrows,first,count:arrows.length+extra}
+    dread:v?.dread??scatter?.dread,power:v?.damage??scatter.power,ammo:v?v.left-extra:scatter.count,arrows,first,count:arrows.length+extra}
 }
 
 function predict(g,hidden,plan,flash){
@@ -389,22 +391,22 @@ function dreadGuide(g,plan,units,caster,march){
     if(v.hero&&Math.hypot(x-v.x,y-v.y)>.05&&(inside||Math.hypot(v.x-center.x,v.y-center.y)<=burst.dread))
       trails.push({target:v,p:point,inside})
     if(!inside)continue
-    const protection=v.invulnerable>at||guardEnd>at||body.mark?.protection==='Destiny'?'Immune':
-      v.indomitable>at?'Indomitable':!guardEnd&&v.shroud>at?'Shroud':null
+    if(dreadContact(g,g.player,body,at,center,plan.dread))caster.lastFight=at
+    const pulse=body.dreadHit,loss=pulse?.loss||0
+    const troop=body.kind==='minion'&&march?.copies.get(v)
+    if(troop)troop.hp=body.hp
+    const protection=!pulse||v.invulnerable>at||guardEnd>at?'Immune':
+      !body.hp||body.saved||pulse.protection==='Shroud'?pulse.protection:
+      v.indomitable>at?'Indomitable':pulse.cleansed?'Cleanse':null
     const fear=protection?0:fearDuration(v,at)
     const label=protection||'Fear '+Number(fear.toFixed(2))+'s'
     const color=protection?'#b5d9ec':'#ffda72'
-    contacts.set(v,{target:v,point,at,remaining:v.hp,label,color,fear,control:label})
-    if(v.hero&&(fear||protection==='Shroud')){
-      const sequence=body.sequence??=[]
-      sequence.push({u:g.player,at,power:0,magic:true,spell:true,stun:true})
-    }
+    contacts.set(v,{target:v,point,at,remaining:body.hp,label,color,fear,control:label,pulse:loss})
     if(!fear)continue
     if(v.hero)heroes++
     body.recall=0
     // Camp and river actors do not use the lane or hero flee pass.
     if(!v.hero&&body.kind!=='minion')continue
-    const troop=body.kind==='minion'&&march?.copies.get(v)
     const copy=troop||Object.assign(Object.create(v),point)
     copy.fleeDir=fleeDirection(center,body,plan.direction)
     copy.fearUntil=advanceTime(at,fear)
@@ -420,19 +422,21 @@ function dreadGuide(g,plan,units,caster,march){
 
 function burstGuide(plan,{units,effect}){
   const {contacts,trails,hint}=effect,details=[]
-  for(const {target,radial} of units){
+  for(const {target,radial,dreadHit} of units){
     const dread=contacts.get(target)
     if(!dread&&!radial)continue
     let description=dread?.control
-    if(radial){
-      const {loss,count,protection}=radial
-      const damage=protection||'−'+Math.round(loss)+' HP'
+    if(radial||dread?.pulse){
+      const count=radial?.count??0,loss=(radial?.loss??0)+(dread?.pulse??0)
+      const protection=radial?.protection
+      const damage=loss&&(!protection||protection==='Shielded'||!count)?'−'+Math.round(loss)+' HP':protection
       const hits=count+(count===1?' hit':' hits')
       const outcome=count?hits+' · '+damage:damage
       const control=dread?.control
-      const label=control?control+(count?' · '+damage:''):outcome
-      description=control?control+(count?' · '+outcome:''):outcome
-      const mark={...radial,...dread,label,remaining:Math.max(0,target.hp-loss),
+      const label=control?control+(count||dread.pulse?' · '+damage:''):outcome
+      description=control?control+(count||dread.pulse?' · '+outcome:''):outcome
+      const absorbed=(radial?.absorbed||0)+(dreadHit?.absorbed||0)
+      const mark={...radial,...dread,label,loss,absorbed,remaining:Math.max(0,target.hp-loss),
         color:protection==='KO'?'#ffab98':dread?.color??'#97ffea'}
       contacts.set(target,mark)
     }

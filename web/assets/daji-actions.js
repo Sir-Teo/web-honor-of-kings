@@ -8,7 +8,12 @@ export const dajiActions={
     "depth": 5000,
     "active": 560,
     "speed": 16000,
-    "distance": 8500
+    "distance": 8500,
+    "damage": {
+      "base": 570,
+      "growth": 65,
+      "magic": 12000
+    }
   },
   "charm": {
     "release": 266,
@@ -18,7 +23,14 @@ export const dajiActions={
     "depth": 2000,
     "active": 4950,
     "speed": 13000,
-    "height": 1000
+    "height": 1000,
+    "reach": 7500,
+    "stun": 1500,
+    "damage": {
+      "base": 285,
+      "growth": 35,
+      "magic": 6600
+    }
   },
   "hearts": {
     "release": 100,
@@ -31,7 +43,18 @@ export const dajiActions={
     "depth": 2000,
     "active": 4950,
     "speed": 12000,
-    "height": 800
+    "height": 800,
+    "reach": 8000,
+    "damage": {
+      "base": 325,
+      "growth": 80,
+      "magic": 7500
+    },
+    "repeatReduction": 5000
+  },
+  "captivate": {
+    "base": 36,
+    "stacks": 3
   },
   "sources": [
     {
@@ -61,6 +84,14 @@ export const dajiActions={
     {
       "key": "5e8ed1232cf06042",
       "sha256": "d9005bc79b0e0a0d2cf892d2b0c0f74e58343650f3c750e33f20dcffe1080ab5"
+    },
+    {
+      "key": "d98d347e2b0c0ac5",
+      "sha256": "33d9b6482adb0784100f551e7119769b6853bae4557cdc07e27b74891ed6ac63"
+    },
+    {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   ]
 }

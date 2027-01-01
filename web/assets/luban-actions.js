@@ -8,6 +8,46 @@ export const lubanActions={
     400,
     200
   ],
+  "stats": {
+    "grenade": {
+      "base": 520,
+      "growth": 104,
+      "bonus": 12000
+    },
+    "grenadeSlow": {
+      "base": 2500,
+      "growth": 500,
+      "duration": 2000
+    },
+    "air": {
+      "base": 520,
+      "growth": 260,
+      "bonus": 12000
+    },
+    "airSlow": {
+      "base": 2500,
+      "growth": 1250,
+      "duration": 1000
+    },
+    "cannon": {
+      "base": 450,
+      "growth": 90,
+      "bonus": 12500
+    },
+    "missing": {
+      "base": 5,
+      "growth": 1
+    },
+    "hero": {
+      "base": 70,
+      "growth": 5
+    },
+    "other": {
+      "base": 1200000,
+      "growth": 85715,
+      "attack": 50000000
+    }
+  },
   "strafe": {
     "releases": [
       100,
@@ -48,6 +88,9 @@ export const lubanActions={
     "speed": 1500,
     "radius": 5000,
     "duration": 14000,
+    "scan": 750,
+    "repeat": 1500,
+    "sight": 250,
     "release": 200,
     "delay": 670,
     "blast": 1500
@@ -108,6 +151,10 @@ export const lubanActions={
     "bomb": {
       "key": "7656459d04eac0ed",
       "sha256": "ea767100fdfc4a3fb1a55cc89bccc33f4a45804a81e74deb83c17b229ef0d944"
+    },
+    "effects": {
+      "key": "d87f9dff4a929959",
+      "sha256": "b1071db91eddb22e6b20caaf86136cb0b49979529c7fad50f807715edea67aa0"
     }
   }
 }

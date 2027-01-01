@@ -52,11 +52,11 @@ test('Jungle defenses and bonus income apply to camp kills, and assists stack on
   assert.equal(p.max-p.hp,75)
   g.hurt(p,m,1e5)
   // Both hunters get the tier-two bonus on their own share. Only the
-  // killer adds the 50% last hit before the equipment multiplier.
-  assert.equal(p.gold,406)
-  assert.equal(p.xp,125)
-  assert.equal(a.gold,365)
-  assert.equal(a.xp,125)
+  // killer adds 50% gold and 20% XP before the equipment multiplier.
+  assert.equal(p.gold,411)
+  assert.equal(p.xp,137)
+  assert.equal(a.gold,368)
+  assert.equal(a.xp,98)
   assert.equal(b.gold,300)
   assert.equal(b.xp,0)
   assert.deepEqual([p.hunts,a.hunts,b.hunts],[1,1,0])
@@ -109,11 +109,11 @@ test('Early jungle minion rewards require a last hit and the damage penalty ends
   assert.equal(p.gold,gold)
   assert.equal(p.xp,0)
   g.hurt(p,minion(),1e4)
-  assert.equal(p.gold,gold+31)
-  assert.equal(p.xp,33)
+  assert.equal(p.gold,gold+30)
+  assert.equal(p.xp,27)
   g.time=240
   g.hurt(ally,minion(),1e4)
-  assert.equal(p.gold,gold+31+38)
+  assert.equal(p.gold,gold+30+37)
   const m=minion()
   g.hurt(p,m,100)
   assert.equal(m.hp,425)

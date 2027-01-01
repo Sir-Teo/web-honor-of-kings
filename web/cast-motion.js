@@ -2,17 +2,20 @@ import {garudaDurations} from './garuda-motion.js'
 import {mechPose,mechDurations,empowerDuration} from './mech-timing.js'
 import {gaoDuration,gaoCastElapsed} from './gao-motion.js'
 import {actorFrames} from './assets/actor-frames.js'
+import {advanceTime} from './match-clock.js'
 import {leapDuration,leapSequence,leapPose,halberdDuration,slashPose} from './lu-bu.js'
 import {groundRun,runSeconds} from './locomotion.js'
 import {iceDuration,icePose} from './zhaojun-timing.js'
 import {movingCasts} from './assets/hero-transitions.js'
 import {magmaRecovery,tremorRecovery,lianDurations,lianPose} from './lian-po-timing.js'
-import {kaizerCastTime} from './kaizer-motion.js'
+import {kaizerDuration,kaizerCastTime} from './kaizer-motion.js'
 import {dianCastElapsed,dianDuration} from './dian-motion.js'
 import {spinInterval,slamPose} from './wuyan.js'
 import {cannonOrigin,grenadeOrigin} from './assets/shot-origins.js'
 import {rocketWindup,blowfish} from './projectiles.js'
 import {excaliburDuration,excaliburPose} from './arthur-timing.js'
+import {projectileTrack,projectilePose} from './projectile-pose.js'
+import {timeDuration,timePose} from './time-motion.js'
 import {dajiDuration,dajiPose} from './daji-timing.js'
 import {qiaoDuration,qiaoPose} from './qiao-timing.js'
 import {oakDuration,oakPose,vaultDuration,vaultPose} from './yu-timing.js'
@@ -31,12 +34,17 @@ export function beginCastMotion(u,i,t,face){
     return
   }
   const song=id===184&&i!==1
+  const armored=id===193&&i<2&&u.armorUntil>t
+  const track=projectileTrack(id,i)
   // Oak Bolt releases on frame 30 of 75 intervals. Keep the speed tier
   // from cast time through the rest of the clip, even if a buff expires.
   const duration=id===105?lianDurations[0]:
     id===110?garudaDurations[i]:
-    id===114?mechDurations[u.action]||0:
+    id===114&&mechDurations[u.action]?mechDurations[u.action]:
     id===166&&i===2?excaliburDuration:
+    track?track.duration:
+    id===193?kaizerDuration(i,armored):
+    id===118&&i!==1?timeDuration[i]:
     id===109?dajiDuration[i]:
     id===106?qiaoDuration[i]:
     id===112&&i===0?blowfish.release+(grenadeOrigin[1]-grenadeOrigin[0])/30:
@@ -45,10 +53,11 @@ export function beginCastMotion(u,i,t,face){
     id===174&&i===2?vaultDuration:
     song?(i===0?u.songEnd:u.tuneEnd)-t:
     id===123?halberdDuration[i]:
-    id===153?gaoDuration[i]:id===129?dianDuration[i]:id===152?iceDuration[i]:0
+    id===153?gaoDuration[i]:id===129?dianDuration[i]:id===152?iceDuration[i]:
+    actorFrames[id][u.action.toLowerCase()]/30
   const pair=movingCasts[id]?.[u.action]
   u.castMotion={start:t,slot:i,action:u.action,yaw:Math.atan2(face.x,face.y),duration,song,pair,step:Infinity}
-  if(id===193)u.castMotion.armored=i<2&&u.armorUntil>t
+  if(id===193)u.castMotion.armored=armored
 }
 
 const blend=.16
@@ -58,9 +67,8 @@ export function recoverCast(u,t,channel){
   // Once the player walks out of recovery, a quick stop must not resume
   // the spell. Record the step even if this hero is outside the camera.
   if(!cast.song&&!cast.pair&&u.moving&&(u.hero.id===105||t>=u.busy-blend))cast.step=Math.min(cast.step,t)
-  // Daji's charm is the longest cast without an explicit duration.
   if(!u.hp||u.stun>t||u.recall||u.moonUntil>t||channel===u||u.action!==cast.action||u.mechSpin&&t>=u.busy||
-    u.volley&&t>=u.busy||t>=cast.step+blend||t>=cast.start+(cast.duration||actorFrames[109].spell2/30))u.castMotion=null
+    u.volley&&t>=u.busy||t>=cast.step+blend||t>=advanceTime(cast.start,cast.duration))u.castMotion=null
 }
 
 // The last activation pose (frame 26) meets frame zero of the charged idle.
@@ -88,10 +96,13 @@ function recoveryPose(u,m,action,t,reduced,distance){
   const duration=cast.duration||length,age=t-cast.start
   if(age<0||age>=duration)return
   let elapsed=age*length/duration
-  if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip)
+  const track=cast.duration&&projectileTrack(u.hero.id,cast.slot)
+  if(kaizer)elapsed=kaizerCastTime(cast.slot,cast.armored,age,clip,duration)
   else if(u.hero.id===166&&cast.slot===2)elapsed=excaliburPose(age,clip)
+  else if(track)elapsed=projectilePose(track,age,clip)
+  else if(u.hero.id===118&&cast.duration&&cast.slot!==1)elapsed=timePose(cast.slot,age,clip)
   else if(u.hero.id===109)elapsed=dajiPose(cast.slot,age,clip)
-  else if(u.hero.id===114&&cast.duration)elapsed=mechPose(name,age,clip)
+  else if(u.hero.id===114&&cast.duration&&mechDurations[name])elapsed=mechPose(name,age,clip)
   else if(u.hero.id===117&&cast.slot===1)elapsed=slamPose(age,clip)
   else if(u.hero.id===123&&!cast.slot)elapsed=slashPose(age)
   else if(u.hero.id===152)elapsed=icePose(cast.slot,age,clip)

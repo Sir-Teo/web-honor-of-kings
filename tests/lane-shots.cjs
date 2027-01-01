@@ -65,7 +65,7 @@ async function run(){
         await page.evaluate(d=>step.call(game,d),dt)
         await page.waitForFunction(()=>frameAt===game.time)
       }
-      await page.waitForFunction(()=>window.frameAt===5&&window.laneReady)
+      await page.waitForFunction(()=>window.frameAt===5&&window.laneReady&&pairs.every(([u])=>actors.has(u)))
       assert.equal(await page.evaluate(()=>window.canvas),canvas)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
       assert.deepEqual(await page.evaluate(()=>bow()),['Atk1',0])
@@ -75,13 +75,13 @@ async function run(){
       if(canvas)assert.equal(await page.evaluate(()=>window.painted),5.18)
       assert.ok(await page.evaluate(()=>{
         window.firstBolt=meshes('jian_van_01')[0]
-        return Math.abs(firstBolt.position.x-48.14)<.02&&meshes('ChangE_duen_key_001').every((m,i)=>Math.abs(m.position.y-[1.768,1.862][i])<.01)
+        return Math.abs(firstBolt.position.x-48.14)<.02&&meshes('ChangE_duen_key_001').every((m,i)=>Math.abs(m.position.y-[1.602,1.862][i])<.01)
       }))
       if(process.env.CAPTURE)await page.screenshot({path:'.work/laneshot'+(canvas?'canvas':'')+width+'.jpg'})
-      await advance(.3)
+      await advance(.29)
       assert.deepEqual(await page.evaluate(()=>counts()),[2,1,4])
       assert.ok(await page.evaluate(()=>pairs[1][1].hp===pairs[1][1].max))
-      await advance(.02)
+      await advance(.03)
       assert.deepEqual(await page.evaluate(()=>counts()),[1,0,2])
       assert.ok(await page.evaluate(()=>pairs[1][1].hp<pairs[1][1].max))
       await advance(.38)
@@ -100,8 +100,48 @@ async function run(){
       })
       await page.waitForFunction(()=>frameAt===game.time)
       assert.deepEqual(await page.evaluate(()=>counts()),[0,0,0])
+      // A Tempest Vanguard alternates a fireball with a protected
+      // lightning attack. Observe the actual atlas draw on both renderers.
+      await page.evaluate(()=>{
+        for(const pair of pairs)for(const u of pair)Object.assign(u,{x:95,y:5})
+        game.shots=[]
+        game.vanguards[1]=1
+        game.tempestWaves[1]=true
+        game.spawnWave()
+        window.dragon=Object.assign(game.units.find(u=>u.tempest),{x:45.5,y:50})
+        window.badgeAt=null
+        const ctx=CanvasRenderingContext2D.prototype,draw=ctx.drawImage
+        ctx.drawImage=function(image,...args){
+          if(image.src?.endsWith('/fire-pulse.png')&&args[2]===42)window.fireAt=game.time
+          if(image.src?.endsWith('/status.png')&&args[0]===321&&args[1]===55)window.badgeAt=game.time
+          return draw.call(this,image,...args)
+        }
+        game.attack(dragon,game.player)
+      })
+      await advance(.35)
+      await page.waitForFunction(()=>window.fireAt===frameAt&&actors.get(dragon)?.visible)
+      assert.ok(await page.evaluate(()=>game.shots.some(s=>s.u===dragon&&s.hitRadius===0&&s.flightDistance===4.5)))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/vanguard-fire'+(canvas?'canvas':'')+width+'.jpg'})
+      await advance(.85)
+      await page.waitForFunction(()=>actors.get(dragon)?.visible)
+      await page.waitForSelector('#buffs [data-effect="vanguardSlow"]')
+      await page.evaluate(()=>game.attack(dragon,game.player))
+      await advance(1.39)
+      assert.ok(await page.evaluate(()=>badgeAt===frameAt&&dragon.windup?.laneType==='tempestHeavy'))
+      const hp=await page.evaluate(()=>game.player.hp)
+      await advance(.04)
+      assert.ok(await page.evaluate(hp=>game.player.hp<hp&&game.fx.some(f=>f.kind==='bolt'&&f.duration===.7)&&
+        !game.shots.some(s=>s.u===dragon)&&badgeAt===frameAt,hp))
+      if(process.env.CAPTURE)await page.screenshot({path:'.work/vanguard-bolt'+(canvas?'canvas':'')+width+'.jpg'})
+      await advance(.68)
+      assert.ok(await page.evaluate(()=>badgeAt===frameAt&&dragon.indomitable>game.time&&
+        !game.fx.some(f=>f.kind==='bolt')))
+      await advance(1.08)
+      assert.ok(await page.evaluate(()=>badgeAt===frameAt&&dragon.indomitable>game.time))
+      await advance(.02)
+      assert.ok(await page.evaluate(()=>badgeAt<frameAt&&dragon.indomitable<=game.time))
       assert.deepEqual(errors,[])
-      console.log(width,'Windups, bolts, shell arcs, impacts and reuse OK')
+      console.log(width,'Windups, bolts, shell arcs, Tempest lightning, impacts and reuse OK')
       await page.close()
     }
   }finally{await browser.close()}

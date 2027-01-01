@@ -3,7 +3,7 @@ import {infoControls} from './assets/battle-info.js'
 import {spiritVisible,spiritIcon,spiritDestination,spiritContact,watchRadius,dispelDuration} from './vision-spirit.js'
 import {visibleCoins} from './roaming.js'
 import {nextPit,rallyWindow} from './river.js'
-import {arrivingSite} from './river-clock.js'
+import {arrivingSite,knownPit} from './river-clock.js'
 import {knownCampSeconds} from './jungle.js'
 import {primarySignal,raisedSignal} from './signal-recording.js'
 import {openingAvailable,openingStops,openingPlan,followOpening} from './lanes.js'
@@ -493,14 +493,15 @@ export function minimap(ctx,ground,game,portraits,flight=game,reduced,guide){
       countdown(camp.spawn,knownCampSeconds(game,camp),camp.wild?'#ffe4ad':camp.buff==='azure'?'#80edff':'#ff9f86')
     }
     for(const b of game.bosses)if(b.hp){
+      const {x,y}=knownPit(game,b)
       const img=icons[b.buff+(b.dark?'-dark':'')]
       if(img?.naturalWidth){
         const r=b===game.storm?15:12
-        ctx.drawImage(img,b.x*scale-r,b.y*scale-r,2*r,2*r)
+        ctx.drawImage(img,x*scale-r,y*scale-r,2*r,2*r)
         continue
       }
       ctx.strokeStyle=b===game.storm?'#8cffff':'#d9a6ff';ctx.lineWidth=b===game.storm?4:2
-      ctx.beginPath();ctx.arc(b.x*scale,b.y*scale,7,0,7);ctx.stroke()
+      ctx.beginPath();ctx.arc(x*scale,y*scale,7,0,7);ctx.stroke()
     }else{
       const pit=nextPit(game,b)
       if(pit)countdown(arrivingSite(b),pit.seconds,pit.seconds<=rallyWindow?'#ffed96':'#ffffff',icons[pit.icon+'-down'])

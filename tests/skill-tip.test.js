@@ -127,7 +127,7 @@ test('rank comparisons keep the live build and buffs and show the earliest legal
     if(hero.id===153){
       const rows=liveSkillRanks(g,3)
       assert.deepEqual(rows.map(r=>r.level),[1,4,8,12])
-      assert.deepEqual(rows.map(r=>r.cooldown),[24,22,20,18])
+      assert.deepEqual(rows.map(r=>r.cooldown),[24,24,24,24])
     }
     assert.deepEqual(p.ranks,[2,1,1])
     assert.equal(p.points,1)
@@ -139,7 +139,7 @@ test('a delayed ultimate distinguishes manual access from the selected plan',()=
   const settings={orders:{[hero.id]:order}}
   const g=new Match(hero,settings),p=g.player
   Object.assign(p,{level:3,xp:280,ranks:[1,2,0],points:0})
-  assert.match(skillSummary(g,2),/^Learn at Lv. 4 · 120 XP left · Planned Lv. 6 .*Rank 1 .*max HP/)
+  assert.match(skillSummary(g,2),/^Learn at Lv. 4 · 166 XP left · Planned Lv. 6 .*Rank 1 .*max HP/)
   assert.equal(rankInfo(hero,2,levelSkills(hero,settings,3)[2]),'Unlocks at Lv. 4 · Planned Lv. 6')
   Object.assign(p,{level:4,xp:0,points:1})
   assert.equal(g.suggestedSkill(p),0)
@@ -244,13 +244,13 @@ test('Outburst shows full potential in ranks and actual healing on the active bu
   g.bot=g.defend=()=>{}
   Object.assign(p,{x:50,y:50,ranks:[1,1,1],wounded:1})
   const detail=()=>statusList(g).find(s=>s.key==='outburst')?.detail
-  assert.match(skillSummary(g,1),/25% slow · 10% lifesteal · 15 HP per hit/)
+  assert.match(skillSummary(g,1),/25% slow · 2% lifesteal · 3 HP per hit/)
   assert.ok(g.cast(p,1))
   for(let j=0;j<8;j++)g.tick(1/30)
-  assert.match(detail(),/Half strength · 5% lifesteal · 8 HP per hit/)
+  assert.match(detail(),/Half strength · 1% lifesteal · 2 HP per hit/)
   Object.assign(v,{x:51,y:50})
   g.tick(1/30)
-  assert.match(detail(),/Full strength · 10% lifesteal · 15 HP per hit/)
+  assert.match(detail(),/Full strength · 2% lifesteal · 3 HP per hit/)
   p.wounded=0
   assert.match(detail(),/Full strength · 20% lifesteal · 30 HP per hit/)
   assert.equal(outburstHeal(p,100),50)

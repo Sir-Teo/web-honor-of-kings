@@ -26,6 +26,52 @@ function scene(id=166){
   return {g,u,v,step,pool,plan}
 }
 
+test('a hero in the outer search ring cannot start Heartbreaker but can take every draw',()=>{
+  const {g,u,v,pool,step}=scene()
+  Object.assign(u,{x:46,y:50,ranks:[1,1,1]})
+  Object.assign(v,{x:54.001,y:50,revealed:10,hp:9000,max:9000})
+  assert.equal(shape(u.hero,1).reach,7.5)
+  assert.equal(shape(u.hero,2).reach,8)
+  const before=[u.mana,u.cd[2],g.seed]
+  assert.deepEqual(pool(),[v])
+  assert.ok(heartDraws(g,u,pool()).canceled)
+  assert.equal(g.cast(u,2),false)
+  assert.deepEqual([u.mana,u.cd[2],g.seed],before)
+  const soldier=g.add(1,'minion',{x:54,y:50},5000,0,1)
+  v.x=55
+  const plan=heartDraws(g,u,pool())
+  assert.equal(heartCaption(g,u,v,2,2,plan).text,'1 in 2 per heart')
+  const draws=[]
+  g.sample=list=>{draws.push(list);return list.find(e=>e===v)}
+  assert.ok(g.cast(u,2))
+  step(15)
+  assert.equal(draws.length,5)
+  for(const [i,list] of draws.entries()){
+    assert.ok(list.includes(soldier)&&list.includes(v))
+    assert.deepEqual(list,plan.draws[i].pool)
+  }
+  step(32)
+  assert.equal(soldier.hp,5000)
+  assert.ok(v.hp<v.max)
+})
+
+test('a queued Heartbreaker needs an enemy inside eight units when the lock ends',()=>{
+  for(const gap of [8,8.001]){
+    const {g,u,v,step}=scene()
+    Object.assign(u,{x:46,y:50,silence:g.time+.2,ranks:[1,1,1]})
+    Object.assign(v,{x:54,y:50,revealed:10})
+    assert.ok(requestSkill(g,2))
+    v.x=46+gap
+    const preview=queuedHearts(g).volley
+    assert.equal(!!preview.canceled,gap>8)
+    const mana=u.mana
+    step(6)
+    assert.equal(u.cd[2]>g.time,gap===8)
+    assert.equal(u.mana<mana,gap===8)
+    assert.ok(!g.input.bufferedSkill)
+  }
+})
+
 test('Charm, five hearts and a wave spend shared shields and Captivate once per hit',()=>{
   const {g,u,v,step}=scene()
   Object.assign(v,{x:53,y:47})
@@ -304,8 +350,8 @@ test('a hero crossing out keeps the hearts that already launched, including repe
   const {g,u,v,pool,step}=scene()
   g.settings.leadAim=true
   assert.ok(placeTargets(g,'solo','strafe'))
-  Object.assign(u,{x:47,y:53})
-  step(31)
+  Object.assign(u,{x:48,y:52.3})
+  step(40)
   const plan=heartDraws(g,u,pool())
   assert.deepEqual(plan.draws.map(d=>d.pool.length),[1,1,1,1,0])
   const expected=dajiForecast(g,u,v,2,null,plan)
@@ -425,7 +471,7 @@ test('a queued cast can lose its last target before the first heart is picked',(
   g.settings.leadAim=true
   assert.ok(placeTargets(g,'solo','strafe'))
   Object.assign(u,{x:47,y:53})
-  step(40)
+  step(28)
   u.stun=g.time+.3
   const plan=heartDraws(g,u,pool())
   assert.equal(heartCaption(g,u,v,2,1,plan).text,'No target at cast')
@@ -440,13 +486,13 @@ test('a queued Charm warns when the runner will leave acquisition range before r
   const {g,u,v,step}=scene()
   g.settings.leadAim=true
   assert.ok(placeTargets(g,'solo','strafe'))
-  step(42)
-  assert.ok(dist(u,v)<8)
+  step(36)
+  assert.ok(dist(u,v)<7.5)
   u.stun=g.time+.2
   assert.equal(heartCaption(g,u,v,1,1).text,'Leaving range')
   assert.ok(requestSkill(g,1))
   step(10)
-  assert.ok(dist(u,v)>8)
+  assert.ok(dist(u,v)>7.5)
   assert.equal(g.dajiShots.length,0)
   assert.ok(!g.input.bufferedSkill)
 })
@@ -627,7 +673,7 @@ test('each heart uses the current steering step and the committed dash, even wit
     assert.deepEqual([u.x,u.y,v.x,v.y,v.hp,v.tempestDash,g.seed],before)
     assert.equal(rolls.length,0)
     const dash=id===193
-    if(wait)assert.equal(hit.text,dash?'No target at cast':'Out at launch')
+    if(wait)assert.equal(hit.text,'No target at cast')
     else assert.equal(hit.text,dash?'1 heart · −325 HP':'3 hearts · −650 HP')
     assert.ok(requestSkill(g,2))
     step(60)
@@ -657,7 +703,7 @@ test('both queued hearts anchor their ring to the pre-walk cast tick',()=>{
 test('queued Charm loses a retreating or dashing target and rechecks both dragged indicators',()=>{
   for(const lead of [false,true])for(const mode of ['retreat','dash','precise','fan']){
     const aimed=mode==='precise'||mode==='fan'
-    const {g,u,v,step}=steeringDuel(mode==='dash'?193:166,aimed?mode==='fan'?3.3:6:7.8,lead,9)
+    const {g,u,v,step}=steeringDuel(mode==='dash'?193:166,aimed?mode==='fan'?3.3:6:7.3,lead,9)
     const aim=aimed?{x:1,y:0,distance:6}:null
     if(aimed){
       g.settings.skillIndicator=mode
@@ -676,7 +722,7 @@ test('queued Charm loses a retreating or dashing target and rechecks both dragge
 
 test('a silenced draw neither holds back steering nor grants a phantom Captivate stack',()=>{
   for(const slot of [0,1])for(const move of [0,-1]){
-    const {g,u,v,step,pool}=steeringDuel(166,7.9,true)
+    const {g,u,v,step,pool}=steeringDuel(166,7.4,true)
     v.baseDefense={resist:410}
     assert.ok(g.cast(u,slot,{x:1,y:0}))
     u.silence=g.time+.3
@@ -746,7 +792,7 @@ test('five Heartbreaker pools follow the lunge through each search without spend
 
 test('Strike a Pose checks the cast range before homing onto a moving hero',()=>{
   for(const id of [166,167,537])for(const lead of [true,false])for(const wait of [0,6]){
-    const {g,u,v,step}=heartCrossing(id,7.8,lead,wait)
+    const {g,u,v,step}=heartCrossing(id,7.3,lead,wait)
     const expected=heartCaption(g,u,v,1,1)
     if(wait)assert.equal(expected.text,'Leaving range')
     else assert.ok(expected.point.x>v.x)
@@ -773,7 +819,7 @@ test('a hidden staff lunge never supplies a competing Heartbreaker target',()=>{
 
 test('queued heart guides preserve a marked Charm and read each Heartbreaker draw without retargeting',()=>{
   for(const slot of [1,2]){
-    const {g,u,v,step,draws}=heartCrossing(167,7.8,false,6)
+    const {g,u,v,step,draws}=heartCrossing(167,7.3,false,6)
     if(slot===1)assert.ok(g.lockHero(v))
     assert.ok(requestSkill(g,slot))
     const q=g.input.bufferedSkill
@@ -796,7 +842,7 @@ test('queued heart guides preserve a marked Charm and read each Heartbreaker dra
     assert.ok(!queuedHearts(g)&&!g.input.bufferedSkill)
     assert.ok(u.cd[slot]<=g.time)
   }
-  const {g}=heartCrossing(167,7.8,false,6)
+  const {g}=heartCrossing(167,7.3,false,6)
   assert.ok(requestSkill(g,1))
   assert.equal(queuedHearts(g),undefined)
 })

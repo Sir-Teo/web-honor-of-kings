@@ -1,7 +1,8 @@
-import {queueItemHit} from './item-effects.js'
-import {advanceTime} from './match-clock.js'
+import {queueItemHit,frostbiteSlow} from './item-effects.js'
+import {advanceTime,tickRate} from './match-clock.js'
+import {scheduleField} from './pulse-fields.js'
+import {echoAction} from './assets/reverberation.js'
 import {restore,applyImperil} from './kits.js'
-import {controlDuration} from './boots.js'
 import {maxLevel} from './skill-order.js'
 
 export const magicItems=[
@@ -25,7 +26,7 @@ export const magicNotes={
   1239:'Moonguard · Become immune for 1.5s. You cannot move, attack or cast during this time. Cooldown 75s.',
   1242:'Moonguard · Become immune and unable to act for 1.5s. Then gain 60% fading movement speed and recover 1,000 HP plus magic attack over 2s. Cooldown 75s.',
   1226:'Mana Spring · Restore 1.5% mana and 0.5% HP per second. At full mana, restore 1% HP instead.',
-  1233:'Echo · A skill hit blasts the area for 140–280 magic damage plus 28% magic attack. Cooldown 5s.',
+  1233:'Echo · A skill hit creates a burst for 0.5s. Enemies within 400 take 140–280 magic damage plus 28% magic attack once. Cooldown 5s.',
   1234:'Deep Freeze · Hits slow by 5–10% for 1.5s, stacking twice. Frostbite adds 75–150 magic damage plus 15% magic attack every 3s.',
   1235:'Torment · Skill hits burn 3% of current HP four times over 3s. Each tick caps at 200 against monsters. Cooldown 3s per target.',
   12211:'Imperil · Attacks and skills reduce healing and lifesteal by 35% for 2.5s.',
@@ -102,11 +103,7 @@ export function magicHit(g,u,v,cause){
   const life=v.life
   const hit=(target,amount,name)=>g.hurt(u,target,amount,true,false,true,name)
   if(gear.has(1234)&&!u.weapons?.has(1128)&&v.hp){
-    if(!(v.indomitable>t)){
-      v.freezeCount=v.freezeSlow>t?2:1
-      v.freezeRate=.05*scale(u)*v.freezeCount
-      v.freezeSlow=advanceTime(t,1.5*controlDuration(v,t))
-    }
+    frostbiteSlow(u,v,t)
     const amount=frozenBreathDamage(u,t)
     if(amount){
       u.frostbiteReady=advanceTime(t,3)
@@ -118,12 +115,14 @@ export function magicHit(g,u,v,cause){
   if(echo){
     u.echoReady=advanceTime(t,5)
     const point={x:v.x,y:v.y}
-    g.later(u,0,()=>{
-      g.effect('ring',point,point,'#94caff',.4,3.75)
-      for(const e of g.enemies(u,3.75,point)){
-        if(e.kind!=='tower'&&e.kind!=='base')hit(e,echo,'Echo')
-      }
-    })
+    const radius=echoAction.radius/1000
+    // The contact is on the burst object. Keep the triggering point
+    // even when the first victim moves or dies. The track has no scan
+    // interval, so check each simulation step during its active window.
+    scheduleField(g,u,point,{kind:'reverberation',item:'Echo',detached:true,radius,power:echo,
+      first:0,scan:1/tickRate,interval:echoAction.active/1000,count:1,limit:1},
+      e=>hit(e,echo,'Echo'))
+    g.effect('reverberation',point,point,'#94caff',echoAction.duration/1000,radius).team=u.team
   }
   if(gear.has(1235)&&v.hp){
     u.torment??=new WeakMap()

@@ -9,13 +9,13 @@ import {laneNames} from './shadow.js'
 function travelThreat(g,p,c,spell){
   if(g.settings.shotWarnings===false||p.teleportGuards||g.practice?.guard.has(p))return
   const arrow=travelArrow(g,p,c.end)
-  const hits=incomingHits(g,p)?.filter(hit=>hit.at<=c.end+1e-8)
+  const hits=incomingHits(g,p,true)?.filter(hit=>hit.at<=c.end+1e-8)
   if(hits?.length)for(const {hit,blocked,hp,freeze,cleansed} of projectSequence(g,p,hits)){
     const {at}=hit
     if(arrow&&arrow<at)break
     if(blocked)continue
     if(hp<=0)return {at,reason:'Lethal'}
-    if(!spell&&hit.power>0&&(hit.magic||hit.pure||!(p.immune>at)))return {at,reason:'Hit'}
+    if(!spell&&hit.power>0&&(hit.magic||hit.pure||!(p.immune>at)))return {at,reason:hit.crimson?'Burn':'Hit'}
     if(!(p.indomitable>at)){
       if(!cleansed&&(hit.stun||freeze))return {at,reason:'Stun'}
       if(spell&&hit.silence)return {at,reason:'Silence'}
@@ -41,7 +41,7 @@ export function travelReadout(g){
     let hit=travelThreat(g,p,c,spell)
     if(!spell&&g.settings.shotWarnings!==false){
       const plan=channelForecast(g)
-      if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:(plan.lostKind||'Minion')+' falls'}
+      if(plan?.lostAt&&!plan.closes&&(!hit||plan.lostAt<hit.at))hit={at:plan.lostAt,reason:plan.lethalBurn?'Minion burns':(plan.lostKind||'Minion')+' falls'}
     }
     const closing=!spell&&Math.min(g.sprite.deadUntil,600)
     const warning=closing&&closing<=c.end&&(!hit||closing<hit.at)?'Closes in '+impactCountdown(closing,t):

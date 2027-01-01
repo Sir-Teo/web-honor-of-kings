@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {heroes,basicAttacks} from '../web/heroes.js'
 import {Match} from '../web/game.js'
+import {incomingHits} from '../web/team-aid.js'
+import {heroSkillStats} from '../web/assets/hero-skill-stats.js'
 import {attackClock,attackFraction} from '../web/attack-motion.js'
 import {instantiate,animate} from '../web/models.js'
 import {Vector3} from '../web/lib/three.module.min.js'
@@ -16,9 +18,56 @@ function scene(hero){
   return {g,u,v}
 }
 
+test('the outer radius keeps a melee lock through windup without extending target selection',()=>{
+  assert.equal(heroSkillStats.meleeLockExtra,1200)
+  for(const hero of heroes.filter(h=>!h.ranged)){
+    const forms=[{}]
+    if(hero.id===117)forms.push({hammer:1})
+    if(hero.id===193)forms.push({armorUntil:1})
+    for(const form of forms)for(const extra of [.7,1.2,1.201]){
+      const {g,u,v}=scene(hero)
+      Object.assign(u,form)
+      const reach=g.attackReach(),label=[hero.name,reach,extra].join(' ')
+      v.x=u.x+reach+extra
+      g.input.hover=v
+      assert.equal(g.attackTarget(),null,label)
+      v.x=u.x+reach
+      assert.ok(g.attackTarget()===v,label)
+      g.attack(u,v)
+      const shot=g.shots.find(s=>s.u===u)
+      assert.equal(shot.reach,reach,label)
+      v.x+=extra
+      const hit=extra<=1.2
+      assert.equal(!!incomingHits(g,v)?.some(h=>h.source===shot),hit,label)
+      const before=v.hp
+      g.tick(shot.meleeAt)
+      assert.equal(v.hp<before,hit,label)
+    }
+  }
+})
+
+test('Tempest checks the sword from its landing after displacement on the contact tick',()=>{
+  for(const armored of [false,true])for(const enters of [false,true]){
+    const {g,u,v}=scene(heroes.find(h=>h.id===193))
+    Object.assign(u,{empowered:2,armorUntil:armored?2:0})
+    v.x=u.x+4
+    g.attack(u,v)
+    const {shot,to,end}=u.tempestDash
+    const boundary=to.x+(armored?4.2:4)
+    v.x=boundary+(enters ? .1 : -.1)
+    g.later(u,end,()=>{v.x=boundary+(enters?0:.01)})
+    const before=v.hp
+    for(let i=0;i<8;i++)g.tick(1/30)
+    assert.equal(v.hp,before)
+    g.tick(1/30)
+    assert.equal(v.hp<before,enters)
+    assert.ok(!g.shots.includes(shot))
+  }
+})
+
 test('melee contact follows each APK clip including armored swings',()=>{
   let tested=0
-  for(const hero of heroes.filter(h=>h.range<=4)){
+  for(const hero of heroes.filter(h=>!h.ranged)){
     for(const armor of hero.id===193?[false,true]:[false]){
       const {g,u,v}=scene(hero)
       if(armor)u.armorUntil=20
@@ -101,13 +150,13 @@ test('Lian Po uses the second heavy clip for a critical third strike',()=>{
   u.ramHits=2;u.bonus.crit=100
   g.attack(u,v)
   assert.equal(u.action,'Atk_Suit')
-  assert.equal(g.shots[0].damage,2*(u.atk+250))
+  assert.equal(g.shots[0].damage,1.85*(u.atk+250))
   g.tick(.2)
   assert.equal(u.ramHits,0)
 })
 
 test('the first damage tick shows the contact pose at both attack rates',()=>{
-  for(const hero of heroes.filter(h=>h.range<=4)){
+  for(const hero of heroes.filter(h=>!h.ranged)){
     for(const speed of [0,120]){
       const {g,u,v}=scene(hero)
       u.bonus.speed=speed

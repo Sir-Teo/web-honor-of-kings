@@ -1,4 +1,4 @@
-import {activeField,groundPulse,nextScan} from './pulse-fields.js'
+import {activeField,fixedField,nextScan} from './pulse-fields.js'
 import {slowFeather} from './garuda.js'
 import {chill,freezeDuration} from './zhaojun.js'
 import {activeCloud,cloudFrames} from './ying.js'
@@ -6,7 +6,7 @@ import {moonslash} from './ying-timing.js'
 import {coversStrike,strikeRange} from './strike-shapes.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 
-const active=(f,team)=>groundPulse(f)&&f.u.team===team&&activeField(f)
+const active=(f,team)=>fixedField(f)&&f.u.team===team&&activeField(f)
 const prison=(w,team)=>w.kind==='prison'&&w.strike?.u.team===team&&
   w.strike.u.life===w.strike.life&&!w.strike.u.retired
 
@@ -96,6 +96,10 @@ export function lanePulses(g,team,seconds,zones,aim){
       const z=events[index++],{u,slot}=z
       for(const b of frame.enemies(u,z.radius,z.center)){
         if(b.kind!=='minion'||z.eligible&&!z.eligible(b))continue
+        if(z.center.item){
+          hit(u,b,z.power,'pulse',{secondary:true,point:z.center})
+          continue
+        }
         if(z.cut||z.cloud){
           const landed=hit(u,b,z.power,'pulse',{magic:false,point:z.point,stun:z.cut?.first?moonslash.launch:0})
           if(landed&&z.cloud)slowFeather(frame,b,z.cloud.slow)

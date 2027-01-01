@@ -1,3 +1,7 @@
+import {legacyEndpoints} from './devara-link.js'
+import {attackScene} from './attack-landing.js'
+import {drawCape} from './cape-art.js'
+import {capeRadius} from './blazing-cape.js'
 import {insideBlast} from './ground-steering.js'
 import {guidedBlast,flashTooLate,blastLabel} from './blast-danger.js'
 import {blastPreview,blastGuide} from './blast-aim.js'
@@ -14,7 +18,7 @@ import {drawSweep} from './sweep-aim.js'
 import {tremorLabel} from './tremor-danger.js'
 import {tremorPreview} from './lian-po-release.js'
 import {tremorGuide} from './tremor-aim.js'
-import {magmaScale} from './lian-po.js'
+import {magmaLabel,magmaScale} from './lian-po.js'
 import {magmaGuide,magmaPreview} from './magma-aim.js'
 import {damageDirections} from './damage-direction.js'
 import {echoGuide,drawEchoGuide} from './echo-guide.js'
@@ -43,15 +47,18 @@ import {cinderFrames,cinderHits} from './cinder-contacts.js'
 import {spinDanger} from './spin-danger.js'
 import {mechGuide} from './mech-spin-aim.js'
 import {hurricaneHammer,spinPulses} from './wuyan.js'
-import {remainingPulses,fieldContact,groundPulse} from './pulse-fields.js'
+import {remainingPulses,fieldContact,fixedField} from './pulse-fields.js'
 import {fieldWarning,pulseCaption} from './field-danger.js'
-import {swingGuide} from './swing-preview.js'
+import {heroDashGuide,swingGuide} from './swing-preview.js'
 import {counterWarning,finishGuide} from './counter-risk.js'
-import {phantomRadius} from './defensive-actives.js'
+import {phantomRadius,impactInner,impactRadius} from './defensive-actives.js'
 import {drawCounter,drawCounterHit} from './counter-art.js'
 import {counterWitnessed} from './countersiege.js'
+import {drawEcho} from './reverberation-art.js'
 import {drawPhantom,drawPhantomHit} from './phantom-art.js'
 import {drawImpact} from './impact-art.js'
+import {shockPoint} from './frost-shock.js'
+import {scarAction} from './assets/frostscar.js'
 import {fieldName,groundWarning} from './ground-danger.js'
 import {landingGuide} from './flash-danger.js'
 import {magmaRadius,magmaMiddle,magmaCenter,tremorRadius,tremorCenter} from './lian-po-timing.js'
@@ -60,6 +67,7 @@ import {gaoRecovery,strikeLaunch,gaoCastElapsed} from './gao-motion.js'
 import {flashLine} from './flash-combo.js'
 import {beamWarning} from './beam-danger.js'
 import {beamOpening,beamEnding,beamPose,beamBehind,beamReach,beamWidth,pulsesLeft} from './beam.js'
+import {guardOpacity} from './intimidate-effects.js'
 import {battleSkills} from './battle-skills.js'
 import {laneGuide} from './lane-guide.js'
 import {openingGuide} from './lanes.js'
@@ -69,7 +77,7 @@ import {frameMotion} from './frame-motion.js'
 import {brandDistance,brandBoxes,tempestZones,tempestDistance} from './kaizer-motion.js'
 import {groundTempest,tempestGuide,tempestReach} from './kaizer.js'
 import {spiritMarkers,spiritModels} from './spirit-visuals.js'
-import {insideFountain} from './fountain.js'
+import {insideFountain,springSites} from './fountain.js'
 import {crystalBreak,crystalCamera,crystalStart} from './crystal-break.js'
 import {dewVisuals,drawDewPreview} from './dew-visuals.js'
 import {dewRadius} from './dew.js'
@@ -84,11 +92,10 @@ import {towerProtection} from './tower-protection.js'
 import {towerHits} from './tower-hit.js'
 import {groundReticles,rangeOpacity,reticleFrame,threatPoses} from './tower-aim.js'
 import {canvasStage} from './canvas-stage.js'
-import {fountains,fountainRadius} from './assets/terrain/fountain.js'
-import {visibleCoins} from './roaming.js'
+import {mirrorRange,mirrorDuration,roamRange,visibleCoins} from './roaming.js'
 import {linked} from './starburst.js'
 import {drawLink,roamAim} from './roam-guide.js'
-import {doubleDuration,splitElapsed} from './double-motion.js'
+import {doubleDuration} from './double-motion.js'
 import {prepareDouble,shadeDouble} from './wukong-double.js'
 import {launchPhase} from './control.js'
 import {updateDefeat} from './golem-death.js'
@@ -112,7 +119,7 @@ import {skillRing,skillIndicators} from './skill-indicators.js'
 import {levelEffects} from './level-up.js'
 import {controlTexture,holdSurface,releaseSurface} from './control-surfaces.js'
 import {staffRate,doubleRate,staffGuide,staffReach,monkeyPose,vaultDuration} from './wukong.js'
-import {leashRemaining,huntRadius,targetMargin} from './jungle.js'
+import {resetWarning,pursuitDisplay} from './jungle.js'
 import {nearbyCampHint,drawCampClock} from './camp-timing.js'
 import {lineupStage} from './lineup.js'
 import {mechTargets} from './liu-shan.js'
@@ -122,13 +129,14 @@ import {supportAim} from './support-aim.js'
 import {meteorAim} from './meteor-aim.js'
 import {heartCaption,heartGuide,heartOrigin,queuedHearts} from './heart-forecast.js'
 import {heartStep} from './heart-step.js'
+import {heartRadius} from './daji-timing.js'
 import {dajiPoint} from './daji.js'
 import {overheadTimer} from './sun-clock.js'
 import {hymnRadius,hymnInterval,tuneRadius,tuneInterval} from './song-timing.js'
 import {earwormChain,notePreview} from './note-aim.js'
 import {drawBounceGuide} from './note-guide.js'
 import {notePoint} from './note-trail.js'
-import {slingPoint} from './gao.js'
+import {slingPoint,shadowFade} from './gao.js'
 import {purifyBlast} from './purify.js'
 import {bombAdvice,blastAllies,bombPoint} from './bomb-safety.js'
 import {strikeDash} from './strike-motion.js'
@@ -143,6 +151,7 @@ import {shieldTotal,dist} from './kits.js'
 import {castPose} from './cast-motion.js'
 import {arrivalRisk,channelForecast} from './portal-preview.js'
 import {portalProgress} from './portal.js'
+import {portalRadius} from './side-sites.js'
 import {reviveDelay} from './sanctuary.js'
 import {cloudPose} from './nimbus.js'
 import {devaraPose} from './devara-motion.js'
@@ -153,10 +162,11 @@ import {yingPose} from './ying-motion.js'
 import {strideWeight,signalPose,hasFollowMe,greeting,glideAction,groundRun,runSeconds,travelPose,restClips} from './locomotion.js'
 import {rangedHeight,rangedRise,rangedPoint} from './ranged.js'
 import {overlordEffect} from './overlord-effect.js'
-import {dangerSources} from './river-attacks.js'
+import {falconGust} from './assets/falcon-actions.js'
+import {dangerZones,halfSweep} from './river-attacks.js'
 import {leavingDefenseRange,towerDanger} from './tower-danger.js'
 import {riverAim,riverWarning} from './river-danger.js'
-import {monsterClips,arriving,departing,monsterPose,campEntering} from './monster-motion.js'
+import {monsterClips,arriving,departing,monsterPose,campEntering,burrowPose} from './monster-motion.js'
 import {arrivingSite,shadowSpawn,riverEntrance} from './river-clock.js'
 import {barrageReady,barrageShape,strafeFrame,rocketPoint} from './luban.js'
 import {shieldEffects,canvasShields} from './shield-effects.js'
@@ -183,11 +193,12 @@ import {bindHurt,updateHurt} from './hurt.js'
 import {landing,arenaRadius,souleaterBox,takeoffTick,leapMarkerHeight} from './lu-bu.js'
 import {actorMarker,soldierMarker,soldierObstacles,structureRadius} from './actor-marker.js'
 import {mobileResolution} from './mobile-resolution.js'
-import {liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
+import {fireballHeight,liveWaveSkins,formation,laneClips,laneAction,laneStride,laneAttackFraction} from './waves.js'
 import {flashEffects} from './flash-effects.js'
 import {disruptEffects} from './disrupt-effects.js'
 import {pulseVisible} from './healing-effects.js'
-import {flashLanding,canUseCommon,smitePreview,areaTargets,disruptTarget,executeTargets,hitOutcome} from './common.js'
+import {drawCampHeal} from './camp-healing.js'
+import {commonSkills,flashLanding,canUseCommon,smitePreview,areaTargets,disruptTarget,executeTargets,hitOutcome} from './common.js'
 import {spearCount,spearForms} from './ying.js'
 import {slingPreview} from './sling-aim.js'
 import {piercingPreview} from './piercing-aim.js'
@@ -213,7 +224,7 @@ import {smiteWindow} from './hunt-forecast.js'
 import {idleSmiteWindow,smiteBarTarget} from './smite-aim.js'
 import {isolationHint,laneDashGuide,leavingRange,lastHitHint} from './lane-impact.js'
 import {attackTiming} from './attack-timing.js'
-import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampCaptions,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
+import {unitBar,markSmiteBar,placeUnitBars,fitTowerBar,fitBossBar,campLabelX,fitCampThreats,fitCampCaptions,towerLabelHeight,repairLabelHeight} from './unit-bars.js'
 import {fitCombatBars,captionShift,leapPortrait,bombClockShift} from './crowd-bars.js'
 import {healthBars,placeBars,barHeight,heroBounds,threatIcon} from './health.js'
 import {autoPurchase} from './auto-purchase.js'
@@ -523,6 +534,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     img.src='assets/defense-'+name+'.png'
     return img
   })
+  const dragonFire=new Image()
+  dragonFire.src='assets/fire-pulse.png'
   const dagger=new Image()
   if(active.some(h=>h.id===153))dagger.src='assets/shadow-dagger.png'
   const hearts=active.some(h=>h.id===109)?dajiEffects.map(key=>{
@@ -673,18 +686,11 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       body.rider=body.getObjectByName('Bip001 Pelvis')
     }
     if(id===117)body.hammer=body.getObjectByName('Bip001 Prop1')
-    if(id===167||id===153){
+    if(id===167){
       body.double=body.makeDouble()
       body.double.scale.copy(body.scale)
       body.double.visible=false
-      if(id===167)prepareDouble(body.double)
-      else{
-        actorLighting(body.double)
-        fadeBody(body.double,.48)
-        body.double.traverse(part=>{
-          if(part.isMesh){part.material.color.set(0x78caff);part.castShadow=false}
-        })
-      }
+      prepareDouble(body.double)
       scene.add(body.double)
     }
     if(!staged)actorLighting(body)
@@ -777,10 +783,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   // monsters and later waves. Heroes can walk before their attack clips arrive.
   const reserves=[]
   // Warm both colors of the opening formation during spare frames.
-  // The side lanes have one of each rig, including the mid-lane pair.
+  // Only warm one copy of the shared back-rank rig per team.
   if(flat&&!game.replay&&!game.practice){
     for(const team of [game.player.team,1-game.player.team]){
-      for(const type of formation(game,team,0,game.wave))reserves.push({skin:type+team})
+      for(const type of new Set(formation(game,team,0,game.wave)))reserves.push({skin:type+team})
     }
   }
   function requestActor(u,lineup){
@@ -960,7 +966,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
   let cancelBounds
   const cancelCast=root.querySelector('#cancelCast')
   let shopRight=0,shopBottom=0,strip,scoreBounds,hudBounds=[],numberBounds=[],numberElements=[],touchButtons=[],barControls=[],aimBounds=[]
-  const structureBars=[],heroBars=[],soldierOffsets=new WeakMap()
+  const structureBars=[],heroBars=[],barOffsets=new WeakMap()
   let castReport,holdMeters=[],hudMoved=false
   function invalidateHud(){hudMoved=true}
   function measureHud(){
@@ -1156,6 +1162,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(b===captionSlot||b.enemyPortrait||b.signals)return b
       const box={left:b.left,right:b.right,top:b.top,bottom:b.bottom}
       if(b===noticeBox)noticeBox=box
+      if(b===cancelBounds)box.cancel=true
       return box
     })
   }
@@ -1342,7 +1349,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.textBaseline='middle'
     for(const target of targets){
       if(target.team===player.team||hidden.has(target))continue
-      const hits=cinderHits(frames,target,game.settings.leadAim||strikeDash(target)?zone:null)
+      const hits=cinderHits(frames,target,zone)
       const direct=target===zone.first
       if(!hits&&!direct)continue
       if(hits?.position)positions.set(target,hits.position)
@@ -1506,7 +1513,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.lineWidth=2.5
     hud.stroke()
     hud.restore()
+    hud.save()
+    hud.font='bold 12px HoK'
+    hud.textAlign='center'
+    hud.textBaseline='middle'
     aimMarker(hud,cx,cy+r+14,label,color,w,h,taken)
+    hud.restore()
   }
   function drawExitMarker(x,y,v,blocks){
     if(!v||!exitArrow.naturalWidth||defenseCache.fx!=null)return
@@ -1559,7 +1571,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         defenseCache.piercing=piercingDanger(game,player,undefined,flashPoint)
         if(hasFan)defenseCache.fan=fanDanger(game,player)
         if(fire)defenseCache.beam=beamWarning(game)
-        if(hasSpin&&game.heroes.some(u=>u.whirls||u.warrior||u.hurricane||u.mechSpin))defenseCache.spin=spinDanger(game,player)
+        if(game.heroes.some(u=>u.capeAt!=null||u.team!==player.team&&u.stormUntil>t||u.whirls||u.warrior||u.hurricane||u.mechSpin))defenseCache.spin=spinDanger(game,player)
         if(hasYu)defenseCache.vault=vaultWarning(game)
         if(game.rockets.length||game.sunArrows.length)defenseCache.shot=shotWarning(game)
         if(game.warnings.length)defenseCache.ground=groundWarning(game,flashPoint)
@@ -1594,7 +1606,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     defenseCache.arrival=active?channelForecast(game):undefined
     defenseCache.ground=active&&warn?groundWarning(game,flashPoint):undefined
     defenseCache.field=active&&warn?fieldWarning(game,flashPoint):undefined
-    defenseCache.spin=active&&warn&&hasSpin?spinDanger(game,player):undefined
+    defenseCache.spin=active&&warn&&(hasSpin||game.heroes.some(u=>u.capeAt!=null||u.team!==player.team&&u.stormUntil>t))?spinDanger(game,player):undefined
     defenseCache.shot=active&&warn?shotWarning(game):undefined
     return defenseCache
   }
@@ -1782,8 +1794,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
             continue
           }
         }
-        // Flash can change the first unit caught by Time Lapse.
-        if(f.lapse){
+        // Flash can change who intercepts either clock. A direct
+        // Time Bomb sticks to the player instead of hitting the relay.
+        if(f.lapse||f.instant&&(flashPoint?landing?.f.p!==p||landing.splash:hit.splash)){
           const projected=flashPoint?(landing?.f.p===p?landing:null):hit
           const center=projected?.center??f.center
           if(projected&&!projected.splash)end=Math.max(0,(center.x-origin.x)*v.x+(center.y-origin.y)*v.y)
@@ -1811,7 +1824,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
         if(hit.route&&!aimingFlash)route(hit.route)
         if(hit!==landing&&!brand&&f.kind!=='note'&&f.kind!=='strafe'){
-          const name=hit.splash?'Lapse splash':f.name
+          const name=hit.splash?(f.instant?'Bomb blast':'Lapse splash'):f.name
           labels.push(name+timer)
         }
       }
@@ -1943,8 +1956,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const hint=exit?.partial?' · Leave center':''
       if(ground.route)route(ground.route,!insideBlast(zone,ground.route))
       const title=aimingFlash&&flashTooLate(player,ground)?name+' · Flash locked':
-        guidedBlast(zone)||zone.kind==='dread'?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaScale(dist(player,zone))+'×'+
-        (exit?.scale?' → '+exit.scale+'×':''):name+hint
+        guidedBlast(zone)||zone.kind==='dread'?blastLabel(player,ground,flashPoint):zone.tremor?tremorLabel(player,ground,flashPoint):zone.magma?(flashPoint?'Here · ':'')+'Magma '+magmaLabel(magmaScale(dist(player,zone)))+
+        (exit?.scale?' → '+magmaLabel(exit.scale):''):name+hint
       if(!ground.landingOnly)labels.push(title+' · '+impactCountdown(at,game.time))
     }
     const warning=threats.field
@@ -1958,7 +1971,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         labels.push((cudgel&&flashPoint?'Here · ':'')+pulseCaption(hit,t))
       }
       for(const f of warning.fields){
-        if(groundPulse(f)||f.kind==='cudgel')continue
+        if(fixedField(f)||f.kind==='cudgel')continue
         if(f.kind==='seal'){
           if(warning.pulses.some(hit=>hit.zone===f))continue
           const [x,y]=screen(f)
@@ -1966,18 +1979,25 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           ring(x,y,f.radius*s,'#ff856d',2)
           ctx.restore()
           labels.push('Seal · '+pulseLabel(remainingPulses(player,f))+' · '+impactCountdown(fieldContact(player,f),t))
-        }else labels.push(fieldName(f)+' · '+pulseLabel(remainingPulses(player,f)))
+        }else{
+          const next=fieldContact(player,f)
+          labels.push(fieldName(f)+' · '+pulseLabel(remainingPulses(player,f,next))+' · '+impactCountdown(next,t))
+        }
       }
     }
-    if(hasSpin&&!game.replay&&game.winner==null){
+    if(!game.replay&&game.winner==null){
       const danger=threats.spin
       if(danger){
         const {first,edge,count,exit}=danger
-        if(first.warrior||first.whirl){
-          const title=first.whirl?(first.marked&&player.immune>first.at?'Whirl mark':'Whirl')+(count>1?' ×'+count:''):
+        if(first.storm){
+          const name=(flashPoint?'Here · ':'')+'Storm'+(count>1?' ×'+count:'')
+          labels.push(name+(danger.entering?' · Entering':'')+' · '+impactCountdown(first.at,t)+' · '+danger.impact)
+          for(const hit of danger.strikes)ring(...screen(hit.center),hit.radius*s,'#ff735e',2)
+        }else if(first.warrior||first.whirl||first.cape){
+          const title=first.cape?'Conflagration':first.whirl?(first.marked&&player.immune>first.at?'Whirl mark':'Whirl')+(count>1?' ×'+count:''):
             first.blast?'Armor blast':'Armor burn'
           labels.push((flashPoint?'Here · ':'')+title+(danger.entering?' · Entering':'')+' · '+impactCountdown(first.at,t))
-          ring(...screen(first.center),first.radius*s,'#ff735e',2)
+          if(!first.cape||dist(first.center,first.u)>.01)ring(...screen(first.center),first.radius*s,'#ff735e',2)
         }else{
           const title=first.hammer?(edge?'Hammer edge':'Hammer'):'Mech spin'
           labels.push(title+(danger.entering&&!danger.blocked?' · Entering · '+impactCountdown(first.at,t):' · '+pulseLabel(count)))
@@ -2004,10 +2024,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(reflection)labels.push(reflection)
     const shot=threats.shot
     if(shot)labels.push(drawShotWarning(shot,route))
-    const spring=fountains[1-player.team]
-    if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=fountainRadius+5){
+    const spring=springSites[1-player.team]
+    if(player.hp&&Math.hypot(player.x-spring.x,player.y-spring.y)<=spring.range+5){
       const [x,y]=screen(spring)
-      ring(x,y,fountainRadius*s,rangeColors.locked,2)
+      ring(x,y,spring.range*s,rangeColors.locked,2)
       if(!incoming)labels.push('Enemy fountain')
     }
     if(tower?.d){
@@ -2017,7 +2037,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const time=impactCountdown(tower.at,t)
       // The firing cooldown can outlast Disrupt. Its remaining
       // duration belongs on the structure, not on the player.
-      if(tower.switching)labels.push(name+' fires at you in '+time)
+      if(tower.stormAt)labels.push('Storm · '+name+' fires in '+time)
+      else if(tower.switching)labels.push(name+' fires at you in '+time)
       else if(!tower.locked||tower.d.stun>t)labels.push((tower.cover?'Last minion · ':'')+name+' fires in '+time)
     }
     for(const d of game.defenses){
@@ -2043,7 +2064,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       const [x,y]=screen(d)
       const locked=state==='locked'
       // Show the next lock without moving the beam off its current target.
-      const exposed=tower?.d===d&&(tower.cover||tower.switching)&&state==='distracted'
+      const exposed=tower?.d===d&&(tower.cover||tower.switching||tower.stormAt)&&state==='distracted'
       const color=exposed?rangeColors.exposed:rangeColors[state]
       ctx.save()
       ctx.globalAlpha*=rangeOpacity(d,player)
@@ -2226,7 +2247,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     hud.restore()
   }
   function elevation(u,t){
-    if(u.nimbus)return 2*Math.min(1,(t-u.nimbus.start)/u.nimbus.launch)
+    if(u.nimbus)return 2*Math.max(0,Math.min(1,(frames.flight.time-u.nimbus.start)/u.nimbus.launch))
     if(u.leap)return 2*Math.sin(Math.PI*(t-u.leap.start)/vaultDuration)
     if(u.launchedUntil>t)return 2.2*Math.sin(Math.PI*launchPhase(u,t))
     return 0
@@ -2264,7 +2285,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         m.blades[1].updateFlight(b,t,show&&b.armored)
       }
       m.releaseFan?.(u.fan?.x!=null)
-      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing||m.fadingDefeat&&!u.defeat)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/1.5:1)
+      if(u.hero?.id===153||u.traceUntil>t||m.wasTracing||m.fadingDefeat&&!u.defeat)fadeBody(m,u.traceUntil>t||u.hiddenUntil>t?.36:u.fade>t?.36+.64*(u.fade-t)/shadowFade:1)
       m.wasTracing=u.traceUntil>t
       if(m.double){
         const d=u.double,clone=m.double
@@ -2272,10 +2293,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(clone.visible){
           clone.position.set(d.x,.08,d.y)
           clone.rotation.y=Math.atan2(d.v.x,d.v.y)
-          const clip=m.clips.Atk5||(d.execute?m.clips.DoubleExecute:m.clips.DoubleStrike)
-          const age=(m.clips.Atk5?t:frames.flight.time)-d.start
-          const elapsed=m.clips.Atk5?splitElapsed(clip,age):
-            d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*doubleRate
+          const clip=d.execute?m.clips.DoubleExecute:m.clips.DoubleStrike
+          const age=frames.flight.time-d.start
+          const elapsed=d.execute?age*(clip.rows.length-1)/clip.rate/doubleDuration:age*doubleRate
           animate(clone,clip,elapsed,false,true)
           if(clone.doubleMaterial)shadeDouble(clone,age,d.execute)
         }
@@ -2319,19 +2339,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const sprite=u===game.sprite
         const born=(!sprite||!reduced.matches)&&arriving(u,t,m.clips)
         const leaving=!reduced.matches&&departing(u,t,m.clips)
-        const site=born&&u.boss?arrivingSite(u):null
+        const dive=u.hp&&u.action==='Burrow'&&!reduced.matches?burrowPose(u,t):null
+        const site=born&&u.boss?arrivingSite(u):dive
         const point=site||(born?u.spawn:u)
         m.visible=visible(point)&&(born||leaving?sight.sees(point):
           u.hp?!hidden.has(u):defeatVisible(game,u.defeat))
         if(!m.visible)continue
         updateHurt(m,u,t,reduced.matches)
         if(m.darkParts)for(const part of m.darkParts)part.visible=!!u.dark||born&&!u.training&&u.deadUntil===shadowSpawn
-        const pose=monsterPose(u,t,m.clips,born)
+        const pose=reduced.matches&&u.hp&&u.action==='Burrow'?['Idle',t,false]:monsterPose(u,t,m.clips,born)
         if(!pose){m.visible=false;continue}
         const [name,age,once]=pose
         // Rise_idle carries a -0.29829 vertical offset on a double-size rig.
         m.position.set(point.x,sprite&&name!=='Dead' ? .08+2*.29829 : .08,point.y)
-        if(u.hp)m.position.y+=elevation(u,t)
+        if(u.hp)m.position.y+=elevation(u,t)+(dive?.height??0)
         if(m.defeatEffect)updateDefeat(m,name==='Dead'?age:null,reduced.matches)
         if(holdSurface(m,u,t,surfaces))continue
         const facing=site?.face||born&&u.homeFace||u.face
@@ -2497,7 +2518,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const castTime=u.dianMotion?Math.min(frames.flight.time,u.dianMotion.until):
           u.oak?Math.min(frames.flight.time,u.oak.release):projectedCast?frames.flight.time:t
         const gesture=u===player&&hasFollowMe(u.hero.id)&&signalPose(game,m,a,reduced.matches)
-        const pose=volley||gesture||(m.nimbus?cloudPose(u,t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
+        const pose=volley||gesture||(m.nimbus?cloudPose(u,u.nimbus||u.landedAt!=null?frames.flight.time:t,a,m.clips)??monkeyPose(u,m,a,u.leap||u.sweepDash?frames.flight.time:t):
           m.legacyClips?devaraPose(u,m,a,a==='Spell2'?frames.flight.time:t,legacy,ground.runDistance):
           u.hero?.id===538?travel??yingPose(u,m,a,/^Spell[123]/.test(u.action)?frames.flight.time:t,frames.flight.time,ground.runDistance):
           castPose(u,m,a,castTime,reduced.matches,ground.runDistance)??travel)
@@ -2693,7 +2714,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       ending==null&&game.input.spectator)
     const timing=ending==null?attackTiming(game,hidden):undefined
     const range=ending==null?rangePose(game,timing):undefined
-    const blastPlan=!impact&&blastPreview(game)
+    const blastPlan=impact?undefined:blastPreview(game)
     const slamPlan=!impact&&player.hero.id===105&&magmaPreview(game)
     const jumpPlan=!impact&&player.hero.id===105&&tremorPreview(game)
     const indicator=!impact&&skillRing(game,slamPlan,jumpPlan,blastPlan)
@@ -2719,7 +2740,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if(renderer)drawSlows?.(hidden,ending==null?visible:()=>false,reduced.matches)
     if(renderer)drawSkillRing(indicator,ringOrigin,reduced.matches)
-    if(renderer)drawAttackRange(range,displayPoint(range?.owner??player))
+    if(renderer)drawAttackRange(range,range?.origin??displayPoint(range?.owner??player))
     const targeting=ending==null&&game.defenses.find(d=>d.focus===player&&defenseWarning(d,player,t)==='locked')
     const markerFrame=targeting&&reticleFrame(targeting,t,reduced.matches)
     flowers?.update(visible,reduced.matches,ending)
@@ -2766,7 +2787,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(opening&&opening.group.visible)paintEffects(opening.group)
       flowers?.paint(ctx,screen,s)
       if(ending==null)drawSlows?.(hidden,visible,reduced.matches,ctx,screen,s,aspect)
-      drawAttackRange(range,displayPoint(range?.owner??player),ctx,screen,s,aspect)
+      drawAttackRange(range,range?.origin??displayPoint(range?.owner??player),ctx,screen,s,aspect)
       drawSkillRing(indicator,ringOrigin,reduced.matches,ctx,screen,s,aspect)
       placeAreas(areas,ctx,screen,s,aspect)
       placePrecision(crosshair,ctx,screen,s,aspect)
@@ -2787,6 +2808,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     inset.finish(hidden,longShot)
     for(const u of game.heroes)if(!hidden.has(u)&&(u.songEnd>t||u.tuneEnd>t))healingZone(u,t)
     for(const u of game.heroes){
+      if(u.hp&&u.guardUntil>t&&!hidden.has(u)){
+        const r=commonSkills.intimidate.radius*s
+        ctx.save()
+        ctx.globalAlpha=guardOpacity(u.guardUntil-t)
+        ring(...screen(u),r,u.team===player.team?'#ffc67099':'#ff887baa',1.5)
+        ctx.restore()
+      }
       const fan=frames.flight.fans.get(u)
       if(fan&&!fx.qiao&&fanIcon.naturalWidth){
         const [x,y]=screen(fan,fan.height)
@@ -2831,14 +2859,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     const flight=defenseAlert(game,timed)
     const threats=threatSnapshot(t,flashPoint,leap??vault,flight)
     const {tower,pit}=threats
-    for(const boss of dangerSources(game)){
-      const zone=boss.impact
-      if(!boss.hp||!zone||t>=zone.at+.3||!sight.sees(zone))continue
+    for(const [boss,zone] of dangerZones(game)){
+      if(t>=zone.at+.3||!sight.sees(zone))continue
       const [x,y]=screen(zone),r=zone.radius*s
-      const start=zone.last&&!zone.hit?zone.last:boss.spellAt
+      const start=zone.last&&!zone.hit?zone.last:zone.start??boss.spellAt
       const progress=Math.max(0,Math.min(1,(t-start)/(zone.at-start)))
       ctx.save()
-      if(zone.kind==='sweep'){
+      if(halfSweep(zone)){
         // Clip in ground coordinates before the camera foreshortens Y.
         ctx.translate(x,y)
         ctx.scale(1,aspect)
@@ -2857,8 +2884,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.translate(x,y)
         ctx.scale(1,aspect)
         // The fixed rim marks the whole hitbox even on the first frame.
-        const bolts=boss.buff==='tyrant'&&fx.tyrant&&!reduced.matches
-        const fade=zone.hit?1-(t-zone.at)/.3:1
+        const bolts=zone.kind!=='counter'&&boss.buff==='tyrant'&&fx.tyrant&&!reduced.matches
+        const linger=zone.kind==='gust'?falconGust.shove/1000:.3
+        const fade=zone.hit?1-(t-zone.at)/linger:1
         ctx.globalAlpha=bolts?fade*.45:fade
         ctx.drawImage(dangerZone,-r,-r,2*r,2*r)
         ctx.globalAlpha=fade
@@ -2868,16 +2896,30 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           if(!bolts)ctx.drawImage(dangerZone,-pulse,-pulse,2*pulse,2*pulse)
           ctx.drawImage(dangerRim,-pulse,-pulse,2*pulse,2*pulse)
         }
-        if(zone.last!=null&&t-zone.last<.3){
-          ctx.globalAlpha=(1-(t-zone.last)/.3)*(reduced.matches||bolts?.45:1)
+        if(zone.last!=null&&t-zone.last<linger){
+          ctx.globalAlpha=(1-(t-zone.last)/linger)*(reduced.matches||bolts?.45:1)
           ctx.drawImage(dangerHit,-1.34*r,-1.34*r,2.68*r,2.68*r)
         }
       }
       ctx.restore()
+      if(zone.kind==='gust'&&zone.clip&&!reduced.matches){
+        // The alert fades just before the outward wave. Keep the fixed
+        // danger rim visible for the whole windup on both renderers.
+        const i=Math.round((t-boss.spellAt)*falconGust.rate)
+        const tint=falconGust.tint[i]
+        if(falconGust.opacity[i]){
+          const a=falconGust.opacity[i]/255
+          ring(x,y,r*falconGust.warning[i]/5,`rgba(255,255,255,${a})`,Math.max(2,r*.12))
+        }
+        if(tint?.[3]){
+          const [red,green,blue,alpha]=tint
+          const wave=r*falconGust.wave[i]/5
+          ring(x,y,wave,`rgba(${red},${green},${blue},${alpha/255})`,Math.max(3,r*.15))
+        }
+      }
       if(pit?.zone===zone){
-        // Match the real ground footprint, including the straight
-        // boundary behind Overlord and the next unblocked roar beat.
-        const sweep=zone.kind==='sweep'
+        // Preserve the old arc in recordings made before circular sweeps.
+        const sweep=halfSweep(zone)
         const a=sweep?Math.atan2(zone.face.y,zone.face.x)-Math.PI/2:-Math.PI/2
         const span=sweep?Math.PI:2*Math.PI
         const left=Math.max(0,Math.min(1,(pit.at-t)/(pit.at-start)))
@@ -2933,33 +2975,78 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       for(const f of game.fx)if(f.kind==='hammer'&&!(f.mech&&fx.mech)&&sight.sees(f.p))hammer.smash(f,t,screen,s,aspect)
     }
     for(const u of game.heroes){
+      // Keep the hit boundary readable while the APK sweep expands and fades.
+      if(u.hp&&u.mirrorEnd>t&&!hidden.has(u)&&visible(u)){
+        const [x,y]=screen(u),radius=mirrorRange*s,enemy=u.team!==player.team
+        const left=Math.min(1,(u.mirrorEnd-t)/mirrorDuration)
+        ring(x,y,radius,enemy?'#ff8069a6':'#ffd78c85',1.5)
+        ctx.beginPath()
+        ctx.ellipse(x,y,radius,radius*aspect,0,-Math.PI/2,Math.PI*(2*left-.5))
+        ctx.lineWidth=2.5
+        ctx.strokeStyle=enemy?'#ff9275':'#ffdf8e'
+        ctx.stroke()
+      }
+      if(u.hp&&u.capeAt!=null&&!hidden.has(u)&&visible(u))
+        drawCape(ctx,...screen(u),capeRadius*s,aspect,u,frames.flight.time,u.team!==player.team,reduced.matches,quality==='eco')
       if(u.hp&&u.daybreakUntil>t&&!hidden.has(u)&&visible(u))
         drawDaybreak(ctx,...screen(u),s,aspect,u.daybreakUntil-frames.flight.time,reduced.matches||u.team!==player.team)
       if(u.hp&&u.counterUntil>t&&!hidden.has(u)&&visible(u))
         drawCounter(ctx,...screen(u),s,aspect,u.counterUntil-frames.flight.time,reduced.matches||!counterWitnessed(u,player.team))
-      if(u.hp&&u.phantom&&u.bloodUntil>t&&!hidden.has(u)&&visible(u))
-        drawPhantom(ctx,...screen(u),phantomRadius*s,aspect,u.team!==player.team,u.bloodUntil-t,reduced.matches)
+      const until=u.phantomUntil??u.bloodUntil
+      if(u.hp&&u.phantom&&until>t&&!hidden.has(u)&&visible(u)){
+        const enemy=u.team!==player.team
+        const remaining=enemy&&u.phantomField&&player.hp&&dist(u,player)<=phantomRadius?
+          remainingPulses(player,u.phantomField):undefined
+        // Older replays have only the four-second shield timer.
+        const radius=u.phantomUntil==null?3.75:phantomRadius
+        drawPhantom(ctx,...screen(u),radius*s,aspect,enemy,until-t,reduced.matches,remaining)
+      }
     }
     for(const f of game.fx){
       if(f.kind==='counterHit'){
         if(!reduced.matches&&sight.sees(f.p))drawCounterHit(ctx,...screen(f.p,1),s,frames.flight.time-f.start,quality==='eco')
         continue
       }
+      if(f.kind==='reverberation'){
+        if(sight.sees(f.p))drawEcho(ctx,...screen(f.p),f.r*s,aspect,frames.flight.time-f.start,
+          f.team!==player.team,reduced.matches,quality==='eco')
+        continue
+      }
       if(f.kind==='phantomHit'){
         if(!reduced.matches&&sight.sees(f.p))drawPhantomHit(ctx,...screen(f.p,1),s,frames.flight.time-f.start)
+        continue
+      }
+      if(f.kind==='frostFlight'){
+        const p=shockPoint(f,frames.flight.time)
+        if(!sight.sees(p))continue
+        if(sight.sees(f.end)){
+          const enemy=f.team!==player.team
+          ring(...screen(f.end),f.r*s,enemy?'#ff796597':'#84eaff8a')
+        }
+        if(!fx.frostItems){
+          const [x,y]=screen(p,p.height)
+          ctx.save()
+          ctx.translate(x,y)
+          ctx.rotate(Math.PI/4)
+          ctx.fillStyle=f.color
+          ctx.fillRect(-s*.17,-s*.17,s*.34,s*.34)
+          ctx.restore()
+        }
         continue
       }
       if(f.kind==='impact'||f.kind==='impactBurst'){
         if(f.owner?hidden.has(f.owner)||!f.duration:!sight.sees(f.p))continue
         const [x,y]=screen(f.owner||f.p)
         drawImpact(ctx,frost.image,x,y,f.r*s,aspect,f.team!==player.team,
-          frames.flight.time-f.start,f.kind==='impactBurst',reduced.matches)
+          frames.flight.time-f.start,f.kind==='impactBurst',reduced.matches,impactInner(f.r===impactRadius(true))*s)
         continue
       }
       if(!['winter','prison','frost'].includes(f.kind)||!sight.sees(f.p))continue
       if(fx.winter&&(f.iceBurst||f.prisonHit||f.kind==='winter'))continue
       if(f.frostItem&&fx.frostItems)continue
-      const [x,y]=screen(f.p),a=(t-f.start)/f.duration
+      const duration=f.frostItem==='scar'?scarAction.burst/1000:f.duration
+      if(t-f.start>=duration)continue
+      const [x,y]=screen(f.p),a=(t-f.start)/duration
       const storm=f.kind==='winter',warning=f.kind==='prison'
       const enemy=(storm?f.caster.team:f.team??player.team)!==player.team
       const r=f.r*s*(storm||warning?1:.6+.4*Math.min(1,a*3))
@@ -3042,13 +3129,13 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(game.portal.open){
       const {ready,channel}=game.portal
       const [x,y]=screen(game.sprite.spawn)
-      ring(x,y,3*s,ready>t?'#96a0b1':'#87ebff',2.5)
+      ring(x,y,portalRadius*s,ready>t?'#96a0b1':'#87ebff',2.5)
       if(ready>t){
         ctx.fillStyle='white';ctx.font='bold 14px HoK';ctx.textAlign='center'
         ctx.fillText(Math.ceil(ready-t)+'s',x,y)
       }
       if(channel&&!hidden.has(channel.u))
-        ring(x,y,3*s*(1-portalProgress(channel,t)),'#fff1ae',3)
+        ring(x,y,portalRadius*s*(1-portalProgress(channel,t)),'#fff1ae',3)
       if(channel&&!fx.portal&&!hidden.has(channel.v)&&sight.sees(channel.v))
         ring(...screen(channel.v),2*s,'#87ebff',3)
     }
@@ -3239,7 +3326,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(!strideView){
           const structures=structureBars.slice()
           for(const b of otherBars)if(b.body)structures.push(b.body)
-          strideView={safe:safeField,controls:barControls,structures,spare,hudPoint,projection}
+          // The faded Cancel overlay lets the projected hit show through.
+          // Its touch area and the opaque queued button stay unchanged.
+          const faded=game.input.preview&&cancelBounds&&cancelCast.classList.contains('overEnemy')&&
+            !cancelCast.matches('.active,.waiting')
+          const controls=faded?barControls.filter(box=>!box.cancel):barControls
+          strideView={safe:safeField,controls,structures,spare,hudPoint,projection}
         }
       }
       drawStride(ctx,screen,s,v,p,inside,strideView)
@@ -3281,6 +3373,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(ending==null&&marker)enemyHud?.drawLink(hud,hudPoint,marker.target,hidden,w,h,s)
     const sling=!split&&player.hero.id===153?slingPreview(game,flashPoint,e=>hidden.has(e)):undefined
     const blink=flashLine(game)
+    const flame=flamePreview(game,blink,e=>hidden.has(e))
     const pierce=player.hero.id===153?sling:
       piercingPreview(game,blink,e=>hidden.has(e))
     const throwOrigin=notes?.origin||!clock?.shot&&clock?.origin||sling?.planned&&sling.origin
@@ -3316,7 +3409,19 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const throwHit=sling?.planned&&sling.trails.find(h=>h.inside)||
           brand?.queued&&brand.path.find(h=>h.position)
         const marked=reservedLeap||reservedVault||throwHit
-        if(reservedHeal){
+        if(flame&&!flame.draw){
+          const {plan,slot}=flame
+          const targets=slot===1?[plan.first??plan.origin]:plan.contacts.keys()
+          for(const target of targets){
+            const anchor=slot===1?plan.origin:slot===2?plan.trails.find(p=>p.target===target)?.point:plan.positions?.get(target)
+            const point=screen(anchor??target)
+            caption=cancelCaption(cancelBounds,point,s*1.45,screen(target))
+            if(caption){
+              leftMark=point[0]>cancelBounds.left+cancelBounds.width/2
+              break
+            }
+          }
+        }else if(reservedHeal){
           // Keep Cancel under the thumb, but reveal an ally moving into
           // the opening pulse even when the caster is still disabled.
           for(const {target,point=target} of reservedHeal.targets){
@@ -3406,23 +3511,23 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     const markers=[]
     const drawWarnings=drawDefenses(t,reflection,threats,flight,timed,flashPoint,landingPlan,aimingFlash,spinAim,markers)
-    // Only outline the most urgent camp boundary in a multi-monster pull.
-    let warning=null,margin=1
-    for(const c of game.camps){
-      if(!c.hp||c.aggro!==player||hidden.has(c))continue
-      const remaining=leashRemaining(c)
-      if(remaining<margin){warning=c;margin=remaining}
+    const {unit:warning,boundary}=resetWarning(game,hidden)??{}
+    function drawBoundary(edge,urgent){
+      const [x,y]=screen(edge),r=edge.radius*s
+      if(edge.cos==null)return ring(x,y,r,'#ffb451cb',2)
+      const angle=Math.atan2(edge.dy,edge.dx),half=Math.acos(edge.cos)
+      ctx.beginPath();ctx.moveTo(x,y)
+      ctx.ellipse(x,y,r,r*aspect,0,angle-half,angle+half)
+      ctx.closePath()
+      ctx.strokeStyle=urgent?'#ffb451cb':'#ffe8a378'
+      ctx.lineWidth=urgent?2:1.5
+      ctx.stroke()
     }
-    if(warning){
-      if(targetMargin(warning)<=margin)ring(...screen(warning.spawn),huntRadius*s,'#ffb451cb',2)
-      else{
-        const sector=warning.sector,[x,y]=screen(sector)
-        const angle=Math.atan2(sector.dy,sector.dx),half=Math.acos(sector.cos),r=sector.radius*s
-        ctx.beginPath();ctx.moveTo(x,y)
-        ctx.ellipse(x,y,r,r*aspect,0,angle-half,angle+half)
-        ctx.closePath();ctx.strokeStyle='#ffb451cb';ctx.lineWidth=2;ctx.stroke()
-      }
+    for(const m of game.camps){
+      if(m===warning&&boundary.cos!=null)continue
+      if(pursuitDisplay(game,m)&&!hidden.has(m))drawBoundary(m.sector,false)
     }
+    if(warning)drawBoundary(boundary,true)
     const campHint=nearbyCampHint(game,sight,hidden,desktop)
     if(campHint?.fraction)drawCampClock(ctx,...screen(campHint.point),s,aspect,campHint)
     const showHealth=game.settings.monsterHealth!=='hide'
@@ -3503,6 +3608,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if((!fx.crystals||!u.hero)&&u.azure>t)ring(x,y,1.8*s,'#3298ff',3)
       if((!fx.crystals||!u.hero)&&u.crimson>t)ring(x,y,2*s,'#ff5827',3)
       if(u.tempest)ring(x,y,2.5*s,'#95e8ff',2)
+      if(game.input.inspectAura&&player.auraSource&&u.auraSource===player.auraSource){
+        const color=u.auraDefense?'#83ebff':'#ffafcc'
+        if(u===player.auraSource){
+          ctx.save()
+          ctx.setLineDash([7,4])
+          ring(x,y,roamRange*s,color,2)
+          ctx.restore()
+        }else ring(x,y,1.45*s,color,2)
+      }
       if(awakened(u,t)){
         const r=2.15*s,selected=u===(game.input.spectator??player)
         const charging=selected&&u.stormBolt>t+1e-8
@@ -3585,6 +3699,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       if(small&&tapBody&&!u.vanguard&&u.hp<u.max){
         const {x,y}=tapBody,r=s*(u.siege||u.super?1:.75)
         b.laneBody={x,y,left:x-r,right:x+r,top:y-r,bottom:y+r}
+        b.farming=game.input.attack&&game.input.attackMode==='minion'
       }
       if(u===smiteFocus)markSmiteBar(b,smiteAim||smiteIdle)
       if(b.style?.guard&&(u.kind==='tower'||models.get(u)?.visible)){
@@ -3754,7 +3869,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
     }
     thunder?.(game,screen,s,aspect,hidden,!!fx.echo,frames.flight)
-    fire?.(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
+    fire?.draw(game,screen,s,aspect,hidden,!!fx.fire,frames.flight,reduced.matches)
     // Keep airborne and health labels above the falling stars and petals.
     for(const f of game.fx){
       if(f.kind==='formation'&&t-f.start<formationEnd-formationWarning-1e-8&&sight.sees(f.p)){
@@ -3806,6 +3921,8 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       }
       ctx.restore()
     }
+    for(const orb of game.campHeals)
+      drawCampHeal(hud,orb,frames.flight.time,s,screen,sight,hidden,game.settings.quality==='eco',reduced.matches)
     const edges=ending==null?edgeEnemies(game,hidden,hudPoint,w,h,lock):[]
     // A hero just below the camera can still project a detached HP bar over the HUD.
     if(stealth)for(const b of bars)stealth.prepare(b)
@@ -3826,7 +3943,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     if(bombClocks)for(const {center,radius,until,size} of bombClocks)
       drawTimeCaption(occupied,center,radius,until,size,visibleBars)
     const startBars=occupied.length
-    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes)
+    const sorted=placeBars(visibleBars,player,t,occupied,game.settings.heroNames,strip,w,watched,barControls,attributes,otherBars)
     // A damage penalty can fill the last row below teammate portraits.
     // Fit a smaller crystal bar in the gap beside the hero's HP.
     if(crowdedCrystal){
@@ -3849,7 +3966,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     // The empty team alert keeps a fixed slot through a drag. Only
     // borrow it for an otherwise hidden plate, never over a live alert.
     for(const b of otherBars)if(b.baseY!=null)fitTowerBar(game,b,w,h,barControls,occupied,spare)
-    fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches?null:soldierOffsets,frames.flight.time)
+    fitCombatBars(sorted,otherBars,occupied,barControls,strip,w,h,reduced.matches||game.replay?null:barOffsets,frames.flight.time,game.time)
     // Moving a control badge beside its hero can open the last row
     // between the effect strip and a tower at the screen edge.
     if(sorted.some(b=>b.sideStatus))for(const b of otherBars){
@@ -3860,6 +3977,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     heroBars.length=0
     for(let i=startBars;i<occupied.length;i++)heroBars.push(occupied[i])
     placeUnitBars(otherBars,occupied,w,h)
+    fitCampThreats(otherBars,sorted,occupied,barControls,w,h)
     if(soldierIcons){
       const fixed=soldierObstacles(sorted,otherBars,occupied,barControls)
       const playerBody=sorted.find(b=>b.u===player)?.body
@@ -3883,7 +4001,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       return {left:x-s-2,right:x+s+2,top:y-s*aspect-2,bottom:y+s*aspect+2}
     }
     const pitRing=landingBox(pitAim),landingRing=landingBox(landingPlan)
-    fitCampCaptions(otherBars,sorted,occupied,barControls,w,pitRing,landingRing)
+    fitCampCaptions(otherBars,sorted,occupied,barControls,w,pitRing,landingRing,h)
     // Keep a landscape countdown off a projected contact, even on
     // the first frame when the new caption has not been measured yet.
     flightLayout=player.nimbus&&markers.length&&w>h?{bars:sorted,occupied:occupied.slice()}:null
@@ -3916,7 +4034,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.save()
         ctx.font='bold 12px HoK';ctx.textAlign='center'
         ctx.lineWidth=3;ctx.strokeStyle='#071328';ctx.lineJoin='round'
-        let row=barY-b.style.top*b.scale-5
+        // Snap both baselines together, rounding toward the frame so
+        // the top line stays inside its reserved area at any scale.
+        let row=Math.ceil(barY-b.style.top*b.scale-5)
         for(const {text,color} of labels){
           ctx.fillStyle=color
           ctx.strokeText(text,x,row);ctx.fillText(text,x,row)
@@ -3933,7 +4053,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(b.reset)bar(ctx,'Battle_Monster_Escape',x-width/2-21,barY-6,19,18)
         ctx.save()
         ctx.font='bold 12px HoK';ctx.textAlign='center';ctx.fillStyle=b.reset?'#ffdb8b':'white'
-        const row=b.bounds.top+(timer?.height??0)+12
+        const row=b.labelY??(b.bounds.top+(timer?.height??0)+12)
         ctx.fillText(b.label,b.labelX??x,row)
         if(b.smiteLabel){
           ctx.fillStyle=b.smite.lethal?'#ffde7c':'#83efff'
@@ -3978,6 +4098,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       will?.draw(ctx,b)
       stealth?.draw(ctx,b)
     }
+    if(fire)for(const b of sorted){
+      if(b.u.hp&&b.u.burningUntil>t&&!hidden.has(b.u))
+        fire.burning(hud,b.u,t,hudPoint,s,b.bounds,occupied,barControls,w,h)
+    }
     radar.frame(cx,cy,w/s,h/s/aspect,shotGuide,renderer&&projection.bounds,flightRoute)
     for(const u of game.heroes)if(u!==player&&u!==game.input.spectator&&!hidden.has(u))radar.marker(u,colors[u.team])
     if(game.input.spectator?.hp&&!hidden.has(game.input.spectator))radar.marker(game.input.spectator,"#ffe398")
@@ -4019,7 +4143,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         continue
       }
       if(f.kind==='flash'){
-        if(drawFlash&&sight.sees(f.p))drawFlash(f,t-f.start,screen,s,reduced.matches)
+        if(drawFlash&&t>=f.start&&sight.sees(f.p))drawFlash(f,t-f.start,screen,s,reduced.matches)
         continue
       }
       if(f.kind==='smite'){
@@ -4032,7 +4156,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         }
         continue
       }
-      if(f.kind==='contact'||f.mech&&fx.mech||f.kind==='heartHit'||f.kind==='soulFade'||f.flower&&fx.qiao)continue
+      if(f.kind==='contact'||f.kind==='campSwipe'||f.kind==='flameHit'||f.mech&&fx.mech||f.kind==='heartHit'||f.kind==='soulFade'||f.flower&&fx.qiao)continue
       if(f.kind==='yuHit'){
         if(!fx.yu&&t-f.start<.18&&!fx.contacts?.ready.has(f.contactKey)&&sight.sees(f.p))ring(...screen(f.p),s*f.r,f.color,2)
         continue
@@ -4091,7 +4215,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         continue
       }
       if(!fx.divine&&f.kind==='featherRelease')ring(x,y,s*(.5+a),f.color,2)
-      if(!fx.divine&&f.kind==='fist'){
+      if(!fx.divine&&f.kind==='fist'&&!(fx.echo?.wish&&f.waveForm!=null)){
         const point=thunderFist(f,frames.flight.time)
         if(point)ring(...screen(point,1),s*f.r*(.45+.35*a),f.color,3)
       }
@@ -4136,14 +4260,29 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         ctx.restore()
       }
       if(f.kind==='bolt'){
-        const [tx,ty]=screen(f.end,1)
+        const [from,to]=f.legacyLink?legacyEndpoints(game,f,player.team):[f.p,f.end]
+        if(f.legacyLink&&!sight.sees(from)&&!sight.sees(to))continue
+        const [tx,ty]=screen(to,f.endHeight??1)
+        if(f.awakening){
+          if(a>=.3||!sight.sees(f.p))continue
+          const [bx,by]=screen(f.p,10)
+          ctx.save()
+          ctx.globalAlpha=1-a/.3
+          ctx.translate(bx,by)
+          ctx.rotate(Math.atan2(ty-by,tx-bx))
+          ctx.globalCompositeOperation='lighter'
+          ctx.drawImage(lightning,62,34,130,60,0,-s,Math.hypot(tx-bx,ty-by),2*s)
+          ctx.restore()
+          continue
+        }
         const row=Math.min(2,Math.floor(a*3))
         const [sx,sy,sw]=[[62,34,130],[38,94,177],[76,154,128]][row]
         ctx.save()
-        ctx.translate(x,y)
-        ctx.rotate(Math.atan2(ty-y,tx-x))
+        const [bx,by]=f.legacyLink?screen(from,f.height):[x,y]
+        ctx.translate(bx,by)
+        ctx.rotate(Math.atan2(ty-by,tx-bx))
         ctx.globalCompositeOperation='lighter'
-        ctx.drawImage(lightning,sx,sy,sw,60,0,-1.25*s,Math.hypot(tx-x,ty-y),2.5*s)
+        ctx.drawImage(lightning,sx,sy,sw,60,0,-1.25*s,Math.hypot(tx-bx,ty-by),2.5*s)
         ctx.restore()
       }
       if(f.kind==='line'){
@@ -4229,8 +4368,20 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     for(const shot of frames.flight.shots){
       if(shot.venom&&fx.contacts?.ready.has('venom')||shot.quill&&fx.contacts?.ready.has('quill'))continue
+      if(shot.laneType==='vanguard'&&shot.flightDistance&&dragonFire.naturalWidth){
+        if(!sight.sees(shot))continue
+        const {v,flightDistance}=shot
+        const left=Math.hypot(v.x-shot.x,v.y-shot.y)-(shot.hitRadius||0)
+        const end=v.hero||v.kind==='tower'||v.kind==='base'?1.25:.72
+        const height=end+(fireballHeight-end)*Math.min(1,Math.max(0,left/flightDistance))
+        const [x,y]=hudPoint(shot,height)
+        const age=Math.max(0,frames.flight.time-shot.release)
+        const tile=reduced.matches?1:Math.floor(age*16)%4,r=.72*s
+        ctx.drawImage(dragonFire,tile%3*42,Math.floor(tile/3)*42,42,42,x-r,y-r,2*r,2*r)
+        continue
+      }
       if(shot.laneType&&fx.lane)continue
-      if(shot.towerAt!=null&&(fx.towers||frames.flight.time+1e-8<shot.flyAt))continue
+      if((shot.towerAt!=null||shot.stationBolt)&&(fx.towers||frames.flight.time+1e-8<shot.flyAt))continue
       if(!sight.sees(shot))continue
       if(shot.laneType){
         const bolt=shot.u.team===player.team?blueShot:redShot
@@ -4251,10 +4402,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const remaining=Math.hypot(v.x-shot.x,v.y-shot.y)
           const traveled=Math.hypot(u.x-shot.x,u.y-shot.y)
           const z=1+2*remaining/Math.max(.01,remaining+traveled)
-          // Only towers record a homing height. Ignore the generic
-          // projectile height in base and fountain recordings.
-          const point=u.kind==='fountain'?null:defenseBolt(defenseCore(u),shot.x,shot.y,shot.towerAt!=null?shot.height:z)
-          const [x,y]=point?screen(point,point.height):screen(shot,z)
+          // Older crystal recordings only have the generic projectile height.
+          const height=shot.towerAt!=null||shot.stationBolt?shot.height:z
+          const point=u.kind==='fountain'?null:defenseBolt(defenseCore(u),shot.x,shot.y,height)
+          const [x,y]=point?screen(point,point.height):screen(shot,height)
           const [tx,ty]=screen(v,1)
           const size=Math.max(30,3.4*s)
           ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(y-ty,x-tx))
@@ -4263,9 +4414,9 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           continue
         }
       }
-      if(fx.winter&&shot.u.hero?.id===152)continue
+      if(!shot.spark&&fx.winter&&shot.u.hero?.id===152)continue
       const projectile=rangedPoint(shot)
-      if(shot.thunder){
+      if(shot.thunder||shot.spark){
         if(fx.lightning||!lightning.naturalWidth)continue
         const [x,y]=screen({x:shot.boltX,y:shot.boltY},shot.boltHeight)
         const [tx,ty]=screen(projectile,shot.height)
@@ -4495,7 +4646,6 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         hud.restore()
       }
     }
-    const flame=flamePreview(game,blink,e=>hidden.has(e))
     if(flame){
       const {origin,aim,spec,draw,motion,plan,slot}=flame
       if(!draw&&origin!==player)markStride(player,origin,true)
@@ -4647,8 +4797,12 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
     }
     if((strikeGuide?.landing||(player.hero.id===193||player.hero.id===167)&&player.empowered>t)&&!hidden.has(player)&&!aim&&!preview&&!game.input.precision){
       const staff=player.hero.id===167
-      const guide=strikeGuide??laneDashGuide(game,staff?staffGuide(game,hidden):tempestGuide(game,hidden))
-      const start=guide?.origin??player,origin=screen(start)
+      let guide=strikeGuide
+      if(!guide){
+        const dash=staff?staffGuide(game,hidden):tempestGuide(game,hidden)
+        guide=dash?.target?.hero?heroDashGuide(game,dash,hidden):laneDashGuide(game,dash)
+      }
+      const start=guide?.origin??(player===game.player?attackScene(game).player:player),origin=screen(start)
       ctx.save()
       ctx.globalAlpha=.32
       if(!strikeGuide&&!range)drawAim(ctx,origin,s,aspect,{kind:'self',reach:staff?staffReach:tempestReach},null,player)
@@ -4696,7 +4850,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         const [x,y]=hudPoint(point)
         if(x<0||x>w||y<0||y>h)continue
         reserveBody(taken,e)
-        const hit=firstMeteor(game,player,e,search.at)
+        const hit=firstMeteor(game,player,e,search.at,search.contacts)
         const result=hit.protection||(hit.lethal?'KO':'−'+Math.round(hit.hpLoss)+' HP')
         labels.push({x,y,text:'First meteor · '+result,color:hit.lethal||hit.protection?'#ffab98':'#ffc1e5'})
       }
@@ -4710,7 +4864,16 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         drawAim(ctx,screen(origin),s,aspect,shape(player.hero,slot),player.face,origin)
         if(origin!==player)markStride(player,origin,true)
       }
-      if(last&&!volley.canceled&&!castCenter&&!origin&&last.origin!==player)markStride(player,last.origin,true)
+      if(volley&&!volley.canceled){
+        // Keep the cast ring at release and show the wider first draw
+        // around Daji's projected position when that heart launches.
+        const first=volley.draws[0].origin
+        ctx.save()
+        ctx.setLineDash([5,5])
+        ring(...screen(first===player?displayPoint(player):first),heartRadius*s,'#ff98d0b0')
+        ctx.restore()
+        if(!castCenter&&!origin&&last.origin!==player)markStride(player,last.origin,true)
+      }
       if(charm&&target)ring(...screen(anchor(target)),1.8*s,charmHit?.out?'#ffab94':'#ffda72',3)
       const plan=!charm&&!origin&&!volley?.changed&&!danger&&!game.botPlayer&&player.ranks[2]&&
         !targets.some(strikeDash)&&heartStep(game,player,targets,lock)
@@ -4725,7 +4888,10 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
         if(!charm)ring(...screen(point),1.5*s,out?'#ffab94':gold?'#ffda72':'#ff98d0',gold?3:2)
         if(volley?.position&&(e.hero||volley.changed))markStride(e,point===e?volley.position(e,last.at):point,last.pool.includes(e))
         if(!e.hero||!player.ranks[slot]||charm&&!charmHit)continue
-        const [x,y]=hudPoint(point)
+        let [x,y]=hudPoint(point)
+        // If the predicted dash exits the screen, keep the warning at
+        // the visible hero instead of dropping it with the future pose.
+        if(point!==e&&(x<0||x>w||y<0||y>h))[x,y]=hudPoint(e)
         if(x<0||x>w||y<0||y>h)continue
         reserveBody(taken,e)
         if(!charm&&labels.length){
@@ -4792,14 +4958,15 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
       hud.font='bold 12px HoK'
       hud.textAlign='center'
       hud.textBaseline='middle'
-      for(const {target,amount,point=target} of targets){
+      for(const {target,amount,defense,point=target} of targets){
         const color=tune?'#ffe09c':flux&&amount?'#ffdc87':name==='Heal'?'#8effac':'#97ffea'
         if(point!==target&&dist(target,point)>.4)markStride(target,point,true)
         ring(...screen(point),coverageRadius(name),color,tune||flux&&amount?3:2)
-        if(!amount)continue
+        if(!amount&&!defense)continue
         const [x,y]=hudPoint(point)
         if(x<0||x>w||y<0||y>h)continue
-        labels.push({x,y,text:'+'+amount+(flux?' · '+healingAim.when:''),color})
+        const text=defense?(amount?'+'+amount+' HP · ':'')+'+'+defense+' DEF':'+'+amount+(flux?' · '+healingAim.when:'')
+        labels.push({x,y,text,color})
       }
       aimMarkers(hud,labels,s*(tune?1.7:1.3),w,h,taken)
       hud.restore()
@@ -5041,7 +5208,7 @@ export async function field(root,game,report=()=>{},heroProgress=()=>{},signal){
           const [x,y]=hudPoint(carrier)
           const name=carrier.kind==='minion'?'Minion':'Monster'
           if(x>=0&&x<=w&&y>=0&&y<=h)
-            labels.push({x,y,text:name+' · '+(clock.at-t).toFixed(1)+'s',color:'#ffda72'})
+            labels.push({x,y,text:name+' · '+(clock.instant?'KO':(clock.at-t).toFixed(1)+'s'),color:'#ffda72'})
         }
         for(const {target,hit,p} of clock.victims){
           const anchor=strikeDash(target)||target.halberd?p:target

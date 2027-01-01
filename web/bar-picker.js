@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {attackScene} from './attack-landing.js'
 import {directAttackRisk} from './attack-hints.js'
 import {basicReady,swingBlocked,attackTapWindow} from './attack-speed.js'
 import {tickRate} from './match-clock.js'
@@ -31,12 +33,13 @@ function portrait(el,u){
 
 // The heading stays visible even when the next swing becomes unsafe.
 export function barAction(g,target,ready,risk){
+  g=attackScene(g)
   const {player:u,time:t,settings}=g
   const timing=settings.attackTiming!==false
   if(risk)return {text:risk,warning:true}
   if(!ready){
     if(!timing)return {text:'Release to lock'}
-    if(dist(u,target)>g.attackReach())return {text:'Lock only · Out of range'}
+    if(dist(u,target)>attackBoundary(g.attackReach()))return {text:'Lock only · Out of range'}
     if(!basicReady(u,t+attackTapWindow))return {text:'Lock only · Recovering'}
     return {text:'Lock only'}
   }
@@ -91,9 +94,14 @@ export function barPicker(hud,g){
     // On short landscape screens reduce the gap before putting the
     // picker below the bar, where it can conceal the whole fight.
     const above=y-height
-    const label=choices.find(c=>c.labelTop!=null)
+    // A second press can land before the lock from the previous
+    // release has been painted. Reserve its caption without replacing
+    // the contacts captured at touch-down.
+    const locked=g.lockedTarget()
+    const label=choices.find(c=>c.labelTop!=null||c.target===locked&&locked.hero)
     const left=Math.max(4,Math.min(x-width/2,safe.width-width-4))
-    const limit=label?Math.min(above-16,label.labelTop-safe.top-height-4):above-16
+    // Leave space for the raised number and a gap above its border.
+    const limit=label?Math.min(above-48,(label.labelTop??tap.y)-safe.top-height-4):above-16
     let top=Math.min(above-32,limit)
     // Spend spare space above the finger to clear teammate health and
     // the map. Never move the row after the player starts sliding.

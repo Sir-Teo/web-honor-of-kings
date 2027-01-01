@@ -60,7 +60,15 @@ async function run(){
         await p.waitForFunction(()=>actor.last==='Spell1_run')
         await p.keyboard.up('d')
       }
-      await press('#attack')
+      if(hasTouch){
+        // The opponent starts 0.2 units beyond slam reach. Hold through the approach.
+        const touch=await require('./send-touch.cjs')(p)
+        const box=await p.locator('#attack').boundingBox()
+        await touch('touchStart',{id:1,x:box.x+box.width/2,y:box.y+box.height/2})
+        await p.waitForFunction(()=>!!game.player.mechJump)
+        await touch('touchEnd')
+        assert.ok(await p.evaluate(()=>game.player.x>=50.2-1e-6))
+      }else await press('#attack')
       await p.waitForFunction(()=>window.freeze&&actor.last==='Spell1_atk'&&shown('Plan_CPxs_kx_002'))
       assert.equal(await p.evaluate(()=>game.heroes[5].hp),10000)
       if(process.env.CAPTURE)await p.screenshot({path:'.work/liu-jump'+width+'.jpg'})

@@ -1,10 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
+import {fieldPlayback} from '../web/field-playback.js'
+import {statusList} from '../web/status-list.js'
 import {Match,dist} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {fountains,fountainRadius,springInterval} from '../web/assets/terrain/fountain.js'
 import {insideFountain,onSpeedPlatform,fasterToRecall,guardSpeed,guardDuration,springRecovery} from '../web/fountain.js'
 import {open,route} from '../web/nav.js'
+import {steerBefore,steeringPath} from '../web/ground-steering.js'
+import {enemyRanges} from '../web/tower-route.js'
 import {incomingDefense} from '../web/structures.js'
 
 function setup(){
@@ -34,21 +39,21 @@ test('both APK recovery circles follow their trigger parents, independent of the
 test('spring recovery pulses stay aligned on uneven frames and cannot be farmed at the edge',()=>{
   const p={...fountains[0].slots[2],team:0,hp:100,max:1000,mana:0,maxMana:500}
   springRecovery(p,1,.03)
-  assert.deepEqual([p.hp,p.mana],[160,30])
+  assert.deepEqual([p.hp,p.mana],[150,25])
   p.x=30
   springRecovery(p,1.1,.1)
   Object.assign(p,fountains[0].slots[2])
   springRecovery(p,1.24,.14)
-  assert.equal(p.hp,160)
+  assert.equal(p.hp,150)
   springRecovery(p,1.27,.03)
-  assert.equal(p.hp,220)
+  assert.equal(p.hp,200)
   springRecovery(p,1.75,.48)
-  assert.deepEqual([p.hp,p.mana],[340,120])
+  assert.deepEqual([p.hp,p.mana],[300,100])
   p.x=30
   springRecovery(p,2.1,.35)
   Object.assign(p,fountains[0].slots[2])
   springRecovery(p,7.2,.02)
-  assert.equal(p.hp,400)
+  assert.equal(p.hp,350)
   p.hp=0
   springRecovery(p,7.5,.3)
   assert.equal(p.hp,0)
@@ -101,11 +106,11 @@ test('Recall restores health and mana on the platform, standing by the crystal d
   assert.equal(guardSpeed(p,g.time),0)
 })
 
-test('only ordinary respawn grants decaying Base Guard and a second defeat clears it',()=>{
+test('only ordinary respawn grants decaying Home Guard and a second defeat clears it',()=>{
   const g=setup(),p=g.player
   assert.equal(guardSpeed(p,0),0)
   assert.equal(guardDuration(0),5.5)
-  assert.equal(guardDuration(600),8.25)
+  assert.equal(guardDuration(600),6.5)
   assert.equal(guardDuration(1800),11)
   g.hurt(g.heroes[5],p,10000,false,true)
   g.time=p.deadUntil
@@ -116,10 +121,36 @@ test('only ordinary respawn grants decaying Base Guard and a second defeat clear
   assert.equal(guardSpeed(p,end),0)
   const x=p.x
   g.walk(p,{x:1,y:0},.1)
-  // 360 with Base Guard becomes 540 raw, then 532 effective.
+  // 360 with Home Guard becomes 540 raw, then 532 effective.
   assert.ok(Math.abs(p.x-x-.532)<1e-5)
   g.hurt(g.heroes[5],p,10000,false,true)
   assert.equal(guardSpeed(p,g.time),0)
+})
+
+test('the firing, reveal and escape boundary is eight units from each gun, independent of healing',()=>{
+  for(const team of [0,1]){
+    const g=setup(),v=g.heroes.find(h=>h.team!==team)
+    const gun=g.springs[team],ring=enemyRanges(g,v).find(d=>d.kind==='fountain')
+    assert.deepEqual([ring.x,ring.y,ring.range],[gun.x,gun.y,8])
+    for(const d of g.defenses)if(d.team===team)d.hp=0
+    for(const h of g.heroes)if(h.team===team)Object.assign(h,{x:50,y:50})
+    const move=d=>{
+      const offset=(team?-1:1)*d*Math.SQRT1_2
+      Object.assign(v,{x:gun.x+offset,y:gun.y-offset,hiddenUntil:5})
+    }
+    move(8.001)
+    assert.ok(insideFountain(v,team))
+    assert.equal(g.concealed(v,team),true)
+    advance(g,1)
+    assert.equal(g.shots.length,0)
+    move(7.999)
+    assert.equal(g.concealed(v,team),false)
+    advance(g,1)
+    assert.equal(g.shots[0].u,gun)
+    move(9)
+    advance(g,46)
+    assert.equal(v.hp,0)
+  }
 })
 
 test('a spring reveals invaders, tracks into edge slots and records physical executions',()=>{
@@ -130,6 +161,7 @@ test('a spring reveals invaders, tracks into edge slots and records physical exe
     assert.equal(g.concealed(v,team),false)
     advance(g,1)
     assert.equal(incomingDefense(g.shots,v),'Fountain shot incoming')
+    assert.equal(g.shots[0].damage,9999)
     assert.ok(dist(g.shots[0],g.springs[team])<1)
     advance(g,30)
     assert.equal(v.hp,0)
@@ -251,5 +283,84 @@ test('retreating bots keep walking and save Recovery until an incoming bolt clea
     }
     assert.equal(u.recall,61,risk)
     assert.equal(u.recoveryReady,114,risk)
+  }
+})
+
+test('the 10, 15 and 20 minute Home Guard transitions select once at respawn and survive replay seeks',()=>{
+  for(const [at,duration] of [[600-1/30,5.5],[600,6.5],[900-1/30,6.5],[900,8.5],[1200-1/30,8.5],[1200,11]]){
+    const g=setup(),u=g.player
+    g.time=at-1/30
+    Object.assign(u,{hp:0,deadUntil:at})
+    beginRecording(g)
+    g.tick(1/30)
+    captureFrame(g)
+    assert.equal(u.spawnedAt,at)
+    assert.equal(u.baseGuardUntil,at+duration)
+    assert.equal(guardSpeed(u,at),.5)
+    assert.ok(statusList(g).find(s=>s.key==='baseGuardUntil').detail.includes(duration+'s'))
+    g.time=at+duration/2
+    Object.assign(u,{x:20,y:80})
+    captureFrame(g,true)
+    assert.equal(guardSpeed(u,g.time),.25)
+    const speed=g.walkSpeed(u)
+    g.time=at+duration
+    captureFrame(g,true)
+    const {game,seek}=fieldPlayback(g,structuredClone(finishRecording(g).field))
+    seek(g.time,0)
+    assert.equal(guardSpeed(game.player,g.time),0)
+    seek(at+duration/2,0)
+    assert.equal(game.walkSpeed(game.player),speed)
+    seek(at-1/30,0)
+    assert.ok(!game.player.baseGuardUntil)
+  }
+})
+
+test('only the allied platform restores soldiers, with no hero-only haste',()=>{
+  for(const team of [0,1]){
+    const g=setup()
+    const m=g.add(team,'minion',fountains[team],1000,1,2)
+    m.hp=250
+    advance(g,1)
+    assert.equal(m.hp,300)
+    assert.equal(g.walkSpeed(m),m.speed)
+    Object.assign(m,fountains[1-team].slots[2])
+    advance(g,20)
+    assert.equal(m.hp,300)
+  }
+})
+
+test('fountain status caps each gain, counts remaining pulses and clears at full HP and mana',()=>{
+  const g=setup(),p=g.player
+  Object.assign(p,{hp:801,max:1000,mana:398,maxMana:500})
+  const badge=()=>statusList(g).find(s=>s.key==='springPulseAt')
+  springRecovery(p,1,.03)
+  g.time=1
+  assert.equal(badge().label,'Fountain · +50 HP · +25 mana')
+  assert.equal(badge().end,2)
+  assert.match(badge().detail,/4 pulses left/)
+  Object.assign(p,{hp:992,mana:496})
+  assert.equal(badge().label,'Fountain · +8 HP · +4 mana')
+  assert.match(badge().detail,/1 pulse left/)
+  g.time=1.25
+  springRecovery(p,g.time,.25)
+  assert.equal(badge(),undefined)
+})
+
+test('skill and homing previews cross the speed circle at the same position as a held walk',()=>{
+  for(const team of [0,1])for(const entering of [false,true]){
+    const g=setup(),p=g.player,f=fountains[team].speedCenter
+    const side=team?-Math.SQRT1_2:Math.SQRT1_2
+    const d=fountainRadius+(entering?.45:-.45)
+    Object.assign(p,{team,x:f.x+side*d,y:f.y-side*d})
+    const x=entering?-side:side
+    const v=g.input.move={x,y:-x}
+    const path=steeringPath(g,p)
+    const last=steerBefore(g,p,16/30)
+    const samples=Array.from({length:15},(_,i)=>path((i+2)/30))
+    for(let i=0;i<15;i++){
+      g.walk(p,v,1/30)
+      assert.ok(dist(p,samples[i])<1e-6)
+    }
+    assert.ok(dist(p,last)<1e-6)
   }
 })

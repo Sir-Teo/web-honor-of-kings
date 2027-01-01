@@ -422,8 +422,8 @@ test('takeoff breaks a reservation on the same tick, while Nimbus moves after th
     committedTap(123,lead,.6,17,1,'Takeoff breaks lock')
     committedTap(123,lead,.6,13,4)
     committedTap(123,lead,.6,13,5,'Takeoff breaks lock')
-    committedTap(167,lead,.3,15,5)
-    committedTap(167,lead,.3,16,5,'Enemy leaving range')
+    committedTap(167,lead,.6,0,5)
+    committedTap(167,lead,.6,1,5,'Enemy leaving range')
   }
 })
 

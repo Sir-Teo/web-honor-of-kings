@@ -28,7 +28,7 @@ async function main(){
         const {Match}=await import('./game.js'),tick=Match.prototype.tick
         Match.prototype.tick=function(dt){
           if(!this.time){
-            window.game=this;this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
+            window.game=this;window.step=()=>tick.call(game,1/30);this.bot=()=>{};this.defend=()=>{};this.wave=Infinity
             Object.assign(this.player,{x:40,y:50,ranks:[1,1,1],level:4})
             Object.assign(this.heroes[5],{x:48,y:50,hp:20000,max:20000})
           }
@@ -126,17 +126,19 @@ async function main(){
         window.hold=true
         const u=game.player
         Object.assign(u,{chastise:3,chastiseUntil:game.time+3,next:0,busy:0})
-        for(const y of [47,53])game.add(1,'minion',{x:47,y},4000,1,2).skin='wizard1'
+        for(const y of [47,53]){
+          const m=game.add(1,'minion',{x:y===47?47:49,y},4000,1,2)
+          Object.assign(m,{skin:'wizard1',speed:0,stun:game.time+3})
+          if(y===53)window.entering=m
+        }
         game.cast(u,0)
         u.busy=0
         game.attack(u,game.heroes[5])
-        const {releaseRanged,advanceRangedFlight}=await import('./ranged.js')
-        for(const s of game.shots.filter(s=>s.bow)){
-          releaseRanged(s,s.launch.at,0)
-          advanceRangedFlight(s,s.distance/2,s.distance)
-          s.x=(s.x+s.v.x)/2;s.y=(s.y+s.v.y)/2
-        }
       })
+      await p.waitForFunction(()=>count('Volley target')===1)
+      await p.evaluate(()=>entering.x=47)
+      await p.waitForFunction(()=>count('Volley target')===2)
+      await p.evaluate(()=>{for(let i=0;i<10;i++)step()})
       await p.waitForFunction(()=>count('jian_dr_02')===9&&count('jiantou_van_01')===9)
       await p.waitForFunction(()=>count('Volley target')===2)
       await p.waitForSelector('#attack.empowered[aria-label="Attack · Triple Shot and Arrow Volley"]')

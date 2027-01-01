@@ -3,8 +3,9 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
-import {playableClip} from '../web/models.js'
-import {monsterClips,arriving,monsterPose,monsterContact} from '../web/monster-motion.js'
+import {animate,instantiate,playableClip} from '../web/models.js'
+import {Vector3} from '../web/lib/three.module.min.js'
+import {monsterClips,arriving,monsterPose,monsterContact,burrowPose} from '../web/monster-motion.js'
 import {riverPhase,riverTick} from '../web/river.js'
 import {sideTick} from '../web/portal.js'
 
@@ -22,6 +23,77 @@ test('Mountain Bear alternates swipes and stretches both contact times with its 
     assert.equal(name,swing%2?'Atk2':'Atk1')
     assert.ok(once)
     assert.ok(Math.abs(age-(swing%2?.368:.256))<1e-8)
+  }
+})
+
+test('the stationary Lizard uses the 5v5 entrance and warns for one interruptible Look action',()=>{
+  const g=new Match(heroes[0]),p=g.player
+  const u=g.camps.find(c=>c.buff==='lizard'),c=clips(u)
+  assert.equal(c.Born.rows.length,91)
+  assert.equal(c.Look.rows.length,91)
+  assert.equal(monsterClips({buff:'hatchling'}).includes('Look'),false)
+  g.time=30
+  g.golem(u,0)
+  Object.assign(p,u.spawn,{x:u.x+6})
+  const hit=t=>{g.time=t;g.hurt(p,u,10,false,true);g.golem(u,0)}
+  hit(30)
+  hit(30.5)
+  assert.deepEqual(monsterPose(u,31,c,false),['Look',1,true])
+  assert.equal(monsterPose(u,31.5,c,false)[0],'Idle')
+  hit(31.75)
+  assert.deepEqual(monsterPose(u,32,c,false),['Look',.25,true])
+  p.x=u.x+4
+  hit(32)
+  assert.equal(monsterPose(u,32,c,false)[0],'Atk1')
+})
+
+test('a displaced Lizard walks to the marker, dives into its own den and resets safely',()=>{
+  for(const side of [0,1]){
+    const g=new Match(heroes[0]),p=g.player
+    const u=g.camps.find(c=>c.buff==='lizard'&&c.side===side),c=clips(u)
+    g.time=30
+    g.golem(u,0)
+    Object.assign(p,u.spawn)
+    g.hurt(p,u,80,false,true)
+    g.golem(u,0)
+    assert.ok(u.monsterStrike)
+    u.x+=side?-1.2:1.2
+    p.x+=20
+    g.golem(u,1/30)
+    assert.ok(u.search&&!u.monsterStrike&&!u.moving)
+    g.time+=1/30
+    g.golem(u,1/30)
+    assert.ok(u.returning&&!u.monsterStrike&&u.moving)
+    for(let i=0;i<12&&u.action!=='Burrow';i++){
+      g.time+=1/30
+      g.golem(u,1/30)
+    }
+    assert.equal(u.action,'Burrow')
+    const t=g.time
+    assert.deepEqual([u.x,u.y],[u.spawn.x,u.spawn.y])
+    assert.equal(monsterPose(u,t+.2,c,false)[0],'Run')
+    const low=burrowPose(u,t+.5)
+    assert.ok(Math.hypot(low.x-u.den.x,low.y-u.den.y)<1e-6&&low.height< -1)
+    assert.equal(monsterPose(u,t+.6,c,false)[0],'Born')
+    const up=burrowPose(u,t+1.3)
+    assert.ok(Math.hypot(up.x-u.x,up.y-u.y,up.height)<1e-6)
+    Object.assign(p,u.spawn)
+    g.time=t+1.59
+    g.golem(u,.1)
+    const hp=u.hp
+    g.hurt(p,u,1e5,false,true)
+    assert.ok(u.returning&&!g.canFocus(u)&&!u.aggro&&u.hp===hp)
+    g.time=t+1.6
+    g.golem(u,.01)
+    assert.ok(!u.returning&&u.hp===u.max&&u.action==='Idle')
+    assert.deepEqual(u.face,u.homeFace)
+    g.hurt(p,u,10,false,true)
+    p.x+=20
+    g.golem(u,0)
+    assert.ok(u.search&&!u.returning)
+    g.time+=1/30
+    g.golem(u,0)
+    assert.ok(!u.search&&!u.returning&&u.action==='Idle')
   }
 })
 
@@ -202,20 +274,30 @@ test('escaping, interruption, leash resets and death prevent delayed camp damage
 })
 
 test('river boss attacks wait for contact, respect reach and alternate clips',()=>{
-  for(const [id,frames] of Object.entries({overlord:[10,15],tyrant:[9,9],storm:[12,13]})){
+  for(const [id,frames] of Object.entries({overlord:[366,349],tyrant:[296,361],storm:[505,451]})){
     const g=new Match(heroes[0]),p=g.player,b=g.units.find(u=>u.buff===id)
     g.time=b.deadUntil
     riverTick(g,b,0)
     g.time+=4
     const motions=clips(b)
     for(const [i,frame] of frames.entries()){
-      Object.assign(p,b.spawn)
+      Object.assign(p,b.spawn,{x:b.x+2})
       b.aggro=p
       riverTick(g,b,0)
       const {at}=b.monsterStrike
       const [action,age]=monsterPose(b,at,motions,false)
       assert.equal(action,i===0?'Atk1':id==='overlord'?'Atk3':'Atk2')
-      assert.ok(Math.abs(age*motions[action].rate-frame)<1e-6)
+      if(id==='storm'){
+        assert.equal(at,g.time+frame/1000)
+        assert.ok(Math.abs(age*motions[action].rate-(i?13:12))<1e-6)
+      }
+      else{
+        const span=id==='tyrant'?1600:i?1800:1500
+        const clip=motions[action]
+        assert.equal(at,g.time+frame/1000)
+        assert.ok(Math.abs(age*clip.rate-(clip.rows.length-1)*frame/span)<1e-6)
+        assert.equal(monsterPose(b,g.time+span/1000+.01,motions,false)[0],'Idle')
+      }
       assert.equal(g.shots.length,0)
       const before=p.hp
       g.time=at-.01;riverTick(g,b,0)
@@ -230,18 +312,18 @@ test('river boss attacks wait for contact, respect reach and alternate clips',()
 })
 
 test('slam warnings lock the ground and align damage with each boss strike',()=>{
-  for(const [id,action,frame] of [['overlord','Spell2',30],['tyrant','Spell1',44],['storm','Spell2',21],['storm','Spell1',23]]){
+  for(const [id,action,frame] of [['overlord','Spell2',30],['tyrant','Spell1',44],['storm','Spell1',23]]){
     const g=new Match(heroes[0]),p=g.player,b=g.units.find(u=>u.buff===id)
     g.time=b.deadUntil;riverTick(g,b,0);g.time+=4
     Object.assign(p,b.spawn);p.x+=3
-    Object.assign(b,{aggro:p,slam:g.time,charge:action==='Spell1'})
+    Object.assign(b,{aggro:p,slam:g.time})
     riverTick(g,b,0)
     assert.equal(b.action,action)
     assert.deepEqual(b.face,{x:1,y:0})
     const z=b.impact,motions=clips(b),before=p.hp
-    assert.equal(z.at,g.time+1)
-    assert.equal(z.radius,b===g.storm?6:id==='overlord'?6.5:5)
-    assert.equal(z.x,b.x+(id==='tyrant'?1.67:3))
+    assert.equal(z.at,g.time+(id==='tyrant'?1.5:id==='storm'?26/30:1))
+    assert.equal(z.radius,id==='overlord'?6.5:5)
+    assert.equal(z.x,b.x+(id==='tyrant'?1.67:id==='storm'?0:3))
     const age=t=>monsterPose(b,t,motions,false)[1]
     assert.ok(age(z.at-.01)<age(z.at)&&age(z.at)<age(z.at+.01))
     assert.ok(Math.abs(age(z.at)*motions[action].rate-frame)<1e-6)
@@ -390,5 +472,23 @@ test('both golems sample all Float channels once over the resolved knock-up, the
     assert.deepEqual(monsterPose(u,2.375,motions),['Float',10/30,true])
     assert.deepEqual(monsterPose(u,2.75,motions),['Stun',.75,false])
     assert.deepEqual(monsterPose(u,3,motions),['Idle',3,false])
+  }
+})
+
+test('Tempest attack events coincide with the two claw poses on the rendered rig',()=>{
+  const {nodes,parts}=asset('storm')
+  const model=instantiate(nodes,parts,null,null,null,true)
+  const u={buff:'storm',boss:true,action:'Atk1',hp:1,attackAt:1204,next:1205.7}
+  const motions=clips(u)
+  for(const [swing,bone,axis,extreme] of [[0,'Bone_015','z',Math.max],[1,'Bone_015_L','y',Math.min]]){
+    u.swing=swing
+    const [action,age]=monsterPose(u,monsterContact(u),motions,false)
+    const clip=motions[action],joint=model.getObjectByName(bone)
+    const samples=clip.rows.map((_,i)=>{
+      animate(model,clip,i/clip.rate,false,true)
+      model.updateMatrixWorld(true)
+      return joint.getWorldPosition(new Vector3())[axis]
+    })
+    assert.equal(Math.round(age*clip.rate),samples.indexOf(extreme(...samples)))
   }
 })

@@ -1,3 +1,4 @@
+import {bufferedCast} from './attack-landing.js'
 import {pendingSpear} from './spear-preview.js'
 import {piercingActive} from './pierce-preview.js'
 import {piercingLane,canSweep,swingPreview} from './swing-preview.js'
@@ -97,7 +98,7 @@ export function targetMarker(game,lock,impact,hidden){
   // marker still lingers. Only a live windup takes priority over it.
   const showStrike=fired&&(committed||!queued)
   if(line){
-    const swing=pierce?showStrike:fired
+    const swing=pierce||bufferedCast(u,time)?showStrike:fired
     const sweep=swingPreview(game,u,target,swing?strike:null,hidden)
     if(sweep)marker.sweep=sweep
   }

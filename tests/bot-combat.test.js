@@ -56,7 +56,9 @@ test('a retreating Wukong takes Nimbus when it beats walking and waits for a saf
     assert.ok(u.recall>g.time&&!u.nimbus)
     g.time+=.31
     act()
-    assert.ok(u.nimbus&&u.recall-g.time<3)
+    assert.ok(u.nimbus&&u.recall-g.time<7)
+    const trip=u.recall-g.time
+    assert.ok(Math.abs(5*trip+1.5*trip*trip-dist(u,u.spawn))<1e-7)
   }
 })
 
@@ -136,15 +138,15 @@ test('junglers avoid unsupported dives, then engage when an allied wave arrives'
 })
 
 test('Wukong checks the space beyond a target outside the tower ring',()=>{
-  const {g,u,e,act}=duel(167,5.8)
+  const {g,u,e,act}=duel(167,4.8)
   const tower=g.defenses.find(t=>t.team&&t.lane===1&&t.tier===3)
   tower.y=44
-  u.x=46;e.x=51.8
+  u.x=47;e.x=51.8
   assert.ok(Math.hypot(e.x-tower.x,e.y-tower.y)>tower.range)
   act()
   assert.ok(!u.double&&u.shroud>g.time)
   act()
-  assert.equal(u.x,46)
+  assert.equal(u.x,47)
   g.time+=.3
   act()
   assert.equal(u.action,'Atk4_2')
@@ -536,6 +538,29 @@ test('Arthur checks where the primed basic attack will land before entering a to
   }
 })
 
+test('bots check the actual staff and sword landing before spending a primed strike under a tower',()=>{
+  for(const [id,reach,armored,landing] of [[167,5,false,54.4],[193,4,false,53],[193,4,true,52.5]]){
+    for(const mode of ['unsupported','outside','cover','disabled']){
+      const {g,u,act}=duel(id,reach)
+      const d=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
+      Object.assign(d,{x:landing+8.9+(mode==='outside' ? .2 : -.2),y:50,range:8.9})
+      Object.assign(u,{empowered:82,armorUntil:armored?85:0,cd:[100,100,100]})
+      if(mode==='cover')g.add(0,'minion',d,3000,0,1)
+      if(mode==='disabled')d.stun=83
+      act()
+      const dash=u.staffDash??u.tempestDash
+      const label=[id,armored,mode].join(' ')
+      if(mode==='unsupported'){
+        assert.ok(!dash,label)
+        assert.equal(u.empowered,82,label)
+      }else{
+        assert.equal(u.empowered,0,label)
+        assert.ok(Math.abs(dash.to.x-landing)<1e-8,label)
+      }
+    }
+  }
+})
+
 test('a bot retreats before the last covering minion falls and waits beyond the tower boundary',()=>{
   for(const state of ['next','retarget','flight','expired','reinforced','siege','disabled','late','outside']){
     const {g,u,act}=duel(169)
@@ -589,7 +614,7 @@ test('bots pursue around the firing arc while manual movement and covered paths 
       g.defend(d)
       assert.notEqual(d.focus,u)
     }
-    assert.ok(u.x>51)
+    assert.ok(u.x>50.7&&Math.hypot(u.x-e.x,u.y-e.y)<=g.attackReach(u))
   }
 })
 
@@ -634,7 +659,7 @@ test('a covered melee bot hits the tower when its minion swing would strike a de
   for(const mode of ['inside','behind','hidden','outside','ranged','disabled','leaving','charge']){
     const {g,u,e,act}=duel(mode==='ranged'?169:166)
     const tower=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
-    Object.assign(tower,{x:mode==='outside'?59:53,y:50})
+    Object.assign(tower,{x:mode==='outside'?59:52.75,y:50})
     tower.focus=g.add(0,'minion',tower,4000,20,1)
     const m=g.add(1,'minion',{x:52,y:50},50,20,1)
     m.lane=u.lane
@@ -654,10 +679,14 @@ test('a covered melee bot hits the tower when its minion swing would strike a de
 })
 
 test('piercing shots and Volley redirect a risky last hit only when the tower shot is safe',()=>{
-  for(const id of [110,112,169])for(const aligned of [false,true]){
+  for(const id of [110,112,169])for(const angle of (id===169?[0,90,110]:[0,90])){
     const {g,u,e,act}=duel(id,6)
     const tower=g.defenses.find(t=>t.team===1&&t.lane===1&&t.tier===3)
-    Object.assign(tower,aligned?{x:55,y:50}:{x:50,y:55})
+    // A perpendicular shot still catches the defender in Hou Yi's wider sector.
+    const aligned=angle===0||id===169&&angle===90
+    const radius=angle===110?3:5
+    tower.x=50+radius*Math.cos(angle*Math.PI/180)
+    tower.y=50+radius*Math.sin(angle*Math.PI/180)
     const cover=g.add(0,'minion',tower,4000,20,1)
     const m=g.add(1,'minion',{x:53,y:50},50,20,1)
     m.lane=u.lane
@@ -1116,5 +1145,27 @@ test('a late or shielded basic attack does not suppress the fan, and Easy keeps 
     assert.equal(v.hp>0,state!=='Easy')
     step(25)
     assert.equal(v.hp,0)
+  }
+})
+
+test('Angela can chain a ready spell on the Cinders release tick, but not an early basic attack',()=>{
+  for(const next of [0,2,null]){
+    const {g,u,act}=duel(142,6)
+    if(next!==0)u.cd[0]=g.time+3
+    if(next==null)u.cd[2]=g.time+3
+    act()
+    const orb=g.fireballs[0]
+    assert.ok(orb.drawing)
+    for(let n=0;n<5;n++)g.tick(1/30)
+    assert.equal(u.action,'Spell2')
+    g.tick(1/30)
+    assert.ok(orb.launched)
+    assert.equal(u.attackAt,undefined)
+    if(next!=null)assert.ok(u.cd[next]>g.time)
+    else{
+      assert.equal(u.busy,80.3)
+      for(let n=0;n<2;n++)g.tick(1/30)
+      assert.equal(u.attackAt,undefined)
+    }
   }
 })

@@ -203,6 +203,13 @@ function queuedDashPath(g,job,h){
 // shields instead consume the contact, even when no damage gets through.
 export function dashContact(path,h,point=h){
   if(path.visibleLock&&!path.visibleLock(point))return
+  if(path.arrival&&point!==h&&typeof point!=='function'){
+    const f=path.frames[0]
+    if(!path.locked&&!coversStrike(f,f.origin,f.v,point))return
+    const frame=path.arrival(point)
+    if(Number.isFinite(frame.at)&&!(h.untargetableUntil>frame.at||h.immune>frame.at))return frame
+    return
+  }
   for(const f of path.frames){
     if(h.untargetableUntil>f.at)continue
     if(path.source.kind==='advance'){

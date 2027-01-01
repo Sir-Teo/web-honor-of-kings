@@ -1,11 +1,11 @@
 import {skillDrain} from './weapons.js'
-import {healthRegen} from './progression.js'
+import {healthRegen,manaRegen} from './progression.js'
 import {buildMovePoints,rangePoints,restedBonus,restedMovePoints} from './movement.js'
 import {reportUnit} from './skill-preview.js'
 import {attackRate,attackInterval} from './attack-speed.js'
 import {controlDuration} from './boots.js'
 import {cooldownFactor} from './skill-cooldown.js'
-import {basePower,criticalRate,criticalMultiplier} from './strikes.js'
+import {basePower,criticalRate,criticalDamage} from './strikes.js'
 import {defense,flatPierce,percentPierce} from './mitigation.js'
 
 const display=n=>String(+n.toFixed(2))
@@ -32,11 +32,12 @@ export function reportAttributes(record){
       'Attack speed bonus':percent(rate-1),
       [u.hero.id===537?'Ranged interval':'Attack interval']:attackInterval(u.hero.id,rate).toFixed(2)+'s',
       'Critical rate':display(criticalRate(u))+'%',
-      'Critical damage':percent(criticalMultiplier(u)),
+      'Critical damage':display(criticalDamage(u))+'%',
       'Cooldown reduction':percent(1-cooldownFactor(u)),
       'Max HP':display(u.max),
       'HP per 5s':display(healthRegen(u)),
       'Max mana':u.maxMana?display(u.maxMana):'—',
+      ...(u.maxMana?{'MP per 5s':display(manaRegen(u))}:{}),
       'Physical defense':display(defense(u,0,false)),
       'Magic defense':display(defense(u,0,true)),
       'Control resistance':percent(1-controlDuration(u,0)),

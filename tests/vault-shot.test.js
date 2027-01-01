@@ -20,9 +20,10 @@ test('vaulting actor and weapon use the same fractional clock without advancing 
   const g=new Match(heroes.find(h=>h.id===174)),u=g.player,v=g.heroes[5]
   g.wave=Infinity;g.bot=g.defend=()=>{}
   Object.assign(u,{x:40,y:48,ranks:[1,1,1]})
-  Object.assign(v,{x:51,y:48,max:20000,hp:20000})
+  Object.assign(v,{x:47.5,y:48,max:20000,hp:20000})
   const view=frameMotion(g,new Set())
   assert.ok(g.cast(u,2,{x:1,y:0}))
+  v.x=51
   for(let i=1;i<24;i++){
     view.capture()
     g.tick(1/30)
@@ -74,9 +75,10 @@ for(const start of [0,1200])test(`all six flights and their fading trails surviv
   g.wave=Infinity;g.bot=g.defend=()=>{}
   g.time=start
   Object.assign(u,{x:40,y:48,ranks:[1,1,1],bonus:{speed:200}})
-  Object.assign(v,{x:51,y:48,max:20000,hp:20000})
+  Object.assign(v,{x:47.5,y:48,max:20000,hp:20000})
   beginRecording(g)
   assert.ok(g.cast(u,2,{x:1,y:0}))
+  v.x=51
   const frames=[],releases=new Set()
   function tails(game){
     return [...game.shots.filter(s=>s.yuBolt),...game.fx.filter(f=>f.bowHeight!=null)].map(s=>{

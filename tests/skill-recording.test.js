@@ -25,6 +25,8 @@ const aim={x:1,y:0,distance:7}
 const casts=[
   [105,0,'replayTravel'],[105,1,'magma'],[105,2,'tremor'],
   [114,1,'claw'],[114,2,'mechSpin'],[117,0,'hammerDash'],[117,1,'quake'],[117,2,'hurricane'],
+  [118,0,'castMotion'],[118,2,'castMotion'],[142,0,'castMotion'],[142,1,'castMotion'],
+  [169,1,'castMotion'],[169,2,'castMotion'],[184,1,'castMotion'],[193,0,'castMotion'],
   [123,0,'halberdSlash'],[123,2,'halberd'],[129,2,'dianMotion'],[153,0,'double'],[153,2,'strike'],
   [166,1,'whirlUntil'],[166,2,'excalibur'],[167,1,'leap'],[167,2,'monkeyCast'],
   [174,0,'oak'],[174,2,'vault'],[193,1,'tempestDash'],[193,2,'summoning'],[537,0,'lightningDash'],[537,2,'rising'],
@@ -35,10 +37,10 @@ const casts=[
 function state(g){
   const u=g.player
   return {
-    action:u.action,yaw:u.castMotion?.yaw,monkey:u.monkeyCast,
+    action:u.action,yaw:u.castMotion?.yaw,castDuration:u.castMotion?.duration,monkey:u.monkeyCast,
     cleave:u.swingMotion?.action==='Spell1'?u.swingMotion.contact:null,
     axe:g.fx.filter(f=>f.dian==='cleave').map(f=>[f.start,f.r,f.p.x,f.p.y]),
-    double:u.double?.start,copy:u.double?.v?.x,leap:u.leap?.start,
+    double:u.double?.start,copy:u.double?.v?.x,shadow:[u.double?.x,u.double?.y,u.double?.contact],leap:u.leap?.start,
     strike:g.fx.filter(f=>f.gao==='strike').map(f=>[f.start,f.duration,f.p.x,f.p.y,f.end.x,f.end.y]),
     thunder:u.thunderCast?.origin?.x,slash:u.halberdSlash?.dir.x,arena:u.arena?.center.x,
     star:u.star?.dir?.x,spin:u.hurricane?.face.x,vault:u.vault?.impact?.x,
@@ -261,7 +263,7 @@ test('Nimbus keeps the last fraction of the flight when landing between map fram
   assert.ok(g.toggleRecall(p))
   assert.ok(g.toggleRecall(p))
   let before
-  for(let i=0;i<150&&!p.landedAt;i++){
+  for(let i=0;i<210&&!p.landedAt;i++){
     before={t:g.time,x:p.x}
     advance(g)
   }
@@ -363,7 +365,7 @@ test('Wildfire keeps its release position, speed and front across repeated seeks
     else{
       assert.equal(f.start,31)
       assert.equal(f.p.x,49)
-      assert.equal(f.end.x,61)
+      assert.equal(f.end.x,60.5)
       assert.equal(f.front,5)
       assert.equal(f.speed,24)
     }

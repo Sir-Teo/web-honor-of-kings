@@ -1,7 +1,8 @@
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {channelDuration,teleportDuration,teleportLanding} from './portal.js'
-import {portalTower,visibleAttack} from './portal-impact.js'
+import {portalTower} from './portal-impact.js'
+import {visibleAttack} from './lane-draw.js'
 import {marchPreview} from './march-preview.js'
 import {marchUnderFire} from './structures.js'
 import {inSight} from './vision.js'
@@ -13,16 +14,17 @@ const position=({x,y})=>({x,y})
 
 function march(g,v,ticks,path,spell){
   // Teleport protects its destination through the last impact tick.
-  // The shared portal grants no guard. Count only visible attacks.
-  const scene=!spell&&g.settings.shotWarnings!==false&&g.shots.length&&!g.practice?.guard.has(v)?
-    marchUnderFire(g,[v],v.team,ticks,s=>visibleAttack(g,v,s)):
+  // The shared portal grants no guard. A visible shot can also
+  // remove the attacker, opening the way for the destination to move.
+  const scene=!spell&&g.settings.shotWarnings!==false&&!g.practice?.guard.has(v)?
+    marchUnderFire(g,[v],v.team,ticks,s=>s.v.kind==='minion'&&visibleAttack(g,s.v,s,v.team)):
     marchPreview(g,[v],v.team,ticks)
   const unit=scene.copies.get(v)
   if(!unit)return {target:position(v),hp:0,lostAt:g.time}
   for(let i=1;i<=ticks;i++){
     const at=advanceTime(g.time,i*dt)
     scene.step(i,at)
-    if(!unit.hp)return {target:position(unit),hp:0,lostAt:at}
+    if(!unit.hp)return {target:position(unit),hp:0,lostAt:at,lethalBurn:unit.lethalBurn}
     if(i%5===0&&dist(path.at(-1),unit)>.1)path.push(position(unit))
   }
   return {target:position(unit),hp:unit.hp}
@@ -31,7 +33,7 @@ function march(g,v,ticks,path,spell){
 export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channelDuration,caster=g.player){
   const ticks=Math.max(0,Math.ceil(remaining*tickRate-1e-8))
   const path=[position(v)]
-  const {target,lostAt,hp,lostKind}=v.kind==='minion'?march(g,v,ticks,path,spell):
+  const {target,lostAt,hp,lostKind,lethalBurn}=v.kind==='minion'?march(g,v,ticks,path,spell):
     !spell&&v.kind==='tower'&&g.settings.shotWarnings!==false?portalTower(g,v,ticks):{target:path[0],hp:v.hp}
   const point=lostAt?null:spell?teleportLanding(caster,target):open(target.x,target.y)?target:null
   const closes=!spell&&(lostAt??advanceTime(g.time,ticks*dt))>=Math.min(g.sprite.deadUntil,600)
@@ -40,7 +42,7 @@ export function portalForecast(g,v,spell,remaining=spell?teleportDuration:channe
     !g.concealed(h,caster.team)).length:0
   const fog=!!point&&!inSight(g,point,caster.team)
   if(point)path.push(point)
-  return {path,point,target,defense,nearby,closes,fog,lostAt,hp,lostKind}
+  return {path,point,target,defense,nearby,closes,fog,lostAt,hp,lostKind,lethalBurn}
 }
 
 // The field and minimap share one projection per channel tick.

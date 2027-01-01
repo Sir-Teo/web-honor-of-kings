@@ -17,7 +17,7 @@ const skills={
     arena:s=>({until:s.until,center:point(s.center),defense:s.defense})
   },
   129:{dianMotion:s=>({start:point(s.start),from:s.from,until:s.until})},
-  153:{double,strike:s=>({origin:point(s.origin),launch:s.launch,width:s.width})},
+  153:{double:s=>({...double(s),contact:s.contact}),strike:s=>({origin:point(s.origin),launch:s.launch,width:s.width})},
   166:{chargeDash:s=>({wave:start(s.wave)}),excalibur:start},
   167:{
     double,leap:start,

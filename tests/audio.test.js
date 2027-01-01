@@ -111,6 +111,19 @@ test('the nine matched summoner casts play their own clips once, even on a coold
   }
 })
 
+test('both crystals use the tower launch event once without its charge delay',()=>{
+  for(const team of [0,1]){
+    const cues=[],g=new Match(heroes[0],{},key=>cues.push(key))
+    const base=g.bases[team],m=g.add(1-team,'minion',base,3000,1,1)
+    Object.assign(g.player,{x:base.x+2,y:base.y})
+    g.time=10
+    g.attack(base,m)
+    assert.deepEqual(cues,['tower-attack'])
+    assert.equal(g.shots[0].flyAt,g.time)
+    assert.equal(g.shots[0].towerStage,undefined)
+  }
+})
+
 test('tower shots, colored shield transitions and destruction use local APK events',()=>{
   for(const team of [0,1]){
     const cues=[],g=new Match(heroes[0],{},key=>cues.push(key))
@@ -271,9 +284,9 @@ test('alternate takes share an event and have distinct APK source recordings',as
   assert.equal(total,Object.keys(manifest).filter(k=>/-alt\d+$/.test(k)).length)
 })
 
-test('Devara keeps the attack stance through contact when Legacy expires',()=>{
+test('Devara keeps the starting sound but an ordinary bolt launched after Legacy expires uses its base hit',()=>{
   for(const [d,enhanced,start,hit] of [
-    [2,false,'close','legacy-close-hit'],[7,false,'attack','legacy-hit'],
+    [2,false,'close','legacy-close-hit'],[7,false,'attack','hit'],
     [2,true,'close-enhanced','close-enhanced-hit'],[7,true,'enhanced','legacy-hit']
   ]){
     const {g,u,e,cues,advance}=encounter(537,d)

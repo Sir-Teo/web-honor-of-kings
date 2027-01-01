@@ -270,15 +270,20 @@ export function battleCaption(status,g){
 function rewards(e){
   if(!e.payouts)return e.assists.length?`<small>Assists &nbsp; ${e.assists.map(h=>h.name).join(' · ')}</small>`:''
   const heroes=[e.killer,...e.assists]
-  const row=(p,i)=>`<span>${heroes[i].name}${p.support?' · Support':''}
-    <strong>+${p.gold}g</strong>${p.bonus?` <em>(${p.bonus} bonus)</em>`:''}${p.control?` <em>(${p.control}g ${p.controlTargets===5?'perfect':'key'} crowd control)</em>`:''}</span>`
-  // Historical matches retain the payout rules in effect when played.
-  const [kill]=e.payouts
-  const base=kill.gold-kill.bonus-(kill.control||0)
-  return `<section class="payouts">
-    <span>Kill</span><div>${row(kill,0)}${base!==kill.gold?`<em>${base}g base</em>`:''}</div>
-    ${e.assists.length?`<span>Assists</span><div>${e.payouts.slice(1).map((p,i)=>row(p,i+1)).join('')}</div>`:''}
-  </section>`
+  // Historical matches retain the amounts recorded at defeat. Reports
+  // without XP keep their gold breakdown and omit the XP column.
+  const showXP=e.payouts.some(p=>p.xp!=null)
+  const rows=e.payouts.map((p,i)=>{
+    const base=p.gold-p.bonus-(p.control||0)
+    const detail=[]
+    if(p.bonus)detail.push(p.bonus+'g contribution')
+    if(p.control)detail.push(p.control+'g '+(p.controlTargets===5?'perfect':'key')+' crowd control')
+    if(base!==p.gold)detail.push(base+'g base')
+    const xp=p.xp==null?'':p.xp?'+'+p.xp+' XP':'Max level'
+    return `<span>${i===0?'Kill':i===1?'Assists':''}</span><div>${heroes[i].name}${p.support?' · Support':''}</div>
+      <strong>+${p.gold}g</strong>${showXP?`<b class="rewardXP">${xp}</b>`:''}${detail.length?`<em>${detail.join(' · ')}</em>`:''}`
+  })
+  return `<section class="payouts${showXP?' withXP':''}">${rows.join('')}</section>`
 }
 
 function teamAwards(g,e,time){

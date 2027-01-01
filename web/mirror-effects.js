@@ -1,3 +1,5 @@
+import {roamingActions} from './assets/roaming-actions.js'
+import {mirrorInterval,mirrorDuration} from './roaming.js'
 import * as T from './lib/three.module.min.js'
 import {effectPool} from './effect-pool.js'
 import {particleBatch} from './particle-batch.js'
@@ -9,7 +11,12 @@ export async function mirrorEffects(scene,game,camera){
     fetch('assets/mirror-domain.json').then(r=>r.json()),
     ...['roam-line','roam-smoke','cudgel-ray','roam-glow'].map(key=>loader.loadAsync('assets/'+key+'.png'))
   ])
-  return mirrorBatches(scene,game,camera,layers,line,smoke,rays,light)
+  const marks=mirrorBatches(scene,game,camera,layers,line,smoke,rays,light)
+  const field=scanBatches(scene,game,camera,layers.scan,line,smoke,light)
+  return (hidden,visible,point,reduced,time)=>{
+    field(hidden,visible,point,reduced,time)
+    marks(hidden,visible,point,reduced,time)
+  }
 }
 
 export function mirrorBatches(scene,game,camera,{orbit,rise,glow},line,smoke,rays,light){
@@ -80,5 +87,62 @@ export function mirrorBatches(scene,game,camera,{orbit,rise,glow},line,smoke,ray
     rings.finish()
     shafts.finish()
     lights.finish()
+  }
+}
+
+// The caster has a ground sweep, separate from each target's gold mark.
+// Rebuild from the field deadline even for a miss or a backwards seek.
+export function scanBatches(scene,game,camera,scan,line,smoke,light){
+  const {part,edge,mist,flash,pool}=scan
+  const scale=roamingActions.mirror.scale
+  const options={blending:T.AdditiveBlending,alphaMap:smoke}
+  const bands=effectPool(scene,part,line,options)
+  const glows=particleBatch(scene,'chuyingjingshi',light,{additive:true,capacity:4})
+  const center=new T.Vector3()
+  function scroll(map,uv,t){
+    map.repeat.fromArray(uv)
+    map.offset.set(uv[2]*t/20,uv[3]*t/20)
+  }
+  function paint(layer,p,age,clock){
+    const frame=particleFrame(layer,age)
+    if(!frame||frame.width<=0)return
+    const {rgb,width,alpha}=frame
+    for(let i=0;i<3;i++)rgb[i]*=layer.tint[i]*layer.gain
+    const opacity=alpha*layer.tint[3]
+    if(!layer.rotation){
+      center.set(p.x,layer.height,p.y)
+      glows.add(center,camera.quaternion,width*scale,width*scale,0,rgb,opacity)
+      return
+    }
+    const mesh=bands.take(opacity),m=mesh.material
+    mesh.position.set(p.x,layer.height,p.y)
+    mesh.quaternion.fromArray(layer.rotation)
+    mesh.scale.setScalar(width*scale)
+    if(m.map===line){
+      m.map=line.clone()
+      m.alphaMap=smoke.clone()
+      for(const texture of [m.map,m.alphaMap]){
+        texture.wrapS=texture.wrapT=T.RepeatWrapping
+        texture.needsUpdate=true
+      }
+    }
+    m.color.setRGB(rgb[0]/255,rgb[1]/255,rgb[2]/255)
+    scroll(m.map,layer.uv0,clock)
+    scroll(m.alphaMap,layer.uv1,clock)
+  }
+  return (hidden,visible,point,reduced,time=game.time)=>{
+    for(const u of game.heroes){
+      if(!u.hp||!(u.mirrorEnd>game.time)||hidden.has(u)||!visible(u))continue
+      const elapsed=mirrorDuration-(u.mirrorEnd-time)
+      if(elapsed< -1e-8||elapsed>=mirrorDuration)continue
+      const age=Math.max(0,elapsed),p=point(u)
+      const sample=reduced?.64:age,clock=reduced?0:age
+      paint(mist,p,sample,clock)
+      paint(edge,p,sample,clock)
+      paint(pool,p,sample,clock)
+      if(!reduced)paint(flash,p,age%mirrorInterval,clock)
+    }
+    bands.finish()
+    glows.finish()
   }
 }

@@ -1,5 +1,8 @@
 import {iceArmorGrant,iceArmorDuration,iceArmorCooldown} from './contact-control.js'
 import {fightContact,rewardNotice,keyGold as controlGold,perfectGold} from './teamfight.js'
+import {awardXP,heroDefeatXP,highestLevel,levelReward,streak} from './experience.js'
+import {defeatRules} from './assets/match-progression.js'
+import {maxLevel} from './skill-order.js'
 import {advanceTime} from './match-clock.js'
 
 // Keep individual timestamps so a fresh hit doesn't renew old damage.
@@ -89,85 +92,98 @@ export function disable(g,u,v,end,key='stun',action){
   }
 }
 
-// Regional figures at level 8+. The low-level scaling of repeat deaths
-// and the +50 per positive step remain estimates for this client.
-const deathRewards=[200,180,150,120,100,60,40,20]
-
-function levelReward(v){
-  return v.level<4?150:v.level<8?175:200
-}
-
 export function bounty(v){
-  const step=v.bountyStep||0
-  const normal=levelReward(v)
-  if(step>=0)return Math.min(600,normal+step*50)
-  const reward=deathRewards[Math.min(-step,deathRewards.length-1)]
-  return Math.max(20,Math.floor(normal*reward/deathRewards[0]))
+  return Math.floor(levelReward(v).gold*streak(v).gold/10000)
 }
 
 export function killGold(g,v){
-  return g.firstBlood?bounty(v):levelReward(v)+75
+  const {gold,first}=levelReward(v)
+  return g.firstBlood?bounty(v):gold+first
 }
 
-export function awardDefeat(g,v,source){
+// An incoming counterattack can depend on a level gained from the
+// preceding hit. Reading participants at that future time must never
+// expire a live damage, control or support entry.
+function participation(v,source,at){
+  const recent=e=>e.at>=at-windowSeconds
   const scores=new Map(),assisted=new Set(),controls=new Map()
   const credit=(h,n)=>scores.set(h,(scores.get(h)||0)+n)
   const sum=events=>events.reduce((total,e)=>total+e.amount,0)
-  for(const [h,events] of v.attackers){
-    if(!prune(events,g.time).length)continue
+  for(const [h,history] of v.attackers){
+    const events=history.filter(recent)
+    if(!events.length)continue
     credit(h,sum(events))
     for(const event of events)if(event.cast&&!event.cast.paid){
       if(!controls.has(h))controls.set(h,new Set())
       controls.get(h).add(event.cast)
     }
     const taken=h.attackers.get(v)
-    if(taken)credit(h,sum(prune(taken,g.time).filter(e=>e.kind==='damage')))
+    if(taken)credit(h,sum(taken.filter(e=>recent(e)&&e.kind==='damage')))
   }
   const last=v.lastAttacker
-  const recentHit=v.attackers.get(last)?.some(e=>e.kind==='damage')
+  const recentHit=v.attackers.get(last)?.some(e=>recent(e)&&e.kind==='damage')
   const killer=source.hero?source:recentHit?last:null
-  v.attackers.clear()
-  v.helpers.clear()
-  v.lastAttacker=null
-  if(!killer)return {killer:null,contributors:[]}
+  if(!killer)return {killer:null}
 
   // Only support given to a direct participant counts. No recursive assists.
   if(!scores.has(killer))credit(killer,0)
   for(const h of [...scores.keys()]){
-    for(const [helper,events] of h.helpers){
-      if(!prune(events,g.time).length)continue
+    for(const [helper,history] of h.helpers){
+      const events=history.filter(recent)
+      if(!events.length)continue
       credit(helper,sum(events))
       assisted.add(helper)
     }
   }
+  return {killer,scores,assisted,controls}
+}
+
+// Interpret target 5 as the credited group (killer plus assists).
+// Like minions, combine the equal share and finisher rate before rounding.
+function defeatShare(pool,count,finisher){
+  return Math.round(pool/count+(finisher?pool*defeatRules.killerXP/10000:0))
+}
+
+export function projectedKillXP(v,source,at){
+  const {scores}=participation(v,source,at)
+  return defeatShare(heroDefeatXP(v),scores.size,true)
+}
+
+export function awardDefeat(g,v,source){
+  const {killer,scores,assisted,controls}=participation(v,source,g.time)
+  v.attackers.clear()
+  v.helpers.clear()
+  v.lastAttacker=null
+  if(!killer)return {killer:null,contributors:[]}
   const contributors=[...scores.keys()]
   const assistants=contributors.filter(h=>h!==killer)
   const base=killGold(g,v)
-  const pool=Math.floor(base/2)
+  const pool=Math.floor(base*defeatRules.assistGold/10000)
+  const xpPool=heroDefeatXP(v),leader=highestLevel(g)
   const total=[...scores.values()].reduce((a,b)=>a+b,0)
   const payouts=[killer,...assistants].map((h,index)=>{
-    const bonus=assistants.length&&scores.get(h)>total/2?Math.round(base*.3):0
+    const bonus=assistants.length&&scores.get(h)>total/2?Math.round(base*defeatRules.contributionGold/10000):0
     // Assign integer remainders once, in participation order.
     const share=index?Math.floor(pool/assistants.length)+Number(index<=pool%assistants.length):base
     const gold=share+bonus
     h.gold+=gold
-    const payout={id:h.hero.id,gold,bonus,support:assisted.has(h)}
+    const earned=awardXP(g,h,defeatShare(xpPool,contributors.length,!index),leader)
+    const payout={id:h.hero.id,gold,bonus,support:assisted.has(h),xp:h.level===maxLevel?0:earned}
     if(controls.has(h))for(const cast of controls.get(h))claimControl(g,h,cast,payout,v.hero)
     if(index){
       h.assists++
-      if(h.bountyStep<0)h.bountyStep=Math.min(0,h.bountyStep+2)
+      h.bountyStep=streak(h).assist
     }else h.kills++
     if(h===g.player){
       g.effect('gold',h,h,'#ffdf79',index?1.3:1.7,1,'+'+gold+'g').curve=index?'assist':'kill'
       // The bank has separate normal and bonus hero rewards. Use the
       // local payout, including First Blood, even for a tower finish.
-      const bonusKill=base>levelReward(v)||bonus>0
+      const bonusKill=base>levelReward(v).gold||bonus>0
       g.cue(h,index?'gold':bonusKill?'kill-bonus':'kill')
     }
     return payout
   })
-  const step=v.bountyStep||0
-  v.bountyStep=step>0?Math.max(0,step-3):Math.max(1-deathRewards.length,step-1)
-  killer.bountyStep=Math.min(8,Math.max(0,(killer.bountyStep||0)+1))
+  v.bountyStep=streak(v).death
+  killer.bountyStep=streak(killer).kill
   return {killer,contributors,payouts}
 }

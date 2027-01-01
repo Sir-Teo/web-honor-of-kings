@@ -26,7 +26,7 @@ async function main(){
           g.wave=Infinity
           g.bot=g.defend=()=>{}
           Object.assign(g.settings,{holdSkillInfo:true,auto:false,autoAttack:false,autoBuy:false})
-          Object.assign(u,{x:50,y:50,level:3,xp:219.75,ranks:[1,2,0],points:0,skillOrder:completeOrder([1,0,1,0,1,2])})
+          Object.assign(u,{x:50,y:50,level:3,xp:265.75,ranks:[1,2,0],points:0,skillOrder:completeOrder([1,0,1,0,1,2])})
           const target=Object.assign(g.heroes[5],{x:35,y:50,revealed:100})
           window.pursuit=g.input.order={skill:1,target,life:target.life}
           window.award=xp=>{u.xp+=xp;tick.call(g,1/30)}

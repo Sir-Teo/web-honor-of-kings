@@ -5,13 +5,13 @@ import {matchupSkills} from './matchup-skills.js'
 import {heroTotals} from './history.js'
 import {emblem,proficiency,earned} from './proficiency.js'
 import {equippedSpell,selectedSpell} from './common.js'
-import {attributes} from './progression.js'
+import {attributes,manaRegen} from './progression.js'
 import {summary,presetName,recommendedPage} from './arcana.js'
 import {levelUnit} from './skill-preview.js'
 import {items} from './equipment.js'
 import {spellFor} from './loadouts.js'
 import {art,heroes} from './heroes.js'
-import {maxSpeedBonus,innateCrit,baseCritDamage,criticalRate,criticalMultiplier} from './attack-limits.js'
+import {maxSpeedBonus,innateCrit,baseCritDamage,criticalRate,criticalDamage} from './attack-limits.js'
 
 const display=n=>String(+n.toFixed(2))
 function equipment(unit){
@@ -29,8 +29,11 @@ function stats(u,rested){
     rows.set(name,{value,bonus,suffix,total:value+bonus})
   }
   row('Max HP',base.hp,u.max-base.hp)
-  row('HP per 5s',u.hero.regen,regen)
-  if(base.mana)row('Max mana',base.mana,u.maxMana-base.mana)
+  row('HP per 5s',base.regen,regen)
+  if(base.mana){
+    row('Max mana',base.mana,u.maxMana-base.mana)
+    row('MP per 5s',base.manaRegen,manaRegen(u)-base.manaRegen)
+  }
   row('Physical attack',base.atk,u.atk-base.atk)
   row('Physical defense',base.armor,armor)
   row('Magic defense',base.resist,resist)
@@ -40,7 +43,7 @@ function stats(u,rested){
   row('Attack speed bonus',base.speed,Math.min(maxSpeedBonus-base.speed,speed),'%')
   const chance=innateCrit(u.hero.id),damage=baseCritDamage(u.hero.id)
   row('Critical rate',chance,criticalRate(u)-chance,'%')
-  row('Critical damage',damage,criticalMultiplier(u)*100-damage,'%')
+  row('Critical damage',damage,criticalDamage(u)-damage,'%')
   if(skillDrain(u))row('Physical skill lifesteal',0,100*skillDrain(u),'%')
   if(u.magic)row('Magic attack',0,u.magic)
   if(cdr)row('Cooldown reduction',0,Math.min(40,cdr),'%')
@@ -52,10 +55,11 @@ function stats(u,rested){
 
 function compareRow(name,left,right){
   const suffix=(left||right).suffix
+  const mana=name==='Max mana'||name==='MP per 5s'
   function cell(a,b){
-    if(!a&&name==='Max mana')return '<td>—</td>'
+    if(!a&&mana)return '<td>—</td>'
     const value=display(a?.total??0)
-    const higher=+value>+display(b?.total??0)&&(b||name!=='Max mana')
+    const higher=+value>+display(b?.total??0)&&(b||!mana)
     return `<td class="${higher?'higher':''}">${value+suffix}</td>`
   }
   return cell(left,right)+cell(right,left)

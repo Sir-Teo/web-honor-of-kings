@@ -92,7 +92,7 @@ test('the recommended 950-gold loadout gives Ying her movement and camp bonuses'
   Object.assign(p,m.spawn)
   Object.assign(m,{hp:m.max,next:99})
   g.hurt(p,m,1e5)
-  assert.deepEqual([p.gold,p.xp,p.hunts],[122,156,1])
+  assert.deepEqual([p.gold,p.xp,p.hunts],[128,236,1])
 })
 
 test('Kaizer finishes resistance boots and Meteor on the lane route, keeping Smite and saved builds separate',()=>{

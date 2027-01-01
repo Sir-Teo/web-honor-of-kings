@@ -1,3 +1,4 @@
+import {spearStride} from './ying-stats.js'
 import {spearChills} from './counter-contacts.js'
 import {chill} from './zhaojun.js'
 import {pendingFlurry,spearForms} from './ying.js'
@@ -30,6 +31,7 @@ export function spearSweep(g,u,v,plan,{point,hidden,clock=g,live,motion,manual=g
   // Only the prediction moves and receives slows. The march and the
   // swing read this same runner after each pass, before the next walk.
   const runner=walk&&(motion?.runner??Object.create(u))
+  if(runner&&!live)spearStride(runner,n,start)
   const path=walk&&(motion?.path??steeringPath(t===g.time?g:Object.assign(Object.create(g),{time:t}),runner))
   const originAt=at=>path?path(at):u
   const fire=n===3&&(live??{form,launch:start+form.hits[0]/rate,previous:0})

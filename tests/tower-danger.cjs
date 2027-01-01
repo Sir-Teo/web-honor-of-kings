@@ -33,6 +33,7 @@ async function betweenTicks(browser,hammer=false){
     const ctx=CanvasRenderingContext2D.prototype,{fillText,clearRect}=ctx
     ctx.clearRect=function(...args){
       if(this.canvas.id==='overlay'){
+        window.paintedAim=window.game?.input.preview?.x??0
         window.warned=false
         window.labels=[]
       }
@@ -74,24 +75,24 @@ async function betweenTicks(browser,hammer=false){
     await page.waitForFunction(()=>labels.includes('Lethal'))
     await snap('lethal')
     await page.tap('.spell.s2')
-    await page.waitForFunction(()=>game.player.hurricane&&labels.includes('−432 HP')&&!labels.includes('Lethal'))
+    await page.waitForFunction(()=>game.player.hurricane&&labels.includes('−433 HP')&&!labels.includes('Lethal'))
     assert.equal(await page.evaluate(()=>game.time),61)
     await snap('spin')
     await page.evaluate(()=>advance(22))
     assert.deepEqual(await page.evaluate(()=>[game.player.hp,game.player.shield]),[450,80])
     await page.evaluate(()=>advance(1))
-    assert.equal(await page.evaluate(()=>game.player.hp),18)
+    assert.equal(await page.evaluate(()=>game.player.hp),17)
     console.log('A Hurricane Hammer turn changes the lethal forecast before the shield appears')
     return page.close()
   }
   await down()
   for(const dx of [45,-45,45]){
     await move(dx)
-    await page.waitForFunction(sign=>game.input.preview?.x*sign>.9,Math.sign(dx))
+    await page.waitForFunction(sign=>game.input.preview?.x*sign>.9&&paintedAim*sign>.9,Math.sign(dx))
     assert.equal(await page.evaluate(()=>window.warned),dx>0,'landing warning at offset '+dx)
   }
   await up()
-  await page.waitForFunction(()=>!game.input.preview)
+  await page.waitForFunction(()=>!game.input.preview&&paintedAim===0)
   assert.deepEqual(await page.evaluate(()=>[game.time,window.warned]),[60,false])
   console.log('Tower warning tracks drag and release between ticks')
   await page.close()
@@ -217,6 +218,11 @@ async function check(browser,width,height,escape){
   }
   let first=await step(54)
   for(let i=0;i<10&&!first.length;i++)first=await step(1)
+  // The approach guide can appear one tick before the first commitment.
+  if(first.includes('Tower fires in 0.03s')){
+    assert.ok(!first.includes('Tower shot incoming'))
+    first=await step(1)
+  }
   await p.keyboard.up('d')
   await p.keyboard.up('w')
   await capture('lock')

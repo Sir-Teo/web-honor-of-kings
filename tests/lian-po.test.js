@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {contacts} from '../web/lian-po.js'
+import {skillDetails} from '../web/skill-details.js'
 import {requestSkill} from '../web/skill-buffer.js'
 import {projectSequence,projectHits,incomingFire,incomingHits} from '../web/team-aid.js'
 import {open} from '../web/nav.js'
@@ -60,7 +61,7 @@ test('Magma Slam checks range on cast, pulls minions and stays behind after anot
   assert.deepEqual(dash.p,{x:50,y:50})
   assert.deepEqual(dash.end,{x:u.x,y:u.y})
   g.tick(.36)
-  assert.equal(e.hp,4512.5)
+  assert.equal(e.hp,4513)
   const blast=g.fx.find(f=>f.slam==='magma')
   assert.deepEqual(blast.p,{x:50,y:50})
   assert.equal(blast.r,5)
@@ -73,7 +74,7 @@ test('entering Magma Slam late takes damage but does not reset Burst Ram',()=>{
   g.cast(u,1)
   e.x=50
   g.tick(1)
-  assert.equal(e.hp,4350)
+  assert.equal(e.hp,4351)
   assert.equal(u.cd[0],8)
 })
 test('every third attack uses the heavy clip and bonus damage',()=>{
@@ -225,6 +226,28 @@ test('Burst Ram sweeps the entire moving box, including both end caps, exactly o
   for(const [m,hit] of targets)assert.equal(m.hp,hit?1000-55-.05*u.max:1000)
 })
 
+test('Magma Slam adds each ring’s rank growth and bonus attack before a single damage event',()=>{
+  for(let rank=0;rank<6;rank++)for(const [gap,extra] of [[5,0],[3.3,1],[1.6,2]]){
+    const {g,u,e}=setup()
+    u.ranks[1]=rank+1
+    u.bonus={attack:120,health:1000}
+    e.x=u.x+gap
+    const edge=325+65*rank+102,ring=162+32*rank+51
+    const expected=edge+extra*ring
+    assert.deepEqual(skillDetails(u,1,g.time),[(445+72*rank)+' shield',(edge+2*ring)+' center damage'])
+    assert.ok(g.cast(u,1))
+    assert.equal(u.shield,445+72*rank)
+    assert.equal(u.shieldUntil,5)
+    for(let n=0;n<29;n++)g.tick(1/30)
+    assert.equal(e.hp,5000)
+    const hits=incomingHits(g,e)
+    assert.equal(hits.length,1)
+    assert.equal(hits[0].power,expected)
+    g.tick(1/30)
+    assert.equal(e.hp,5000-expected)
+  }
+})
+
 test('Magma Slam uses three nested damage zones and only refreshes Ram inside five units',()=>{
   for(const [d,scale] of [[1.6,2],[1.61,1.5],[3.3,1.5],[3.31,1],[5,1],[5.01,0]]){
     const {g,u,e}=setup()
@@ -236,7 +259,7 @@ test('Magma Slam uses three nested damage zones and only refreshes Ram inside fi
     g.tick(.999)
     assert.equal(e.hp,5000)
     g.tick(.001)
-    assert.equal(e.hp,5000-325*scale)
+    assert.equal(e.hp,5000-({0:0,1:325,1.5:487,2:649})[scale])
   }
 })
 
@@ -302,10 +325,10 @@ test('Spirit builds between the opening cut and the shadow without changing a li
   const state=()=>[u.hp,u.spirit,u.fullSpiritAt,u.combatUntil,u.decay]
   const before=state()
   const cuts=projectSequence(g,u,incomingHits(g,u))
-  assert.deepEqual(cuts.map(e=>e.hit.at),[6/30,13/30])
+  assert.deepEqual(cuts.map(e=>e.hit.at),[6/30,14/30])
   assert.ok(cuts[1].damage<cuts[0].damage)
   assert.deepEqual(state(),before)
-  for(let n=0;n<13;n++){
+  for(let n=0;n<14;n++){
     const now=state()
     assert.equal(incomingFire(g,u).health,cuts[1].hp)
     assert.deepEqual(state(),now)

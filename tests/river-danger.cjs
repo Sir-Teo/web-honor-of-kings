@@ -52,8 +52,13 @@ async function check(browser,width,height,stage,pit,kind){
         window.advance=n=>{while(n-->0)tick.call(g,1/30);guides.length=0}
         advance(1)
         Object.assign(u,{x:b.x+8.5,y:b.y,level:4,ranks:[2,1,1]})
+        // Stage the Falcon beside the landing guide for the overlap check.
+        if(!vault){
+          const spawn={x:u.x+1,y:u.y+7.7}
+          Object.assign(g.falcon,spawn,{spawn})
+        }
         beginRiverAttack(g,b,u,'pulse')
-        advance(3)
+        advance(21)
         if(vault)g.add(1,'minion',{x:u.x-1.7,y:u.y},5000,0,0).skin='warrior1'
         g.until=0
       }
@@ -148,8 +153,8 @@ async function check(browser,width,height,stage,pit,kind){
   const roar=kind==='pulse',sweep=kind==='sweep',storm=stage===2
   const name=roar?'Roar ×'+(stage?6:5):sweep?'Sweep':storm?'Dragon slam':'Pit slam'
   await capture('opening')
-  assert.ok(plan.includes(name+' · '+(roar?'0.5s':sweep?'0.6s':'1.0s')),plan.join(', '))
-  assert.equal(plan.includes('exit'),!storm&&(kind!=='slam'||!!pit))
+  assert.ok(plan.includes(name+' · '+(roar?'1.1s':sweep?'0.7s':storm?'0.9s':pit?'1.5s':'1.0s')),plan.join(', '))
+  assert.equal(plan.includes('exit'),storm||kind!=='slam'||!!pit)
   if(kind==='slam'&&pit&&!storm){
     const {down,move,up}=await skillGesture(p,p.locator('#common'),touch)
     await down()
@@ -162,23 +167,24 @@ async function check(browser,width,height,stage,pit,kind){
     await capture('flash')
     assert.ok(clear.includes('Clears pit slam'),clear.join(', '))
     await up()
-    assert.deepEqual(await step(30),[])
-  }else if(storm){
-    assert.deepEqual(await step(29),['Dragon slam · 0.03s'])
+    assert.deepEqual(await step(45),[])
+  }else if(storm&&!roar){
+    assert.ok((await step(25)).includes('Dragon slam · 0.03s'))
     assert.deepEqual(await step(1),[])
   }else{
     const key=pit?'d':'a'
     // Delay on purpose so the first pulse lands and the remaining
     // five (or four) can still be escaped.
-    if(roar)assert.ok((await step(5)).includes('exit'))
+    const lead=storm?3:10
+    if(roar)assert.ok((await step(33-lead)).includes('exit'))
     const stick=touch&&roar&&await skillGesture(p,p.locator('#stick'),true)
     if(stick){
       await stick.down()
       await stick.move(35)
     }else await p.keyboard.down(key)
-    const after=await step(roar?10:18)
-    if(roar)assert.ok(after.includes('Roar ×'+(stage?5:4)+' · '+(stage?'0.5s':'0.6s')),after.join(', '))
-    assert.deepEqual(await step(9),[])
+    const after=await step(roar?lead:18)
+    if(roar)assert.ok(after.includes('Roar ×'+(stage?5:4)+' · '+'0.6s'),after.join(', '))
+    assert.deepEqual(await step(roar?9:sweep?17:12),[])
     if(!stick)await p.keyboard.up(key)
     if(roar){
       // Reversing between ticks would cross back into the remaining pulses.
@@ -200,7 +206,7 @@ async function check(browser,width,height,stage,pit,kind){
         await stick.up()
       }else await p.keyboard.up('a')
       assert.deepEqual(await step(0),[])
-      assert.deepEqual(await step(stage?66:63),[])
+      assert.deepEqual(await step(stage?71:55),[])
     }
   }
   await capture('result')
@@ -222,6 +228,6 @@ async function check(browser,width,height,stage,pit,kind){
   const browser=await launch()
   try{
     for(const scenario of [[568,320,0,1,'vault'],[568,320,0,1,'tempest'],[1280,720,0,0,'sweep'],[390,844,1,1,'pulse'],[844,390,0,1,'slam'],
-      [320,568,2,0,'slam'],[568,320,0,1,'pulse'],[1024,680,1,1,'slam']])await check(browser,...scenario)
+      [320,568,2,0,'slam'],[568,320,0,1,'pulse'],[1024,680,1,1,'slam'],[1120,700,2,1,'pulse']])await check(browser,...scenario)
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

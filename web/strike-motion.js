@@ -1,5 +1,5 @@
 import {preDashPoint,projectilePoint} from './kaizer.js'
-import {supportDash} from './support-motion.js'
+import {supportDash,skillMotion} from './support-motion.js'
 import {riverMotion} from './river-motion.js'
 import {advanceTime,tickRate} from './match-clock.js'
 
@@ -25,4 +25,16 @@ export function strikeDashPoint(g,e,at,early=false){
   const route=riverMotion(g,e)
   if(!route)return e
   return at+1e-8>=route.end?route.to:route.point(at)
+}
+
+// A committed move is visible even with walking assistance disabled.
+// Build the vault's blocker list once from the shooter's point of view.
+export const committedMove=(e,t)=>strikeDash(e)||skillMotion(e,t)
+export function committedRoute(g,u,e){
+  if(skillMotion(e,g.time))return supportDash(g,e,u.team,u)
+  if(e.tempestDash)return at=>projectilePoint(g,e,at)
+  if(!strikeDash(e))return
+  const route=riverMotion(g,e)
+  if(!route)return ()=>e
+  return at=>at+1e-8>=route.end?route.to:route.point(at)
 }

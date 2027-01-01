@@ -196,6 +196,94 @@ for(const slot of [0,2]){
   })
 }
 
+test('a lethal soldier hit shows immediate Time Bomb splash with no delayed second hit',()=>{
+  for(const [hp,gap,inside] of [[100,3,true],[100,3.001,false],[5000,2,false]]){
+    const {g,u,a,view,cast,step,actual}=scene(0)
+    const m=g.add(1,'minion',{x:51,y:50},hp,0,0)
+    Object.assign(a,{x:51,y:50+gap,shield:80,shieldUntil:2})
+    const plan=view(east)
+    assert.equal(plan.target===m,true)
+    assert.equal(plan.instant,hp===100)
+    assert.equal(plan.victims.length,+inside)
+    const hit=plan.victims[0]?.hit
+    if(inside){
+      assert.match(plan.description,/Blast in .*Minion.*Blast · −/)
+      assert.ok(hit.splash&&!hit.burst&&!hit.silence)
+    }
+    cast(east)
+    u.magic=500
+    while(g.timeShots.length){
+      assert.deepEqual(view().victims[0]?.hit,hit)
+      step()
+    }
+    const hits=actual.filter(h=>h.e===a)
+    assert.equal(hits.length,+inside)
+    if(inside){
+      assert.equal(hits[0].loss,hit.loss)
+      assert.equal(hits[0].at,tick(plan.at))
+      assert.equal(a.timeSlow,g.time+2)
+      assert.ok(!a.bomb)
+      step(91)
+      assert.equal(actual.filter(h=>h.e===a).length,1)
+    }
+  }
+})
+
+test('a shield, a Shroud or a hidden carrier cannot give away instant Time Bomb splash',()=>{
+  const {g,u,a,view}=scene(0)
+  const other=g.makeHero(hero(167),a.team,1)
+  Object.assign(other,{x:51,y:50,hp:1,max:4000,revealed:10})
+  g.units.push(other)
+  g.heroes.push(other)
+  Object.assign(a,{x:51,y:52})
+  for(const mode of ['shield','shroud','hidden','open']){
+    other.shield=mode==='shield'?500:0
+    other.shieldUntil=4
+    other.shroud=mode==='shroud'?4:0
+    const before=[g.seed,a.hp,other.hp,other.shield,other.shroud,u.mana]
+    const plan=mode==='hidden'?timeGuide(g,null,e=>e===other):view(east)
+    assert.equal(plan.instant,mode==='open')
+    assert.equal(plan.victims.some(v=>v.target===a),mode==='open')
+    assert.deepEqual([g.seed,a.hp,other.hp,other.shield,other.shroud,u.mana],before)
+  }
+})
+
+test('Group aim can hit two heroes by killing a soldier without overriding a direct lock or drag',()=>{
+  const {g,u,a,view,aim,cast,step,actual}=scene(0)
+  const other=g.makeHero(hero(169),a.team,1)
+  Object.assign(other,{x:52,y:53.55,hp:3500,max:3500,revealed:10})
+  g.units.push(other)
+  g.heroes.push(other)
+  const soldier=g.add(1,'minion',{x:52,y:51.8},100,0,0)
+  const v=aim(),plan=view(v)
+  assert.equal(plan.target===soldier,true)
+  assert.deepEqual(plan.victims.map(h=>h.target.hero.id),[a.hero.id,other.hero.id])
+  assert.equal(view(east).target===a,true)
+  assert.equal(g.resolveCast(u,0,east).v.y,0)
+  assert.ok(g.lockHero(a))
+  assert.equal(view(aim()).target===a,true)
+  cast(v)
+  step(tick(plan.at))
+  for(const {target,hit} of plan.victims){
+    assert.equal(actual.find(h=>h.e===target).loss,hit.loss)
+    assert.equal(target.timeSlow,(tick(plan.at)+60)/30)
+  }
+})
+
+test('Time Lapse checks silence after its hit breaks a beam shield',()=>{
+  for(const guard of [10,1800]){
+    const {a,view,cast,step}=scene(2,null,142)
+    Object.assign(a,{shield:guard,shieldUntil:2,indomitable:2,beam:2,beamStart:0})
+    const plan=view(east)
+    const {hit}=plan.victims[0]
+    assert.equal(hit.silence,guard===10)
+    cast(east)
+    step(tick(plan.at))
+    assert.equal(a.silence>plan.at,hit.silence)
+    assert.equal(a.beam>plan.at,!hit.silence)
+  }
+})
+
 test('Time Bomb can clear a crossing soldier and falls back to visible samples after losing it',()=>{
   for(const manual of [false,true]){
     const {g,u,a,view,aim,cast,step}=scene(0)

@@ -133,7 +133,7 @@ async function main(){
       assert.equal(await p.evaluate(()=>ribbons(true).length),low?0:10)
       if(process.env.CAPTURE)await p.screenshot({path:shot+'reborn'+width+'.jpg'})
       await p.waitForSelector("#buffs .bow")
-      assert.match(await p.innerText('#buffs'),/Base Guard \+50%/)
+      assert.match(await p.innerText('#buffs'),/Home Guard \+50%/)
       const wind=require('../web/assets/buff-spells.json').trail.name
       await p.evaluate(()=>{game.input.move.x=1;step();game.input.move.x=0})
       await p.waitForFunction(name=>layers(name).length===2,wind)
@@ -159,6 +159,39 @@ async function main(){
         assert.equal(pixels.length,4)
         for(const [name,count,area] of pixels)assert.ok(area>20,name+' x '+count+' drew '+area+' pixels')
       }
+      await p.evaluate(()=>{
+        const p=game.player
+        game.input.camera=null
+        Object.assign(p,p.spawn,{hp:p.max*.5,springPulseAt:0})
+        step()
+      })
+      const tile=p.locator('#buffs [data-effect=springPulseAt]')
+      await tile.waitFor()
+      const touch=hasTouch&&await require('./send-touch.cjs')(p)
+      if(touch){
+        const {x,y,width,height}=await tile.boundingBox()
+        await touch('touchStart',{id:1,x:x+width/2,y:y+height/2})
+      }else await tile.hover()
+      const panel=p.locator('#effectInfo')
+      await panel.waitFor()
+      assert.match(await panel.innerText(),/5% of maximum HP.*every 0.25s/)
+      const rect=await panel.boundingBox()
+      assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.width<=width+.1&&rect.y+rect.height<=height+.1)
+      if(process.env.CAPTURE)await p.screenshot({path:shot+'spring-recovery'+width+'.jpg'})
+      // Arthur can trigger Holy Vanguard between two fountain pulses.
+      const remaining=await p.evaluate(()=>{
+        for(let i=0;i<8;i++)step()
+        const hero=game.player
+        return Math.ceil((hero.max-hero.hp)/(.05*hero.max)-1e-8)
+      })
+      assert.ok(remaining>0&&remaining<9)
+      await p.waitForFunction(n=>document.querySelector('#effectInfo').innerText.includes(n+' pulses left'),remaining)
+      await p.evaluate(()=>{for(let i=0;i<62;i++)step()})
+      if(touch){
+        await p.waitForFunction(()=>document.querySelector('#effectInfo').innerText.includes('Ended'))
+        await touch('touchEnd')
+      }else await p.mouse.move(0,0)
+      await tile.waitFor({state:'detached'})
       assert.deepEqual(errors,[])
       console.log(width,height,quality,flat?'Canvas':'WebGL','spawn layers, timing, respawn, fog and reduced motion OK')
       await p.close()

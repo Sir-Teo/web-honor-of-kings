@@ -132,11 +132,12 @@ test('both junglers escape boss slams through walkable ground and stay outside u
       const x=b.x+4*Math.cos(i*Math.PI/12),y=b.y+4*Math.sin(i*Math.PI/12)
       if(!open(x,y))continue
       tried++
-      // A sprint can clear even the center of the six-unit storm slam.
+      // Start inside the strike radius and keep sprint active through impact.
       Object.assign(u,{x,y,camp:b,speed:5,sprintUntil:g.time+2,nextShop:Infinity})
       Object.assign(b,{aggro:u,slam:g.time})
       riverTick(g,b,0)
-      for(let k=1;k<=hz;k++){
+      const ticks=Math.ceil((id==='tyrant'?1.5:1)*hz)
+      for(let k=1;k<=ticks;k++){
         g.time=b.spellAt+k/hz
         const start={x:u.x,y:u.y}
         g.bot(u,1/hz)
@@ -222,14 +223,15 @@ test('boss calls include nearby Smite and expire when the pit changes phase',()=
 test('a teammate with Smite answers lane calls and secures the creature through an overlapping enemy',()=>{
   for(const key of ['falcon','sprite']){
     const {g,j,e,a,c}=setup(),unit=g[key]
+    const sign=key==='falcon'?-1:1
     Object.assign(unit,{hp:1200})
-    Object.assign(j,{x:unit.x+12,y:unit.y,camp:null})
-    Object.assign(a,{x:unit.x+5,y:unit.y})
-    Object.assign(c,{x:unit.x+6,y:unit.y})
+    Object.assign(j,{x:unit.x+sign*12,y:unit.y,camp:null})
+    Object.assign(a,{x:unit.x+sign*5,y:unit.y})
+    Object.assign(c,{x:unit.x+sign*6,y:unit.y})
     Object.assign(e,unit.spawn,{hp:100})
     assert.ok(sendSignal(g,'auto',unit))
     assert.ok(activeCall(g,j))
-    j.x=unit.x+6
+    j.x=unit.x+sign*6
     g.bot(j,.03)
     assert.equal(unit.hp,0)
     assert.equal(e.hp,100)

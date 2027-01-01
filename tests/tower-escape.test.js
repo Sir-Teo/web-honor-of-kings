@@ -59,8 +59,8 @@ test('terrain and overlapping rings never force an escape back through a cleared
     let count=0,overlaps=0
     for(const d of rings){
       if(d.kind==='fountain')continue
-      for(const depth of [.7,3,6])for(let i=0;i<36;i++){
-        const start=point(d,i,depth)
+      for(const depth of [.7,3,6])for(let i=0;i<48;i++){
+        const start=point(d,i*36/48,depth)
         if(!open(start.x,start.y)||dist(start,rings.at(-1))<=rings.at(-1).range)continue
         Object.assign(u,start,{life:u.life+1,route:null,retreatPath:null,repathAt:null,skirt:null})
         if(rings.filter(o=>dist(u,o)<=o.range).length>1)overlaps++
@@ -82,14 +82,14 @@ test('terrain and overlapping rings never force an escape back through a cleared
         count++
       }
     }
-    assert.ok(count>750&&overlaps>100)
+    assert.ok(count>1000&&overlaps>120)
   }
 })
 
-test('a healthy bot cut off behind the crystal recalls once safe instead of walking into a tower',()=>{
-  const {g,u,rings}=setup(0)
-  const base=g.bases[1]
-  Object.assign(u,point(base,4,.7))
+for(const team of [0,1])test('team '+team+' recalls when cut off behind the crystal instead of walking into a tower',()=>{
+  const {g,u,rings}=setup(team)
+  const base=g.bases[1-team]
+  Object.assign(u,point(base,team?22:4,.7))
   for(let n=0;n<120&&!u.recall;n++){
     g.time+=dt
     g.bot(u,dt)
@@ -97,7 +97,7 @@ test('a healthy bot cut off behind the crystal recalls once safe instead of walk
   assert.ok(u.recall>g.time)
   assert.ok(rings.every(d=>dist(u,d)>d.range))
   assert.ok(!retreatRoute(g,u,u.spawn))
-  for(const d of g.defenses)if(d.team===1&&d.tier===1)d.hp=0
+  for(const d of g.defenses)if(d.team!==team&&d.tier===1)d.hp=0
   assert.ok(retreatRoute(g,u,u.spawn)?.length)
 })
 

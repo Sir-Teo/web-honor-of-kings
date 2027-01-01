@@ -1,4 +1,4 @@
-import {daybreakBonus} from './daybreak.js'
+import {skillCost} from './skill-mana.js'
 import {leadAim,kite,readyToTrack} from './bot-combat.js'
 import {basicReady} from './attack-speed.js'
 import {opponentLevel} from './difficulty.js'
@@ -14,7 +14,7 @@ import {focusBonus} from './score-signals.js'
 // when the marksman is under pressure.
 export function coverFire(g,u,order){
   const t=g.time,slot=u.hero.id===169?2:1
-  if(g.practice||u.nextScan>t||u.busy>t||!u.ranks[slot]||u.cd[slot]>t||u.mana<u.hero.cost[slot]||
+  if(g.practice||u.nextScan>t||u.busy>t||!u.ranks[slot]||u.cd[slot]>t||u.mana<skillCost(u,slot)||
     u.heroCombat>t-2||u.recall||u.retreat||u.silence>t||order?.type==='retreat'||order?.type==='caution'||
     opponentLevel(g,u)==='Easy')return false
   u.nextScan=t+.15
@@ -63,7 +63,7 @@ export function farmSpacing(g,u,m,dt){
      m.kind!=='minion'||m.lane!==2||u.hero.range<=5||
      basicReady(u,g.time)||!u.action?.startsWith('Atk')||
      opponentLevel(g,u)==='Easy')return false
-  let threat,nearest=u.range+daybreakBonus(u,g.time)
+  let threat,nearest=g.attackReach(u)
   if(dist(u,m)>nearest)return false
   for(const h of g.heroes){
     if(h.team===u.team||!h.hp||h.hp<h.max*.25||h.stun>g.time)continue

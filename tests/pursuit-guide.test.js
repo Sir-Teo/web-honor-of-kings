@@ -98,7 +98,7 @@ test('a chase can stop on the near bank without following the full corridor behi
   const {g,p,h,tick}=lane(109,[67,52],[78,41])
   g.order(null,h)
   const guide=pursuitGuide(g)
-  assert.ok(guide.via.length&&guide.seconds<2.6)
+  assert.ok(guide.via.length&&guide.seconds<2.7)
   assert.ok(guide.end.x>73&&guide.end.y>45)
   for(let k=0;k<120&&dist(p,h)>g.attackReach();k++)tick()
   assert.ok(dist(p,guide.end)<1e-5)
@@ -148,7 +148,7 @@ test('a displacement invalidates a cached bend even if the old waypoint is still
   assert.ok(clearLine(p,previous.path.at(-1)))
   const next=pursuitGuide(g)
   assert.equal(next.via.length,0)
-  assert.ok(Math.abs(dist(next.end,h)-8)<1e-5)
+  assert.ok(Math.abs(dist(next.end,h)-7.5)<1e-5)
   assert.ok(g.input.order.walk===previous)
   tick()
   assert.notEqual(g.input.order.walk,previous)
@@ -195,7 +195,7 @@ test('held attacks take the reachable bank without walking out of chase range',(
     assert.ok(guide.target===h)
     assert.ok(Math.abs(dist(guide.end,h)-g.attackReach())<1e-5)
     let steps=0
-    while(!p.lastStrike&&steps<70){
+    while(!p.lastStrike&&steps<Math.ceil(guide.seconds*30)+1){
       assert.equal(g.input.chase?.walk,walk)
       assert.ok(!g.input.order)
       assert.ok(dist(p,h)<=g.attackReach()+5)
@@ -213,7 +213,7 @@ test('held attacks take the reachable bank without walking out of chase range',(
 
 test('a blocked Close chase stays put and retries after changing distance or steering',()=>{
   for(const steer of [false,true]){
-    const {g,p,h,tick}=lane(109,[37,48],[43,42])
+    const {g,p,h,tick}=lane(109,[37,48],[42.5,42.25])
     Object.assign(g.settings,{chase:'close',chaseWhenMove:true})
     g.input.attack=true
     assert.ok(g.lockTarget(h))

@@ -1,20 +1,35 @@
+import {gaoActions} from './assets/gao-actions.js'
 import {warningArt} from './assets/shadow-warning.js'
 import {shadowRadius} from './gao.js'
 
-// Keep the warning independent of the three-second proximity reveal. Return
-// only a distance band, never a target, bearing or position for aim assist.
-export const warningReach=[0,10,6,3]
-export function shadowThreat(g,hero){
-  if(!hero.hp)return 0
-  if(g.replay)return hero.replayShadowWarning?.level??0
-  let level=0
+const {warning,maskDistance,maskStart,maskSpan}=gaoActions.stealth
+export const warningReach=[0,warning/1000,6,3]
+
+// Reproduce the graph's scrolling mask as a crop on the visible 37 rows.
+// Retain a sliver at maximum range so a fresh warning is always legible.
+function warningRow(d){
+  const offset=maskStart+Math.min(maskSpan,Math.floor(d*1000*maskSpan/maskDistance))
+  return 14+Math.round(37*(offset-maskStart)/(maskStart+maskSpan))
+}
+
+// Only record what an ally saw. Neither the alert nor its replay exposes
+// the caster's direction, coordinates or identity to targeting code.
+export function shadowWarning(g,hero){
+  if(!hero.hp)return
+  if(g.replay)return hero.replayShadowWarning
+  let nearest=Infinity
   for(const enemy of g.heroes){
     if(enemy.team===hero.team||enemy.hero.id!==153||!enemy.hp||!(enemy.hiddenUntil>g.time))continue
     const d=Math.hypot(enemy.x-hero.x,enemy.y-hero.y)
-    if(d<=warningReach[1]&&g.concealed(enemy,hero.team))level=Math.max(level,d<=warningReach[3]?3:d<=warningReach[2]?2:1)
+    if(d<nearest&&d<=warningReach[1]&&g.concealed(enemy,hero.team))nearest=d
   }
-  return level
+  if(!Number.isFinite(nearest))return
+  const level=nearest<=warningReach[3]?3:nearest<=warningReach[2]?2:1
+  return {level,row:warningRow(nearest)}
 }
+
+// Status messages and allied rescue decisions still use coarse bands.
+export const shadowThreat=(g,hero)=>shadowWarning(g,hero)?.level??0
 
 function layer(name,tint,game){
   const image=new Image()
@@ -57,8 +72,9 @@ export function shadowWarnings(game,reduced){
     prepare(bar){
       const u=bar.u
       if(u.team!==game.player.team)return
-      const level=shadowThreat(game,u)
-      if(!level){shown.delete(u);return}
+      const warning=shadowWarning(game,u)
+      if(!warning){shown.delete(u);return}
+      const {level,row}=warning
       const previous=shown.get(u)
       if(game.replay)shown.set(u,u.replayShadowWarning)
       else if(!previous||previous.level!==level||previous.life!==u.life){
@@ -66,6 +82,7 @@ export function shadowWarnings(game,reduced){
       }
       if(!fill.naturalWidth)return
       bar.warning=level
+      bar.warningRow=row??[0,37,26,14][level] // Legacy recordings only saved the band.
       bar.warningSize=Math.round(Math.max(36,bar.width*.53))
     },
     draw(ctx,bar){
@@ -73,7 +90,7 @@ export function shadowWarnings(game,reduced){
       if(!level)return
       // The visible gold artwork spans rows 14–50. Reveal it from the
       // bottom, with all three planes anchored to the displaced HP bar.
-      const row=[0,37,26,14][level],x=Math.round(bar.x-size/2),y=Math.round(bar.y-bar.warningTop)
+      const row=bar.warningRow,x=Math.round(bar.x-size/2),y=Math.round(bar.y-bar.warningTop)
       ctx.drawImage(base,x,y,size,size)
       ctx.drawImage(fill,0,row,64,51-row,x,y+row*size/64,size,(51-row)*size/64)
       if(!reduced.matches&&game.time-shown.get(u).at<warningArt.flash)ctx.drawImage(outline,x,y,size,size)

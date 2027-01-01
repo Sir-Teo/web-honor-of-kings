@@ -5,7 +5,7 @@ import {heroes} from '../web/heroes.js'
 import {placeTargets} from '../web/practice.js'
 import {shape} from '../web/aim.js'
 import {flamePreview} from '../web/flame-preview.js'
-import {requestSkill} from '../web/skill-buffer.js'
+import {requestSkill,cancelCastRequest} from '../web/skill-buffer.js'
 import {flameMotion,markFlamePaths} from '../web/flame-motion.js'
 import {barrageAim} from '../web/barrage-contacts.js'
 import {cinderAim,cinderFrames,cinderHits} from '../web/cinder-contacts.js'
@@ -227,6 +227,37 @@ test('a shorter stun, a barrier or control immunity changes the moving vortex fo
   }
 })
 
+test('Barrage follows a walking blocker until defeat and respects Destiny on a lethal hit',()=>{
+  for(const save of [false,true]){
+    const {g,u,a,step,trace,fire}=scene(0)
+    const front=g.makeHero(hero(166),1,1)
+    Object.assign(front,{x:u.x+2,y:u.y,hp:1,max:5000,revealed:20})
+    if(save)front.weapons=new Set([1127])
+    g.units.push(front)
+    g.heroes.push(front)
+    Object.assign(a,{x:u.x+9,hp:5000,max:5000})
+    g.bot=(e,dt)=>{if(e===front)g.walk(e,east,dt)}
+    step(4)
+    const v={...east,distance:9}
+    const {contacts,positions}=trace(v).plan
+    assert.ok(positions.get(front).x>front.x)
+    assert.equal(contacts.get(front).length,save?5:1)
+    assert.equal(contacts.get(a)?.length??0,save?0:4)
+    if(save){
+      // Destiny still stops all five projectiles, but only the hit
+      // that triggered it reaches the damage handler.
+      const hit=barrageForecast(g,u,front,contacts.get(front))
+      assert.equal(hit.count,1)
+      assert.equal(hit.protection,'Destiny')
+      assert.ok(g.cast(u,0,v))
+      step(28)
+      assert.equal(a.hp,a.max)
+      assert.ok(front.curtainUntil>g.time)
+    }else fire(v)
+    assert.equal(front.hp,save?1:0)
+  }
+})
+
 test('queued flame drags and smart taps share the last pre-cast walk, then keep their lanes fixed',()=>{
   for(const slot of [0,1])for(const lead of [false,true])for(const auto of [false,true]){
     const {g,u,a,step}=scene(slot)
@@ -250,6 +281,11 @@ test('queued flame drags and smart taps share the last pre-cast walk, then keep 
     assert.equal(g.fireballs.length,0)
     g.input.preview=null
     assert.ok(requestSkill(g,slot,auto?null:east))
+    const queued=view()
+    assert.equal(queued.slot,slot)
+    assert.equal(queued.origin.y,origin.y)
+    assert.ok(distance(queued.aim,v)<1e-8)
+    assert.deepEqual(slot?queued.plan.start:queued.plan.contacts,slot?plan.start:plan.contacts)
     step(12)
     const draw=g.fireballs[0]
     assert.ok(distance(draw.from,origin)<1e-8)
@@ -258,6 +294,24 @@ test('queued flame drags and smart taps share the last pre-cast walk, then keep 
     if(lead)assert.ok(distance(view().origin,origin)<1e-8)
     step(111)
     assert.equal(g.practice.combo?.hits??0,times?.length??0)
+  }
+})
+
+test('queued Angela guides keep tap distance and clear on cancel or expiry',()=>{
+  for(const slot of [0,1,2]){
+    const {g,u,a}=scene(slot)
+    Object.assign(g.settings,{leadAim:false,groupAim:false})
+    Object.assign(u,{silence:g.time+.3,ranks:[1,1,1]})
+    const view=()=>flamePreview(g,null,()=>false)
+    assert.ok(requestSkill(g,slot))
+    const q=g.input.bufferedSkill
+    assert.equal(view().slot,slot)
+    if(!slot)assert.equal(view().aim.distance,distance(u,a))
+    if(slot===2)assert.equal(view().plan.contacts.get(a).length,12)
+    q.until=g.time+.1
+    assert.equal(view(),undefined)
+    assert.ok(cancelCastRequest(g,q))
+    assert.equal(view(),undefined)
   }
 })
 
@@ -388,5 +442,90 @@ test('released Angela guides keep visible dashes while drawing and drop interrup
     else assert.equal(plan.contacts.get(v)?.length,slot?12:5)
     for(let n=0;n<110;n++)g.tick(1/30)
     assert.equal(g.practice.combo?.hits,[5,6,12][slot])
+  }
+})
+
+test('Chaos Cinders holds movement through tick six and then lets a reserved Barrage use its own heading',()=>{
+  for(const shift of [0,1.25]){
+    const {g,u,step}=scene(1)
+    g.bot=()=>{}
+    g.time=53
+    const start=u.y
+    g.input.move={x:0,y:1}
+    assert.ok(requestSkill(g,1,east))
+    const orb=g.fireballs[0]
+    assert.equal(orb.release,53.2)
+    assert.equal(u.shotReady,orb.release)
+    assert.equal(g.canRecall(u),false)
+    step(2)
+    u.y+=shift
+    const plan=flamePreview(g,null,()=>false)
+    assert.equal(plan.origin.y,u.y)
+    assert.equal(plan.draw.y,u.y)
+    assert.equal(orb.y,start)
+    const mana=u.mana
+    assert.ok(requestSkill(g,0,{x:0,y:-1,distance:4}))
+    assert.ok(g.input.bufferedSkill)
+    step(3)
+    assert.ok(u.mana>=mana) // Passive regeneration continues during the draw.
+    assert.equal(u.cd[0],0)
+    assert.ok(orb.drawing)
+    step(1)
+    assert.equal(u.y,start+shift)
+    assert.equal(orb.y,u.y)
+    assert.equal(orb.v.x,1)
+    assert.equal(orb.launched,true)
+    assert.equal(u.shotReady,0)
+    assert.equal(g.input.bufferedSkill,null)
+    assert.equal(g.fireballs.length,6)
+    assert.ok(g.fireballs.slice(1).every(p=>p.axis.y===-1&&p.release===53.4))
+    step(1)
+    assert.ok(u.y>orb.y)
+  }
+})
+
+test('control cancels the orb only through the draw, without recalling a Barrage',()=>{
+  for(const key of ['silence','stun','moonUntil'])for(const tick of [0,5,6]){
+    const {g,u,step}=scene(1)
+    g.bot=()=>{}
+    assert.ok(g.cast(u,0,east))
+    assert.ok(g.cast(u,1,east))
+    const orb=g.fireballs.at(-1)
+    step(tick)
+    u[key]=g.time+1
+    step(1)
+    assert.equal(g.fireballs.includes(orb),tick===6)
+    assert.equal(g.fireballs.filter(p=>p.slot===0).length,5)
+    assert.equal(u.shotReady,0)
+    if(tick<6){
+      assert.equal(u.busy,0)
+      assert.equal(u.castMotion,null)
+    }
+    step(23)
+    assert.equal(g.cinders.length,tick===6?1:0)
+  }
+})
+
+test('a Cinders preview stops at the lethal pulse and respects temporary Destiny protection',()=>{
+  for(const save of [false,true]){
+    const {g,u,a,step}=scene(1)
+    g.bot=()=>{}
+    a.hp=64
+    if(save)a.weapons=new Set([1127])
+    const zone=cinderAim(g,u,east,()=>false)
+    const hits=cinderHits(cinderFrames(g,zone),a,zone)
+    const forecast=cinderForecast(g,u,a,hits)
+    assert.equal(forecast.count,save?2:1)
+    assert.ok(forecast.lethal)
+    assert.ok(!a.curtainUntil)
+    assert.ok(g.cast(u,1,east))
+    step(tick(zone.start))
+    if(save){
+      assert.equal(a.hp,1)
+      step(29)
+      assert.ok(a.hp>0)
+      step(1)
+    }
+    assert.equal(a.hp,0)
   }
 })

@@ -54,13 +54,31 @@ export function attributePulses(){
 export function attributeRenderer(data,bar,reduced){
   const elapsed=attributePulses()
   let mask
-  function prepare(b,player,t,screenWidth,threat){
+  function prepare(b,player,t,screenWidth,threat,heroes,blocks,units){
     const {replayAttribute}=b.u
     const state=replayAttribute===undefined?attributeState(b.u,player,t):replayAttribute
     const age=replayAttribute?t-replayAttribute.start:elapsed(b.u,state,t)
     if(!state)return
     const anchor=b.u.boss?data.boss:data.hero
-    return {...attributeLayout(b,anchor,screenWidth,threat),...state,age,anchor}
+    let layout=attributeLayout(b,anchor,screenWidth,threat)
+    // Use the screen-edge layout when the right-hand icon would hide
+    // a nearby enemy's level dial or a wounded soldier's health.
+    if(heroes&&b.u===player&&layout.dx>0){
+      const occupied=(a,enemyOnly=false)=>{
+        const left=b.x+a.left-2,right=b.x+a.right+2,top=b.y+a.top-2,bottom=b.y+a.bottom+2
+        return heroes.some(other=>{
+          if(other===b||!other.u.hp||enemyOnly&&other.u.team===player.team)return false
+          const k=Math.max(.32,other.width/186)
+          return other.x-149*k<right&&other.x+97*k>left&&other.y-17*k<bottom&&other.y+43*k>top
+        })||units?.some(m=>m.laneBody&&m.x-m.left<right&&m.x+m.right>left&&
+          m.y-m.above<bottom&&m.y+m.below>top)||!enemyOnly&&blocks.some(o=>o.left<right&&o.right>left&&o.top<bottom&&o.bottom>top)
+      }
+      if(occupied(layout,true)){
+        const alt=attributeLayout(b,anchor,b.x,threat)
+        if(b.x+alt.left>=2&&!occupied(alt))layout=alt
+      }
+    }
+    return {...layout,...state,age,anchor}
   }
   function draw(ctx,b){
     const a=b.attribute

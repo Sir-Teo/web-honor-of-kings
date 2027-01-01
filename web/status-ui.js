@@ -167,6 +167,7 @@ export function statusStrip(root,g,signal){
       cells=Array.from(bar.children)
     }
     g.input.inspectStorm=selection?.live?.key==='stormUntil'
+    g.input.inspectAura=selection?.live?.key==='roamAura'||selection?.live?.key==='sharedAura'
     if(mode)describe(selection?.e,selection?.live)
     else if(!panel.hidden)panel.hidden=true
   }

@@ -1,3 +1,4 @@
+import {vaultFinish} from './vault-finish.js'
 import * as T from './lib/three.module.min.js'
 import {curveValue,particleAngle,particleFrame} from './particle-frame.js'
 import {particleBatch} from './particle-batch.js'
@@ -28,8 +29,10 @@ export function trailSamples(layer,age,distance,reduced,emit){
 
 export async function vaultParticles(parent,data,loader){
   const {smoke,daoguang:arc,BAOQI:dust,'Particle System':flash}=data.particles
-  const [fog,slash,cloud,glint]=await Promise.all([smoke,arc,dust,flash].map(layer=>
-    loader.loadAsync('assets/'+layer.file)))
+  const [fog,slash,cloud,glint,execute]=await Promise.all([
+    ...[smoke,arc,dust,flash].map(layer=>loader.loadAsync('assets/'+layer.file)),
+    parent.isScene?vaultFinish(parent,data.particles.execute,loader):null
+  ])
   const trail=particleBatch(parent,'Furious Advance smoke',fog)
   const blade=particleBatch(parent,'Furious Advance arc',slash,{additive:true,capacity:2})
   const burst=particleBatch(parent,'Furious Advance dust',cloud,{additive:true})
@@ -103,7 +106,7 @@ export async function vaultParticles(parent,data,loader){
   }
   const duration=vaultPreviewDuration(1)
   const from={x:0,y:-vaultReach}
-  return {smokeTrail,impact,
+  return {smokeTrail,impact,execute:execute?.draw,
     preview(t,remaining,body,camera,reduced){
       const time=(remaining?t:duration+t)-approachDelay
       if(time>=0)smokeTrail(time,from,{x:0,y:from.y+Math.min(time,approachDuration)/approachDuration*vaultReach},camera,reduced)
@@ -112,6 +115,6 @@ export async function vaultParticles(parent,data,loader){
         impact(t,x,y,z,0,body.scale.x,camera,reduced)
       }
     },
-    finish(){trail.finish();blade.finish();burst.finish();glow.finish()}
+    finish(){trail.finish();blade.finish();burst.finish();glow.finish();execute?.finish()}
   }
 }

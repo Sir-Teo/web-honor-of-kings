@@ -9,7 +9,7 @@ function arena(){
   const g=new Match(heroes.find(h=>h.id===129)),u=g.player,[a,b]=g.heroes.slice(5)
   g.wave=Infinity;g.bot=g.defend=()=>{}
   Object.assign(u,{x:50,y:50,ranks:[6,6,3]})
-  Object.assign(a,{x:57,y:50})
+  Object.assign(a,{x:56,y:50})
   Object.assign(b,{x:58,y:50})
   const advance=n=>{for(let i=0;i<n;i++)g.tick(1/30)}
   return {g,u,a,b,advance}
@@ -33,14 +33,14 @@ test('Leap of Fury travels during the APK jump, granting Rage per hero at impact
   a.y=b.y=u.y=48
   const hits=[]
   g.hurt=(_,e,n,magic,pure)=>hits.push([e.x,n,pure])
-  g.cast(u,2)
+  assert.ok(g.cast(u,2))
   advance(3);assert.equal(u.x,50)
   advance(5);assert.equal(u.x,48.5)
   advance(2);assert.ok(u.x>48.5&&u.x<50)
-  advance(6);assert.equal(u.x,56.5)
+  advance(6);assert.equal(u.x,55.5)
   advance(1);assert.equal(hits.length,0)
   advance(1)
-  assert.deepEqual(hits,[[57,640,true],[58,640,true]])
+  assert.deepEqual(hits,[[56,640,true],[58,640,true]])
   assert.equal(u.rage,2)
   assert.equal(a.dianRate,.6)
   assert.equal(b.dianSlow,g.time+3)
@@ -48,7 +48,7 @@ test('Leap of Fury travels during the APK jump, granting Rage per hero at impact
 })
 test('Dodging the landing denies the follow-up true damage buff',()=>{
   const {g,u,a,b,advance}=arena()
-  g.cast(u,2)
+  assert.ok(g.cast(u,2))
   a.y=b.y=60
   advance(26)
   assert.ok(!u.fury&&!u.rage)
@@ -66,7 +66,7 @@ test('Outburst snapshots its hit bonus at the stomp and halves recovery on miss'
   }
 })
 test('Enhanced attack charges only beyond normal reach and cleaves once per target',()=>{
-  for(const x of [52,55]){
+  for(const x of [52,54.75]){
     const {g,u,a,b,advance}=arena()
     a.x=x;b.x=x+1
     g.settings.target="near"
@@ -80,9 +80,9 @@ test('Enhanced attack charges only beyond normal reach and cleaves once per targ
     advance(2);assert.equal(hits.length,0)
     advance(1)
     assert.equal(hits.length,2)
-    if(x===55)assert.ok(u.x>50&&u.x<54)
+    if(x===54.75)assert.ok(u.x>50&&u.x<54)
     advance(7)
-    assert.equal(u.x,x===52?50:54)
+    assert.equal(u.x,x===52?50:x-1)
     assert.deepEqual(hits,[[x,u.atk+440],[x+1,u.atk+440]])
   }
 })
@@ -100,7 +100,7 @@ test('Dian Wei bots can cast through a stun without bypassing player controls',(
 })
 
 test('Leap preview matches the committed point up close, at range and beside terrain',()=>{
-  for(const [x,y,d] of [[50,50,.5],[50,48,7],[36,49,7]]){
+  for(const [x,y,d] of [[50,50,.5],[50,48,6],[36,49,6]]){
     const {g,u,a,advance}=arena()
     Object.assign(u,{x,y})
     Object.assign(a,{x:x+d,y,revealed:10})
@@ -160,7 +160,7 @@ test('Leap of Fury keeps its facing through a turn and only hits inside the forw
     [57,46.75,true],[57,49.251,false]]){
     const {g,u,a,b,advance}=arena()
     a.y=b.y=u.y=48
-    b.x=60
+    u.x=51;a.x=57;b.x=60
     assert.ok(g.cast(u,2))
     assert.equal(u.busy,.8)
     advance(16)
@@ -181,7 +181,7 @@ test('Leap of Fury keeps its facing through a turn and only hits inside the forw
 test('a second enemy can enter the landing field during the 200 ms window without refreshing Fury',()=>{
   const {g,u,a,b,advance}=arena()
   a.y=u.y=48;b.y=52
-  g.cast(u,2)
+  assert.ok(g.cast(u,2))
   advance(18)
   assert.equal(u.rage,1)
   const end=u.fury

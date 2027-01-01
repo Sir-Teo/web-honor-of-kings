@@ -104,11 +104,12 @@ export function flameLead(motion,u,target,aim){
 
 // The closest body wins only within the same sweep. A later sidestep
 // behind an earlier blocker cannot change who stopped the projectile.
-export function flameIntercept(motion,p){
+export function flameIntercept(motion,p,fallen){
   const {steps,paths}=motion
   for(const [i,{lo,hi,at}] of steps.entries()){
     let first
     for(const {e,points} of paths){
+      if(fallen?.has(e))continue
       const point=points?.[i]??e
       const x=point.x-p.x,y=point.y-p.y,d=x*p.v.x+y*p.v.y
       if(d<lo||d>hi+1e-8||Math.abs(x*p.v.y-y*p.v.x)>p.width+1e-8||first&&first.reach<=d)continue

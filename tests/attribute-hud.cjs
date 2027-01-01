@@ -23,6 +23,7 @@ async function run(){
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js')
         const {castDaji}=await import('./daji.js')
+        const {chill}=await import('./zhaojun.js')
         const atlas=await (await fetch('./assets/bars.json')).json()
         const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage,fill=proto.fillText
         window.paint={}
@@ -46,7 +47,8 @@ async function run(){
           if(window.g)return
           window.g=this
           g.time=90
-          window.me=Object.assign(g.player,{x:50,y:50,level:8,frostEnd:92,frostRate:.4})
+          window.me=Object.assign(g.player,{x:50,y:50,level:8})
+          chill({level:15},me,g.time)
           window.enemy=Object.assign(g.heroes[5],{x:54,y:50,stun:91,charmEnd:91})
           Object.assign(g.heroes[6],{x:54,y:50.4})
           window.strike=(v=enemy)=>{
@@ -57,6 +59,16 @@ async function run(){
         }
       })
       await press('.confirm button')
+      const frost=p.locator('#buffs [data-effect="chill"]')
+      await frost.waitFor({state:'visible'})
+      assert.equal(await frost.getAttribute('data-timer'),'2.0s')
+      if(!hasTouch){
+        await p.keyboard.press('F3')
+        const panel=p.locator('#effectInfo')
+        for(let i=0;i<10&&await panel.getAttribute('data-effect')!=='chill';i++)await p.keyboard.press('ArrowRight')
+        assert.match(await panel.innerText(),/Movement speed −25%.*Attack speed −53%/)
+        await p.keyboard.press('Escape')
+      }
       for(const n of [1,2,3]){
         if(n>1)await p.evaluate(()=>{paint={};strike()})
         await p.waitForFunction(n=>paint.count===n&&paint.slow,n)
@@ -67,6 +79,7 @@ async function run(){
         const [x,y,size]=paint.defense
         assert.ok(size>=20&&x>=0&&x+size<=width&&y>=0&&y+size<=height,JSON.stringify(paint))
       }
+      await p.waitForSelector('#buffs [data-effect="chill"][data-timer="1.7s"]')
       if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/attr-')+width+'.jpg'})
       for(const mode of ['capped','hidden','visible','expired']){
         await p.evaluate(mode=>{

@@ -1,20 +1,19 @@
 import {inCombat} from './match-clock.js'
-// The next phase can already be on the scoreboard while the old boss is down.
-export function bossGold(buff,dark){
-  if(buff==='storm')return 170
-  if(buff==='tyrant')return dark?136:71
-  return dark?58:34
-}
-
+import {riverActions} from './assets/river-actions.js'
+export const bondPenalty=early=>riverActions.bond.penalty[early?0:1]
+export const bondDuration=riverActions.bond.duration/1000
 // Snapshot the penalty when the boss falls. It can span a pit transition.
-export const bossMultiplier=(u,v,t)=>v.boss&&u.primalUntil>t?(u.primalEarly?.5:.4):1
+export const bossMultiplier=(u,v,t)=>v.boss&&u.primalUntil>t?1-bondPenalty(u.primalEarly):1
 export function reignDamage(u,hero){
-  const scale=u.level+2
-  return scale*(u.darkReign?(hero?30:50):(hero?10:30))
+  const {hero:heroes,other}=riverActions.reign
+  const [base,growth]=(hero?heroes:other)[u.darkReign?1:0]
+  return base+u.level*growth
 }
+const [combatSpeed,extraSpeed]=riverActions.reign.speed
+export const reignCombat=combatSpeed/10000,reignRoaming=(combatSpeed+extraSpeed)/10000
 export function reignSpeed(u,t){
   if(!u.darkReign||!(u.reign>t+1e-8))return 0
-  return inCombat(u,t)?.1:.15
+  return inCombat(u,t)?reignCombat:reignRoaming
 }
 
 const stealGold=60
@@ -38,8 +37,6 @@ export function awardSteal(g,u,b,event){
   if(!u.hero||!(b.contest?.loss[1-u.team]>b.max/2+1e-8))return
   event.steal=stealGold
   u.gold+=stealGold
-  if(u===g.player){
-    g.effect('gold',u,u,'#ffdf79',1.7,1,'+'+stealGold+'g').curve='kill'
-    g.cue(u,'kill-bonus')
-  }
+  if(u===g.player)g.cue(u,'kill-bonus')
+  return stealGold
 }

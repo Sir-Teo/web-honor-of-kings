@@ -5,6 +5,7 @@ import {animate,instantiate,playableClip} from '../web/models.js'
 import {caiYanActions} from '../web/assets/cai-yan-actions.js'
 import {dajiActions} from '../web/assets/daji-actions.js'
 import {angelaActions} from '../web/assets/angela-actions.js'
+import {timePose} from '../web/time-motion.js'
 import {sunBinActions} from '../web/assets/sun-bin-actions.js'
 import {houYiActions} from '../web/assets/hou-yi-actions.js'
 import {vaultFlights,vaultPose} from '../web/yu-timing.js'
@@ -201,9 +202,9 @@ export function sampleTime(){
   model.scale.multiplyScalar(1.25)
   return [sunBinActions.bomb,sunBinActions.lapse].map(({release},i)=>{
     const clip=motion(118,i?'Spell3':'Spell1')
-    const frame=release*clip.rate/1000
+    const elapsed=timePose(i*2,release/1000,clip),frame=elapsed*clip.rate
     if(clip.rate!==30||frame>clip.rows.length-1)throw Error('Invalid Sun Bin release')
-    animate(model,clip,release/1000,false,true)
+    animate(model,clip,elapsed,false,true)
     model.updateMatrixWorld(true)
     const {x,y,z}=point(model,i?'L':'both')
     return [frame,clip.rows.length-1,...[z,x,y].map(n=>Number(n.toFixed(5)))]

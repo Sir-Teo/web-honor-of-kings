@@ -1,4 +1,4 @@
-import {afterglowScale,afterglowSlow,sunSlow} from './hou-yi.js'
+import {afterglowScale,slowAfterglow} from './hou-yi.js'
 import {bombRadius,slowOrdnance} from './luban.js'
 import {impactTime} from './match-clock.js'
 
@@ -41,7 +41,7 @@ export function laneBlasts(g,team,seconds,zones,aim){
         const hp=b.hp,power=magic?z.power(b):z.damage
         if(!hit(z.u,b,power,magic?'sun':'ordnance',{magic}))continue
         if(b.kind!=='minion')continue
-        if(magic)sunSlow(frame,b,afterglowSlow(z.rank,afterglowScale(z.center,b)),2)
+        if(magic)slowAfterglow(frame,b,z.rank,afterglowScale(z.center,b))
         else slowOrdnance(frame,b,z.kind,z.rank)
         if(hp>b.hp)z.mark?.(b,hp)
       }

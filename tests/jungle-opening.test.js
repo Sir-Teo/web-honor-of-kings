@@ -141,6 +141,19 @@ test('ranged jungle spacing preserves pursuit and the first circuit outranks a r
   assert.equal(jungleTarget(g,u),c)
 })
 
+test('a ranged bot stays within firing distance when a boar can shoot farther',()=>{
+  const {g,jungler:u}=setup(169)
+  g.time=60
+  const piglet=g.camps.find(m=>m.side===u.team&&m.buff==='piglet')
+  g.golem(piglet,0)
+  piglet.aggro=u
+  const reach=g.attackReach(u)
+  assert.ok(reach<piglet.range)
+  Object.assign(u,{x:piglet.x-reach,y:piglet.y})
+  kiteCamp(g,u,piglet,reach,1/30)
+  assert.ok(dist(u,piglet)<=reach+1e-8)
+})
+
 test('a jungler saves Recovery through an imminent camp fight and spends it on the long crossing',()=>{
   const {g,jungler:u,c}=setup(142)
   g.time=55
@@ -176,7 +189,7 @@ test('both starting junglers clear the boars on the crossing and reach level fou
   const junglers=g.heroes.filter(h=>h.hero.lane==='Jungle')
   assert.equal(junglers.length,2)
   const times=new Map()
-  for(let i=0;i<90*30&&times.size<2;i++){
+  for(let i=0;i<95*30&&times.size<2;i++){
     g.tick(1/30)
     for(const u of junglers)if(u.level>=4&&!times.has(u)){
       assert.ok(g.camps.filter(c=>c.side===u.team&&['boar','piglet'].includes(c.buff)).every(c=>c.life>1))
@@ -186,13 +199,11 @@ test('both starting junglers clear the boars on the crossing and reach level fou
   }
   for(const u of junglers){
     const time=times.get(u)
-    if(u.hero.id===167){
-      // An early Fire Falcon pays the last 20 gold for the jungle upgrade
-      // before the boars. Without it Wukong buys after the first piglet.
-      const earlyGold=g.objectives.some(o=>o.name==='Fire Falcon'&&o.team===u.team&&o.time<63)
-      const expectedTick=earlyGold?2231:2239
-      assert.ok(Math.abs(time-expectedTick/30)<.25,u.hero.name+' '+time)
-    }else assert.ok(time>=75&&time<=90,u.hero.name)
+    // At these camp prices both junglers can upgrade before Crimson.
+    assert.ok(u.jungle.tier>=2)
+    // Ying spends her first Spear Will to recover both basic skills sooner.
+    const expected=u.hero.id===167?78.53:80.7
+    assert.ok(Math.abs(time-expected)<.25,u.hero.name+' '+time)
   }
 })
 

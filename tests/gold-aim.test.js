@@ -12,6 +12,8 @@ import {requestSkill} from '../web/skill-buffer.js'
 import {garudaActions} from '../web/assets/garuda-actions.js'
 import {formationStart,formationEnd,formationScan} from '../web/garuda-motion.js'
 import {skillDetails} from '../web/skill-details.js'
+import {statusList} from '../web/status-list.js'
+import {wingSpeed} from '../web/garuda.js'
 import {dist} from '../web/kits.js'
 import {tickRate} from '../web/match-clock.js'
 import {travel} from '../web/nav.js'
@@ -258,6 +260,33 @@ function blessing(){
   return {...scene,guide,cast}
 }
 
+test('Blessing keeps its shield through speed expiry, replaces it on recast and ends at break',()=>{
+  const {g,u,v,step,cast}=blessing()
+  u.ranks[1]=3
+  u.magic=200
+  const buff=()=>statusList(g).find(b=>b.key==='wingSpeed')
+  cast()
+  assert.deepEqual(buff().label,['470 shield','Speed 3.0s'])
+  assert.equal(wingSpeed(u,g.time),205)
+  step(90)
+  assert.equal(wingSpeed(u,g.time),25)
+  assert.deepEqual(buff().label,['470 shield'])
+  assert.equal(buff().end,undefined)
+  const hp=u.hp
+  g.hurt(v,u,130,false,true)
+  assert.equal(u.hp,hp)
+  assert.equal(u.shield,340)
+  u.cd[1]=0
+  u.magic=0
+  cast()
+  assert.equal(u.shield,360)
+  g.hurt(v,u,370,false,true)
+  assert.equal(u.hp,hp-10)
+  assert.deepEqual(buff().label,['Speed 3.0s'])
+  step(90)
+  assert.equal(buff(),undefined)
+})
+
 test('Blessing hits immediately at the APK radius and replaces the old shield once',()=>{
   for(const [rank,magic] of [[1,0],[2,38],[6,735]]){
     const {g,u,v,b,guide,cast,step}=blessing()
@@ -279,7 +308,7 @@ test('Blessing hits immediately at the APK radius and replaces the old shield on
     assert.equal(v.hp,contacts.get(v).remaining)
     assert.equal(u.shield,plan.shield)
     assert.equal(shieldLabel,Math.round(u.shield)+' shield')
-    assert.equal(u.shieldUntil,3)
+    assert.equal(u.shieldUntil,Infinity)
     assert.equal(u.wingSpeed,3)
     assert.equal(u.busy,garudaActions.blessing.active/1000)
     b.x=52

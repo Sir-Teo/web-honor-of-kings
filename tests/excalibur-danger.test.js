@@ -85,6 +85,8 @@ test('Flash stays locked on open ground and leaves the landing circle at the new
 
 test('a Flash into unseen brush freezes the landing at the last tracked position',()=>{
   const {g,h,step}=scene()
+  Object.assign(h,{x:49,y:47})
+  step()
   Object.assign(h,{x:47,y:43})
   step()
   const dest=flashLanding(h,west)
@@ -92,7 +94,7 @@ test('a Flash into unseen brush freezes the landing at the last tracked position
   assert.equal(flashThreat(g,dest).label,'Clears Excalibur')
   assert.ok(g.useCommon(h,west))
   assert.ok(!groundWarning(g)&&!incomingHits(g,h))
-  step(10)
+  step(9)
   assert.equal(h.taken,0)
   assert.equal(g.pulseFields[0].x,47)
   assert.equal(g.pulseFields[0].y,43)
@@ -209,8 +211,10 @@ test('landing in tower range counts the leaping attacker exactly once for every 
 
 test('a long Flash can briefly put Arthur beyond team sight before the leap catches up',()=>{
   const {g,h,step}=scene()
+  Object.assign(h,{x:52,y:47})
+  step()
   Object.assign(h,{x:54,y:45})
-  step(6)
+  step(5)
   const east={x:1,y:0}
   assert.equal(flashThreat(g,flashLanding(h,east)).locked,true)
   assert.ok(g.useCommon(h,east))

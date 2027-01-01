@@ -1,3 +1,7 @@
+import {chill} from '../web/zhaojun.js'
+import {attackPenalty} from '../web/attack-speed.js'
+import {clearSlows} from '../web/traits.js'
+import {capeTick} from '../web/blazing-cape.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync} from 'node:fs'
@@ -10,7 +14,7 @@ import {castDaji,captivatePenalty} from '../web/daji.js'
 import {activateRoam,roamTick} from '../web/roaming.js'
 import {startHunt,huntTick} from '../web/hunting.js'
 import {chargeImpact} from '../web/arthur.js'
-import {defenseTick,resetDefense} from '../web/defense-items.js'
+import {resetDefense} from '../web/defense-items.js'
 
 const hero=id=>heroes.find(h=>h.id===id)
 const find=(g,key)=>statusList(g).find(e=>e.key===key)
@@ -34,6 +38,25 @@ test('Smite Aura speed and slow count down in tenths through their last tick',()
     g.time=62
     assert.equal(find(g,key),undefined)
   }
+})
+
+test('Chill shows the movement and attack penalties on a shared, resistible timer',()=>{
+  const g=new Match(hero(166)),p=g.player
+  p.boots=1422
+  g.time=31
+  chill({level:8},p,g.time)
+  assert.equal(find(g,'chill').label,'Chill 1.5s')
+  assert.equal(find(g,'chill').timer,'1.5s')
+  assert.match(find(g,'chill').detail,/Movement speed −25%.*Attack speed −39%/)
+  g.time+=.75
+  assert.match(find(g,'chill').detail,/Movement speed −12.5%.*Attack speed −19.5%/)
+  assert.equal(attackPenalty(p,g.time),.195)
+  chill({level:1},p,g.time)
+  assert.equal(attackPenalty(p,g.time),.25)
+  assert.equal(find(g,'chill').end,g.time+1.5)
+  clearSlows(p)
+  assert.equal(attackPenalty(p,g.time),0)
+  assert.equal(find(g,'chill'),undefined)
 })
 
 test('each hero has a source image for every skill and valid starting effects',()=>{
@@ -272,12 +295,12 @@ test('Imperil identifies the most recent item hit and shows the effective healin
     assert.equal(info.end,g.time+2.5)
   }
   g.time=30
-  defenseTick(g,cape,1)
+  capeTick(g,cape,1)
   verify(1331,65)
   g.time=31
   p.wounded=32
   g.hurt(staff,p,100,true,false,false,staff.hero.skills[0][0])
-  verify(12211,50)
+  verify(12211,10)
   assert.match(find(g,'imperil').detail,/takes priority/)
   g.time=32
   g.hurt(blade,p,100)
@@ -324,18 +347,24 @@ test('nearby ally auras show the actual shared stats and disappear outside the a
     assert.equal(entry.label,label)
     assert.match(entry.detail,detail)
     a.x+=9
+    g.time+=.4
+    roamTick(g,0)
+    assert.equal(find(g,'sharedAura').label,label)
+    g.time+=.1
     roamTick(g,0)
     assert.equal(find(g,'sharedAura'),undefined)
   }
 })
 
-test('Shadow proximity warnings start at three seconds and drop on whole seconds',()=>{
+test('Shadow proximity warnings count down in tenths without an early zero',()=>{
   const g=new Match(hero(153))
   for(const start of [64,158]){
     Object.assign(g.player,{hiddenUntil:60,detected:start/30})
     for(let tick=0;tick<90;tick++){
       g.time=(start+tick)/30
-      assert.equal(find(g,'warning').label,'Revealed in '+Math.ceil((90-tick)/30)+'s')
+      const expected=(Math.ceil((90-tick)/3)/10).toFixed(1)+'s'
+      assert.equal(find(g,'warning').label,'Revealed in '+expected)
+      assert.equal(find(g,'warning').timer,expected)
     }
   }
 })
@@ -351,17 +380,23 @@ test('Frozen Heart countdown drops on the same ticks as other timed effects',()=
 
 test('Sling counts down to detonation in both badge layouts and tracks the spent stun',()=>{
   const g=new Match(hero(174))
-  g.player.dagger={until:1}
+  Object.assign(g.player,{max:5000,hp:4000,daggerSlowAt:0,daggerSlow:.75,
+    dagger:{until:1,base:140,rate:.125}})
   g.time=10/30
   const badge=find(g,'dagger')
   assert.equal(badge.label,'Sling 0.7s')
   assert.equal(badge.timer,'0.7s')
   assert.match(badge.detail,/next hit can stun/)
+  assert.match(badge.detail,/Slow now 90%/)
+  assert.match(badge.detail,/265 physical damage before defenses/)
+  g.player.hp=4800
   g.player.dagger.triggered=true
   g.time=29/30
   const spent=find(g,'dagger')
   assert.equal(spent.timer,'0.03s')
   assert.match(spent.detail,/spent its stun/)
+  assert.doesNotMatch(spent.detail,/Slow now/)
+  assert.match(spent.detail,/165 physical damage before defenses/)
   g.time=1
   assert.ok(!find(g,'dagger'))
 })
@@ -444,4 +479,53 @@ test('the vault timer becomes a fading speed bonus on landing or early cancellat
     step(1)
     assert.ok(!tile())
   }
+})
+
+test('the aura owner sees the applied bonus and the number of teammates receiving it',()=>{
+  for(const [id,label,detail] of [[1714,'Defense +36',/0.4% max HP/],[1721,'Attack speed +20%',/15% cooldown reduction/]]){
+    const g=new Match(hero(166)),[p,a,b]=g.heroes
+    Object.assign(p,{x:50,y:50,gold:5000})
+    Object.assign(a,{x:50,y:58})
+    Object.assign(b,{x:50,y:59})
+    assert.ok(purchase(p,indexOf(id)))
+    roamTick(g,0)
+    const entry=find(g,'roamAura')
+    check([entry])
+    assert.equal(entry.label,label)
+    assert.match(entry.detail,detail)
+    assert.match(entry.detail,/1 ally receives half/)
+    assert.equal(find(g,'sharedAura'),undefined)
+    b.y=50
+    g.time=.3
+    roamTick(g,0)
+    assert.match(find(g,'roamAura').detail,/1 ally receives half/)
+    g.time=.5
+    roamTick(g,0)
+    assert.match(find(g,'roamAura').detail,/2 allies receive half/)
+    p.hp=0
+    roamTick(g,0)
+    assert.equal(find(g,'roamAura'),undefined)
+  }
+})
+
+test('Shadow entry and exit bonuses keep independent timers through a quick reveal',()=>{
+  const g=new Match(hero(153)),u=g.player
+  g.wave=Infinity
+  g.bot=g.defend=()=>{}
+  g.shadow(u)
+  for(let i=0;i<45;i++)g.tick(1/30)
+  assert.equal(find(g,'fadeSpeed').end,6.5)
+  assert.equal(find(g,'shadowSpeed'),undefined)
+  g.time=2
+  g.reveal(u)
+  assert.equal(find(g,'fadeSpeed').end,6.5)
+  assert.equal(find(g,'shadowSpeed').end,7)
+  assert.notEqual(find(g,'fadeSpeed').icon,find(g,'shadowSpeed').icon)
+  assert.match(find(g,'fadeSpeed').detail,/15% movement speed/)
+  assert.match(find(g,'shadowSpeed').detail,/30% attack speed/)
+  g.time=6.5
+  assert.equal(find(g,'fadeSpeed'),undefined)
+  assert.equal(find(g,'shadowSpeed').end,7)
+  g.time=7
+  assert.equal(find(g,'shadowSpeed'),undefined)
 })

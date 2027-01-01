@@ -552,3 +552,71 @@ test('shop changes open on the same tick as the visible countdown and 20 minute 
   assert.ok(purchase(p,indexOf(1349)))
   assert.equal(p.buildLog.at(-1).at,1200)
 })
+
+test('both aura branches sample moving allies separately for entry and combat bonuses',()=>{
+  for(const [id,kind,stat,bonus] of [[1714,'Guardian','auraDefense',18],[1724,'Guardian','auraDefense',32.5],
+    [1711,'Agility','auraSpeed',6],[1721,'Agility','auraSpeed',10]]){
+    const {g,p,a,at}=setup(id),h=g.heroes[2]
+    const start=13565/30
+    Object.assign(h,{x:p.x+8.001,y:p.y})
+    p.hp=0
+    at(start-.1)
+    p.hp=p.max
+    at(start)
+    assert.equal(a[stat],bonus)
+    h.x=p.x+8
+    a.x=p.x+8.001
+    at(start+5/30)
+    assert.equal(h.sharedAura,null)
+    at(start+6/30)
+    assert.equal(h.sharedAura,kind)
+    assert.equal(h.sharedAuraAt,start+6/30)
+    assert.equal(a.sharedAura,null)
+    at(start+14/30)
+    assert.equal(a[stat],bonus)
+    assert.equal(h[stat],0)
+    at(start+15/30)
+    assert.equal(a[stat],0)
+    assert.equal(h[stat],bonus)
+    assert.equal(h.auraSource,p)
+    h.x+=1
+    at(start+1.74)
+    assert.equal(h[stat],0)
+    h.x-=1
+    at(start+1.99)
+    assert.equal(h[stat],0)
+    at(start+2)
+    assert.equal(h[stat],bonus)
+    assert.equal(h.sharedAuraAt,null)
+  }
+})
+
+test('a shared grant clears on death, sale, upgrade or a new owner between scans',()=>{
+  const {g,p,a,at}=setup(1714)
+  a.hp=0
+  at(.1)
+  assert.equal(a.auraSource,null)
+  a.hp=a.max
+  at(.2)
+  assert.equal(a.auraDefense,0)
+  assert.ok(purchase(p,indexOf(1724)))
+  at(.23)
+  assert.equal(a.auraDefense,32.5)
+  a.gold=10100
+  assert.ok(purchase(a,indexOf(1721)))
+  p.gold+=200
+  at(.26)
+  assert.equal(p.auraDefense,0)
+  assert.equal(p.auraSpeed,10)
+  assert.equal(a.auraSpeed,20)
+  assert.equal(p.auraSource,a)
+  assert.ok(sell(a,0))
+  at(.3)
+  assert.equal(p.auraSpeed,0)
+  assert.equal(a.auraDefense,32.5)
+  assert.ok(sell(p,0))
+  at(.33)
+  assert.equal(a.auraDefense,0)
+  assert.equal(a.auraSource,null)
+  assert.equal(g.roaming[p.team].aura,null)
+})

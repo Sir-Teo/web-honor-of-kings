@@ -1,6 +1,8 @@
 import {consortYuActions} from './assets/consort-yu-actions.js'
+import {effectRate} from './effect-values.js'
+import {advanceTime} from './match-clock.js'
 
-const {oak,vault}=consortYuActions
+const {oak,vault,stats}=consortYuActions
 export const oakRelease=oak.release/1000,oakLock=oak.recovery/1000,oakDuration=oak.duration/1000
 // Travel is measured at the center of the box. The aim guide instead
 // spans the rear edge on spawn through the front edge at maximum travel.
@@ -9,6 +11,26 @@ export const oakPath={spawn,front,distance,reach:spawn+distance+front,radius:oak
   delay:oak.delay/1000,speed:oak.speed/1000,height:oak.height/1000}
 export const oakLane={lo:spawn-front,hi:oakPath.reach,width:oakPath.radius}
 export const oakScale=count=>Math.max(.4,1-.15*count)
+export const vaultSpeedBonus=rank=>effectRate(stats.vaultSpeed,rank)
+export const vaultHasteDelay=vault.haste/1000,vaultHasteDuration=stats.vaultSpeed.duration/1000
+export const vaultSlow=stats.vaultSlow.base/10000,vaultSlowDuration=stats.vaultSlow.duration/1000
+export const windsMove=rank=>effectRate(stats.winds,rank)
+// The APK gives the base and total-attack ratio. Keep the estimated
+// level bonus separate from the ordinary per-skill-rank growth field.
+export function dryadPower(level,attack){
+  const bolt=stats.dryadBolt
+  return bolt.base+Math.round(bolt.base*(level-1)/14)+bolt.attack/10000*attack
+}
+export const dryadSlow=level=>effectRate(stats.dryadSlow,level-1)
+export const dryadDuration=stats.dryadSlow.duration/1000
+
+// Forecast on a copy or apply on the first tick to reach the effect.
+// The buff's lifetime starts on the action clock, before touchdown.
+export function applyVaultHaste(u,cast){
+  u.vaultSpeed=advanceTime(cast.start,vaultHasteDelay+vaultHasteDuration)
+  u.vaultBoost=cast.boost
+  return u
+}
 export const vaultContact=vault.contact/1000,vaultLanding=vault.landing/1000
 const takeoff=vault.takeoff/1000,arrival=vault.arrival/1000,retreat=vault.retreat/1000
 const phase=(t,start,end)=>Math.max(0,Math.min(1,(t-start)/(end-start)))
@@ -24,7 +46,7 @@ export const vaultFlights=vault.volleys.map(tier=>tier.map(({at,bolt})=>{
 
 // Show a full-range six-bolt cast in the hero viewer. The second ray
 // burst is 0.2 s after impact and fades over the next 0.5 s.
-export const vaultReach=12
+export const vaultReach=stats.reach/1000
 // Allow a four-unit Flash during the approach, measured from takeoff.
 export const vaultTracks=(from,p)=>Math.hypot(from.x-p.x,from.y-p.y)<=vaultReach+4
 export const vaultPreview=vaultFlights.at(-1).map(b=>{

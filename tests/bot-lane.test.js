@@ -161,7 +161,7 @@ test('a regrouping hero steps back inside XP range during Dew or Recovery withou
       assert.ok(dist(u,tower)<2)
       const xp=u.xp
       g.hurt(tower,m,2000)
-      assert.equal(u.xp-xp,65)
+      assert.equal(u.xp-xp,48)
     }else assert.ok(dist(u,m)>10,mode)
   }
 })
@@ -188,8 +188,8 @@ test('a retreating marksman holds reward range only for a safe imminent tower fi
     if(mode==='clear'||mode==='bolt'){
       assert.equal(dist(m,u),before)
       g.hurt(tower,m,500)
-      assert.equal(u.gold,42)
-      assert.equal(u.xp,65)
+      assert.equal(u.gold,41)
+      assert.equal(u.xp,48)
       g.bot(u,1/30)
     }
     assert.ok(dist(m,u)>before,mode)
@@ -529,7 +529,7 @@ test('the roamer saves a safe wave for an approaching marksman and releases it o
     assert.equal(g.shots[0].v,m)
     g.hurt(r,m,500)
     assert.equal(carry.gold,150)
-    assert.equal(carry.xp,60)
+    assert.equal(carry.xp,72)
     assert.equal(g.roaming[team].drops.length,0)
   }
 })
@@ -598,12 +598,14 @@ test('roamers give a marksman outside sharing range a brief chance to finish the
     Object.assign(carry,{x:42,y:50,gold:0})
     assert.equal(lanePlan(g,r,f),undefined)
     g.attack(carry,f)
+    assert.equal(lanePlan(g,r,f),undefined)
+    carry.x=39.9
     assert.equal(lanePlan(g,r,f).wait,true)
     g.bot(r,1/30)
     assert.equal(r.attackAt,undefined)
     g.hurt(carry,f,1000)
-    assert.equal(carry.gold,75)
-    assert.equal(carry.xp,90)
+    assert.equal(carry.gold,74)
+    assert.equal(carry.xp,86)
   }
 })
 
@@ -613,17 +615,23 @@ test('a roamer continues the Falcon fight on danger, timeout or a change of plan
   g.time=45
   Object.assign(r,{x:50,y:50,roam:{tier:1}})
   Object.assign(f,{x:50,y:50,hp:225,aggro:carry})
-  Object.assign(carry,{x:42,y:50,next:45.5})
+  Object.assign(carry,{x:39.9,y:50,next:45.5})
   Object.assign(enemy,{x:55,y:50})
   assert.equal(lanePlan(g,r,f),undefined)
   enemy.hiddenUntil=50
   assert.equal(lanePlan(g,r,f).wait,true)
-  for(const [actor,key,value] of [[carry,'retreat',true],[carry,'x',43],[carry,'hp',0],[r,'hp',100],[g,'time',46.51]]){
+  for(const [actor,key,value] of [[carry,'retreat',true],[carry,'x',40],[carry,'hp',0],[r,'hp',100],[g,'time',46.51]]){
     const prior=actor[key]
     actor[key]=value
     assert.equal(lanePlan(g,r,f),undefined,key)
     actor[key]=prior
   }
+  g.time=120
+  Object.assign(enemy,enemy.spawn)
+  carry.next=120.5
+  assert.equal(lanePlan(g,r,f),undefined)
+  f.life++
+  assert.equal(lanePlan(g,r,f).wait,true)
 })
 
 test('a level one laner gives ground briefly when trailing under fire from several minions',()=>{
@@ -685,26 +693,28 @@ test('the marksman steps into Falcon sharing range between attacks and gets the 
     const r=ally('Roaming'),u=ally('Farm Lane')
     g.time=44
     g.wave=Infinity
-    Object.assign(f,{x:50,y:47,hp:2000,spawn:{x:50,y:47},busy:47})
+    Object.assign(f,{x:52.2,y:47,hp:2000,spawn:{x:52.2,y:47},busy:47})
     Object.assign(r,{x:49,y:47,roam:{tier:1}})
-    Object.assign(u,{x:42,y:47,gold:0,nextShop:100,cd:[99,99,99]})
+    Object.assign(u,{x:44.2,y:47,gold:0,nextShop:100,cd:[99,99,99]})
     const think=g.bot.bind(g)
     g.bot=(h,dt)=>{if(h===u)think(h,dt)}
     g.defend=g.playerActions=()=>{}
     g.attack(u,f)
     assert.equal(lanePlan(g,u,f),undefined)
     const contact=u.swingMotion.contact
+    // Simulate a displacement just beyond the collection boundary.
     for(let i=0;i<30;i++){
+      if(g.time<contact&&g.time+1/30>=contact)u.x=42
       g.tick(1/30)
-      if(g.time<contact)assert.equal(u.x,42)
-      if(dist(u,f)<=7&&f.hp<2000)break
+      if(g.time<contact)assert.equal(u.x,44.2)
+      if(dist(u,f)<=10&&f.hp<2000)break
     }
     assert.ok(f.hp<2000)
-    assert.ok(dist(u,f)<=7,u.hero.name)
+    assert.ok(dist(u,f)<=10,u.hero.name)
     const before=u.gold,xp=u.xp
     g.hurt(r,f,1e4)
-    assert.equal(u.gold-before,75)
-    assert.equal(u.xp-xp,90)
+    assert.equal(u.gold-before,74)
+    assert.equal(u.xp-xp,86)
   }
 })
 
@@ -713,11 +723,11 @@ test('Falcon sharing movement respects danger, visibility, windup and the next a
   const r=g.heroes.find(h=>h.team===u.team&&h.hero.lane==='Roaming')
   Object.assign(f,{x:50,y:47,hp:1000})
   Object.assign(r,{x:50,y:47})
-  Object.assign(u,{x:42,y:47,next:81,action:'Atk1'})
+  Object.assign(u,{x:39.9,y:47,next:81,action:'Atk1'})
   enemy.x=80
   g.concealed=h=>!!h.hidden
   assert.equal(lanePlan(g,u,f).collect,f)
-  for(const [h,k,value] of [[enemy,'x',54],[f,'hidden',true],[r,'x',78],[u,'x',43],
+  for(const [h,k,value] of [[enemy,'x',54],[f,'hidden',true],[r,'x',78],[u,'x',40],
     [u,'next',79],[u,'hp',1],[u,'heroCombat',79],[u,'swingMotion',{contact:81}],
     [u,'swingMotion',{strafe:0}],[f,'impact',{hit:false}],[u,'action','Spell1']]){
     const previous=h[k]
@@ -752,15 +762,15 @@ test('a marksman joins the allied Falcon clear when a defender is out of reach u
   g.focusCall={target:enemy,life:enemy.life,until:90}
   assert.equal(lanePlan(g,u,enemy),undefined)
   g.focusCall=null
-  for(let i=0;i<60&&dist(u,f)>7;i++){
+  for(let i=0;i<60&&dist(u,f)>10;i++){
     g.bot(u,1/30)
     g.time+=1/30
   }
-  assert.ok(dist(u,f)<=7)
+  assert.ok(dist(u,f)<=10)
   const before=u.gold,xp=u.xp
   g.hurt(support,f,1e4)
-  assert.equal(u.gold-before,75)
-  assert.equal(u.xp-xp,90)
+  assert.equal(u.gold-before,76)
+  assert.equal(u.xp-xp,94)
 })
 
 test('regrouping laners keep a visible wave in XP range from inside tower cover',()=>{
@@ -790,7 +800,7 @@ test('regrouping laners keep a visible wave in XP range from inside tower cover'
     const ally=g.add(u.team,'minion',{x:58,y:50},1000,60,2)
     const xp=u.xp
     g.hurt(ally,m,2000)
-    assert.equal(u.xp-xp,65)
+    assert.equal(u.xp-xp,48)
     g.bot(u,1/30)
     assert.ok(u.x<before)
   }

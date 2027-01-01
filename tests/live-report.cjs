@@ -27,6 +27,7 @@ async function run(){
             Object.assign(p,{x:48,y:50,commonReady:34})
             g.order({x:55,y:50})
             window.game=g
+            window.ticks=n=>frame(last+n*1000/tickRate)
             window.advance=()=>{for(let i=0;i<4;i++)frame(last+250)}
           }`)
         await route.fulfill({response,body})
@@ -118,14 +119,22 @@ async function run(){
       assert.match(await text('.leadSummary b'),/00:42/)
       // Five seconds of ordinary income, then seven seconds with the
       // level-four opponent above. The other nine heroes get catch-up XP.
-      assert.deepEqual(await p.locator('.leadSummary span').allTextContents(),['Blue · 140','Red · 845'])
+      assert.deepEqual(await p.locator('.leadSummary span').allTextContents(),['Blue · 140','Red · 1,039'])
       assert.equal(await p.getAttribute('.leadPlot','aria-label'),'XP lead over time')
       await tab(3)
       assert.equal(await p.locator('.combat-log li').count(),0)
-      await p.evaluate(()=>{
+      // The 8.1 s timer crosses a whole second between ordinary HUD
+      // refreshes. Both the defeat and the new digit must paint immediately.
+      assert.deepEqual(await p.evaluate(()=>{
         game.hurt(game.heroes[5],game.player,1e6,false,true)
-        advance()
-      })
+        const read=()=>document.querySelector('#status > span').textContent
+        ticks(2)
+        const first=read()
+        ticks(1)
+        const next=read()
+        for(const n of [7,7,7,6])ticks(n)
+        return [first,next]
+      }),['Respawn in 9s','Respawn in 8s'])
       assert.equal(await p.locator('.combat-log li').count(),1)
       await press('.combat-log li > details > summary')
       await p.evaluate(()=>window.recap=document.querySelector('.combat-log details'))
@@ -148,6 +157,9 @@ async function run(){
       assert.ok(await p.evaluate(()=>recap.open&&recap.isConnected&&recap.closest('li').querySelector('[data-fight]').dataset.fight==='1'))
       await tab(0)
       assert.match(await text(own+' .kda'),/Revive/)
+      assert.equal(await text(own+' .bounty'),'Bounty 135')
+      assert.equal(await text('.board [data-player="5"] .bounty'),'Bounty 192')
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/level-bounties-'+width+'.png'})
       await p.evaluate(()=>{for(let i=0;i<6;i++)advance()})
       assert.ok(await p.evaluate(()=>game.player.hp>0))
       assert.doesNotMatch(await text(own+' .kda'),/Revive/)
@@ -181,7 +193,7 @@ async function run(){
       await inspect(3)
       const active='[aria-controls="reportRanks0"]'
       await press(active)
-      await p.evaluate(()=>{game.player.xp=140;advance()})
+      await p.evaluate(()=>{game.player.xp=160;advance()})
       assert.equal(await p.getAttribute(active,'aria-expanded'),'true')
       assert.match(await text('.heroReport header div'),/Lv. 2/)
       await inspect(2)

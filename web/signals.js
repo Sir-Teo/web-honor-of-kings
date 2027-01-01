@@ -8,7 +8,7 @@ import {assignDefense,updateDefense,defenseReach,defenseTarget} from './defense-
 import {fillDefenseTravel,updateDefenseTravel} from './defense-travel.js'
 import {advanceTime,secondsLeft,tickRate} from './match-clock.js'
 import {bossName,nextPit,rallyWindow} from './river.js'
-import {arrivingSite} from './river-clock.js'
+import {arrivingSite,knownPit} from './river-clock.js'
 import {laneNames} from './shadow.js'
 import {dist} from './kits.js'
 import {assignHeroes,updateHeroes,heroReplyText} from './hero-response.js'
@@ -51,7 +51,7 @@ export function signalIcon(call){
 
 // The dark variants use slightly different ground coordinates. Only
 // consult the arrival site once a fixed spawn has been validated.
-const orderPoint=u=>u.hp?u:u.boss?arrivingSite(u):u.spawn
+const orderPoint=(g,u)=>u.boss?(u.hp?knownPit(g,u):arrivingSite(u)):u.hp?u:u.spawn
 
 // Resolve public objectives before testing nearby visible hero markers.
 function mapObjective(g,point,radius){
@@ -63,7 +63,7 @@ function mapObjective(g,point,radius){
   }
   for(const u of [...g.bosses,g.sprite,g.falcon,...(g.camps||[])]){
     if(!u?.boss&&!tracked(u)||!objectiveOrder(g,u))continue
-    const d=dist(orderPoint(u),point)
+    const d=dist(orderPoint(g,u),point)
     if(d<gap){closest=u;gap=d}
   }
   return closest
@@ -74,7 +74,7 @@ const tracked=u=>u?.sideObjective||u?.kind==='golem'
 // A menu order identifies one life or one advertised spawn. Map taps may
 // resolve by proximity, but an explicit command must never fall back to one.
 export function objectiveOrder(g,target){
-  if(!target||target.returning)return null
+  if(!target||target.returning&&(!target.boss||knownPit(g,target)===target))return null
   let pit
   if(target.kind==='golem'){
     if(!g.camps.includes(target))return null
@@ -164,7 +164,7 @@ export function mapSignal(g,point,field=false){
   const objective=mapObjective(g,point,field?2.2:5)
   // Prefer the objective when the hero marker overlaps its center.
   let gap=field?1.5:3.5
-  if(objective)gap=Math.min(gap,dist(point,orderPoint(objective))-.5)
+  if(objective)gap=Math.min(gap,dist(point,orderPoint(g,objective))-.5)
   let heroTarget
   for(const u of g.heroes){
     if(!u.hp||g.concealed(u,g.player.team))continue
@@ -186,7 +186,9 @@ export function mapSignal(g,point,field=false){
   if(!objective)return brush(point)
     ?{type:'caution',brushWarning:true,label:'Check the brush'}
     :{type:'caution',label:'Caution'}
-  return objectiveCall(g,objective)
+  const call=objectiveCall(g,objective)
+  if(objective.boss&&objective.hp)call.site=knownPit(g,objective)
+  return call
 }
 
 function objectiveCall(g,objective){
@@ -286,7 +288,7 @@ export function sendSignal(g,type,point){
   if(!command||g.winner!==null||signalCooling(g)||
     !Number.isFinite(point.x)||!Number.isFinite(point.y))return false
   if(heroTarget)point=heroTarget
-  if(objective)point=orderPoint(objective)
+  if(objective)point=orderPoint(g,objective)
   if(reports.includes(command)&&!auto?.holdWave)return locationReport(g,type,point,command[1]+'!')
   const fallback=type==='retreat'||type==='caution'
   const call=newCall(g,type,point)

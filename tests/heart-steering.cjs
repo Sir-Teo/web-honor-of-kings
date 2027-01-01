@@ -51,7 +51,7 @@ async function check(browser,width,height,staff=false){
   await page.evaluate(()=>step())
   if(staff)await page.evaluate(()=>{
     const g=game
-    Object.assign(foe,{x:51.8,y:44,empowered:g.time+4})
+    Object.assign(foe,{x:51.4,y:44,empowered:g.time+4})
     const d=5.5*Math.SQRT1_2
     g.attack(foe,g.add(0,'minion',{x:foe.x+d,y:foe.y+d},5000,1,1))
     if(!foe.staffDash||!g.lockHero(foe))throw Error('Missing marked staff lunge')
@@ -140,7 +140,7 @@ async function check(browser,width,height,staff=false){
     }
     await page.evaluate(()=>{
       game.player.silence=game.time+.3
-      foe.x=54
+      foe.x=53.9
       if(!game.cast(foe,1,{x:1,y:0}))throw Error('Blade Tempest unavailable')
       step()
     })

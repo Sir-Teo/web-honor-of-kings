@@ -171,9 +171,9 @@ async function check(browser,width,height){
   const forward={...stick,x:stick.x+32},back={...stick,x:stick.x-32}
   let held
   for(const [slot,distance,active,reversed] of [
-    [2,8.8,'Hit in','Out of range at release'],
+    [2,5.8,'Hit in','Out of range at release'],
     [1,3.7,'First hit · 1 target','No visible hit'],
-    [0,7.2,'No dash · Attack within 3s','Dash · Attack within 3s']
+    [0,5.8,'No dash · Attack within 3s','Dash · Attack within 3s']
   ]){
     await page.evaluate(d=>{foe.x=game.player.x+d;step()},distance)
     const skill='.spell.s'+slot,press=await center(skill,2),aim={...press,x:press.x+32}

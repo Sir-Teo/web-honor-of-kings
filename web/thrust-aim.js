@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {shape} from './aim.js'
 import {queuedHeading} from './dash.js'
 import {steerBefore} from './ground-steering.js'
@@ -13,7 +14,7 @@ export function soulGuide(g,hidden){
   const q=!i.preview&&i.bufferedSkill?.i===1&&i.bufferedSkill
   if(u.hero.id!==123||!q&&(!i.preview||i.shape!==souleaterBox)||i.cancel||i.castError||
     !u.hp||g.botPlayer||g.replay||g.winner!=null||u.recall||u.teleport||
-    !u.ranks[1]||u.cd[1]>t||u.mana<u.hero.cost[1])return
+    !u.ranks[1]||u.cd[1]>t||u.mana<skillCost(u,1))return
   const delay=skillDelay(g,1)
   if(delay&&(!delay.queue||!delay.ticks))return
   const frame=soulFrame(g,(delay?.ticks??0)/tickRate)
@@ -40,7 +41,7 @@ function thrustPlan(g,blink){
   const held=i.preview&&i.shape===spec
   const q=!i.preview&&i.bufferedSkill?.i===0&&i.bufferedSkill
   if(held||q){
-    if(!u.ranks[0]||u.cd[0]>t||u.mana<u.hero.cost[0]||u.teleport||u.recall)return
+    if(!u.ranks[0]||u.cd[0]>t||u.mana<skillCost(u,0)||u.teleport||u.recall)return
     const delay=skillDelay(g,0)
     if(delay&&(!delay.queue||!delay.ticks))return
     const wait=(delay?.ticks??0)/tickRate

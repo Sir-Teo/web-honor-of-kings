@@ -81,6 +81,26 @@ async function run(){
       await p.evaluate(()=>g.hurt(b,a,1800,true))
       await p.waitForFunction(()=>!meshes('hero').length)
       if(flat)assert.equal(await p.evaluate(()=>paints),0)
+      await p.evaluate(async()=>{
+        const {purchase,indexOf}=await import('./equipment.js')
+        a.gold=5000
+        purchase(a,indexOf(1353))
+        b.hiddenUntil=0;b.revealed=40
+        Object.assign(b,{x:a.x+3,y:a.y,shield:0})
+        g.hurt(a,b,100,false,true)
+        g.time+=.3
+        window.light=name=>scene3.children.filter(m=>m.name===name&&m.visible)
+      })
+      await p.waitForFunction(()=>light('Firstlight').length===2)
+      const moving=await p.evaluate(()=>!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      assert.equal(await p.evaluate(()=>light('ms_CPmj_WF_dxl_066').length),moving?2:0)
+      assert.equal(await p.evaluate(()=>meshes('hero').length),0)
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dawn-'+width+'.jpg'})
+      await p.evaluate(()=>{a.x+=1;g.time=a.lightUntil-1})
+      await p.waitForFunction(()=>!light('ms_CPmj_WF_dxl_066').length&&light('Firstlight').every(m=>m.position.x===a.x))
+      if(process.env.CAPTURE)await p.screenshot({path:'.work/dawn-hold-'+width+'.jpg'})
+      await p.evaluate(()=>g.hurt(b,a,a.lightShield+1,false,true))
+      await p.waitForFunction(()=>!light('Firstlight').length)
       assert.deepEqual(errors,[])
       console.log(width,height,'Shield stacking, movement, stealth and tower breaks OK')
       await p.close()

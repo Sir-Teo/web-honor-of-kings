@@ -1,3 +1,4 @@
+import {skillCost} from './skill-mana.js'
 import {recastMode} from './recast.js'
 import {shape} from './aim.js'
 import {skillDelay} from './skill-buffer.js'
@@ -46,7 +47,7 @@ export function thunderPlan(g,hidden){
   if(!held&&!q)return
   const delay=skillDelay(g,0)
   if(!u.ranks[0]||delay&&(!delay.queue||!delay.ticks||delay.expires))return
-  if(recastMode(u,0,t)!=='free'&&(u.cd[0]>t||u.mana<u.hero.cost[0]))return
+  if(recastMode(u,0,t)!=='free'&&(u.cd[0]>t||u.mana<skillCost(u,0)))return
   const wait=delay?.ticks??0
   const at=advanceTime(t,wait/tickRate)
   let path=held,dir=i.preview,target=i.castTarget

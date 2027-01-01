@@ -136,6 +136,7 @@ test('a stun, lost vision or new life stops the charge while sidestepping evades
 test('an attack tapped near the end of an aimed dash carries into a single strike',()=>{
   const {g,u,v}=setup()
   u.y=v.y=49
+  u.x=50.75
   v.x=58.25
   g.cast(u,0,{x:1,y:0})
   g.tick(.12)
@@ -144,7 +145,7 @@ test('an attack tapped near the end of an aimed dash carries into a single strik
   assert.equal(g.input.bufferedAttack.target,v)
   g.input.attack=false
   g.tick(u.busy-g.time)
-  assert.equal(u.x,54.05)
+  assert.equal(u.x,54.8)
   assert.ok(u.chargeDash.shot.valiant)
   g.tick(.3)
   // The normal stop at 56.75 is inside the river wall.

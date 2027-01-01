@@ -17,6 +17,11 @@ test('Flash moves along aim to open ground, cancels recall and respects cooldown
   assert.equal(p.recall,0)
   assert.equal(g.useCommon(p),false)
   assert.equal(p.commonReady,120)
+  const [departure,arrival]=g.fx.filter(f=>f.kind==='flash')
+  assert.equal(departure.start,0)
+  assert.equal(arrival.start,.05)
+  assert.equal(arrival.arrival,true)
+  assert.equal(arrival.duration,departure.duration)
   assert.deepEqual(cues,['flash'])
 })
 test('Smite ignores heroes, prefers monsters, and costs nothing without targets',()=>{

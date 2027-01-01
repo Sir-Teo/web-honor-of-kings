@@ -29,10 +29,10 @@ test('Dian Wei caps a full Outburst at +200% after gear and slow effects',()=>{
   assert.equal(u.intensity,1)
   assert.equal(attackRate(u,g.time),3)
   g.attack(u,v)
-  near(u.next-g.time,1/3)
+  near(u.next-g.time,1.05/3)
   Object.assign(u,{coldUntil:2,coldAttack:.4})
   near(attackRate(u,g.time),3+(u.baseSpeed+u.bonus.speed)/100-.4)
-  near(u.next-g.time,1/3)
+  near(u.next-g.time,1.05/3)
   near(attackRate(u,4),1+(u.baseSpeed+u.bonus.speed)/100)
 })
 
@@ -56,6 +56,20 @@ test('overcapped gear, Consort Yu attack and bolt tiers and Ying conversion use 
   }
 })
 
+test('each hero uses the actor critical rate and damage before Arcana and equipment',()=>{
+  for(const hero of heroes){
+    const {u}=arena(hero.id),special=hero.id===167
+    const chance=special?20:0,damage=special?150:185
+    assert.equal(criticalRate(u),chance)
+    near(criticalMultiplier(u),damage/100)
+    const rows=Object.fromEntries(reportAttributes(u).map(([key,base,build])=>[key,[base,build]]))
+    assert.deepEqual(rows['Critical damage'],[damage+'%',damage+'%'])
+    assert.deepEqual(rows['Critical rate'],[chance+'%',chance+'%'])
+    u.bonus.critDamage=36
+    near(criticalMultiplier(u),(damage+36)/100)
+  }
+})
+
 test('gear and Unparalleled stop at 250% on ordinary heroes while Wukong starts at 150%',()=>{
   for(const id of [169,167]){
     const {g,u,v}=arena(id)
@@ -69,7 +83,7 @@ test('gear and Unparalleled stop at 250% on ordinary heroes while Wukong starts 
     near(criticalMultiplier(u),multiplier)
     const report=Object.fromEntries(reportAttributes(u).map(([k,a,b])=>[k,[a,b]]))
     assert.deepEqual(report['Critical rate'],[id===167?'20%':'0%','100%'])
-    assert.deepEqual(report['Critical damage'],id===167?['150%','236%']:['200%','250%'])
+    assert.deepEqual(report['Critical damage'],id===167?['150%','236%']:['185%','250%'])
     g.attack(u,v)
     const shot=g.shots.find(s=>s.u===u)
     assert.ok(shot.critical)
@@ -106,7 +120,7 @@ test('a tower does not spend or advance Spear Will critical charge',()=>{
 
 test('continuous 30 Hz attacks stay within one tick of the shown rate for ten seconds',()=>{
   for(const [id,speed,distance,expected] of [[166,0,2,10],[166,72,2,18],[166,200,2,30],
-    [537,200,2,43],[537,200,5,30],[538,80,2,18]]){
+    [537,200,2,34],[537,200,5,30],[538,80,2,18]]){
     const {g,u,v}=arena(id)
     Object.assign(u,{baseSpeed:0,bonus:{speed}})
     v.x=u.x+distance
@@ -118,13 +132,14 @@ test('continuous 30 Hz attacks stay within one tick of the shown rate for ten se
       g.tick(1/30)
       if(v.hp<hp)contacts++
     }
-    const interval=1/(1+speed/100)*(id===537&&distance===2?.7:1)
+    let due=1/30
     for(let i=0;i<300;i++){
       step()
       if(u.attackAt!==g.time)continue
-      const due=1/30+count*interval
+      const interval=1/(1+speed/100)*(id===537&&distance===2?(count%3?.925:.85):1)
       assert.ok(g.time>=due-1e-8&&g.time<=due+1/30+1e-8,id+' '+speed+' at '+g.time+' due '+due)
-      near(u.next,due+interval)
+      due+=interval
+      near(u.next,due)
       count++
     }
     assert.equal(count,expected,id+' '+speed+' distance '+distance)

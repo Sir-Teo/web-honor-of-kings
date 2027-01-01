@@ -1,3 +1,5 @@
+import {attackBoundary} from './attack-limits.js'
+import {attackScene} from './attack-landing.js'
 import {sizeAimBuffer} from './skill-wheel.js'
 import {earlierMoves,firstOutside} from './pointer-samples.js'
 import {attackControls} from './assets/attack-controls.js'
@@ -25,6 +27,7 @@ function adapt(delay,swipe){
 // The crosshair can reach farther than the hero can attack. Describe
 // the lift on the next input tick, leaving the live lock and queue alone.
 export function precisionHint(g){
+  g=attackScene(g)
   const {input,player:u,time:t}=g,aim=input.precision
   if(!aim||g.settings.attackTiming===false||!u.hp||u.recall||u.teleport||
     g.portal.channel?.u===u||input.aiming||input.preview||input.cancel)return
@@ -33,7 +36,7 @@ export function precisionHint(g){
   if(!target)return input.lock?'Release to clear lock':'No target'
   const name=target.kind==='golem'?campName(target):attacker(target)
   if(aim.opening)return name+'\nNext lock'
-  if(dist(u,target)>g.attackReach())return name+'\nOut of range'
+  if(dist(u,target)>attackBoundary(g.attackReach()))return name+'\nOut of range'
   const scene=afterPrecisionLift(g)
   const ready=at=>basicReady(u,at)&&!swingBlocked(u,at)
   if(!scene.canTapAttack(target)){

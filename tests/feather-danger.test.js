@@ -1,3 +1,4 @@
+import {linearFlight} from './flight-fixture.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {attackContacts} from '../web/attack-contacts.js'
@@ -11,7 +12,6 @@ import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
 import {recallThreat} from '../web/recall-hud.js'
-import {rideNimbus} from '../web/wukong.js'
 import {featherBox,volleyArrow} from '../web/garuda.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,swing=0,id=167,v=east,speed=0){
@@ -189,9 +189,12 @@ test('the guide follows selection and hand reset, then keeps the committed direc
   assert.ok(!guide())
   a.x=54
   assert.equal(guide().radius,1.1)
-  u.attackAt=-1.99
+  // The preview chooses a hand at the next input tick, not this frame.
+  Object.assign(u,{attackAt:-4.96,comboUntil:.04})
+  assert.equal(guide().radius,1.1)
+  Object.assign(u,{attackAt:-4.99,comboUntil:.01})
   assert.equal(guide().radius,1)
-  u.attackAt=-.5
+  Object.assign(u,{attackAt:-.5,comboUntil:4.5})
   g.input.precision=null
   g.attack(u,a)
   g.input.attack=false
@@ -291,7 +294,7 @@ function flying(y,swing=0,d=10){
   const {g,u,step}=match
   step(6)
   Object.assign(u,{y,recall:g.time+6})
-  assert.ok(rideNimbus(u,g.time-.65))
+  linearFlight(u,g.time)
   return match
 }
 

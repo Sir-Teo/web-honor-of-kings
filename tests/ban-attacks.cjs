@@ -99,6 +99,8 @@ async function run(){
           if(id===153){
             assert.ok(shot.layers.includes(i===2?'swing-shadow-ray':'swing-shadow-blade'))
             assert.equal(shot.layers.includes('swing-shadow-glow'),width!==740&&i!==2)
+            for(const name of ['swing-shadow-trail','swing-shadow-flare'])
+              assert.equal(shot.layers.includes(name),width!==740&&i===2)
             if(process.env.BOW_CAPTURE)await stage.screenshot({path:process.env.BOW_CAPTURE+'gao-'+width+'-'+i+'.jpg'})
           }
           if(id===129){

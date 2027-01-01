@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Match} from '../web/game.js'
+import {attackTiming} from '../web/attack-timing.js'
 import {heroes} from '../web/heroes.js'
 
 const dt=1/30
@@ -28,6 +29,46 @@ function setup(delay=.16,mode='basic'){
   function advance(n=8){while(n--)g.tick(dt)}
   return {g,u,v,m,input,attacks,advance}
 }
+
+test('a melee swap that ends at windup drops the reservation, but expiry after windup preserves contact',()=>{
+  for(const [id,key,reach] of [[117,'hammer',4],[193,'armorUntil',3],[129,'rageEnd',3.5]])for(const expiry of [4,5]){
+    const {g,u,v,input}=scene(id)
+    Object.assign(u,{next:4*dt,[key]:expiry*dt,ranks:[1,1,1]})
+    if(id===129)Object.assign(u,{rage:2,range:reach})
+    Object.assign(v,{x:50+reach-.05,revealed:5})
+    assert.equal(g.attackReach(),reach)
+    assert.ok(g.tapPortrait(v))
+    g.tick(dt)
+    assert.equal(attackTiming(g).risk,expiry===4?'Range boost ending':undefined)
+    for(let i=2;i<=4;i++)g.tick(dt)
+    assert.ok(!input.bufferedAttack)
+    assert.equal(u.attackAt,expiry===4?undefined:4*dt)
+    if(expiry===5)assert.equal(g.shots.find(s=>s.u===u)?.reach,reach)
+    const hp=v.hp
+    for(let i=0;i<15;i++)g.tick(dt)
+    assert.equal(g.attackReach(),2.8)
+    assert.equal(v.hp<hp,expiry===5)
+  }
+})
+
+test('the queue warns and drops a shot if its range bonus expires exactly at windup',()=>{
+  for(const id of [537,152])for(const expiry of [4,5]){
+    const {g,u,v,input}=scene(id)
+    Object.assign(u,{next:4*dt},id===537?{thunderHit:3,legacyUntil:expiry*dt}:{icicleUntil:expiry*dt,hits:2})
+    Object.assign(v,{x:57,revealed:5})
+    assert.ok(g.tapPortrait(v))
+    for(let i=1;i<=3;i++){
+      g.tick(dt)
+      assert.equal(input.bufferedAttack.target,v)
+      assert.equal(attackTiming(g).risk,expiry===4?'Range boost ending':undefined)
+    }
+    g.tick(dt)
+    assert.ok(!input.bufferedAttack)
+    assert.equal(u.attackAt,expiry===4?undefined:4*dt)
+    if(expiry===4)assert.equal(g.attackReach(),6.5)
+    else assert.equal(u.lastStrike.target,v)
+  }
+})
 
 test('a tap, hold or portrait reservation fires on the tick a skill stun and attack recovery end',()=>{
   // The slam's one-second stun and the next portrait sampling step can
