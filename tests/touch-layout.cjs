@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launchChrome({canvas:process.env.CANVAS==='1'})
   try{
     for(const [width,height] of [[844,390],[320,568],[740,320],[390,844],[1280,720]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width!==1280})
@@ -136,7 +136,10 @@ async function run(){
         }
       })
       await tap('.confirm button')
-      await p.waitForSelector('#score b')
+      // Allow for match startup before timing the in-game controls.
+      const loading={timeout:60000}
+      await p.waitForSelector('#score b',loading)
+      await p.waitForFunction(()=>window.game?.time>0,null,loading)
       const editorFiles=await p.evaluate(()=>performance.getEntriesByType('resource')
         .map(r=>new URL(r.name).pathname).filter(path=>/\/layout-(editor|feedback|art|burst)\./.test(path)))
       assert.deepEqual(editorFiles,[],'battle loaded the touch editor')
