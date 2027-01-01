@@ -24,6 +24,8 @@ const types={html:'text/html',js:'text/javascript',css:'text/css',json:'applicat
 const server=createServer((req,res)=>{
   const file=req.url.split('?')[0].slice(1)||'index.html'
   res.setHeader('Content-Type',types[file.split('.').pop()]||'application/octet-stream')
+  if(phase==='plain HTML'&&file==='index.html'||phase==='plain script'&&file===nextEntry)
+    res.setHeader('Content-Type','text/plain')
   res.setHeader('Cache-Control','no-store')
   if(phase==='outage'||file===nextEntry&&phase==='broken'){
     res.writeHead(503)
@@ -72,7 +74,7 @@ async function run(){
     for(const page of [tab,peer])assert.equal(await page.locator('#play').count(),1,'Missing lobby during update')
     await peer.close()
     assert.equal(await stored(),html)
-    for(phase of ['interrupted','outage']){
+    for(phase of ['interrupted','outage','plain HTML','plain script']){
       await tab.reload()
       assert.equal(await tab.locator('#play').count(),1,'Missing lobby during '+phase)
       assert.equal(await stored(),html)
@@ -101,7 +103,7 @@ async function run(){
     await offline.goto(root)
     await offline.waitForSelector('#play')
     assert.equal(await offline.evaluate(()=>window.updatedLobby),true)
-    console.log('Concurrent update, interrupted HTML, 503 fallback and offline restart OK')
+    console.log('Concurrent update, interrupted HTML, 503 and MIME fallback, editor and offline restart OK')
   }finally{
     server.close()
     server.closeAllConnections()
