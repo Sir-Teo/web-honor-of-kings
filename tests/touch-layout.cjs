@@ -131,6 +131,9 @@ async function run(){
             window.game=this
             this.player.xp=opening
             this.settings.auto=false
+            // Slow touch dispatch can turn a drag into a long press.
+            // hold-skill.cjs covers the separate inspection gesture.
+            this.settings.holdSkillInfo=false
           }
           tick.call(this,dt)
         }

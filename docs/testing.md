@@ -70,7 +70,7 @@ Browser checks need Chrome and the Playwright package. If Playwright is missing,
 
 To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node tests/skill-forms.cjs`.
 
-For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the browser executable. Use `CANVAS=1 node tests/browser.cjs` for the Canvas fallback.
+For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the browser executable. Use `CANVAS=1 node tests/browser.cjs` for the Canvas fallback. The same option works with `tests/history.cjs`, `tests/loadouts.cjs` and `tests/touch-layout.cjs`.
 
 **WebKit** is optional. Install it with `npx playwright install webkit`. Run `WEBKIT=1 node tests/scouting-capture.cjs` to check camera gestures, or `WEBKIT=1 node tests/combat-capture.cjs` to check attacks. Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed launcher.
 
