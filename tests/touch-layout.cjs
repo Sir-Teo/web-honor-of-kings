@@ -151,7 +151,7 @@ async function run(){
       assert.equal(await p.locator('.spell.s0').evaluate(el=>getComputedStyle(el).opacity),'0.4')
       const upgrade=await center('.upgrade.s0')
       assert.ok(Math.hypot(upgrade.x-aim.x,upgrade.y-aim.y)<1.2*original)
-      await tap('.upgrade.s0')
+      await p.touchscreen.tap(upgrade.x,upgrade.y)
       await p.waitForFunction(()=>game.player.ranks[0]===2)
       if(width===844){
         const home={x:width*.37,y:height*.6}
