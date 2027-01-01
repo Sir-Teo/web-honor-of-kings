@@ -84,6 +84,23 @@ class CheckApk(unittest.TestCase):
             with self.subTest(source=invalid), self.assertRaisesRegex(ValueError, 'Invalid .* for bad'):
                 check_apk.source_index(dict(manifest, bad=invalid))
 
+    def test_linked_forms_and_textures_are_checked_on_direct_and_derived_entries(self):
+        manifest = {'panel': {'atlas': 'art', 'forms': ['layout', 'normal']},
+                    'button': {'stream': 'art', 'form': 'layout'},
+                    'model': dict(RECORD, pixels='art', dye='colors', prefab='UnityName'),
+                    'layout': RECORD, 'normal': RECORD, 'art': RECORD, 'colors': RECORD}
+        self.assertEqual(list(check_apk.source_index(manifest)['0']), [KEY])
+        for name, field, value in [
+            ('panel', 'forms', ['layout', 'missing']), ('panel', 'forms', 'layout'),
+            ('panel', 'forms', []), ('panel', 'forms', [None]),
+            ('button', 'form', 'panel'), ('model', 'form', 'missing'),
+            ('model', 'pixels', 'missing'), ('model', 'dye', {}),
+        ]:
+            invalid = {**manifest, name: {**manifest[name], field: value}}
+            with self.subTest(name=name, field=field, value=value), self.assertRaisesRegex(
+                    ValueError, f'Invalid {field} .* for {name}'):
+                check_apk.source_index(invalid)
+
     def test_module_exports_are_checked_with_their_package(self):
         module = {'control.js#source': dict(RECORD, package='1', sha256='b'*64)}
         with self.assertRaisesRegex(ValueError, 'No APK source records'):

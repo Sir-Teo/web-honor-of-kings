@@ -25,19 +25,29 @@ def read_metadata(data):
     return json.loads(data, object_pairs_hook=unique_fields)
 
 
-def check_derived(name, source, manifest):
-    # A derived asset can precede its source. The main loop validates every
-    # referenced record's key, package and digest, regardless of their order.
-    fields = ('atlas', 'stream', 'prefab')
-    if not any(field in source for field in fields):
-        raise ValueError(f'Invalid derived source for {name}: expected an atlas, stream or prefab')
-    for field in fields:
-        if field not in source:
-            continue
-        ref = source[field]
+def check_links(name, source, manifest, derived):
+    # A link can precede its target. The main loop validates the target's
+    # key, package and digest independently of declaration order.
+    def check(field, ref):
         target = manifest.get(ref) if isinstance(ref, str) else None
         if not isinstance(target, dict) or 'key' not in target:
             raise ValueError(f'Invalid {field} reference for {name}: {ref!r}')
+
+    if derived and source.keys().isdisjoint(('atlas', 'stream', 'prefab')):
+        raise ValueError(f'Invalid derived source for {name}: expected an atlas, stream or prefab')
+    # Keyed entries use prefab for a Unity object name. Their form and
+    # texture links still refer to other records in the manifest.
+    if derived and 'prefab' in source:
+        check('prefab', source['prefab'])
+    for field in ('atlas', 'stream', 'form', 'pixels', 'dye'):
+        if field in source:
+            check(field, source[field])
+    if 'forms' in source:
+        forms = source['forms']
+        if not isinstance(forms, list) or not forms:
+            raise ValueError(f'Invalid forms list for {name}')
+        for ref in forms:
+            check('forms', ref)
 
 
 def check_crop(name, source):
@@ -66,9 +76,11 @@ def source_index(manifest, exports=None):
             raise ValueError(f'Invalid source metadata for {name}')
         if 'rect' in source or 'rotation' in source:
             check_crop(name, source)
-        if name in manifest and source.keys().isdisjoint(('key', 'sha256', 'package')):
-            check_derived(name, source, manifest)
-            continue
+        if name in manifest:
+            derived = source.keys().isdisjoint(('key', 'sha256', 'package'))
+            check_links(name, source, manifest, derived)
+            if derived:
+                continue
         group = source.get('package', '0')
         key, digest = source.get('key'), source.get('sha256')
         if not isinstance(group, str) or not re.fullmatch('0|[1-9][0-9]*', group):
