@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from shutil import which
 from struct import pack, pack_into
 import subprocess
 import sys
@@ -113,6 +114,37 @@ class CheckApk(unittest.TestCase):
         for invalid in [{}, {'a': RECORD}, {'control.js#source': {'atlas': 'a'}}]:
             with self.subTest(exports=invalid), self.assertRaisesRegex(ValueError, 'Invalid'):
                 check_apk.source_index({'a': RECORD}, invalid)
+
+    def test_actor_clips_require_their_own_package_zero_record(self):
+        actors = {'lizard': {'Born': KEY, 'Look': KEY}}
+        manifest = {'lizard-born.json': RECORD, 'lizard-look.json': dict(RECORD, package='0')}
+        check_apk.check_actor_clips(manifest, actors)
+        for stale in [None, {'atlas': 'lizard-look.json'}, dict(RECORD, key='a'*16), dict(RECORD, package='1')]:
+            changed = {'lizard-look.json': RECORD}
+            if stale is not None:
+                changed['lizard-born.json'] = stale
+            with self.subTest(stale=stale), self.assertRaisesRegex(ValueError, 'lizard-born.json'):
+                check_apk.check_actor_clips(changed, actors)
+        for invalid in [{}, [], {'lizard': []}, {'lizard': {}}, {'lizard': {'Born': None}},
+                        {'lizard': {'Born': KEY, 'born': KEY}}]:
+            with self.subTest(actors=invalid), self.assertRaises(ValueError):
+                check_apk.check_actor_clips(manifest, invalid)
+
+    @unittest.skipUnless(which('node'), '--include-exports uses Node.js')
+    def test_include_exports_catches_stale_actor_keys_before_reading_the_apk(self):
+        with TemporaryDirectory() as folder:
+            manifest = Path(folder)/'web/assets/sources.json'
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({'lizard-born.json': RECORD}))
+            clips = Path(folder)/'tools/clips.json'
+            clips.parent.mkdir()
+            clips.write_text(json.dumps({'lizard': {'Born': 'b'*16}}))
+            command = [sys.executable, Path(check_apk.__file__).resolve(), '--include-exports']
+            for mode in [['--manifest-only'], ['--apk', 'absent.apk']]:
+                with self.subTest(mode=mode):
+                    run = subprocess.run(command+mode, cwd=folder, capture_output=True, text=True)
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertIn('lizard-born.json', run.stderr)
 
     def test_invalid_crop_metadata(self):
         for rect in [None, '0123', [1, 2, 3], [-1, 1, 2, 3], [False, 1, 2, 3],

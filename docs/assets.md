@@ -23,7 +23,7 @@ Run `.work/env/bin/python tools/check_apk.py` first. It checks the package SHA-2
 
 Without the package, `python3 tools/check_apk.py --manifest-only` checks the recorded keys and hashes for conflicts within each package. Both modes check that derived entries point to an atlas, stream or prefab with a source record. They also verify that form, pixel and dye references resolve to source records, and check crop rectangles for positive area and rotations for whole quarter turns. Only the full check verifies the APK contents. Run `.work/env/bin/python tests/check-apk.py` to test the verifier with synthetic records.
 
-Add `--include-exports` to either command to cover action timings and controls whose source hashes live in JavaScript files outside `sources.json`. This uses Node.js 22 or newer to read the checked-in modules. The verifier rejects duplicate JSON names and fields, colliding JavaScript source paths and conflicting hashes before reading the APK. Distinct names can still share a record, which is checked once per package.
+Add `--include-exports` to either command to cover actor clips, action timings and controls. The verifier checks each assignment in `tools/clips.json` against the corresponding filename and package 0 key in `sources.json`. It uses Node.js 22 or newer to read the checked-in JavaScript modules. The verifier rejects duplicate JSON names and fields, colliding clip filenames or JavaScript source paths and conflicting hashes before reading the APK. Distinct names can still share a record, which is checked once per package.
 
 ```sh
 python3 tools/check_apk.py --manifest-only --include-exports

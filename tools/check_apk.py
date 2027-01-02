@@ -95,6 +95,26 @@ def source_index(manifest, exports=None):
     return packages
 
 
+def check_actor_clips(manifest, actors):
+    # export.py lowercases each action for the filename and reads its key
+    # from package 0. Matching a key elsewhere does not verify this assignment.
+    if not isinstance(actors, dict) or not actors:
+        raise ValueError('Expected actor assignments in tools/clips.json')
+    seen = set()
+    for actor, actions in actors.items():
+        if not actor or not isinstance(actions, dict) or not actions:
+            raise ValueError(f'Invalid actor clips for {actor!r}')
+        for action, key in actions.items():
+            name = f'{actor}-{action.lower()}.json'
+            if name in seen:
+                raise ValueError(f'Duplicate actor clip filename: {name}')
+            seen.add(name)
+            source = manifest.get(name, {})
+            if (not action or not isinstance(key, str) or
+                    source.get('key') != key or source.get('package', '0') != '0'):
+                raise ValueError(f'Expected actor clip {name} in package 0 with key {key!r} from tools/clips.json')
+
+
 def module_sources():
     script = Path(__file__).with_name('apk-sources.mjs')
     result = subprocess.run(['node', script], stdout=subprocess.PIPE)
@@ -124,11 +144,13 @@ if __name__ == '__main__':
     options.add_argument('--apk', type=Path, default=APK, help=f'reference package (default {APK})')
     options.add_argument('--manifest-only', action='store_true', help='check source metadata without an APK')
     parser.add_argument('--include-exports', action='store_true',
-                        help='also check action and control sources in web/assets/*.js (requires Node.js)')
+                        help='also check actor clips and JavaScript action and control sources (requires Node.js)')
     args = parser.parse_args()
     try:
-        packages = source_index(read_metadata(Path('web/assets/sources.json').read_bytes()),
-                                module_sources() if args.include_exports else None)
+        manifest = read_metadata(Path('web/assets/sources.json').read_bytes())
+        packages = source_index(manifest, module_sources() if args.include_exports else None)
+        if args.include_exports:
+            check_actor_clips(manifest, read_metadata(Path('tools/clips.json').read_bytes()))
         count = sum(map(len, packages.values()))
         if args.manifest_only:
             print(f'Checked metadata for {count} unique source records. APK contents were not checked.')
