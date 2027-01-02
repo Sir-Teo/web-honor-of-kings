@@ -365,6 +365,7 @@ export function banPick(root,dialog,setup,settings,save,back,play){
     const skills=focus.skills.map(([name])=>name)
     if(focus.id===153)skills.push('Shadow')
     preview??=banPickStage($('#bpStage'),settings)
+    preview.warm(draft.picks.flat().map(h=>h.id))
     preview.show(focus)
     $('#bpBuild').innerHTML=`${pair?tradePanel(pair,tradeKind,spell):`<section class="bpHero">
         ${portrait(focus)}

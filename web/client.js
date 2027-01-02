@@ -649,7 +649,10 @@ export function draft(ui,pick,library=false,setup,search=false){
     }
     revealPick()
   }
+  // The rest of a practice lineup stays on the bench.
+  const warmLineup=()=>warming?.warm((practice?[assignment]:matchTeams(assignment,pool).flat()).map(h=>h.id))
   function updateTeam(){
+    warmLineup()
     const allies=teamFor(assignment,pool)
     root.querySelector('.team').innerHTML='<h3><button aria-haspopup="dialog" aria-keyshortcuts="H">TEAM SETUP ▾</button></h3>'+allies.map((ally,i)=>
       `<button class="ally" style="--lane-icon:url(${laneSymbol(ally.lane,!i)})" aria-haspopup="dialog" aria-label="Edit teams · ${ally.name} · ${ally.lane}" title="Team setup (H)"><span><img src="${art(ally)}" alt="${ally.name}"><i class="draftSpell" role="img"></i></span><div>${i?ally.name:'You'}<small>${ally.lane}</small></div></button>`).join('')
@@ -784,7 +787,10 @@ export function draft(ui,pick,library=false,setup,search=false){
           entrance=entrancePose(body,h.id,entry,performance.now())
       })
       // Confirm keeps these downloads and joins them in progress.
-      if(!library||practice)warming??=warmMatch(settings.quality,!!renderer.isWebGLRenderer)
+      if(!library||practice){
+        warming??=warmMatch(settings.quality,!!renderer.isWebGLRenderer)
+        warmLineup()
+      }
       return
     }catch(e){console.error(e)}
     if(revision===token)stage.setAttribute('aria-busy','false')
@@ -842,6 +848,7 @@ export function draft(ui,pick,library=false,setup,search=false){
       battle.watchMatch(root,dialog,{pick:assignment,pool,settings,common:spell,botSpells,botLoadouts,level},back)
       return
     }
+    warming?.finish()
     battle.start(root,dialog,assignment,last=>{
       if(opponent&&last)pick=heroes.find(h=>h.id===last.id)
       draft(ui,pick,!!opponent,practice?{pick,practice}:undefined)

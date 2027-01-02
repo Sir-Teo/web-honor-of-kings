@@ -542,7 +542,9 @@ The WebGL client requests `scene.bin` in a [lossless transfer format](rendering.
 
 With the local server running, use `node tests/motion-transfer.cjs` in Chrome on an idle machine. It starts six fresh sessions with the same draft at 844 × 390, 40 Mbps down and 4 ms latency. It measures the time from confirming a hero to the first match clock. The default run measures animation bytes. Use `TERRAIN=1 node tests/motion-transfer.cjs` to compare the original and packed terrain instead. Each run requires identical resource paths and a smaller transfer. Compare the median load times on the same device.
 
-The map and match code start downloading while the player picks a hero, in 5v5, Practice and Draft. Browsers with Data Saver enabled wait for Confirm.
+While the player picks a hero in 5v5, Practice or Draft, the browser downloads the match code and the map, then the effects, units and icons that every match uses, then the files of the heroes in the current lineup. Confirm stops the queue and the match requests whatever is left. Browsers with Data Saver enabled wait for Confirm. Canvas matches only download the code early.
+
+`web/assets/match-files-<quality>.json` lists those files. After adding, renaming or removing match assets, start the local server and run `node tools/match-files.cjs` to record them again. It plays the loading phase of ten fixed lineups at each graphics quality in Chrome and takes about two minutes. A file requested in every match is shared. A file requested exactly when one hero is present belongs to that hero. Anything else waits for Confirm. An outdated list only costs loading time, and `tests/warm-match.test.js` fails when a listed file is missing.
 
 ### Static build
 

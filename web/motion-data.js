@@ -37,8 +37,9 @@ export function unpackMotion(bytes){
   return {rate,tracks,rows}
 }
 
+export const motionAccept=motionType+', application/json;q=0.9'
 export async function loadMotion(url){
-  const response=await fetch(url,{headers:{Accept:motionType+', application/json;q=0.9'}})
+  const response=await fetch(url,{headers:{Accept:motionAccept}})
   if(!response.ok)throw Error('Missing animation '+url)
   const bytes=new Uint8Array(await response.arrayBuffer())
   // The Pages build stores packed clips under the original JSON names. A

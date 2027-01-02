@@ -194,6 +194,7 @@ export function banPickStage(stage,settings){
   function dispose(cancelWarming=false){
     version++
     if(cancelWarming)warming.abort()
+    else warming.finish()
     observer.disconnect()
     renderer.setAnimationLoop(null)
     release()
@@ -201,5 +202,5 @@ export function banPickStage(stage,settings){
     renderer.dispose()
     renderer.forceContextLoss?.()
   }
-  return {show,dispose}
+  return {show,warm:warming.warm,dispose}
 }
