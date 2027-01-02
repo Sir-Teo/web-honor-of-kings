@@ -56,6 +56,50 @@ test('separate tabs retain independent hero edits, deletions and changes retried
   }finally{delete globalThis.localStorage}
 })
 
+test('favorite toggles preserve other tabs’ additions and removals through a failed write',async()=>{
+  let writable=true,store=JSON.stringify({favorites:[166,142,153]})
+  globalThis.localStorage={
+    getItem:()=>store,
+    setItem(_,value){if(!writable)throw Error('full');store=value}
+  }
+  try{
+    const a=await import('../web/settings.js?favorites-a'),b=await import('../web/settings.js?favorites-b')
+    a.settings.favorites.splice(1,1)
+    assert.ok(a.save())
+    b.settings.favorites.shift()
+    writable=false
+    assert.equal(b.save(),false)
+    writable=true
+    a.settings.favorites.push(109)
+    assert.ok(a.save())
+    b.settings.favorites.push(167)
+    assert.ok(b.save())
+    assert.deepEqual(JSON.parse(store).favorites,[153,109,167])
+    // The older tab can favorite the same hero without moving it or restoring 166.
+    a.settings.favorites.push(167)
+    assert.ok(a.save())
+    const reloaded=await import('../web/settings.js?favorites-reloaded')
+    assert.deepEqual(reloaded.settings.favorites,[153,109,167])
+  }finally{delete globalThis.localStorage}
+})
+
+test('favoriting a hero after a blocked profile read preserves stored order and avoids duplicates',async()=>{
+  let readable=false,store=JSON.stringify({favorites:[153,166,142]})
+  globalThis.localStorage={
+    getItem(){if(!readable)throw Error('denied');return store},
+    setItem(_,value){store=value}
+  }
+  try{
+    const {settings,save}=await import('../web/settings.js?favorites-blocked')
+    settings.favorites.push(166)
+    assert.equal(save(),false)
+    readable=true
+    settings.favorites.push(109)
+    assert.ok(save())
+    assert.deepEqual(JSON.parse(store).favorites,[153,166,142,109])
+  }finally{delete globalThis.localStorage}
+})
+
 test('an edit stays on its own loadout when another tab switches the active slot',async()=>{
   const {applyLoadout,loadoutPages,activeLoadout}=await import('../web/loadouts.js')
   const hero={id:166,lane:'Clash Lane'}

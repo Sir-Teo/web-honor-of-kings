@@ -1,8 +1,34 @@
 const launch=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
+
+async function checkFavorites(browser,url){
+  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true})
+  const a=await context.newPage(),b=await context.newPage()
+  const open=async p=>{
+    await p.goto(url)
+    await p.tap('#heroes')
+    await p.tap('.browse')
+  }
+  const favorite=(p,name)=>p.locator('.gallery input[aria-label="Favorite '+name+'"]')
+  await open(a)
+  await favorite(a,'Arthur').tap()
+  await open(b)
+  assert.ok(await favorite(b,'Arthur').isChecked())
+  await favorite(a,'Arthur').tap()
+  await favorite(a,'Angela').tap()
+  await favorite(b,'Wukong').tap()
+  await open(a)
+  const saved=await a.locator('.gallery input:checked').evaluateAll(items=>items.map(item=>item.ariaLabel).sort())
+  assert.deepEqual(saved,['Favorite Angela','Favorite Wukong'])
+  await context.close()
+  console.log('Two tabs kept independent favorite additions and removals after reload')
+}
+
 async function run(){
   const browser=await launch()
   try{
+    const url=process.argv[2]||'http://127.0.0.1:4180/'
+    await checkFavorites(browser,url)
     for(const [width,height] of [[1280,720],[320,568],[740,320],[390,844]]){
       const touch=width!==1280,p=await browser.newPage({viewport:{width,height},hasTouch:touch})
       const errors=[]
@@ -13,7 +39,7 @@ async function run(){
       const view=async name=>{
         if(process.env.CAPTURE)await p.screenshot({path:(process.env.BOW_CAPTURE||'.work/')+name+width+'.jpg'})
       }
-      await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
+      await p.goto(url)
       await p.evaluate(async()=>{
         const {Match}=await import('./game.js'),{heroes}=await import('./heroes.js')
         const {recordMatch}=await import('./history.js')

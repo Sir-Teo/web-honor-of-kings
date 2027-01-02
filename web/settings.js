@@ -118,8 +118,16 @@ function mergeChanges(text){
   for(const [field,value] of Object.entries(settings)){
     const prior=before[field]
     if(JSON.stringify(value)===JSON.stringify(prior))continue
-    // Each hero or layout owns one entry. Lane preferences and lists
-    // (e.g. ordered favorites) are saved together as a single choice.
+    // Hearts toggle independently. Keep the saved order and append new
+    // choices without reviving heroes unfavorited in another tab.
+    if(field==='favorites'){
+      const favorites=new Set(latest.favorites)
+      for(const id of prior)if(!value.includes(id))favorites.delete(id)
+      for(const id of value)if(!prior.includes(id))favorites.add(id)
+      latest.favorites=[...favorites]
+      continue
+    }
+    // Lane preferences, wanted heroes and ban lists are ordered choices.
     if(field!=='prepick'&&value&&typeof value==='object'&&!Array.isArray(value)){
       const changes=new Map(Object.entries(latest[field]))
       const loadout=field==='loadouts'||loadoutFields.includes(field)
