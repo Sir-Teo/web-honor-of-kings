@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {boltSlowContact,slowingBolt} from './homing-arrival.js'
 import {survivesDraw} from './lane-draw.js'
 import {reignContact} from './reign.js'
@@ -103,7 +104,7 @@ export function waveFlight(g,m,lead,start,contacts){
     const origin=tapPosition(g,m,t,lead,path)
     reach=origin?{inside:true}:{escape:aim}
     if(origin){
-      const actor=origin===u?u:Object.assign(Object.create(u),origin)
+      const actor=origin===u?u:Object.assign(fork(u),origin)
       const times=rangedTimes(g,actor,m,t,aim,t+2,point,true,(shot,time)=>{
         if(!m.teleportGuards&&!g.practice?.guard.has(m)&&!(m.invulnerable>time||!shot.ice&&m.immune>time))
           boltSlowContact(u,body,shot,time)
@@ -115,7 +116,7 @@ export function waveFlight(g,m,lead,start,contacts){
     }
   }
   function arrival(s){
-    const target=Object.create(m),follow=followShot(s,target)
+    const target=fork(m),follow=followShot(s,target)
     for(let i=1;i<=limit;i++){
       const time=advanceTime(g.time,i/tickRate)
       Object.assign(target,point(m,time))

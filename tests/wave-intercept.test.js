@@ -154,5 +154,5 @@ test('responders share one lazy march without moving live actors or advancing th
   assert.equal(walks,count)
   assert.equal(g.time,time)
   assert.equal(g.seed,seed)
-  assert.deepEqual(troops,before)
+  assert.deepEqual(troops.map(u=>({...u})),before)
 })

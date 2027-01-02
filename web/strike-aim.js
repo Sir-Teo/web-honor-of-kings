@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {turn,facing,windows,contains} from './aim-windows.js'
 import {shape} from './aim.js'
 import {clawArea,clawShape,clawContact,slamContact} from './mech-timing.js'
@@ -218,7 +219,7 @@ export function thrustFrame(g,wait=previewWait(g,0),blink,live){
     const release=advanceTime(t,wait)
     if(wait)releaseOrigin=steerBefore(g,u,release,t,origin)
     const pending=walkPending(g,u)
-    const walker=u.swingMotion?{...u,swingMotion:null}:u
+    const walker=u.swingMotion?Object.assign(fork(u),{swingMotion:null}):u
     origin=steerBefore(g,walker,at,wait?release-1/tickRate:pending?t-1/tickRate:t,
       releaseOrigin,wait?Math.round(wait*tickRate):pending?0:1)
   }

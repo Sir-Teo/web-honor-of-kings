@@ -1,3 +1,4 @@
+import {sameUnit} from './unit.js'
 import {wildfireFactor} from './ying-stats.js'
 import {nearbyEnemies} from './chain-target.js'
 import {reignChain,reignContact} from './reign.js'
@@ -167,7 +168,7 @@ function resolveHits(g,u,v,plan,contacts,include,forecast){
         // A tap forecast can move a temporary copy of the attacker.
         // Check the original owner, without spending the live mark.
         const owner=target.dagger.owner
-        if(owner&&(owner===u||owner.isPrototypeOf(u))&&slingMark(owner,target,hit.at)){
+        if(owner&&sameUnit(owner,u)&&slingMark(owner,target,hit.at)){
           hit.stun=true
           hit.slingHeal=target.dagger.heal
         }

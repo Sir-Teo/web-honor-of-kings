@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {heroSpellHit} from './lane-time.js'
 import {advanceFan,fanPower,sweepWind,breezeEnd} from './xiao-qiao.js'
 import {fanFront,fanSpeed,windLaunch} from './qiao-timing.js'
@@ -9,7 +10,7 @@ import {targetable} from './targeting.js'
 // The spent targets reset at the turn. The damage penalty survives it.
 // Only the local player supplies a direction for the return path.
 export function copyFan(g,frame,a,bodies,contact,clock){
-  const caster=Object.create(a)
+  const caster=fork(a)
   const walk=steering(g,a)&&steeringPath(g,caster)
   const seen=new Set(Array.from(a.fan.seen,m=>bodies.get(m)))
   caster.fan={...a.fan,seen,hit(m,mult,stun,slow,pure,power){

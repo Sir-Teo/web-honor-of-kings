@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {activeExcalibur,activeArthur,arthurFields} from './whirl-contacts.js'
 import {releasedCudgel,cudgelFields} from './pulse-fields.js'
 import {activeSweep,activeTremor,tremorFrames} from './tremor-farm.js'
@@ -116,7 +117,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     if(!m.hp||m.returning||g.concealed(m,u.team))continue
     const a=m.aggro
     if(a&&g.concealed(a,u.team))continue
-    bodies.set(m,Object.assign(Object.create(m),{original:m,route:m.route?.slice()}))
+    bodies.set(m,Object.assign(fork(m),{original:m,route:m.route?.slice()}))
   }
   const target=bodies.get(v)
   if(!target)return
@@ -152,7 +153,7 @@ export function campWaves(g,u,v,horizon,waves,hits,homing,oak=[]){
     // can safely receive a projected stun, slow or Burning stack.
     bodies=new Map(visible.map(e=>{
       const soldier=e.kind==='minion'?march?.copies.get(e):null
-      const body=bodies.get(e)??soldier??Object.create(e)
+      const body=bodies.get(e)??soldier??fork(e)
       body.original=e
       return [e,body]
     }))

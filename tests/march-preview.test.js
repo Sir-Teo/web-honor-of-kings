@@ -74,7 +74,7 @@ test('the forecast stops on a visible moving deployment and identifies the troop
   assert.ok(dist(run.points.at(-1),d)>d.range)
   assert.equal(g.seed,seed)
   assert.equal(g.shots.length,0)
-  assert.deepEqual(troops.concat(foes),before)
+  assert.deepEqual(troops.concat(foes).map(u=>({...u})),before)
   g.heroes[2].common='teleport'
   assert.ok(sendSignal(g,'objective',d))
   assert.equal(g.call.reinforcement,undefined)

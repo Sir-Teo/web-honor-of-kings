@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {stacks,chastiseDuration,volleyFan,volleyAim,volleyRelease} from './hou-yi.js'
 import {basicDeadline,attackRate} from './attack-speed.js'
 import {rangedContact} from './ranged.js'
@@ -50,7 +51,7 @@ export function bowPreview(g,u,target,strike,hidden){
   if(dist(u,p)>g.attackReach(u,start))
     return {targets:[],warning:'Leaving range',trails:[{target,p,inside:false}]}
   // A primary still in flight can grant the final stack on this tick.
-  const actor=stacks(u,start)===3?u:Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity})
+  const actor=stacks(u,start)===3?u:Object.assign(fork(u),{chastise:3,chastiseUntil:Infinity})
   const release=volleyRelease(start,attackRate(actor,start))
   const preview=fanPreview(g,u,volleyAim(u,target,start,p),hidden,release,point,false)
   if(preview&&target.hero&&p!==target)preview.trails.unshift({target,p,inside:true})

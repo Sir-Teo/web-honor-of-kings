@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {canPetrify} from './contact-control.js'
 import {steeringInput,steeringPath} from './ground-steering.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -14,7 +15,7 @@ function hammerPath(g,u){
   const landing=dash?hammerPoint(u,t,end-t):u
   if(!moving)return at=>at<end?hammerPoint(u,t,at-t):landing
   const spin={...u.hurricane}
-  const runner=Object.assign(Object.create(u),{x:landing.x,y:landing.y,
+  const runner=Object.assign(fork(u),{x:landing.x,y:landing.y,
     walkFrom:Math.max(end,u.walkFrom||0),hurricane:spin})
   const path=steeringPath(g,runner)
   return at=>{

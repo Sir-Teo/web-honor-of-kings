@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {projectSequence} from './team-aid.js'
 import {heartTargets,dajiDamage,reductionPerStack,charmDuration} from './daji.js'
 import {heartCount,dajiRelease,heartRadius,heartReach,charmReach} from './daji-timing.js'
@@ -20,7 +21,7 @@ import {steering,steeringPath} from './ground-steering.js'
 function heartWalk(g,u){
   if(!steering(g,u))return
   const freed=u.shotReady&&drawInterrupted(u,impactTime(g.time,0))&&g.dajiShots.some(p=>p.u===u&&p.drawing)
-  return steeringPath(g,freed?{...u,shotReady:0}:u)
+  return steeringPath(g,freed?Object.assign(fork(u),{shotReady:0}):u)
 }
 
 // The cast ring and Charm strip share the pre-walk release pose.

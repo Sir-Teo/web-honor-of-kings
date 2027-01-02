@@ -1,3 +1,4 @@
+import {createUnit} from './unit.js'
 import {stationBolt} from './station-bolt.js'
 import {echoSpeed} from './millennium-echo.js'
 import {attackBoundary,weaponReach} from './attack-limits.js'
@@ -219,8 +220,8 @@ function attackRange(u,t){
 }
 const laneFor={'Clash Lane':0,'Mid Lane':1,'Farm Lane':2,Roaming:2,Jungle:0}
 function makeUnit(team,kind,p,hp,atk,range){
-  return {...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
-    face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?7:1,life:1}
+  return createUnit({...pos(p),team,kind,hp,max:hp,atk,range,next:0,interval:1,speed:4.1,
+    face:unit(team?-1:1,team?1:-1),stun:0,slow:0,silence:0,step:team?7:1,life:1})
 }
 // Soldiers, monsters and heroes can all be slowed. Preserve the order
 // of the multipliers, including the strongest of each shared group.
@@ -1439,7 +1440,7 @@ export class Match{
     cancelTeleport(v)
     v.dewUntil=v.sharedDewUntil=0
     if(v.hero)v.mirrorUntil=v.mirrorRevealedUntil=0
-    if(v.reignQueued!=null)delete v.reignQueued
+    if(v.reignQueued!=null)v.reignQueued=null
     v.life++;this.reveal(v);v.shadowSpeed=v.fadeSpeed=0;v.dagger=null;v.double=v.strike=null;v.captivated=0;v.burningUntil=0;v.blazeUntil=0;v.mark=null;v.burn=null
     let steal
     if(v.boss||buildings(v)){

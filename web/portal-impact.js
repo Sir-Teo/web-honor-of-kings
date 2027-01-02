@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {shotDamage} from './lane-projectiles.js'
 import {defenseMultiplier} from './mitigation.js'
@@ -17,9 +18,9 @@ export function portalTower(g,v,ticks,start=g.time){
   if(!v.hp||!g.shots.length||g.practice?.guard.has(v)||g.locked(v))return result
   const shots=new Set(g.shots.filter(s=>visibleAttack(g,v,s)))
   if(!shots.size)return result
-  const body=Object.create(v),cover=new Map(),pending=new Map(),hits=[]
+  const body=fork(v),cover=new Map(),pending=new Map(),hits=[]
   for(const m of g.units)if(m.kind==='minion'&&m.team!==v.team&&m.hp&&!g.concealed(m,v.team))
-    cover.set(m,Object.create(m))
+    cover.set(m,fork(m))
   for(const s of g.shots){
     if(shots.has(s))pending.set(s,followShot(s,body,cover.get(s.u)))
     else if(cover.has(s.v)&&s.u.team===v.team&&visibleAttack(g,s.v,s,v.team))
@@ -50,7 +51,7 @@ export function portalTower(g,v,ticks,start=g.time){
       if(protectedAtImpact(g,v,at))continue
       // Jungle protection, Shadow Path and the tower penalty must
       // never reveal the position of an archer outside team vision.
-      const u=g.concealed(s.u,v.team)?Object.assign(Object.create(s.u),position(s)):s.u
+      const u=g.concealed(s.u,v.team)?Object.assign(fork(s.u),position(s)):s.u
       shotDamage(g,s,Math.round((at-g.time)*tickRate),(_,power,{magic,tempest,secondary})=>{
         if(!body.hp||!magic&&v.immune>at)return
         const damage=siegeDamage(scene,u,body,adjustedDamage(scene,u,body,power,body.hp,tempest))*

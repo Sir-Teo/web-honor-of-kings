@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {committedRoute} from './strike-motion.js'
 import {projectHalberd} from './lu-bu.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -31,7 +32,7 @@ function screen(g,body,shot,at,stun){
   if(event.blocked)return
   body.hp=event.hp
   if(!body.hp&&curtainReady(e,at)){
-    const saved=Object.create(e)
+    const saved=fork(e)
     darkCurtain(saved,at)
     body.hp=1
     body.invulnerable=saved.invulnerable
@@ -41,7 +42,7 @@ function screen(g,body,shot,at,stun){
   const interrupts=rocket?event.hp<e.max:stun&&!event.controlImmune&&!event.cleansed
   if(body.recall&&!guard&&(!(e.immune>at)||interrupts))endRecall(body)
   if(!rocket&&body.hp&&!event.cleansed){
-    const runner=body.runner??=Object.create(e)
+    const runner=body.runner??=fork(e)
     if(stun&&!event.controlImmune)body.stun=at+stun*controlDuration(e,at)
     slowArrow({time:at},runner,shot.rank)
   }

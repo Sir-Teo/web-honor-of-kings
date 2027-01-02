@@ -48,8 +48,8 @@ for(const [name,id,slot,gap,wait,kind] of [
     const plan=purifyForecast(g)
     assert.equal(plan?.kind,kind)
     assert.deepEqual(purifyForecast(g),plan)
-    assert.deepEqual(u,before)
-    assert.deepEqual(e,caster)
+    assert.deepEqual({...u},before)
+    assert.deepEqual({...e},caster)
     assert.equal(g.seed,seed)
     if(use){
       assert.ok(g.useCommon(u))
@@ -199,7 +199,7 @@ test('an earlier tower hit can break beam immunity before a charm, preserving ot
     const before={...u}
     const plan=purifyForecast(g)
     assert.deepEqual(plan,mode==='break'||mode==='purify'?{at:22/tickRate,kind:'stun'}:undefined)
-    assert.deepEqual(u,before)
+    assert.deepEqual({...u},before)
     if(mode==='purify')assert.ok(g.useCommon(u))
     step(14)
     assert.equal(u.shield,0)

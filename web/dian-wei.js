@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {coversStrike} from './strike-shapes.js'
 import {contactField} from './contact-field.js'
@@ -96,7 +97,7 @@ function breakControl(u,t){
 }
 
 export function dianCastPreview(u,i,t){
-  const copy=Object.create(u)
+  const copy=fork(u)
   // Dread suppresses equipment attack. The live cleanse rebuilds gear,
   // which would change team ownership if called on a preview.
   if(u.dread)copy.bonus=gearProjection(u,u.bag,u.gold).bonus

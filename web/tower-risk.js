@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary} from './attack-limits.js'
 import {stormForecast,firstStorm} from './storm-forecast.js'
 import {barrageReady,barrageRounds} from './luban.js'
@@ -72,7 +73,7 @@ export function tapProvokesDefense(g,u,v,d,path){
   if(provokesDefense(g,u,v,d,path))return true
   if(u.hero.id!==174||u.nextBolt>g.time||structure(v))return false
   const scene=Object.create(g)
-  scene.player=Object.assign(Object.create(u),{nextBolt:Infinity})
+  scene.player=Object.assign(fork(u),{nextBolt:Infinity})
   return !!provokesDefense(scene,scene.player,v,d,path)
 }
 

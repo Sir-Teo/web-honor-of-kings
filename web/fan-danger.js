@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {strikeDash} from './strike-motion.js'
 import {combatSpeedChanges,fanDefenseMotion,fanFrames} from './fan-motion.js'
 import {walkLocked,walkStep} from './ground-steering.js'
@@ -13,7 +14,7 @@ import {exposed} from './bot-common.js'
 // directional pursuit bonus. After contact, switch to combat speed.
 function walkDistances(g,h,v,steps){
   const travel=[0],fight=[0]
-  const fighting=combatSpeedChanges(h,g.time)&&Object.assign(Object.create(h),{lastFight:g.time,combatUntil:g.time+5})
+  const fighting=combatSpeedChanges(h,g.time)&&Object.assign(fork(h),{lastFight:g.time,combatUntil:g.time+5})
   for(const {at} of steps){
     travel.push(travel.at(-1)+walkStep(g,h,v,at,1/tickRate))
     if(fighting)fight.push(fight.at(-1)+walkStep(g,fighting,v,at,1/tickRate))

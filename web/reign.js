@@ -38,7 +38,7 @@ export function queueReign(g,u,v){
   const life=v.life
   u.reignQueued=u.life
   function land(){
-    delete u.reignQueued
+    u.reignQueued=null
     // A lethal contact can still arc from the fallen unit. A replacement
     // life at the spring must never become the origin of that discharge.
     if(!v.retired&&(!v.hp||v.life===life))lightning(g,u,v)

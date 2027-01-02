@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary} from './attack-limits.js'
 import {skillCost} from './skill-mana.js'
 import {shape,indicatorSlot,targetedLeap} from './aim.js'
@@ -130,7 +131,7 @@ export function drillLanding(g,i,attack,moon=false){
   if(!directionalDash(u,i,g.time)||!attack&&!chain&&id!==153&&id!==167&&id!==193||id===538&&i===2||
      g.concealed(u,p.team)||g.concealed(p,u.team))return
   // Starting a drill cancels a held Cloudchaser.
-  const caster=u.chargingAt==null?u:{...u,chargingAt:null}
+  const caster=u.chargingAt==null?u:Object.assign(fork(u),{chargingAt:null})
   const aim=aimAt(u,p),path=id===167?vaultPath(g,u,aim,{start:t,viewer:p}):dashGuide(g,caster,i,aim,true)
   let end=path?.end??u
   if(path?.victim){
@@ -146,9 +147,9 @@ export function drillLanding(g,i,attack,moon=false){
   let reach=g.attackReach(u,t)
   if(id===537){
     const at=advanceTime(t,dashDuration)
-    reach=g.attackReach({...u,thunderHit:Infinity},at)
+    reach=g.attackReach(Object.assign(fork(u),{thunderHit:Infinity}),at)
   }
-  if(id===117)reach=g.attackReach({...u,hammer:Infinity},t)
+  if(id===117)reach=g.attackReach(Object.assign(fork(u),{hammer:Infinity}),t)
   if(id===166)reach=chargeReach
   if(id===167)reach=staffReach
   if(id===193)reach=tempestReach

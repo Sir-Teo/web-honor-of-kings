@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {active,planRecovery} from './heal-plans.js'
 import {soulConversion} from './lu-bu.js'
 export {planRecovery}
@@ -49,7 +50,7 @@ function patient(u,t,events,extra,external=false,replaceFluxAt=Infinity){
   // An incoming hit sequence advances its own item and passive
   // clocks. Keep interruptible channels here with the other team heals.
   if(!external&&u.hero){
-    a.u=Object.create(u)
+    a.u=fork(u)
     a.flow=itemFlow(a.u,t)
     a.nextTick=advanceTime(t,1/tickRate)
     const id=u.hero.id

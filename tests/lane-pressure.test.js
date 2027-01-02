@@ -21,7 +21,7 @@ test('forecast matches unopposed marches through each defense on both sides of b
         assert.equal(d.tier||0,tier)
         const before={...m}
         const {seconds,points}=approach(m,d,start)
-        assert.deepEqual(m,before)
+        assert.deepEqual({...m},before)
         const end=points.at(-1)
         assert.ok(Math.abs(Math.hypot(end.x-d.x,end.y-d.y)-d.range)<1e-7)
         while(Math.hypot(m.x-d.x,m.y-d.y)>d.range&&g.time<start+60){

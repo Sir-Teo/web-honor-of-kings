@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {shape} from './aim.js'
 import {arenaRadius,halberdPoint,halberdLandingPoint,halberdPosition} from './lu-bu.js'
 import {dist} from './kits.js'
@@ -76,7 +77,7 @@ export function arenaGuide(g,hidden,blink){
       if(!event.blocked){
         if(e.nimbus&&event.damage)p=grounded(e,t,rimAt)
         if(walk&&!e.nimbus&&!(e.indomitable>rimAt)){
-          const runner=Object.create(e)
+          const runner=fork(e)
           runner.halberdSlow=at
           runner.halberdRate=arena.rimSlow
           if(event.damage)runner.lastFight=rimAt

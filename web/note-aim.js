@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {strikeDash,strikeDashPoint} from './strike-motion.js'
 import {drawInterrupted} from './control.js'
 import {advanceNote,earwormDamage,notePath,noteRate,noteStun,noteBodyHealth} from './cai-yan.js'
@@ -148,7 +149,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
           if(curtainReady(defender,at)){
             // Destiny keeps the same life, potentially allowing a late
             // second visit after its short invulnerability expires.
-            b.saved=Object.assign(Object.create(e),{hp:1,shield:0,veil:0})
+            b.saved=Object.assign(fork(e),{hp:1,shield:0,veil:0})
             darkCurtain(b.saved,at)
             b.hp=1
             b.invulnerable=b.saved.invulnerable

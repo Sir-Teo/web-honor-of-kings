@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {advanceArrow,featherCovers,featherDepth,releasedArrow} from './garuda.js'
 import {arrowContact} from './volley-impact.js'
 import {advancing} from './river-motion.js'
@@ -54,7 +55,7 @@ function sweepCrossings(frame,shots,n,e,earlier,events,branch){
 // flight, even a ray which never reaches the observer. Cache the swept
 // crossings for each possible landing once for all dodge candidates.
 function riderCrossings(g,e,earlier,rays,ticks,events){
-  const rider=Object.create(e),shots=rays.map(f=>({f,copy:{...f.p}}))
+  const rider=fork(e),shots=rays.map(f=>({f,copy:{...f.p}}))
   copyNimbus(rider,e)
   const frame={units:[rider]},until=recallTick(e,g.time)
   for(let n=1;n<=ticks&&shots.length;n++){
@@ -142,7 +143,7 @@ function crossings(g,u,rays,ticks,ride,basics){
       // A committed move can cross outside the walking margin. Advance
       // the rays even during a leap, when the body cannot intercept.
       const shots=rays.map(f=>({f,copy:{...f.p}}))
-      const body=Object.create(e),frame={units:[]}
+      const body=fork(e),frame={units:[]}
       const route=advancing(e)&&supportDash(g,e,u.team)
       for(let n=1;n<=ticks&&shots.length;n++){
         frame.time=advanceTime(g.time,n/tickRate)

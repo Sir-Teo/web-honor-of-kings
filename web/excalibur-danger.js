@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {dist} from './kits.js'
 import {inSight} from './vision.js'
 import {impactTime} from './match-clock.js'
@@ -11,7 +12,7 @@ export function excaliburImpact(g,u,h,point=h){
   if(!leap||!u.hp||u.retired||u.team===h.team||g.concealed(u,h.team)||!inSight(g,u,h.team,h))return
   const next=impactTime(g.time,0)
   if(u.stun>next)return
-  const target=leap.target===h&&point!==h?Object.assign(Object.create(h),point):leap.target
+  const target=leap.target===h&&point!==h?Object.assign(fork(h),point):leap.target
   const tracking=tracksExcalibur(g,u,target,next)
   const center=tracking?target:leap.center
   if(dist(center,point)>seal.radius)return

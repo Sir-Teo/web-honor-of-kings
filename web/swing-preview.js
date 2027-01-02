@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary,weaponReach} from './attack-limits.js'
 import {bufferedCast,attackScene} from './attack-landing.js'
 import {spearSweep,pendingSpear} from './spear-preview.js'
@@ -103,10 +104,10 @@ function devaraPreview(g,u,v,strike,hidden){
     const steps=point&&(ticks>1||route(v))?Array.from({length:ticks},(_,i)=>point(v,advanceTime(t,(i+1)/tickRate))):undefined
     origin=tapPosition(g,v,start,1,steps)
     if(!origin)return
-    u=Object.assign(Object.create(u),origin)
+    u=Object.assign(fork(u),origin)
   }
   if(!strike&&dist(u,lock)>attackBoundary(g.attackReach(u,start)))return
-  const aim=lock===v?v:Object.assign(Object.create(v),lock)
+  const aim=lock===v?v:Object.assign(fork(v),lock)
   const plan=strike?strike.sweep:swingPlan(u,aim,start)
   if(!plan)return
   if(origin)plan.origin=origin
@@ -181,8 +182,8 @@ function trackedPreview(g,u,v,strike,hidden){
     const pose=swingWindup(g,v,start,point,route)
     if(!pose)return
     const {origin,aim}=pose
-    const actor=origin===u?u:Object.assign(Object.create(u),origin)
-    plan=swingPlan(actor,aim===v?v:Object.assign(Object.create(v),aim),start)
+    const actor=origin===u?u:Object.assign(fork(u),origin)
+    plan=swingPlan(actor,aim===v?v:Object.assign(fork(v),aim),start)
     if(!plan)return
     if(plan.kind==='spear')return spearPreview(g,actor,v,plan,point,hidden)
     if(plan.kind==='cleave')return cleavePreview(g,actor,v,plan,point,hidden)

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {chargePoint,excaliburLanding,swordProgress,tracksExcalibur,sealBurn,whirlDamage} from './arthur.js'
 import {excaliburContact,launchWindow,seal as sealSpec} from './arthur-timing.js'
 import {steering,steeringPath} from './ground-steering.js'
@@ -14,7 +15,7 @@ function movement(g,u,h,point){
   if(u.stun>next)return
   const dash=u.chargeDash,leap=u.excalibur
   if(!dash&&!leap)return
-  const body=v=>v===h&&point!==h?Object.assign(Object.create(h),{x:point.x,y:point.y}):v
+  const body=v=>v===h&&point!==h?Object.assign(fork(h),{x:point.x,y:point.y}):v
   if(dash){
     const s=dash.shot
     if(s&&(s.done||s.sourceLife!==u.life||!targetable(s.v,next,s.life)||g.concealed(body(s.v),u.team)))return

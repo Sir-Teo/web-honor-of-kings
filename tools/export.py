@@ -1,6 +1,7 @@
 """Export APK textures and compressed meshes into the web client."""
 from argparse import ArgumentParser
 from base64 import b64encode
+from io import BytesIO
 from zipfile import ZipFile
 from unpack import selected_records
 from motion import decode,paths
@@ -15,6 +16,7 @@ from pathlib import Path
 import texture2ddecoder
 import UnityPy
 from PIL import Image
+from fontTools.ttLib import woff2
 from UnityPy.files.SerializedFile import SerializedType
 from UnityPy.helpers.MeshHelper import MeshHandler
 
@@ -466,7 +468,7 @@ def export_heroes():
     export_timing(source)
     for name,key in [('EN','096a0625fb6317fb'),('EN_Bold','449866bb5672ec1d'),('EN_Art','8a9aa58698bb48f4')]:
         font=next(o.read() for o in UnityPy.load(source(name+'.ttf',key)).objects if o.type.name=='Font')
-        (out/(name+'.ttf')).write_bytes(bytes(font.m_FontData))
+        woff2.compress(BytesIO(bytes(font.m_FontData)),out/(name+'.woff2'))
     pixels=texture2ddecoder.decode_etc2a8(source('logo.png','594a04586b435531'),320,96)
     Image.frombytes('RGBA',(320,96),pixels,'raw','BGRA').transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(out/'logo.png')
 

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost} from './skill-mana.js'
 import {shape,areaLanding,skillLockChange} from './aim.js'
 import {castOrigin,skillDelay} from './skill-buffer.js'
@@ -18,7 +19,7 @@ export function lianOrigin(g,slot,start){
   // fires before the movement sample on its first playable tick.
   const landing=castOrigin(u,slot,t)
   return landing&&u.sweepDash.end<start-1/tickRate?
-    steerBefore(g,{...u,...landing},start,u.sweepDash.end):landing??(start>t?steerBefore(g,u,start):{x:u.x,y:u.y})
+    steerBefore(g,Object.assign(fork(u),landing),start,u.sweepDash.end):landing??(start>t?steerBefore(g,u,start):{x:u.x,y:u.y})
 }
 
 // Both follow-ups can be aimed during Burst Ram. Keep the cast point

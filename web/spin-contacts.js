@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {whirlContacts,whirlHits} from './whirl-contacts.js'
 import {insidePulse,nextScan,visibleField} from './pulse-fields.js'
 import {pulseRoute} from './river-motion.js'
@@ -195,7 +196,7 @@ export function spinRoute(g,h,frames,groundAt,includeGuarded=false){
   let from=Infinity,stun=0,slow=0,rate
   function walkAs(actor,t){
     if(t<from||t>=slow&&t>=stun+1/tickRate)return actor
-    const body=Object.create(actor)
+    const body=fork(actor)
     if(stun>0)body.stun=Math.max(actor.stun||0,stun)
     if(t<slow){body.mechSlow=slow;body.mechRate=rate}
     return body

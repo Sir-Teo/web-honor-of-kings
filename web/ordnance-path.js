@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {committedRoute,strikeDashPoint} from './strike-motion.js'
 import {travel} from './nav.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusPoint,recallTick,shroudGuardEnd} from './wukong.js'
@@ -33,7 +34,7 @@ export function projectDrop(g,e,p,{b,time},hits){
   if(last?.hit===hit)return last
 }
 
-export function slowedRunner(e,{b,time},event,runner=Object.create(e)){
+export function slowedRunner(e,{b,time},event,runner=fork(e)){
   // Entering combat reduces Sprint even through an absorb shield.
   if(event.damage>0)runner.lastFight=time
   if(!event.controlImmune)slowOrdnance({time},runner,b.kind,b.rank)
@@ -123,7 +124,7 @@ export function applyDrop(g,body,drop){
   if(body.recall&&interruptsRecall(g,e,drop.time))endRecall(body)
   if(!event.hp){
     if(!curtainReady(e,drop.time)){body.hp=0;return}
-    const copy=Object.create(e)
+    const copy=fork(e)
     darkCurtain(copy,drop.time)
     body.invulnerable=copy.invulnerable
     body.hp=1

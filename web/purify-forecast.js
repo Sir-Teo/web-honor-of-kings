@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {canUseCommon,commonSkills} from './common.js'
 import {controlStatus} from './control.js'
 import {advanceTime} from './match-clock.js'
@@ -42,7 +43,7 @@ export function purifyForecast(g,u=g.player){
   if(!first)return
   // Preventing a stun can also prevent Ice Armor's shield. Recheck the
   // whole volley with control immunity and the caster's Recall canceled.
-  const protectedUnit=Object.assign(Object.create(u),{
+  const protectedUnit=Object.assign(fork(u),{
     indomitable:Math.max(u.indomitable||0,until),purifyUntil:until,recall:0
   })
   // Purify also removes Sling's timed detonation immediately.

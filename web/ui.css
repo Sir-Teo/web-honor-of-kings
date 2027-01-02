@@ -1,6 +1,6 @@
-@font-face{font-family:HoK;src:url(assets/EN.ttf)}
-@font-face{font-family:HoK;src:url(assets/EN_Bold.ttf);font-weight:bold}
-@font-face{font-family:Display;src:url(assets/EN_Art.ttf)}
+@font-face{font-family:HoK;src:url(assets/EN.woff2)}
+@font-face{font-family:HoK;src:url(assets/EN_Bold.woff2);font-weight:bold}
+@font-face{font-family:Display;src:url(assets/EN_Art.woff2)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#f7dda0;--pale:#bcd3ed;--u:min(1vw,1.8dvh);font:16px HoK,sans-serif;color:#fafcff;background:#06152a}
 :root{

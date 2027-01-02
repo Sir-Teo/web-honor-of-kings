@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {capeRadius} from './blazing-cape.js'
 import {rocketBonus} from './luban.js'
 import {huntContacts,stationaryCamp,uncertainBasic} from './hunt-fields.js'
@@ -161,7 +162,7 @@ function opening(g,u,v,lethal){
   let bond=!lethal&&v.boss&&u.primalUntil>t?u.primalUntil:Infinity
   if(!contacts.length&&!shots.length&&!v.hunters&&!v.burn&&bond>horizon)return
   const allied=a=>a.team===u.team&&!a.retired
-  const target=Object.assign(Object.create(v),{hp:v.hp,hunters:new Map(),burn:null})
+  const target=Object.assign(fork(v),{hp:v.hp,hunters:new Map(),burn:null})
   if(v.hunters)for(const [owner,h] of v.hunters){
     if(allied(owner)&&h.life===v.life&&h.left)target.hunters.set(owner,{...h})
   }

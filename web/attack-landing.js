@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {thunderRange} from './devara-motion.js'
 import {protectingWinds} from './slow-status.js'
 import {applyVaultHaste} from './yu-timing.js'
@@ -34,7 +35,7 @@ export function attackScene(g){
   // A lock belongs to the current frame. Projecting beyond lock range
   // must not clear the live selection or allow an empty lunge.
   if(g.input?.lock)scene.canLock=(...args)=>g.canLock(...args)
-  scene.player=Object.assign(Object.create(u),landing,{
+  scene.player=Object.assign(fork(u),landing,{
     hammerDash:null,lightningDash:null,tempestDash:null,vault:null,oak:null,
     // Claw is mobile. A fixed draw lets the first step through at
     // release, even when the attack itself still has to wait.

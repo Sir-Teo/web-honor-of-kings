@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {chargeExchange,ramExchange,strikeForecast} from './charge-forecast.js'
 import {chargeLanding} from './arthur.js'
 import {chargeContact} from './arthur-timing.js'
@@ -50,7 +51,7 @@ export function defensePath(g,u,lead=g.settings.leadAim,start=g.time){
   // An earlier primary can supply the third stack before the queued
   // attack. Share the ring preview's check without changing the archer.
   const loaded=u.hero.id===169&&u.multi>start&&start>g.time&&!canVolley(u,start)&&volleyReady(g,u,start,point)
-  const actor=loaded?Object.assign(Object.create(u),{chastise:3,chastiseUntil:Infinity}):u
+  const actor=loaded?Object.assign(fork(u),{chastise:3,chastiseUntil:Infinity}):u
   // A stationary target can put a moving bystander in the line of fire.
   const committed=e=>e.nimbus||manual&&route(e)||e.halberd&&(u.hero.id===537||melee)
   const moving=e=>e.hero&&(committed(e)||lead&&point(e,g.time+2/tickRate)!==e)
@@ -113,7 +114,7 @@ function trace(g,u,v,aim,path){
       const first=Math.min(...at.filter(a=>a!=null&&!basicBlocked(u,v,a)))
       if(Number.isFinite(first)){
         const landing=nimbusLanding(clock,v,first)
-        const grounded=Object.assign(Object.create(v),{recall:0,nimbus:null})
+        const grounded=Object.assign(fork(v),{recall:0,nimbus:null})
         const track=(_,time)=>time<=first?point(v,time):landing
         at=rangedTimes(g,u,grounded,t,aim,t+2,track,true)
       }

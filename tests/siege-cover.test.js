@@ -43,7 +43,7 @@ for(const team of [0,1])test('team '+team+' predicts moving cover through the la
     if(gap===8)shot.damage=10 // Survives, but walks out of the ring.
     const before={...m},bolt={...shot}
     assert.equal(siege(g,u,d),leave?'leave':null)
-    assert.deepEqual(m,before)
+    assert.deepEqual({...m},before)
     assert.deepEqual(shot,bolt)
     g.player=u // Compare the bot order with the same hero's HUD.
     d.next=g.time+18/30

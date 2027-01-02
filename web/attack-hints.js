@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary} from './attack-limits.js'
 import {attackScene} from './attack-landing.js'
 import {attackHint as clip} from './assets/attack-hints.js'
@@ -171,7 +172,7 @@ function defenseRisks(g,{queued,reach,previews,lane,structure,targets,hidden}){
     if(!start)return
     // A step during recovery can change the angle of a splash or
     // cancel the attack. Keep live positions and facing untouched.
-    const actor=start===u?path.actor:Object.assign(Object.create(path.actor),start)
+    const actor=start===u?path.actor:Object.assign(fork(path.actor),start)
     choices.push({keys:[key],actor,target,lift,track})
   }
   for(const d of g.defenses){

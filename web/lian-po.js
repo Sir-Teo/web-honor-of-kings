@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {manualHero} from './difficulty.js'
 import {controlDuration} from './boots.js'
 import {ramDistance,ramDuration,ramTravel,ramWidth,ramDepth,ramRecovery,
@@ -284,7 +285,7 @@ export function tremorStep(g,u,t,dt,move,live=false){
 // Share one private route between the aim guide and farming forecasts.
 // A Ram can carry any fist. Its last partial tick can also include steering.
 export function tremorPath(g,u,frames,flash){
-  const pose=Object.assign(Object.create(u),{tremor:{...u.tremor}})
+  const pose=Object.assign(fork(u),{tremor:{...u.tremor}})
   if(flash)Object.assign(pose,{x:flash.x,y:flash.y})
   const move=u===manualHero(g)?g.input.move:null
   const path=[point(pose)]

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost} from './skill-mana.js'
 import {hammerDamage,hammerLanding,hammerPoint,hammerPulseAt,hurricaneHammer,initialSpinSpeed,spinPulses} from './wuyan.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
@@ -41,7 +42,7 @@ export function hammerPlan(g,flash){
     // A queued spin takes effect before walking on the release tick.
     center=walk(u,start)
     resume=Math.max(resume,start-1/tickRate)
-    const walker=Object.assign(Object.create(u),{hurricane:{speed:initialSpinSpeed(u)}})
+    const walker=Object.assign(fork(u),{hurricane:{speed:initialSpinSpeed(u)}})
     center=walk(walker,at)
   }
   return {spec:hurricaneHammer,center,at,slot,left:spinPulses-count,base:spin?.power??hammerDamage(u,2)}

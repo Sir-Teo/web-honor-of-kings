@@ -358,7 +358,13 @@ test('a stalled update falls back during navigation, manifest and startup downlo
   await request('first.js')
   const next=await listed({'next.js':'next'})
   files['index.html']=lobbyPage(next,'next.js')
-  net.deadline=()=>AbortSignal.timeout(10)
+  // AbortSignal.timeout does not keep Node alive, so an otherwise idle
+  // test process could exit before the deadline.
+  net.deadline=()=>{
+    const abort=new AbortController()
+    setTimeout(()=>abort.abort(new DOMException('Timed out','TimeoutError')),10)
+    return abort.signal
+  }
   let aborted=0
   const stall=({signal})=>new Promise((_,reject)=>{
     const stop=()=>{aborted++;reject(signal.reason)}

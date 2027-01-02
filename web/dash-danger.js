@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {dashPath,starPaths,dashContact,queuedDashPaths,queuedDashHero} from './dash-contacts.js'
 import {coversStrike} from './strike-shapes.js'
 import {walkLocked,walkStep,unsafeWalk} from './ground-danger.js'
@@ -53,7 +54,7 @@ function fireExit(g,h,hits,dt){
   if(walkLocked(g,h)||!coversStrike(frame,origin,v,h))return
   const away=Math.atan2(h.y-origin.y,h.x-origin.x)
   const limit=hits.at(-1).frame.n
-  const fighting=Object.assign(Object.create(h),{lastFight:at,combatUntil:at+5})
+  const fighting=Object.assign(fork(h),{lastFight:at,combatUntil:at+5})
   let best=Infinity,exit
   for(let i=0;i<16;i++){
     const angle=away+i*Math.PI/8,dir={x:Math.cos(angle),y:Math.sin(angle)}

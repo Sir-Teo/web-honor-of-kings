@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {wildfireFactor,spearHeal} from './ying-stats.js'
 import {passiveInterval,passivePulses} from './song-timing.js'
 import {springRecovery,insideFountain} from './fountain.js'
@@ -250,7 +251,7 @@ export function incomingFire(g,h,capacity,heal,fluxCaster){
 function projectedItems(h,t,hits){
   const guardian=h.defenseItems?.has(1347)
   if(hits.length<2||!guardian&&!h.weapons?.has(11210)&&!hits.some(hit=>hit.imperil))return itemFlow(h,t)
-  const u=Object.create(h)
+  const u=fork(h)
   if(guardian)u.guardHits=h.guardHits?.slice()
   let flow=itemFlow(u,t)
   return {
@@ -358,7 +359,7 @@ export function projectSequence(g,h,hits,protection=h,viewer){
 // Repeated spells can still finish the target after Dark Curtain.
 // Keep the save private and let later hits spend the remaining shields.
 export function projectSpellSequence(g,h,hits,viewer){
-  const events=[],save=Object.create(h)
+  const events=[],save=fork(h)
   const result=simulateHits(g,h,hits,h.hp,h,{events,viewer,save})
   return {...result,events,curtainUntil:save.curtainReady!==h.curtainReady?save.curtainUntil:0}
 }
@@ -440,7 +441,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
   let holyMark=h.holyMark
   const blade=events&&h.hero.id===193
   const spirit=h.hero.id===105
-  let defender=spirit||healing||blade||events&&protection!==h?Object.create(protection):h
+  let defender=spirit||healing||blade||events&&protection!==h?fork(protection):h
   let cleansed,chills
   function grantIce(at){
     const barrier=iceArmorGrant(h,at,iceReady)
@@ -475,7 +476,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     }
     // The burn applies Imperil even if a shield absorbs all its damage.
     if(hit.imperil){
-      if(defender===h)defender=Object.create(h)
+      if(defender===h)defender=fork(h)
       applyImperil(defender,at,hit.imperil)
       items?.impair?.(at,hit.imperil)
     }
@@ -522,7 +523,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
         const attack=hit.melee||hit.source?.handX!=null||hit.source?.yuBolt
         const item=u.weapons?.has(11210)?11210:(attack||hit.spell)&&u.magicItems?.has(12211)?12211:0
         if(item){
-          if(defender===h)defender=Object.create(h)
+          if(defender===h)defender=fork(h)
           applyImperil(defender,at,item)
         }
       }
@@ -536,7 +537,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     // Shark Cannon and enhanced attacks can trigger Mana Shield on
     // the initial impact and spend it on bonus damage in the same tick.
     if(amount>0&&hp>0&&manaShieldReady(defender,at)){
-      if(defender===h)defender=Object.create(h)
+      if(defender===h)defender=fork(h)
       defender.hp=hp
       if(manaShield(defender,at)){
         mana[0]=defender.manaShield
@@ -564,7 +565,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
         if(!spring){
           const returned=impactTime(t,recall-t)
           spring={...h.spawn,team:h.team,max:maximum,springPulseAt:returned}
-          defender=Object.assign(Object.create(defender),h.spawn)
+          defender=Object.assign(fork(defender),h.spawn)
         }
       }
       if(spring){
@@ -671,7 +672,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     let resistsStun=indomitable>at
     if(hit.stun&&!hit.pit&&!resistsStun)grantIce(at)
     if(hit.item==='Impact'&&!resistsStun){
-      if(defender===h)defender=Object.create(h)
+      if(defender===h)defender=fork(h)
       defender.frozen=Math.max(defender.frozen||0,advanceTime(at,hit.freeze))
     }
     const beforeHP=hp,missing=h.max-hp
@@ -680,7 +681,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     if(power>0)apply(hit,power)
     if(hit.pit&&hp>0&&damage>before){
       if(hit.u.dark){
-        if(defender===h)defender=Object.create(h)
+        if(defender===h)defender=fork(h)
         pitPenalty(defender,hit.u,hit.source,at)
       }
       resistsStun=indomitable>at
@@ -710,7 +711,7 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
     }
     if(shot?.kind==='rocket'&&missing>0&&hp>0)apply(hit,rocketBonus(shot.rank,missing),true,true)
     if(shot?.reduction){
-      if(defender===h)defender=Object.create(h)
+      if(defender===h)defender=fork(h)
       captivate(defender,at,shot.reduction)
     }
     const loss=Math.max(0,beforeHP)-Math.max(0,hp)
@@ -732,20 +733,20 @@ function simulateHits(g,h,hits,startHP,protection,{events,rescue,viewer,fluxAt,s
       }
       // Holy Vanguard samples slows after impacts on the same tick.
       if(hit.u?.vanguard&&h.hero.id===166&&!(indomitable>at||protection.immune>at)){
-        if(defender===h)defender=Object.create(h)
+        if(defender===h)defender=fork(h)
         slowFromVanguard(defender,at)
       }
       if(hit.ordnance&&h.hero.id===166&&!event.controlImmune){
-        if(defender===h)defender=Object.create(h)
+        if(defender===h)defender=fork(h)
         slowOrdnance({time:at},defender,hit.ordnance,hit.rank)
       }
       // Freeze only amplifies later impacts.
       if(hit.chill&&h.hero.id===166){
-        if(defender===h)defender=Object.create(h)
+        if(defender===h)defender=fork(h)
         chill(hit.u,defender,at)
       }
       if(hit.freeze&&!resistsStun){
-        if(defender===h)defender=Object.create(h)
+        if(defender===h)defender=fork(h)
         event.freeze=hit.freeze
         defender.frozen=Math.max(defender.frozen||0,advanceTime(at,hit.freeze))
       }
@@ -786,7 +787,7 @@ export function fluxProjection(g,u,h,start,hits=incomingHits(g,h)){
   if(!hits?.length||!u.ranks[1]||h.teleportGuards||g.practice?.guard.has(h))return
   const events=[]
   const {health,remaining,fluxLoss,fluxRoom,fluxRecoveryRate}=simulateHits(g,h,hits,h.hp,h,{
-    events,viewer:h.team,save:Object.create(h),fluxStart:start,fluxAt:advanceTime(start,fluxDuration)
+    events,viewer:h.team,save:fork(h),fluxStart:start,fluxAt:advanceTime(start,fluxDuration)
   })
   if(!health&&events.at(-1)?.hit.at<=start)return {fallen:true}
   const amount=health?Math.min(fluxRoom,fluxLoss*fluxRate(u.ranks[1]-1)*fluxRecoveryRate):0

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost} from './skill-mana.js'
 import {chargeMotion} from './assets/arthur-motion.js'
 import {attackDashRoute,chargeRoute,thunderRoute} from './attack-dash.js'
@@ -107,7 +108,7 @@ export function pulseRoute(g,u,groundAt,walkAs){
   const next=impactTime(g.time,0)
   const moves=u===manualHero(g)&&(g.input.move.x||g.input.move.y||g.input.attack)
   const cancel=!groundAt&&u.recall&&(moves||u.stun>next||u.silence>next)
-  const runner=cancel&&{...u}
+  const runner=cancel&&fork(u)
   if(runner)endRecall(runner)
   const ride=!groundAt&&!cancel&&u.nimbus&&ridePath(g,u)
   const motion=!groundAt&&riverMotion(g,u)
@@ -138,7 +139,7 @@ export function pulseRoute(g,u,groundAt,walkAs){
         if(t<=g.time){to=u.lightningDash.safe??u.lightningDash.start;break}
         to=before(t)
       }
-      const body={...u,x:to.x,y:to.y,tempestDash:null,hammerDash:null,lightningDash:null,staffDash:null,chargeDash:null,walkFrom:at}
+      const body=Object.assign(fork(u),{x:to.x,y:to.y,tempestDash:null,hammerDash:null,lightningDash:null,staffDash:null,chargeDash:null,walkFrom:at})
       const walk=moves&&!g.input.attack&&steeringPath(g,body,at,walkAs)
       route=t=>t<=at?before(t):walk?walk(t):to
     },

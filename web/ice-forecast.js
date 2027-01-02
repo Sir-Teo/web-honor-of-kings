@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {drawInterrupted} from './control.js'
 import {pulseWave} from './pulse-aim.js'
 import {blastPreview} from './blast-aim.js'
@@ -100,7 +101,7 @@ function winterPace(g,v,burst){
   if(burst){
     const event=projectSequence(g,v,[burst])[0]
     if(event?.hp&&!event.cleansed){
-      chilled=Object.create(v)
+      chilled=fork(v)
       chill(g.player,chilled,burst.at)
     }
   }

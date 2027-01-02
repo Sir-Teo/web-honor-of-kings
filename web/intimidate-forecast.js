@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {controlTargets} from './area-control.js'
 import {canUseCommon,commonSkills} from './common.js'
 import {reacted} from './difficulty.js'
@@ -24,7 +25,7 @@ export function intimidateForecast(g,u,dt){
   if(!first||dt!=null&&first.hit.at>g.time+.2+1e-8)return
   // Newly visible shots cannot trigger a cast during the reaction delay,
   // but don't spend the cooldown if the whole volley is still fatal.
-  const guard=Object.create(u)
+  const guard=fork(u)
   guard.guardUntil=g.time+commonSkills.intimidate.duration
   const hp=projectIncoming(g,u,hits,guard).findLast(e=>e.hp!=null)?.hp
   if(hp>0)return {hit:lethal.hit,at:first.hit.at,hp}

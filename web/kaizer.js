@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {effectDamage,effectRate,effectValue,healthValue} from './effect-values.js'
 import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {attackScene} from './attack-landing.js'
@@ -156,7 +157,7 @@ export function bladeFrame(g,team,hidden){
   const units=[]
   for(const target of g.units){
     if(!target.hp||target.team===team||!unit(target)||target.retired||target.returning||hidden(target))continue
-    units.push(Object.assign(Object.create(target),{target,x:target.x,y:target.y}))
+    units.push(Object.assign(fork(target),{target,x:target.x,y:target.y}))
   }
   const jumps=units.filter(b=>b.halberd)
   const dashes=units.filter(b=>b.tempestDash)

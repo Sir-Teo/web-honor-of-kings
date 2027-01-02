@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {stormThreat} from './storm-forecast.js'
 import {mirrorContacts} from './mirror-contacts.js'
 import {capeFrame,capeContact} from './cape-contacts.js'
@@ -144,7 +145,7 @@ function movingSpells(g,h,point,consider){
   if(!g.fireballs.length&&!g.cinders.length)return
   // Replace only the player in the collision list, preserving the
   // order of all other blockers. Visibility always uses the real scene.
-  const dest=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0,
+  const dest=Object.assign(fork(h),{x:point.x,y:point.y,recall:0,
     tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null})
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?dest:e)

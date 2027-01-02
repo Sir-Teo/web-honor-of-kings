@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {followShot} from './march-preview.js'
 import {coverBolt,remainingCover} from './structures.js'
@@ -23,7 +24,7 @@ export function survivesDraw(g,shot,viewer){
   for(const s of g.shots){
     if(s.v!==m||!visibleAttack(g,m,s,viewer))continue
     if(s.u.windup===s&&s.release>=release-1e-8)continue
-    body??=Object.create(m)
+    body??=fork(m)
     const follow=followShot(s,body)
     for(let i=1;;i++){
       const at=advanceTime(g.time,i/tickRate)

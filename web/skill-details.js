@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost,manaHint} from './skill-mana.js'
 import {recastMode,burstDeadline} from './recast.js'
 import {nextRecast,arrowCount,resolveTiming} from './skill-form.js'
@@ -284,7 +285,7 @@ export function skillSummary(g,i){
 
 // Hold the current build, hero level and active buffs fixed across ranks.
 export function skillAtRank(p,i,rank,time){
-  const u={...p,ranks:p.ranks.slice()}
+  const u=Object.assign(fork(p),{ranks:p.ranks.slice()})
   if(i===3){
     u.ranks[2]=rank-1
     return {rank,cooldown:shadowCooldown(u),details:[rank===1?'Starting skill':'Ultimate rank '+(rank-1)]}

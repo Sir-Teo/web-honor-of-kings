@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {crimsonHit} from './crimson.js'
 import {frostbiteSlow} from './item-effects.js'
 import {supportDash} from './support-motion.js'
@@ -49,7 +50,7 @@ export function defenseMotion(g,u,fightAt,runner=u,walkAs){
   return steeringPath(g,runner,fightAt,(actor,at)=>{
     while(spin.count<spinPulses&&hammerPulseAt(spin,spin.count)<=at+1e-8)gainSpinStack(spin)
     const body=walkAs?walkAs(actor,at):actor
-    return Object.assign(Object.create(body),{hurricane:spin.count<spinPulses?spin:null})
+    return Object.assign(fork(body),{hurricane:spin.count<spinPulses?spin:null})
   })
 }
 
@@ -86,8 +87,8 @@ export function homingMotion(g,u,fightAt,afterWalk=false,walkAs){
   if(u!==g.player||!g.input?.move?.x&&!g.input?.move?.y)return dash
   // A flick consumed during the dash cannot replay after landing.
   const to=vault?leapPoint(vault,end):dash(end)
-  const runner={...u,x:to.x,y:to.y,tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null,
-    leap:null,sweepDash:null,hammerDash:null,dianMotion:null,star:null,walkFrom:to===u?u.walkFrom:end}
+  const runner=Object.assign(fork(u),{x:to.x,y:to.y,tempestDash:null,staffDash:null,chargeDash:null,lightningDash:null,
+    leap:null,sweepDash:null,hammerDash:null,dianMotion:null,star:null,walkFrom:to===u?u.walkFrom:end})
   if(vault)runner.leapSpeed=vaultSpeedEnd(vault.start)
   const scene=Object.assign(Object.create(g),{player:runner})
   const walk=sample(defenseMotion(scene,runner,fightAt,runner,walkAs))
@@ -124,7 +125,7 @@ export function boltWalker(slows){
   if(!slows)return
   return (actor,t)=>{
     if(t<slows[0].at)return actor
-    const body=Object.create(actor)
+    const body=fork(actor)
     for(const {at,source} of slows){
       if(at>t)break
       boltSlowContact(source.u,body,source,at)

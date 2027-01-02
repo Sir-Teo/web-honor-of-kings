@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {recallTick} from './wukong.js'
 import {halberdLandingPoint,halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
@@ -52,7 +53,7 @@ export function walkBudget(g,u,v,at,dt,zone){
     // Simulate both slows on a private copy, preserving stronger slows.
     if(tremor&&strike<2&&t>=tremor.start+contacts[strike]-1e-8){
       if(!(u.untargetableUntil>t||u.shroud>t)){
-        if(walker===u)walker=Object.create(u)
+        if(walker===u)walker=fork(u)
         tremorSlow(walker,tremor.rank,strike,t)
       }
       strike++
@@ -62,7 +63,7 @@ export function walkBudget(g,u,v,at,dt,zone){
     if(m&&i&&walker===u&&!(u.invulnerable>t||u.indomitable>t||u.untargetableUntil>t)&&
        !(u.slamSlow>t&&u.slamRate>rate)&&
        Math.hypot(u.x+v.x*distance-m.x,u.y+v.y*distance-m.y)<=zone.radius)
-      walker=Object.assign(Object.create(u),{slamRate:rate,slamSlow:m.end})
+      walker=Object.assign(fork(u),{slamRate:rate,slamSlow:m.end})
     distance+=walkStep(g,walker,v,t,i?1/tickRate:dt)
   }
   return distance

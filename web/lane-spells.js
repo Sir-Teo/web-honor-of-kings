@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {stormForecast} from './storm-forecast.js'
 import {stormDamage} from './awakening.js'
 import {capeFrames} from './cape-contacts.js'
@@ -164,7 +165,7 @@ export function laneSpellContacts(g,team,limit,previews,aim){
   const march=limit&&moving.length?marchPreview(g,moving,team,limit-lead):null
   const bodies=new Map()
   const units=visible.map(e=>{
-    const body=e.kind==='minion'&&march?.copies.has(e)?march.copies.get(e):Object.create(e)
+    const body=e.kind==='minion'&&march?.copies.has(e)?march.copies.get(e):fork(e)
     body.original=e
     bodies.set(e,body)
     return body

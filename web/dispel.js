@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {actives,sky} from './item-skills.js'
 import {canUseActive,dispelProtection} from './active-items.js'
 import {incomingHits,projectIncoming} from './team-aid.js'
@@ -15,7 +16,7 @@ export const dispelEquipped=u=>actives[u.activeItem]===sky
 // Preserve the target's identity for repeat hits and marks. Only the
 // copy receives the new protection and Sky Dome's immediate cleanse.
 function protectedCopy(u,t){
-  const copy=Object.assign(Object.create(u),dispelProtection(u,t))
+  const copy=Object.assign(fork(u),dispelProtection(u,t))
   if(copy.dome){
     clearControl(copy)
     clearSlows(copy)

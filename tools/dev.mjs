@@ -14,7 +14,7 @@ export function developmentServer(watchRoot=web){
   const clients=new Set(),pending=new Set()
   let revision=Date.now(),timer
   function changed(name){
-    if(!name||!/[.](?:js|html|css|json|png|webp|wav|bin|ttf)$/i.test(name))return
+    if(!name||!/[.](?:js|html|css|json|png|webp|wav|bin|woff2)$/i.test(name))return
     pending.add('/'+name.split(sep).join('/'))
     clearTimeout(timer)
     timer=setTimeout(()=>{

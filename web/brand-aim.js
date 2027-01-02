@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost} from './skill-mana.js'
 import {arenaRadius,halberdInterrupt,halberdPoint,halberdLandingPoint} from './lu-bu.js'
 import {controlDuration} from './boots.js'
@@ -28,7 +29,7 @@ const ignoreCatch=()=>{}
 // both movement and cooldown changes on a private copy of the caster.
 function walker(g,u,cd,hidden){
   const jumps=g.heroes.filter(e=>e.halberd&&e.hp&&!e.retired&&e.team!==u.team&&!hidden(e))
-  return Object.assign(Object.create(u),{x:u.x,y:u.y,cd,jumps})
+  return Object.assign(fork(u),{x:u.x,y:u.y,cd,jumps})
 }
 
 function follow(g,caster,at){
@@ -57,7 +58,7 @@ function follow(g,caster,at){
   // Armor can arrive between the cast and release. It adds movement
   // immediately, while the shot keeps its original form.
   const stats=caster.summoning>g.time&&caster.summoning<=at?
-    Object.assign(Object.create(caster),{armorUntil:caster.summoning+armorDuration}):caster
+    Object.assign(fork(caster),{armorUntil:caster.summoning+armorDuration}):caster
   walkGround(caster,move,walkStep(g,stats,move,at,dt,caster))
 }
 
@@ -68,7 +69,7 @@ export function tempestPose(g,u,at,dash){
   if(dash&&dash.end>=at-1e-8)return tempestPoint(dash,at)
   const origin=dash?.to??u
   if(u!==g.player||!steeringInput(g)||g.input.attack||u.recall||u.fearUntil>g.time)return origin
-  const caster=Object.assign(Object.create(u),{x:origin.x,y:origin.y,tempestDash:null,jumps:[]})
+  const caster=Object.assign(fork(u),{x:origin.x,y:origin.y,tempestDash:null,jumps:[]})
   if(dash)caster.walkFrom=dash.end
   // A connecting empowered strike removes the rested movement bonus
   // before the remaining silence lets Kaizer walk into the cast.
@@ -209,7 +210,7 @@ function bearing(plan,primary,direct,group){
   // on the firing tick, including the frame of the return catch.
   const rest=plan.wait&&plan.visible.some(strikeDash)&&plan.visible.map(target=>{
     const p=strikeDash(target)?strikeDashPoint(plan.g,target,plan.start):target
-    return Object.assign(Object.create(target),{target,x:p.x,y:p.y})
+    return Object.assign(fork(target),{target,x:p.x,y:p.y})
   })
   let best,first
   function consider(v,width){

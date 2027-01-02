@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {skillCost} from './skill-mana.js'
 import {iceArmorGrant,visibleIceAbsorption} from './contact-control.js'
 import {controlDuration} from './boots.js'
@@ -122,7 +123,7 @@ function approach(g,v,at,frames){
     }
     if(!f.slow||!g.settings.leadAim||v.nimbus||v.halberd||strikeDash(v))continue
     if(!body){
-      body=Object.create(v)
+      body=fork(v)
       const from=f.at
       walk=stridePositions(g,g.player,(target,time,dir,speed)=>{
         if(time<from)return speed

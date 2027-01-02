@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {shadowArrival,seekShadow} from './double-motion.js'
 import {capeFrames} from './cape-contacts.js'
 import {capePower,capeRadius} from './blazing-cape.js'
@@ -67,7 +68,7 @@ function pierceHit(g,p,v,wait){
     if(first==null)continue
     const pull=impactTime(g.time,first)
     if(pull>=(still?.at??end)||!pulled&&!targetable(mate,pull))continue
-    const camp=Object.assign(Object.create(v),{aggro:a,route:v.route?.slice()})
+    const camp=Object.assign(fork(v),{aggro:a,route:v.route?.slice()})
     const sim=Object.create(g),dt=1/tickRate
     let until=end??still.at
     for(let t=pull;t<until;t=advanceTime(t,dt)){
@@ -112,7 +113,7 @@ function campShadow(g,v,flight,horizon,team){
   if(v.boss&&v.moving)return Infinity
   if(!a||v.boss||v.sideObjective||v.holdsGround||v.monsterStrike||g.concealed(a,team)||dist(v,a)<=v.range)
     return shadowArrival(g.time,flight,v)
-  const p={...flight},camp=Object.assign(Object.create(v),{route:v.route?.slice()})
+  const p={...flight},camp=Object.assign(fork(v),{route:v.route?.slice()})
   const sim=Object.create(g),dt=1/tickRate
   for(let at=advanceTime(g.time,dt);at<=horizon+1e-8&&p.time<p.end;at=advanceTime(at,dt)){
     if(seekShadow(p,camp,at))return at

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackPositions} from './attack-positions.js'
 import {committedMove} from './strike-motion.js'
 import {staffMark,nimbusLanding} from './wukong.js'
@@ -229,7 +230,7 @@ export function meleeLanding(g,h,point){
     for(const s of g.shots)if(s.meleeAt!=null)swingThreat(scene,h,s,add,body)
     if(earliest)return {at:earliest.at,name:earliest.wildfire?'Wildfire':earliest.flurry,count}
   }
-  const body=Object.assign(Object.create(h),{x:point.x,y:point.y,recall:0})
+  const body=Object.assign(fork(h),{x:point.x,y:point.y,recall:0})
   const scene=Object.create(g)
   scene.units=g.units.map(e=>e===h?body:e)
   scene.concealed=g.concealed.bind(g)

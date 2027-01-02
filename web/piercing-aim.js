@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {drawInterrupted} from './control.js'
 import {motionPlan,motionHits,interceptAim} from './piercing-motion.js'
 import {shape} from './aim.js'
@@ -34,7 +35,7 @@ function timing(g,u,draw,bot=false){
   // windup keeps its original release unless the draw is interrupted.
   const start=!bot&&!draw&&u===g.player?advanceTime(g.time,previewWait(g,0)):g.time
   // Returning from Vault grants attack speed before the next cast.
-  const caster=!draw&&u.vault&&start+1e-8>=u.busy?applyVaultHaste(Object.create(u),u.vault):u
+  const caster=!draw&&u.vault&&start+1e-8>=u.busy?applyVaultHaste(fork(u),u.vault):u
   if(u.hero.id===174)return {area:oakLane,oak:true,duration:oakPath.distance/oakPath.speed,front:oakPath.spawn+oakPath.front,speed:oakPath.speed,
     release:(draw?.release??start+oakRelease/oakRate(caster,start))+oakPath.delay}
   return {area:soulLane,duration:soulActive,front:soulFront,speed:soulSpeed,release:draw?.release??start+dajiRelease(0)}

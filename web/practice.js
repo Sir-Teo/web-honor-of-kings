@@ -201,7 +201,7 @@ export function placeTargets(g,formation,motion='still'){
   g.input={move:{x:0,y:0},attack:false,aim:null}
   const enemy=g.heroes[1]
   if(clear){
-    delete enemy.trainingSpot
+    enemy.trainingSpot=null
     delete mode.formation
     g.notice('Targets cleared')
     return true
@@ -319,7 +319,7 @@ function resetMonsters(g,members){
   for(const h of g.heroes)if(members.includes(h.camp))h.camp=null
   for(const member of members){
     const initial=g.practice.monsters.get(member),life=member.life+1
-    for(const key of Object.keys(member))if(!Object.hasOwn(initial,key))delete member[key]
+    for(const key of Object.keys(member))if(!Object.hasOwn(initial,key))member[key]=undefined
     Object.assign(member,initial,{life})
   }
 }

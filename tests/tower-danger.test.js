@@ -96,7 +96,7 @@ test('the warning checks a pursuing minion at the firing tick without moving it'
     if(leaving)d.focus=m
     const before={...m}
     const threat=warn()
-    assert.deepEqual(m,before)
+    assert.deepEqual({...m},before)
     assert.equal(!!threat,leaving)
     if(leaving){
       assert.equal(threat.at,ticks*dt)

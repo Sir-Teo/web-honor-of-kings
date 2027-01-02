@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary} from './attack-limits.js'
 import {gearHealth} from './equipment.js'
 import {attributes} from './progression.js'
@@ -59,7 +60,7 @@ export function counterRisk(g,u,v,tap=false){
       const aim=path?path.point(v,start):v
       const origin=tapPosition(lift?afterPrecisionLift(g):g,v,start,1,aim===v?undefined:[aim])
       if(!origin)return
-      u=origin===u?motion.actor:Object.assign(Object.create(motion.actor),origin)
+      u=origin===u?motion.actor:Object.assign(fork(motion.actor),origin)
       d=dist(u,aim)
       // Keep sight and unwitnessed timers at the painted tick. An enemy
       // about to leave stealth is still hidden when this warning is drawn.
@@ -77,7 +78,7 @@ export function counterRisk(g,u,v,tap=false){
   if(u.hero.id!==174||u.nextBolt>g.time)return normal
   // Dryad's Blessing can add a bolt. Evaluate both branches without
   // reading or advancing the random sequence. Only hold a certain KO.
-  const archer=Object.assign(Object.create(u),{nextBolt:t+5})
+  const archer=Object.assign(fork(u),{nextBolt:t+5})
   const scene=u===g.player?Object.assign(Object.create(g),{player:archer}):g
   const enhanced=projectAttack(scene,archer,v,d,path,t)
   return combinedRisk(normal,enhanced)
@@ -186,7 +187,7 @@ function projectAttack(g,u,v,d,path,observedAt){
     if(light)next.counterShield={at,amount:light}
   }
   const shield=u.hero.id===538&&spearCount(u,t)===1
-  const receiver=shield||u.traceUntil>t?Object.create(u):u
+  const receiver=shield||u.traceUntil>t?fork(u):u
   if(u.traceUntil>t)breakStealth(receiver,t)
   if(shield){
     receiver.shield=Math.max(u.shield,spearShield(u))
@@ -216,7 +217,7 @@ export function finisherRisk(g,u,hits){
   const t=g.time
   if(!hits?.some(h=>h.target.counterUntil>t)||!u.hp||g.practice?.guard.has(u)||u.teleportGuards)return
   const at=advanceTime(t,1/tickRate)
-  const receiver=Object.create(u)
+  const receiver=fork(u)
   receiver.recall=0
   // A queued return is bound to the attacker's life, not target selection.
   receiver.untargetableUntil=0
@@ -264,7 +265,7 @@ export function unsafeCounter(g,u,v){
 // Evaluate a cast on a private copy before spending the shared cooldown.
 export function unsafeDaybreak(g,u,v){
   if(!g.heroes.some(h=>h.team!==u.team&&h.hp&&h.counterUntil>g.time))return false
-  const proposed=Object.create(u)
+  const proposed=fork(u)
   startDaybreak(proposed,g.time)
   return unsafeCounter(g,proposed,v)
 }

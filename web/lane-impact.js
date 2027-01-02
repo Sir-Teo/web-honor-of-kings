@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackBoundary} from './attack-limits.js'
 import {burnTick,crimsonHit} from './crimson.js'
 import {attackScene} from './attack-landing.js'
@@ -150,7 +151,7 @@ function laneDamage(g,u,m,hp,options){
 function project(g,u,m,at,shots,delay,windup=g,hits){
   // Only mitigation uses the local copy. Target selection and effects
   // such as Kaizer's isolation must still recognize the original unit.
-  const defender=shots.some(s=>s.spell||s.freezeEnd)?Object.create(m):m
+  const defender=shots.some(s=>s.spell||s.freezeEnd)?fork(m):m
   let index=0,spent
   const ownItems=shots.some(s=>s.pool&&s.a===u)?{}:undefined
   function incoming(i,hp,boltAt){
@@ -221,7 +222,7 @@ function timedFlight(u,m,t){
 // attached to a soldier needs no new lock, even after its source dies.
 function burnContacts(g,m,team,refreshes,record){
   if(m.teleportGuards||g.practice?.guard.has(m))return
-  const body=Object.create(m)
+  const body=fork(m)
   body.burn=m.burn?.owner.team===team?{...m.burn}:null
   const scene={time:g.time,hurt(a,v,power){
     if(!a.retired)record(a,Math.round((scene.time-g.time)*tickRate),crimson,power,{pure:true})
@@ -398,7 +399,7 @@ export function laneForecast(g,u,m,d,start=0,previews,lead){
     sword=minionReach(g,m,lead,start,previews)
     if(sword?.inside){
       const {origin,point:aim,copies}=sword
-      const actor=origin===u?u:Object.assign(Object.create(u),origin)
+      const actor=origin===u?u:Object.assign(fork(u),origin)
       const clock=Object.assign(Object.create(windup),{player:actor,concealed:g.concealed.bind(g)})
       clock.enemies=(...args)=>windup.enemies(...args).filter(e=>copies.get(e)?.hp!==0)
       const heroPoint=flightPositions(g,g.settings.leadAim&&stridePositions(g,u))
@@ -494,7 +495,7 @@ export function minionReach(g,m,lead,start,previews){
     // Ying keeps walking during her ordinary thrust. Count held input
     // after the windup step, never repeat a released flick.
     const steer=u.hero.id===538&&(g.input.move.x||g.input.move.y)
-    const contact=steer?steerBefore(g,{...u,x:origin.x,y:origin.y},advanceTime(g.time,end/tickRate),at):origin
+    const contact=steer?steerBefore(g,Object.assign(fork(u),{x:origin.x,y:origin.y}),advanceTime(g.time,end/tickRate),at):origin
     if(swingInReach(swing,contact,body))return {inside:true}
   }
   return {escape:{x:body.x,y:body.y},stop:inside&&swingInReach(swing,u,body)&&!!(g.input.move.x||g.input.move.y)}

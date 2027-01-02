@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {attackHits} from './counter-contacts.js'
 import {tapPosition} from './attack-reach.js'
 import {steeringPath} from './ground-steering.js'
@@ -33,9 +34,9 @@ export function spearFarm(g,u,m,start,lead){
   }
   const origin=tapPosition(g,m,at(start),lead,path)
   if(!origin)return {hits:[],point:path.at(-1)??m}
-  const actor=origin===u?u:Object.assign(Object.create(u),origin)
+  const actor=origin===u?u:Object.assign(fork(u),origin)
   const windup=Object.assign(Object.create(g),{time,player:actor,concealed:g.concealed.bind(g)})
-  const runner=Object.create(actor)
+  const runner=fork(actor)
   const motion=moving&&{runner,path:steeringPath(windup,runner)}
   const heroPoint=flightPositions(g,g.settings.leadAim&&stridePositions(g,u))
   const aim={x:soldier.x,y:soldier.y}

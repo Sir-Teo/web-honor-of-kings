@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {dreadContact} from './volley-impact.js'
 import {skillCost} from './skill-mana.js'
 import {advanceNimbus,copyNimbus,endRecall,nimbusBefore,recallTick} from './wukong.js'
@@ -31,7 +32,7 @@ export function tapVolley(g,u,target,direct,{queued,locked,hidden}={}){
     !e.teleportGuards&&!g.practice?.guard.has(e)&&!hidden?.has(e)&&!g.concealed(e,u.team)):[]
   if(!lead&&!others.length)return direct
   const start=advanceTime(t,previewWait(g,2)),walk=g.settings.leadAim?stridePositions(g,u):e=>e
-  const caster=Object.create(u),extra=queued?1:0
+  const caster=fork(u),extra=queued?1:0
   const point=(e,at)=>g.settings.leadAim&&e.nimbus?nimbusBefore(e,t,Math.round((at-t)*tickRate)):walk(e,at)
   let tick=1-extra
   const stop=singleStep(g)?tick+1:Infinity
@@ -305,7 +306,7 @@ function predict(g,hidden,plan,flash){
   // A queued release runs just before the unlocking tick's walk.
   const firstStep=plan.beforeWalk?0:1,move=steeringInput(g),once=singleStep(g)
   const march=troops.length?marchPreview(g,troops,u.team,ticks):null
-  const frame={time:t,units},caster=Object.create(u)
+  const frame={time:t,units},caster=fork(u)
   if(flash){caster.x=flash.x;caster.y=flash.y}
   let next=first,radial=0,possibleHits=0,effect
   for(let n=firstStep;n<=ticks&&(radial<ammo||arrows.length||next<end);n++){
@@ -407,7 +408,7 @@ function dreadGuide(g,plan,units,caster,march){
     body.recall=0
     // Camp and river actors do not use the lane or hero flee pass.
     if(!v.hero&&body.kind!=='minion')continue
-    const copy=troop||Object.assign(Object.create(v),point)
+    const copy=troop||Object.assign(fork(v),point)
     copy.fleeDir=fleeDirection(center,body,plan.direction)
     copy.fearUntil=advanceTime(at,fear)
     copy.stun=Math.max(copy.stun||0,copy.fearUntil)

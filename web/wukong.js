@@ -1,3 +1,4 @@
+import {sameUnit} from './unit.js'
 import {effectDamage,healthValue} from './effect-values.js'
 import {heroSkillStats} from './assets/hero-skill-stats.js'
 import {attackScene} from './attack-landing.js'
@@ -44,9 +45,9 @@ export function blockSkill(g,u){
 export function staffMark(u,target,t){
   const mark=target.mark
   if(!mark?.owner||!(mark.until>t)||!mark.left)return null
-  // A steering preview inherits from the live attacker. Keep that
+  // A steering preview copies the live attacker. Keep that
   // owner's marks without sharing them with another Wukong.
-  return mark.owner===u||Object.prototype.isPrototypeOf.call(mark.owner,u)?mark:null
+  return sameUnit(mark.owner,u)?mark:null
 }
 // Frame 11 is the staff's ground pose. Its contact and the end of the
 // approach are separate events in all three enhanced basic attacks.

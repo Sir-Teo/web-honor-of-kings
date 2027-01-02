@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {awaitingSpawn,routeOrder,routeOrigin,respawnClock} from './respawn.js'
 import {guardDuration} from './fountain.js'
 import {crossesRing} from './ground-route.js'
@@ -68,7 +69,7 @@ export function routeTimes(g,plan,append){
     // first living tick without moving the defeated hero or granting sight.
     const at=u.deadUntil
     seconds=at-g.time
-    u={...u,...routeOrigin(g),hp:u.max,spawnedAt:at,baseGuardUntil:g.practice?0:at+guardDuration(at)}
+    u=Object.assign(fork(u),routeOrigin(g),{hp:u.max,spawnedAt:at,baseGuardUntil:g.practice?0:at+guardDuration(at)})
   }
   const advance=travelClock(g,u,seconds)
   let first

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {visibleField} from './pulse-fields.js'
 import {inSpringRange} from './fountain.js'
 import {flashZones,unsafeWalk,walkBudget,walkLocked,insideWarning} from './ground-danger.js'
@@ -78,7 +79,7 @@ function lethalStrike(g,u,zone,exit){
   const strike=hits?.find(hit=>hit.source===zone.strike)
   if(!strike)return false
   // A partial walk can still escape the higher damage at the center.
-  if(exit)strike.power=zone.strike.power(Object.assign(Object.create(u),{x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d}))
+  if(exit)strike.power=zone.strike.power(Object.assign(fork(u),{x:u.x+exit.x*exit.d,y:u.y+exit.y*exit.d}))
   return projectIncoming(g,u,hits).some(({hit,hp})=>hit===strike&&hp===0)
 }
 

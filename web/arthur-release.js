@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {seal,excaliburContact} from './arthur-timing.js'
 import {sealBurn,sealRate,excaliburLanding,tracksExcalibur} from './arthur.js'
 import {nimbusBefore} from './wukong.js'
@@ -68,7 +69,7 @@ export function arthurRelease(g,at,hidden){
   const origin=arthurOrigin(g,at)
   return {origin,before(v,point,add){
     if(shot?.v!==v||u.stun>next)return
-    const body=point===v?v:Object.assign(Object.create(v),point)
+    const body=point===v?v:Object.assign(fork(v),point)
     swingThreat(g,v,shot,hit=>{if(hit.at<=at)add(hit)},body,u.team)
   }}
 }

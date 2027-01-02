@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {fountainSpeed,fountainCrossing,onSpeedPlatform} from './fountain.js'
 import {nimbusPoint} from './wukong.js'
 import {coversStrike} from './strike-shapes.js'
@@ -123,7 +124,7 @@ export function steering(g,u,allowAttack=false){
 // A damaging hit removes out-of-combat speed before that tick's walk.
 // Never advance the player's real combat or recovery clocks.
 export function combatRunner(u,at){
-  return at!=null&&{...u,lastFight:at,combatUntil:at+5}
+  return at!=null&&Object.assign(fork(u),{lastFight:at,combatUntil:at+5})
 }
 
 // Share the same pre-walk positions across overlapping fields. Only

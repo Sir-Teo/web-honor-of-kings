@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {stationSpeed} from './station-bolt.js'
 import {attackBoundary} from './attack-limits.js'
 import {burnTick} from './crimson.js'
@@ -159,7 +160,7 @@ export function crystalFinish(g,u,lookahead=0,lead=0){
   // cancel the reservation, keep the stationary finish for the stop cue.
   const start=lookahead&&u===g.player&&!g.botPlayer&&!g.replay?tapPosition(g,base,at,lead):null
   // Devara also uses the projected gap to choose between punch and bolt.
-  const actor=start&&start!==u&&u.hero.id===537?Object.assign(Object.create(u),{x:start.x,y:start.y}):u
+  const actor=start&&start!==u&&u.hero.id===537?Object.assign(fork(u),{x:start.x,y:start.y}):u
   const ticks=laneContacts(g,actor,base,start?dist(start,base):gap,at)?.at[0]??tickRate
   const impact=advanceTime(at,ticks/tickRate)
   const lastRepair=advanceTime(impact,-1/tickRate)
@@ -343,7 +344,7 @@ const pendingHit=(g,m)=>m.burn||g.queue?.some(job=>job.fn.laneItem?.target===m)
 // A queued hit on the cutoff tick still precedes a soldier's release.
 export function remainingCover(g,m,hits,until,viewer=m.team,beforeRelease=false){
   if(!hits&&!pendingHit(g,m))return m.hp
-  const body=Object.create(m)
+  const body=fork(m)
   const impacts=coverImpacts(g,viewer,new Map([[m,body]]))
   hits?.sort((a,b)=>a.at-b.at)
   let i=0

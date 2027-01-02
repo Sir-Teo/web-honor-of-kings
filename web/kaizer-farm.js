@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {advanceBlade,bladeFrame,isolatedMultiplier,brandPoint} from './kaizer.js'
 import {projectHalberd} from './lu-bu.js'
 import {spinFrames} from './spin-contacts.js'
@@ -32,7 +33,7 @@ export function warriorPulses(g,team,seconds,include){
     // The blast precedes its tick's walk. Use the armor speed bonus
     // only from that walk onward, without touching the real hero.
     if(steering(g,u,true)){
-      const runner=Object.create(u),path=steeringPath(g,runner)
+      const runner=fork(u),path=steeringPath(g,runner)
       if(!u.warrior.count){
         path(impactTime(g.time,u.warrior.transform-g.time))
         runner.armorUntil=advanceTime(u.warrior.transform,armorDuration)
@@ -75,7 +76,7 @@ function copyBlade(u,body){
   const shot=u.blade
   const target=shot.target&&body(shot.target)
   if(shot.target&&!target)return
-  const caster=Object.assign(Object.create(u),{cd:u.cd.slice()})
+  const caster=Object.assign(fork(u),{cd:u.cd.slice()})
   const seen=new Set([...shot.seen].map(e=>body(e)??e))
   caster.blade={...shot,u:caster,seen,target,restore:()=>{}}
   return caster

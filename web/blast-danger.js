@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {halberdPoint} from './lu-bu.js'
 import {windContact} from './qiao-timing.js'
 import {dist} from './kits.js'
@@ -44,7 +45,7 @@ export function blastProtected(g,u,zone,at,point=u,walk){
   // identity for locked hits. Recheck ground strikes at a Flash landing.
   const target=t=>{
     const p=walk?walk(t):point
-    return p===u?u:Object.assign(Object.create(u),{x:p.x,y:p.y})
+    return p===u?u:Object.assign(fork(u),{x:p.x,y:p.y})
   }
   skillThreats(g,u,hit=>{
     // Stationary contacts for these rings would double count a pulse

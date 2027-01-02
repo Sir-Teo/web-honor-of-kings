@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {caiYanActions} from './assets/cai-yan-actions.js'
 import {effectRate,magicDamage} from './effect-values.js'
 import {lowestHealth,supportPath} from './song-flow.js'
@@ -38,7 +39,7 @@ function songOrigin(g,u,slot,n,at){
   if(slot===2)return steerBefore(g,u,at)
   // Hymn's speed boost starts on release, before the final walk.
   const cast=advanceTime(g.time,(n-1)/tickRate)
-  const boosted=Object.assign(Object.create(u),{songEnd:cast+hymnDuration})
+  const boosted=Object.assign(fork(u),{songEnd:cast+hymnDuration})
   return steerBefore(g,boosted,at,g.time,steerBefore(g,u,cast),n-1)
 }
 

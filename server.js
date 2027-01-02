@@ -13,7 +13,7 @@ import {pipeline} from 'node:stream'
 
 const gzipBytes=promisify(compress)
 const types={'.wav':'audio/wav','.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json',
-  '.ttf':'font/ttf','.png':'image/png','.webp':'image/webp','.bin':'application/octet-stream'}
+  '.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.bin':'application/octet-stream'}
 
 // Wildcards must not opt a generic JSON request into the private format.
 function quality(list,token){
@@ -67,7 +67,7 @@ export async function serveClient(req,res,{revalidate=false}={}){
   if(!types[ext]||!info?.isFile()){res.writeHead(404).end();return}
   res.setHeader('Content-Type',types[ext])
   // Reuse APK artwork across screens, including short connection drops.
-  const media=path.startsWith('/assets/')&&['.png','.webp','.wav','.ttf'].includes(ext)
+  const media=path.startsWith('/assets/')&&['.png','.webp','.wav','.woff2'].includes(ext)
   res.setHeader('Cache-Control',media&&!revalidate?'private, max-age=3600':'no-cache')
   const gzip=['.js','.json','.bin','.css'].includes(ext)&&quality(req.headers['accept-encoding']||'','gzip')>0
   const variant=path==='/assets/terrain/scene.bin'?terrainType:

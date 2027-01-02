@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {advanceTime,tickRate} from './match-clock.js'
 import {inSight} from './vision.js'
 import {advanceFrames,advanceContact,shroudGuardEnd} from './wukong.js'
@@ -67,7 +68,7 @@ export function dashPath(g,u,h,position){
 // runner after a contact. A block preserves speed and a burn bypasses
 // Shroud, but still respects the guard left behind by a blocked strike.
 function spearMotion(g,h,position){
-  const runner=!position&&h===g.player&&Object.create(h)
+  const runner=!position&&h===g.player&&fork(h)
   const walk=position||runner&&defenseMotion(g,h,undefined,runner)
   if(!walk)return false
   return path=>{
@@ -172,7 +173,7 @@ function queuedDashPath(g,job,h){
     if(lostTarget||u.stun>g.time||!v.hp||v.life!==shot.life||g.concealed(v,h.team))return
     // Flash into brush can break the primary lock. Bystanders moving
     // into cover cannot change the visibility of the marked unit.
-    if(v===h)visibleLock=p=>!g.concealed(p===h?h:Object.assign(Object.create(h),p),u.team)
+    if(v===h)visibleLock=p=>!g.concealed(p===h?h:Object.assign(fork(h),p),u.team)
     else if(g.concealed(v,u.team))return
   }
   const first=Math.max(1,Math.ceil((job.at-g.time)*tickRate-1e-8))

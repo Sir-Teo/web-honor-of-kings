@@ -1,3 +1,4 @@
+import {sameUnit} from './unit.js'
 import {armorActions} from './assets/armor-actions.js'
 import {advanceTime} from './match-clock.js'
 import {dist} from './kits.js'
@@ -11,7 +12,7 @@ export function firstlightAlly(g,wearer,origin=wearer){
   let chosen,health=Infinity,distance=Infinity
   for(const a of g.heroes){
     // Tap, Daybreak and extra bolt forecasts inherit from the live unit.
-    if(a===wearer||!a.hp||a.team!==wearer.team||a.isPrototypeOf(wearer))continue
+    if(!a.hp||a.team!==wearer.team||sameUnit(a,wearer))continue
     const d=dist(a,origin),fraction=a.hp/a.max
     if(d<=firstlightRadius&&(fraction<health||fraction===health&&d<distance)){
       chosen=a

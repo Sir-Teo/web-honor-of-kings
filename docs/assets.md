@@ -17,6 +17,8 @@ python3 -m venv .work/env
 .work/env/bin/python -m pip install -r tools/requirements.txt
 ```
 
+After exporting textures, run `.work/env/bin/python tools/optimize_pngs.py` to recompress them. It keeps every decoded byte and the color type, so the `--check` commands below still compare equal. Pass file paths to limit it to those images. The exporter stores the three game fonts as WOFF2.
+
 ## Check against the APK
 
 Run `.work/env/bin/python tools/check_apk.py` first. It checks the package SHA-256 above, then compares each distinct package and key in `web/assets/sources.json` with the corresponding source bytes. Use `--apk /path/to/file.apk` to point to a different location. It reads the package without updating the cache or browser assets. The checks below also verify the exported results. Run them with Python assertions enabled.

@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {protectedFromGust} from './falcon.js'
 import {advanceTime,impactTime,tickRate} from './match-clock.js'
 import {dist} from './kits.js'
@@ -58,7 +59,7 @@ export function monsterThreats(g,h,horizon,add){
           if(u.wild){
             // Sample the jaw or quill origin at release. A point-blank
             // hit resolves immediately, with no extra projectile tick.
-            const caster=Object.create(u)
+            const caster=fork(u)
             caster.face=monsterFacing(u,target)
             const shot=campShot(caster,target,s.damage,s.at,at)
             if(shot){

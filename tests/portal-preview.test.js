@@ -188,7 +188,7 @@ test('a visible charged bolt can cost the lane portal its moving target, while T
     const before={...shot},start={...m},seed=g.seed
     const plan=portalForecast(g,m,spell)
     assert.deepEqual(shot,before)
-    assert.deepEqual(m,start)
+    assert.deepEqual({...m},start)
     assert.equal(g.seed,seed)
     assert.ok(spell?g.useCommon(p,{destination:m}):beginPortal(g,p,m))
     if(spell){
@@ -286,8 +286,8 @@ test('lane portal follows each lane weapon through draw, release, pursuit and a 
       assert.equal(!!plan.lostAt,!miss,type+' '+dir)
       assert.ok(portalForecast(g,m,true).point)
       assert.deepEqual(shot,before)
-      assert.deepEqual(enemy,pose)
-      assert.deepEqual(m,target)
+      assert.deepEqual({...enemy},pose)
+      assert.deepEqual({...m},target)
       assert.ok(beginPortal(g,p,m))
       while(g.portal.channel){
         assert.equal(channelForecast(g).lostAt,plan.lostAt,type+' '+dir+' '+g.time)
@@ -425,7 +425,7 @@ test('a surviving portal minion slows on the impact tick of a visible icicle or 
     const before={...m}
     const preview=portalForecast(g,m,false,.8)
     const guarded=portalForecast(g,m,true,.8)
-    assert.deepEqual(m,before)
+    assert.deepEqual({...m},before)
     step(24)
     assert.ok(m.hp>0&&(m.frostEnd>g.time||m.dryadSlow>g.time))
     assert.equal(guarded.hp,before.hp)
@@ -625,8 +625,8 @@ test('the portal keeps its warning between arrow contact and lethal equipment or
     assert.ok(plan.lostAt>g.time,id)
     assert.equal(plan.point,null)
     assert.equal(portalForecast(g,m,true).hp,80)
-    assert.deepEqual(m,before)
-    assert.deepEqual(a,owner)
+    assert.deepEqual({...m},before)
+    assert.deepEqual({...a},owner)
     assert.equal(g.seed,seed)
     assert.ok(beginPortal(g,p,m))
     while(g.shots.includes(shot)){
@@ -726,7 +726,7 @@ test('a Crimson arrow slows a moving destination and refreshes one burn without 
     m.retaliation.until=g.time+5
     g.shots.push({...shot,x:m.x+5,secondary})
     const before={...m},plan=portalForecast(g,m,false,1.5)
-    assert.deepEqual(m,before)
+    assert.deepEqual({...m},before)
     assert.equal(portalForecast(g,m,true,1.5).hp,m.max)
     step(15)
     assert.equal(m.chillStacks,secondary?1:2)

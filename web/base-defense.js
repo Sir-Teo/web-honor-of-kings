@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {dist} from './kits.js'
 import {opponentLevel,manualHero,needsRetreat} from './difficulty.js'
 import {basicDeadline} from './attack-speed.js'
@@ -73,8 +74,8 @@ function required(g,order){
 function guardArrival(g,u,d,origin=u,depart=g.time){
   // Outside the local scan, estimate the target we'd pick at the post.
   // Only move the scoring position. Team vision and speed stay live.
-  const guard=origin===u?u:{...u,x:origin.x,y:origin.y}
-  const target=defenseTarget(g,guard,d)||defenseTarget(g,{...u,x:d.x,y:d.y},d)
+  const guard=origin===u?u:Object.assign(fork(u),{x:origin.x,y:origin.y})
+  const target=defenseTarget(g,guard,d)||defenseTarget(g,Object.assign(fork(u),{x:d.x,y:d.y}),d)
   if(!target)return arrivalAt(g,u,d,2.5,origin,depart)
   const ready=Math.max(depart,basicDeadline(u))
   const reach=g.attackReach(u,ready)

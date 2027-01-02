@@ -1,3 +1,4 @@
+import {fork} from './unit.js'
 import {homingStep} from './ranged.js'
 import {dist} from './kits.js'
 import {advanceTime,tickRate} from './match-clock.js'
@@ -16,7 +17,9 @@ export function followShot(s,body,source=s.u){
   let frame
   if(s.u.windup===s){
     frame={concealed:()=>false}
-    shot.u=Object.create(source)
+    // A projected soldier can still be stunned or slain before release.
+    // Keep reading that private body instead of its state right now.
+    shot.u=source===s.u?fork(source):Object.create(source)
     shot.u.windup=shot
     shot.flyAt=s.release
   }
@@ -60,7 +63,7 @@ export function marchPreview(g,subjects,team,ticks,walker,group=false){
     if(actor.team!==team&&g.concealed(actor,team))continue
     if(!troop&&!actor.hero&&g.locked(actor))continue
     if(hiddenAlly(g,actor,team))continue
-    const body=troop?{...actor,route:actor.route?.slice()}:actor===walker?Object.create(actor):actor
+    const body=troop?Object.assign(fork(actor),{route:actor.route?.slice()}):actor===walker?fork(actor):actor
     copies.set(actor,body)
     originals.set(body,actor)
     targets[1-actor.team].push(body)
