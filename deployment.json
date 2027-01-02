@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "6cf1a472a9044145775fb066c241e9984005e97a",
+  "sourceCommit": "56b02614ae93098be9630e52444b57989c306c4a",
   "build": "node tools/build.mjs",
-  "entry": "app-EBX524FJ.js"
+  "entry": "app-IRCZYU7Y.js"
 }

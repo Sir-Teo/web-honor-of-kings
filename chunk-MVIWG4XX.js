@@ -1,0 +1,12 @@
+var l={reference:[1136,640],extent:[.44123939,.65345448],delta:[-1,1],anchor:[.30000001,.30000001],offset:[0,5],diameter:240,thumb:90,travel:80,deadZone:0,idle:.6,indicator:[90,190],indicatorOffset:[116,0]},g={reference:[1136,640],inset:[64,70],size:[349,260],offsetMin:[-90,-90],offsetMax:[90,90],anchor:[.5,.5],offset:[0,0],diameter:145,thumb:49,travel:50,deadZone:47,idle:0,indicator:[50,105],indicatorOffset:[72,0]},Z={inset:[275,138],size:48,diameter:180,idle:80,background:50},S={min:0,max:1,preset:1,dynamic:!1,width:361.4,height:16,thumb:60,fillHeight:4,fillInset:5},w={follow:"Not Fixed",visual:"Fix Visual Only",fixed:"Fully Fixed"},M={width:360,height:60,thumb:118,trackHeight:40,start:2.4,travel:238.6};var x=40;function k(b,o,c,t){let f=o*Math.max(l.deadZone/l.travel,c/100);return b>Math.max(f,t?.75:1e-5)}var D=`<div class="stickZone">
+  <div class="stickTrial" aria-hidden="true">
+    <div class="stickPad"><i></i></div>
+    <span>Stopped</span>
+  </div>
+  <label for="stickDeadZone">Joystick dead zone
+    <output for="stickDeadZone"></output>
+    <input id="stickDeadZone" type="range" name="stickDeadZone" min="0" max="${x}" step="1"
+      aria-label="Joystick dead zone" aria-describedby="stickZoneHelp">
+    <small id="stickZoneHelp">Drag the dot to test. Increase the blue area to ignore small movements near the center.</small>
+  </label>
+</div>`;function I(b){let o=b.querySelector(".stickZone"),c=o.querySelector("input"),t=o.querySelector(".stickPad"),f=t.firstElementChild,v=o.querySelector("output"),y=t.nextElementSibling,d,n,i=0,r=0;function s(){let e=k(Math.hypot(i,r),1,c.valueAsNumber,!1);t.classList.toggle("moving",e),y.textContent=e?"Moving":"Stopped",f.style.left=50+50*i+"%",f.style.top=50+50*r+"%"}function u(){let e=c.valueAsNumber;v.textContent=e?e+"%":"Off",c.setAttribute("aria-valuetext",e?e+"% of thumb travel":"Off"),c.style.setProperty("--level",100*e/x+"%"),t.style.setProperty("--zone",e+"%"),s()}function p(e){if(e.pointerId!==d)return;let a=e.clientX-n.x,m=e.clientY-n.y,h=Math.max(n.radius,Math.hypot(a,m));i=a/h,r=m/h,s()}t.onpointerdown=e=>{if(d!=null||e.button!==0)return;let a=t.getBoundingClientRect();n={x:a.left+a.width/2,y:a.top+a.height/2,radius:a.width/2},d=e.pointerId,t.setPointerCapture(d),p(e)},t.onpointermove=p,t.onpointerup=t.onpointercancel=t.onlostpointercapture=e=>{e.pointerId===d&&(d=null,i=r=0,s())},c.addEventListener("input",u),u()}export{l as a,g as b,Z as c,S as d,w as e,M as f,x as g,k as h,D as i,I as j};

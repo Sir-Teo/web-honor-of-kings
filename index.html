@@ -1,33 +1,52 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head data-manifest="83931f1bfab1f75e" data-startup="style-c9062eba837527f8.css app-IRCZYU7Y.js chunk-ZRJ2TY44.js chunk-XWPCUNKG.js chunk-YKPDKGAK.js chunk-OB5E2KYX.js chunk-ZECUKTBA.js chunk-4KRSTY43.js chunk-LAUKVLPJ.js chunk-NQBAEO6D.js chunk-MVIWG4XX.js chunk-F2JQVGPY.js chunk-C4QDCUGT.js chunk-7E4J7FD3.js chunk-MSZAUQBY.js chunk-7ZQYYNXK.js">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0a1c35">
 <title>Honor of Kings · 5v5</title>
 <link rel="icon" href="assets/166.png">
-<link rel="stylesheet" href="style-4caff825416b3bff.css">
+<link rel="stylesheet" href="style-c9062eba837527f8.css">
 <link rel="modulepreload" href="chunk-ZRJ2TY44.js">
 <link rel="modulepreload" href="chunk-XWPCUNKG.js">
 <link rel="modulepreload" href="chunk-YKPDKGAK.js">
-<link rel="modulepreload" href="chunk-MBBX5UHW.js">
-<link rel="modulepreload" href="chunk-TS4YVYOU.js">
+<link rel="modulepreload" href="chunk-OB5E2KYX.js">
+<link rel="modulepreload" href="chunk-ZECUKTBA.js">
 <link rel="modulepreload" href="chunk-4KRSTY43.js">
-<link rel="modulepreload" href="chunk-FCCSTCUX.js">
-<link rel="modulepreload" href="chunk-DCFNRXAV.js">
-<link rel="modulepreload" href="chunk-OWBVNQBM.js">
+<link rel="modulepreload" href="chunk-LAUKVLPJ.js">
+<link rel="modulepreload" href="chunk-NQBAEO6D.js">
+<link rel="modulepreload" href="chunk-MVIWG4XX.js">
+<link rel="modulepreload" href="chunk-F2JQVGPY.js">
+<link rel="modulepreload" href="chunk-C4QDCUGT.js">
+<link rel="modulepreload" href="chunk-7E4J7FD3.js">
+<link rel="modulepreload" href="chunk-MSZAUQBY.js">
+<link rel="modulepreload" href="chunk-7ZQYYNXK.js">
 </head>
 <body>
 <main></main>
 <dialog></dialog>
-<script type="module" src="app-EBX524FJ.js"></script>
-<script type="application/json" id="matchScripts">["chunk-ROO5D4XB.js","chunk-OFMMV4LF.js","chunk-D6PTWV7R.js","chunk-KBKL2KHR.js","chunk-2ZBWC2I4.js","chunk-32KUZYVM.js","chunk-34FASQ5U.js","chunk-4KAP3PYT.js","chunk-FHDT764U.js","chunk-BU3SV62E.js","chunk-ELTSVV6U.js"]</script>
+<script type="module" src="app-IRCZYU7Y.js"></script>
+<script type="application/json" id="matchScripts">["chunk-V4PA6XB3.js","chunk-RNL5DDTQ.js","chunk-64BPNXHV.js","chunk-SQVHJK3R.js","chunk-HZZXLHXD.js","chunk-TSC3PE5L.js","chunk-PQNTL5HO.js","chunk-QCQS63XY.js","chunk-XQTKC7WK.js","chunk-RHK4UELI.js","chunk-EGKZQGMW.js","chunk-ZD7IU5KZ.js","chunk-WRVTQIPO.js"]</script>
 <script>
 // Fetch hero selection once the lobby is complete, without running it.
 addEventListener('load',()=>{
-  for(const href of ["chunk-UST2YWY2.js","chunk-2DEL33Z6.js","chunk-NLQ2QWVX.js","chunk-2YSD6JVN.js","chunk-UCSO4SLE.js","chunk-VTKZYMXJ.js","chunk-DOJRNKPC.js","chunk-PIQ5SYSY.js","chunk-KC6RKMSC.js","chunk-MBM2ONGS.js","chunk-LD5EYWLN.js","chunk-R4GMJGSX.js","chunk-MXUSRCT3.js","chunk-6TNL77M4.js","chunk-CS747M3U.js"])
-    document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
-  navigator.serviceWorker?.register('sw.js').catch(()=>{})
+  // The first visit loaded the lobby before a worker could intercept it.
+  const worker=navigator.serviceWorker
+  const lobby=worker&&!worker.controller?performance.getEntriesByType('resource').map(r=>r.name):[]
+  if(navigator.onLine){
+    const guide=["assets/settings-voice.png","assets/lobby-battle.png","assets/ping-chat.png","assets/map-recall.png","assets/select-jungle.png","assets/lobby-heroes.png","assets/bp-vs.png","assets/practice-light.png","assets/select-down.png"]
+    lobby.push(...guide.map(path=>new URL(path,document.baseURI).href))
+    if(!navigator.connection?.saveData){
+      const icon=document.querySelector('link[rel=icon]')
+      if(icon)lobby.push(icon.href)
+      lobby.push(new URL('assets/audio/button.wav',document.baseURI).href)
+      for(const href of ["chunk-5LZBPM7A.js","chunk-MBVW4ORX.js","chunk-DIVDFSWI.js","chunk-OXCNLLOB.js","chunk-UCSO4SLE.js","chunk-3HFINF4Y.js","chunk-CO2YNCOT.js","chunk-WKRNX4BW.js","chunk-ENBVL7OK.js","chunk-T53WSBIB.js","chunk-6LT3RVYF.js","chunk-K6MMRNAA.js","chunk-ZXNLWLXI.js","chunk-5HJGCT5V.js","chunk-R4GMJGSX.js","chunk-I2DIRB5W.js","chunk-PKZRFXMW.js","chunk-WGERZP4B.js","chunk-VZUO5AUZ.js","chunk-DJMUFFYN.js","chunk-MNBGAQZU.js"])
+        document.head.append(Object.assign(document.createElement('link'),{rel:'prefetch',as:'script',href}))
+    }
+  }
+  worker?.register('sw.js').then(async()=>{
+    if(lobby.length)(await worker.ready).active?.postMessage({lobby})
+  }).catch(()=>{})
 })
 </script>
 </body>
