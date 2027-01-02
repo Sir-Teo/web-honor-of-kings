@@ -96,7 +96,7 @@ async function check(browser,width,height,mode){
     await page.waitForSelector('#skillWheel.tapAim:visible')
     const held=await read('held')
     assert.ok(held.point.y>46&&held.to.y>45)
-    assert.match(held.aria,charge?/Arthur · Dash path · −[0-9]+ HP/:/Wukong · Dash path · 2 hits/)
+    assert.match(held.aria,charge?/Arthur · Dash path · −[0-9]+ HP/:/Wukong · Dash path · Launch · −[0-9]+ HP/)
     await send('touchEnd')
     const queued=await read('queued',1)
     assert.deepEqual(queued.to,held.to)

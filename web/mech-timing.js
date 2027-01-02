@@ -15,7 +15,7 @@ export const clawArea={lo:clawShape.offset-clawShape.depth,hi:clawShape.reach,wi
 export const spinStart=spin.start/1000,spinDuration=spin.duration/1000,spinEnd=spinStart+spinDuration
 export const spinInterval=spin.interval/1000,spinRadius=spin.radius/1000,spinTicks=spin.hits
 export const mechPulseAt=(cast,index)=>cast.start+spinStart+spinInterval*index
-export const slowEvery=spin.slowInterval/spin.interval
+const slowEvery=spin.slowInterval/spin.interval
 export const slowingPulse=index=>index%slowEvery===0
 export const mechDurations={Spell1_atk:slam.clip/1000,Spell2:claw.clip/1000,Spell3:spin.clip/1000}
 export const ahead=(p,v,offset)=>({x:p.x+v.x*offset,y:p.y+v.y*offset})

@@ -98,7 +98,7 @@ async function main(){
       await settle()
       const landing=await p.evaluate(()=>game.scouts[0])
       assert.ok(Math.abs((landing.y-50)*groundAspect/(landing.x-50)-1)<.01)
-      assert.ok(Math.abs(Math.hypot(landing.x-50,landing.y-50)-9*amount)<.01)
+      assert.ok(Math.abs(Math.hypot(landing.x-50,landing.y-50)-8.5*amount)<.01)
       await p.evaluate(()=>{
         const u=game.player
         u.cd[0]=0;u.mana=u.maxMana;game.scouts=[]

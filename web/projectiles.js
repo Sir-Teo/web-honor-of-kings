@@ -107,7 +107,7 @@ export function unitContact(g,b,step,hidden){
 
 // The phoenix uses an oriented box. A circle reaches its outer edges
 // later than its center, while the entire front of a box arrives at once.
-export function leadingEdge(radius,across,front){
+function leadingEdge(radius,across,front){
   return front??Math.sqrt(Math.max(0,radius*radius-across*across))
 }
 

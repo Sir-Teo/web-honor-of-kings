@@ -14,7 +14,7 @@ export const side=[.96,.99,1.08]
 export const sky=[1.08,1.13,1.19]
 export const ground=[.70,.69,.76]
 
-const vec=rgb=>'vec3('+rgb.map(n=>n.toFixed(8)).join(',')+')'
+export const vec=rgb=>'vec3('+rgb.map(n=>n.toFixed(8)).join(',')+')'
 
 // 6da128789fa09866 uses local X after skinning, even on the second mesh
 // of a multi-part hero. Compute the weight before raster interpolation.

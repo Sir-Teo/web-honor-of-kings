@@ -5,7 +5,7 @@ export const startingGold=passiveIncome.startGold
 // Match group 1 pays once per second. Use the same snapped clock as
 // the HUD and include the payment at the start of each new band.
 const bands=passiveIncome.bands.map(({at,xp,gold})=>({first:at/passiveIncome.interval,xp,gold}))
-export const firstIncome=bands[0].first
+const firstIncome=bands[0].first
 
 export function nextIncome(time){
   const at=Math.max(firstIncome,matchSecond(time)+1)

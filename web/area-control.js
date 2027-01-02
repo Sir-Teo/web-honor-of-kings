@@ -9,7 +9,7 @@ export function stunWindow(v,t){
   return {end:advanceTime(t,skill.duration*scale),slow:advanceTime(t,skill.slow*scale)}
 }
 
-export function intimidatePenalty(v,t){
+function intimidatePenalty(v,t){
   return commonSkills.intimidate.penalty*(v.intimidatedUntil>t?.5:1)
 }
 

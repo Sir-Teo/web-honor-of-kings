@@ -1,4 +1,4 @@
-import {spearStride,spearShield,spearShieldTime,spearHeal,spearPower,thrustSlow,thrustTime,cloudSlow,cloudTime} from './ying-stats.js'
+import {spearStride,spearShield,spearShieldTime,spearHeal,spearPower,thrustTime,cloudSlow,cloudTime} from './ying-stats.js'
 import {yingActions} from './assets/ying-actions.js'
 import {effectDamage} from './effect-values.js'
 import {heroSkillStats} from './assets/hero-skill-stats.js'

@@ -53,8 +53,8 @@ export const blessingDuration=blessing.duration/1000
 export const volleySpeed=judgment.speed/10000
 export const wingShield=u=>magicDamage(blessing.shield,u.ranks[1]-1,u.magic||0)
 export const featherSlow=u=>effectRate(gold.slow,u.ranks[0]-1)
-export const featherDuration=gold.slow.duration/1000
-export const dreadDuration=burstEffect.suppression/1000
+const featherDuration=gold.slow.duration/1000
+const dreadDuration=burstEffect.suppression/1000
 export const dreadDamage=u=>magicDamage(burstEffect.damage,u.ranks[2]-1,u.magic||0)
 export function wingSpeed(u,t){
   if(u.hero?.id!==110||!u.ranks[1])return 0
@@ -205,7 +205,7 @@ function fireVolley(u,t){
 
 // A radial recast can launch over eighty arrows together. Select the
 // first interceptor in one pass without sorting the units.
-export function firstFeather(g,p,step,hidden){
+function firstFeather(g,p,step,hidden){
   const {x,y,v,u}=p,{box,open:begin,close}=arrowWindow(p)
   const end=Math.min(step,close)
   if(begin>end+1e-8)return

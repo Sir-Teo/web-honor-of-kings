@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {heroes} from '../web/heroes.js'
 import {Match} from '../web/game.js'
 import {songPosition} from '../web/song-position.js'
-import {songPreview,alliedSong} from '../web/cai-yan.js'
+import {songAim,alliedSong} from '../web/cai-yan.js'
 import {statusList} from '../web/status-list.js'
 import {dist} from '../web/kits.js'
 
@@ -116,7 +116,7 @@ test('first-pulse estimates follow the cast radius, health cap, healing modifier
   a.x=56
   u.magic=100
   u.ranks=[2,1,2]
-  const preview=slot=>songPreview(g,u,slot).map(({target,amount})=>[target.hero.id,amount])
+  const preview=slot=>songAim(g,u,slot).targets.map(({target,amount})=>[target.hero.id,amount])
   assert.deepEqual(preview(0),[[184,0],[b.hero.id,20],[169,9]])
   assert.deepEqual(preview(2),[[169,18]])
   assert.ok(g.cast(u,0))

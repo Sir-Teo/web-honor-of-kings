@@ -180,7 +180,7 @@ function trace(g,u,routes,origin,v,shot,release,{limit,firstOnly,guide}){
   return path
 }
 
-export function noteForecast(g,u,v,hidden=e=>g.concealed(e,u.team),shot,origin=u,{guide,lead=true}={}){
+function noteForecast(g,u,v,hidden=e=>g.concealed(e,u.team),shot,origin=u,{guide,lead=true}={}){
   if(shot&&!shot.drawing)origin=shot
   return trace(g,u,runners(g,u,hidden,false,lead),origin,v,shot,launchTime(g,u,shot),{guide})
 }

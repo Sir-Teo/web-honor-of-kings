@@ -320,8 +320,3 @@ export function landingWarning(player,slot,{preview,shape,dashPath},enabled,t=0)
   const full=rangePoints(distance)
   return {point:{x,y},text:actual<full?'Short landing · '+actual+'/'+full:'Landing shifted'}
 }
-
-// Geometry-only callers use the marker without the control caption.
-export function collisionPoint(player,slot,input){
-  return landingWarning(player,slot,input,true)?.point
-}

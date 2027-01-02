@@ -9,7 +9,7 @@ export async function firstlightEffects(scene,model,band){
   return firstlightPool(scene,model,band,rays,noise)
 }
 
-export function firstlightPool(scene,model,band,rays,noise){
+function firstlightPool(scene,model,band,rays,noise){
   // The material references survive, but the detached pixels aren't mapped.
   // Use the existing light band, noise and ray textures on the mobile tracks.
   const options={blending:T.AdditiveBlending}

@@ -56,7 +56,7 @@ export function strafeFlights(g,u,point,dt,flights){
   }
 }
 
-export function strafeFlight(g,u,p,point,dt){
+function strafeFlight(g,u,p,point,dt){
   if(p.u.team===u.team||p.u.retired||p.seen.has(u))return
   const {start,v,distance}=p
   const origin={x:start.x+distance*v.x,y:start.y+distance*v.y}

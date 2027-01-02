@@ -259,7 +259,7 @@ export function advanceLianPo(g,u,dt){
 
 // Only a live step can consume a map order. A projection uses a private
 // pose and the player's current heading, including partial steering ticks.
-export function tremorStep(g,u,t,dt,move,live=false){
+function tremorStep(g,u,t,dt,move,live=false){
   const state=u.tremor
   dt=walkTime(u,t,dt)
   if(dt<1e-8)return

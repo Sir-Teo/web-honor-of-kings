@@ -1,5 +1,5 @@
 import {utilityDetails} from '../web/utility-details.js'
-import {recallThreat,recallReadout} from '../web/recall-hud.js'
+import {channelRisk,recallReadout} from '../web/recall-hud.js'
 import {recallProgress} from '../web/recall.js'
 import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
@@ -213,7 +213,7 @@ test('a shield saves HP but cannot finish Recall on the tick of a tower hit',()=
     step(210-ticksLeft)
     g.attack(tower,p)
     const danger=ticksLeft>=21
-    const at=recallThreat(g)
+    const at=channelRisk(g)?.recall
     assert.equal(at,danger?90+(210-ticksLeft+21)/30:undefined)
     assert.equal(recallReadout(g,'Recalling').state,danger?'danger':'active')
     assert.equal(p.shield,1200)
@@ -242,21 +242,21 @@ test('Recall forecast uses visible contacts, respects immunity and does not muta
   g.shots.push(shot)
   assert.ok(g.toggleRecall(p))
   const seed=g.seed
-  assert.equal(recallThreat(g),.2)
+  assert.equal(channelRisk(g)?.recall,.2)
   p.immune=.3
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(channelRisk(g)?.recall,undefined)
   shot.ice=true
-  assert.equal(recallThreat(g),.2)
+  assert.equal(channelRisk(g)?.recall,.2)
   p.invulnerable=.3
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(channelRisk(g)?.recall,undefined)
   g.hurt(e,p,10,true)
   assert.ok(p.recall)
   p.invulnerable=0
   e.revealed=0;e.hiddenUntil=1
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(channelRisk(g)?.recall,undefined)
   e.revealed=1
   g.settings.shotWarnings=false
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(channelRisk(g)?.recall,undefined)
   assert.equal(g.seed,seed)
   assert.equal(g.shots[0],shot)
   assert.equal(shot.x,54)
@@ -291,10 +291,10 @@ test('a bolt arriving during boarding warns even after the player switches to fl
   Object.assign(e,{x:54,y:50,revealed:1})
   g.shots.push({u:e,v:p,life:p.life,x:54,y:50,handX:0,speed:20,damage:250})
   g.toggleRecall(p)
-  assert.equal(recallThreat(g),.2)
+  assert.equal(channelRisk(g)?.recall,.2)
   g.toggleRecall(p)
   assert.ok(p.nimbus)
-  assert.equal(recallThreat(g),8/30)
+  assert.equal(channelRisk(g)?.recall,8/30)
   assert.match(recallReadout(g,'Flight').text,/Hit in 0.3s/)
   assert.ok(recallReadout(g,'Flight').progress<1e-6)
   g.hurt(e,p,5)
@@ -358,22 +358,22 @@ test('an airborne rider sees only homing shots that can interrupt the flight',()
     const s={u:e,v:p,life:p.life,x,y,handX:x,speed:toward?18:6,hitRadius:.3,damage:250}
     g.shots.push(s)
     const before=JSON.stringify(p.nimbus)
-    const at=recallThreat(g)
+    const at=channelRisk(g)?.recall
     assert.equal(JSON.stringify(p.nimbus),before)
     assert.deepEqual([s.x,s.y],[x,y])
     if(toward){
       assert.equal(at,29/30)
       g.settings.shotWarnings=false
-      assert.equal(recallThreat(g),undefined)
+      assert.equal(channelRisk(g)?.recall,undefined)
       g.settings.shotWarnings=true
       p.immune=at+.1
-      assert.equal(recallThreat(g),undefined)
+      assert.equal(channelRisk(g)?.recall,undefined)
       p.immune=0
       s.expires=at-.01
-      assert.equal(recallThreat(g),undefined)
+      assert.equal(channelRisk(g)?.recall,undefined)
       delete s.expires
       step(7)
-      assert.equal(recallThreat(g),at)
+      assert.equal(channelRisk(g)?.recall,at)
       step(1)
       assert.equal(recallReadout(g).text,'Flight interrupted · Hit')
     }else{
@@ -394,7 +394,7 @@ test('returning between ticks allows a last projectile to hit before landing',()
     assert.ok(p.recall>g.time&&p.recall<g.time+1/30)
     Object.assign(e,{x:p.x+1,y:p.y,revealed:g.time+1})
     g.shots.push({u:e,v:p,life:p.life,x:p.x+(late?.7:.5),y:p.y,handX:p.x,speed:18,damage:250})
-    const at=recallThreat(g)
+    const at=channelRisk(g)?.recall
     step(1)
     assert.equal(at,late?undefined:g.time)
     assert.equal(p.landedAt===g.time,late)

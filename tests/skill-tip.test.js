@@ -5,7 +5,7 @@ import {dianDamage,outburstHeal} from '../web/dian-wei.js'
 import {statusList} from '../web/status-list.js'
 import {rankComparison,automaticRanks} from '../web/upgrade-preview.js'
 import {completeOrder} from '../web/skill-order.js'
-import {levelSkills,rankInfo} from '../web/skill-preview.js'
+import {levelUnit,plannedSkills,rankInfo} from '../web/skill-preview.js'
 import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {skillSummary,upgradeSummary,liveSkillRanks,skillDetails} from '../web/skill-details.js'
@@ -140,7 +140,7 @@ test('a delayed ultimate distinguishes manual access from the selected plan',()=
   const g=new Match(hero,settings),p=g.player
   Object.assign(p,{level:3,xp:280,ranks:[1,2,0],points:0})
   assert.match(skillSummary(g,2),/^Learn at Lv. 4 · 166 XP left · Planned Lv. 6 .*Rank 1 .*max HP/)
-  assert.equal(rankInfo(hero,2,levelSkills(hero,settings,3)[2]),'Unlocks at Lv. 4 · Planned Lv. 6')
+  assert.equal(rankInfo(hero,2,plannedSkills(levelUnit(hero,settings,3))[2]),'Unlocks at Lv. 4 · Planned Lv. 6')
   Object.assign(p,{level:4,xp:0,points:1})
   assert.equal(g.suggestedSkill(p),0)
   assert.match(skillSummary(g,2),/^Available · Planned Lv. 6/)

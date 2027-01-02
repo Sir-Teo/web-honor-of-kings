@@ -32,7 +32,7 @@ async function run(){
       const banner=p.locator('.aceNotice')
       assert.equal(await banner.locator('img').count(),5)
       assert.match(await banner.innerText(),team?/Enemy team down/:/Allied team down/)
-      assert.equal(await banner.locator('time').textContent(),'20s')
+      assert.equal(await banner.locator('time').textContent(),'22s')
       assert.ok(await banner.evaluate(el=>{
         const a=el.getBoundingClientRect(),b=el.querySelector('small').getBoundingClientRect()
         const controls=['#score','#status','#mini','#quick','#pause','#allies']

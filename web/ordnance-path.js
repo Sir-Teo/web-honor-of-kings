@@ -24,7 +24,7 @@ export function dropsBefore(g,at=Infinity,team){
 
 // Test the fixed site against the position before the impact tick's
 // walk. Replaying earlier hits spends shields and Shroud only on copies.
-export function projectDrop(g,e,p,{b,time},hits){
+function projectDrop(g,e,p,{b,time},hits){
   if(!p||enemyDistance(b.u,e,b.center,bombRadius(b.kind),time,p)<0)return
   const guarded=e.teleportGuards||g.practice?.guard.has(e)
   const hit={at:time,u:b.u,ordnance:b.kind,rank:b.rank,power:guarded?0:b.damage,spell:true,slowAfterDamage:true}
@@ -34,7 +34,7 @@ export function projectDrop(g,e,p,{b,time},hits){
   if(last?.hit===hit)return last
 }
 
-export function slowedRunner(e,{b,time},event,runner=fork(e)){
+function slowedRunner(e,{b,time},event,runner=fork(e)){
   // Entering combat reduces Sprint even through an absorb shield.
   if(event.damage>0)runner.lastFight=time
   if(!event.controlImmune)slowOrdnance({time},runner,b.kind,b.rank)

@@ -107,7 +107,7 @@ export const thunderBox=edges(dash.box)
 export const punchReach=enhanced=>attacks[enhanced?3:0].close/1000+.6
 
 export const punchBox=enhanced=>attacks[enhanced?3:0].box
-export function punchSweep(g,u,v,dir,enhanced,hit){
+function punchSweep(g,u,v,dir,enhanced,hit){
   if(unit(v))sweep(g,u,u,dir,...edges(punchBox(enhanced)),new Set([v]),hit)
 }
 

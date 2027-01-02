@@ -103,7 +103,7 @@ test('Shadow follows the actual ultimate upgrades even when delayed',()=>{
 })
 
 test('matchup at each level uses player plans and default bot upgrades independently',async()=>{
-  const {levelSkills}=await import('../web/skill-preview.js')
+  const {levelUnit,plannedSkills}=await import('../web/skill-preview.js')
   const {skillDetails}=await import('../web/skill-details.js')
   for(const h of heroes){
     const settings={arcana:{[h.id]:preset('Support')},orders:{[h.id]:completeOrder([],1)}}
@@ -116,7 +116,7 @@ test('matchup at each level uses player plans and default bot upgrades independe
           g.bot=g.defend=()=>{};g.tick(1/30)
           g.autoUpgrade(u)
         }
-        const rows=levelSkills(u.hero,plan,level)
+        const rows=plannedSkills(levelUnit(u.hero,plan,level))
         assert.deepEqual(rows.slice(0,3).map(r=>r.rank),u.ranks)
         for(const [i,rank] of u.ranks.entries()){
           assert.equal(rows[i].cooldown,rank?g.cooldown(u,i):null)

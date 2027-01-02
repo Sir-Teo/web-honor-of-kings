@@ -518,7 +518,7 @@ def export_heroes():
     mesh('538-detail.json','49ba1dec3bf77b77',538,detail=True)
     mesh('167-low.json','3fb6c9018d3e9a31',167,detail=True)
     mesh('537-detail.json','02648560105065ec',537,detail=True)
-    for name,key in [('gorge','bcc995552e304a9f'),('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:
+    for name,key in [('draft','5fdac7de2d8d2590'),('sky','1fece6c9ed60d48c')]:
         texture(name+'.png',key,1024,1024)
 
 if __name__=='__main__':

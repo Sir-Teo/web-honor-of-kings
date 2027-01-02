@@ -92,7 +92,7 @@ export function meleeReady(s,t){
 
 // Preview and resolve the same footprint. During a leap the attacker's
 // current position differs from the weapon's origin at contact.
-export function meleeNeighbors(g,s,origin=s.u){
+function meleeNeighbors(g,s,origin=s.u){
   const {u,v}=s
   const box=s.arcBox??swingBox(u,u.action,s.empowered)
   return meleeBox(g,u,box,s.arcYaw,origin,axeExtension(u,s.reach)).filter(e=>e!==v)

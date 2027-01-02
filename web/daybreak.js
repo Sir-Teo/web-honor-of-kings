@@ -2,10 +2,10 @@ import {advanceTime} from './match-clock.js'
 import {barrageReady} from './luban-chain.js'
 import {enemyDistance} from './targeting.js'
 
-export const daybreakDuration=5
+const daybreakDuration=5
 export const extraReach=1.25
 export const daybreakSpeed=sunpool=>sunpool?.4:.2
-export const sunpoolRadius=4
+const sunpoolRadius=4
 export const sunpoolPower=u=>.3*u.atk
 
 export function startDaybreak(u,t){

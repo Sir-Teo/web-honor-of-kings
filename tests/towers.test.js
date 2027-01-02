@@ -365,9 +365,9 @@ test('warning reflects the next launched shot, focus changes and Disrupt',async(
 })
 
 test('released defense shots warn through retreat and source death until impact or respawn',async()=>{
-  const {incomingDefense}=await import('../web/structures.js')
+  const {defenseFlight}=await import('../web/structures.js')
   const {g,p,tower,minion}=push()
-  const warning=()=>incomingDefense(g.shots,p)
+  const warning=()=>defenseFlight(g.shots,p)?.label
   g.defend(tower)
   assert.equal(warning(),undefined)
   minion.hp=0

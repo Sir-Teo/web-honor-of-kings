@@ -30,9 +30,9 @@ const {brand,tempest,warrior:armor}=kaizerActions
 export const bladeDamage=(rank,bonus)=>effectDamage(brand.damage,rank,bonus)
 export const brandHeal=(rank,u)=>healthValue(brand.heal,rank,u)
 export const brandSlow=(rank,first)=>effectRate(first?brand.first:brand.repeat,rank)
-export const brandSlowTime=first=>(first?brand.first:brand.repeat).duration/1000
+const brandSlowTime=first=>(first?brand.first:brand.repeat).duration/1000
 export const brandHaste=rank=>effectRate(brand.haste,rank)
-export const brandDuration=brand.haste.duration/1000
+const brandDuration=brand.haste.duration/1000
 export const tempestDamage=(rank,bonus)=>effectDamage(tempest.damage,rank,bonus)
 export const bladeDashBonus=(rank,bonus)=>effectDamage(tempest.dashBonus,rank,bonus)
 export const tempestReach=heroSkillStats.attacks[193].empowered.reach/1000
@@ -44,7 +44,7 @@ export const armorBonus=u=>effectValue(armor.attack,u.ranks[2]-1)
 export const armorAttack=(u,t)=>u.armorUntil>t?armorBonus(u):0
 export const armorBlock=u=>effectValue(armor.block,u.ranks[2]-1)
 export const armorHealth=rank=>effectValue(armor.health,rank)
-export const armorMove=armor.move/10
+const armorMove=armor.move/10
 export const armorBlast=(rank,bonus)=>effectDamage(armor.blast,rank,bonus)
 export const burnPower=(cast,attack)=>effectDamage(armor.burn,cast.rank,cast.baseBonus+attack)
 export function kaizerFlatMove(u,t){

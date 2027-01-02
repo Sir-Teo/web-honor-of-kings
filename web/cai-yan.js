@@ -72,8 +72,6 @@ export function songAim(g,u,slot){
   return {origin,targets}
 }
 
-export const songPreview=(g,u,slot)=>songAim(g,u,slot).targets
-
 // Only show remaining opportunities to receive healing. The ward and
 // speed effects last half a second longer than the final pulse.
 export function alliedSong(g,p){

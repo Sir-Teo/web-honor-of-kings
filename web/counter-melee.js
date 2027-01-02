@@ -1,6 +1,6 @@
 import {punchContacts,thunderInterrupt} from './thunder-preview.js'
 import {takeoffTick} from './lu-bu.js'
-import {criticalMultiplier,criticalStep} from './attack-limits.js'
+import {criticalMultiplier} from './attack-limits.js'
 import {basePower,strike} from './strikes.js'
 import {arcPower,isolatedPower} from './melee.js'
 import {spearSweep} from './spear-preview.js'

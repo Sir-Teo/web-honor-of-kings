@@ -170,7 +170,7 @@ function chooseExit(g,u,w,at,dt,gap,edges){
   return exit
 }
 
-export const warningRadius=w=>w.tremor?w.radius+w.drift:contactRadius(w)
+const warningRadius=w=>w.tremor?w.radius+w.drift:contactRadius(w)
 
 export const insideWarning=(w,p,pad=0)=>insideBlast(w,p,warningRadius(w),pad)
 

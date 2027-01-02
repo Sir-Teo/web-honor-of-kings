@@ -215,7 +215,7 @@ export function castGao(g,u,i,{start,v,hit}){
 
 // Even an invulnerable hero stops the dagger. Only the mark and damage
 // are conditional on a successful strike.
-export function slingContact(g,p,hidden){
+function slingContact(g,p,hidden){
   let first,distance=Infinity
   for(const e of g.heroes){
     if(e.team===p.u.team||hidden?.has(e)||!targetable(e,g.time)||p.seen?.has(e))continue

@@ -86,7 +86,6 @@ export function darkCurtain(u,t){
   u.curtainUntil=u.invulnerable=advanceTime(t,(ranged(u)?.75:1)+bonus)
 }
 export const curtainSpeed=(u,t)=>u.curtainUntil>t?.15:0
-export const masterSpeed=(u,t)=>u.masterSpeedUntil>t?.12:0
 export function armSword(u,t){
   const arcane=!!u.magicItems?.has(1236)
   const scar=!arcane&&!!u.defenseItems?.has(13310)

@@ -30,7 +30,7 @@ export function fireFocus(aim,range=maxFocus){
   const distance=aim?.distance??(aim?.fraction!=null?aim.fraction*maxFocus:range)
   return Math.min(maxFocus,Math.max(0,distance))
 }
-export const fireAngle=(lane,focus)=>Math.atan2(-lane,focus-firePath.forward)
+const fireAngle=(lane,focus)=>Math.atan2(-lane,focus-firePath.forward)
 
 // Spawn offsets use the same map-edge clipping as the cast. Preserve
 // the angle of each lane when a wall or the map border shifts its start.

@@ -55,10 +55,6 @@ export function levelUnit(hero,settings,level,count=0,common){
   return u
 }
 
-export function levelSkills(hero,settings,level,count=0,common){
-  return plannedSkills(levelUnit(hero,settings,level,count,common))
-}
-
 export function plannedSkills(u){
   const {hero,skillOrder:order}=u
   const skills=u.ranks.map((rank,i)=>({

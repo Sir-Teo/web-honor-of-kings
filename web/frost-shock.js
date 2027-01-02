@@ -6,7 +6,7 @@ import {advanceTime,tickRate} from './match-clock.js'
 const shock=armorActions.shock
 const speed=shock.speed/1000,acceleration=shock.acceleration/1000
 const flight=shock.flight/1000,scan=shock.scan/1000
-export const shockRadius=shock.radius/1000
+const shockRadius=shock.radius/1000
 const traveled=t=>t*(speed+.5*acceleration*t)
 const maxRange=traveled(flight)
 

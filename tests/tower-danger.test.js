@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {flashLanding} from '../web/common.js'
 import {fortifyStructure} from '../web/attack-speed.js'
-import {defenseFlight,incomingDefense,nextShotPower} from '../web/structures.js'
+import {defenseFlight,nextShotPower} from '../web/structures.js'
 import {incomingHits} from '../web/team-aid.js'
 import {leavingDefenseRange,towerDanger} from '../web/tower-danger.js'
 import {rideNimbus} from '../web/wukong.js'
@@ -32,16 +32,16 @@ test('the shot clock counts down to commitment, separate from the bolt already f
   const {at,exit}=warn()
   assert.equal(at,31/30)
   assert.equal(d.focus,u)
-  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  assert.equal(defenseFlight(g.shots,u)?.label,'Tower shot incoming')
   assert.ok(exit&&exit.x<0&&exit.y>0)
   g.input.move=exit
   step(5)
   assert.equal(warn(),undefined)
   assert.equal(d.focus,null)
   assert.equal(d.chain,0)
-  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  assert.equal(defenseFlight(g.shots,u)?.label,'Tower shot incoming')
   step(29)
-  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  assert.equal(defenseFlight(g.shots,u)?.label,'Tower shot incoming')
   step(2)
   assert.ok(u.hp<u.max)
   assert.equal(d.attackAt,dt)
@@ -580,7 +580,7 @@ test('Flash checks the real endpoint and warns when entering a new tower from ou
   assert.equal(enters.d,undefined)
   d.hp=0
   assert.equal(warn(right),undefined)
-  assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+  assert.equal(defenseFlight(g.shots,u)?.label,'Tower shot incoming')
 })
 
 test('overlapping tower and crystal ranges prioritize the earliest shot and check both Flash endpoints',()=>{
@@ -610,7 +610,7 @@ test('a crystal fires at the predicted tick and its bolt still lands after escap
   g.input.move=warn().exit
   step(6)
   assert.equal(warn(),undefined)
-  assert.equal(incomingDefense(g.shots,u),'Crystal shot incoming')
+  assert.equal(defenseFlight(g.shots,u)?.label,'Crystal shot incoming')
   step(36)
   assert.ok(u.hp<u.max)
 })
@@ -735,7 +735,7 @@ test('a tower acquires Nimbus after the firing step, including an entry after co
       assert.ok(follow.locked&&follow.d===d)
       assert.equal(follow.at,advanceTime(risk.at,1))
     }else assert.equal(warn(),undefined)
-    assert.equal(incomingDefense(g.shots,u),'Tower shot incoming')
+    assert.equal(defenseFlight(g.shots,u)?.label,'Tower shot incoming')
   }
 })
 
@@ -895,7 +895,7 @@ test('a dash clearing tower range cancels the next lock but leaves a fired bolt 
     assert.ok(leavingDefenseRange(g,d))
     step(10)
     assert.ok(!d.focus&&dist(d,u)>d.range)
-    assert.equal(incomingDefense(g.shots,u),locked?'Tower shot incoming':undefined)
+    assert.equal(defenseFlight(g.shots,u)?.label,locked?'Tower shot incoming':undefined)
     step(40)
     assert.equal(u.hp<u.max,locked)
   }

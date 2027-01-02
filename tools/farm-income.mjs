@@ -6,7 +6,7 @@ import {wealth} from '../web/equipment.js'
 import {passiveGold} from '../web/economy.js'
 import {dist} from '../web/kits.js'
 import {covered} from '../web/structures.js'
-import {sideRewards} from '../web/portal.js'
+import {sideReward} from '../web/portal.js'
 import {roamRange} from '../web/roaming.js'
 import {laneShareRadius} from '../web/farming.js'
 
@@ -177,13 +177,13 @@ if(escorts&&seconds>240){
 }
 const carries=active.filter(r=>!roles||r.lane==='Farm Lane')
 if(carries.length){
-  const paid=carries.filter(r=>r.falcon>0)
+  const paid=carries.filter(r=>r.falcon>0),{teamGold}=sideReward({buff:'falcon'},0)
   const total=key=>carries.reduce((sum,row)=>sum+row[key],0)
   const collected=total('finishes')+total('shared')
   const missed=total('dead')+total('away')+total('nearMiss')
   console.table([{marksmen:carries.length,level4OrAbove:carries.filter(r=>r.level>=4).length,
-    teamOnly:paid.filter(r=>r.falcon===sideRewards.falcon.teamGold).length,
-    personal:paid.filter(r=>r.falcon>sideRewards.falcon.teamGold).length,
+    teamOnly:paid.filter(r=>r.falcon===teamGold).length,
+    personal:paid.filter(r=>r.falcon>teamGold).length,
     collected,missed,paidPercent:collected+missed?+(100*collected/(collected+missed)).toFixed(1):null,
     lastHits:total('finishes'),deaths:total('deaths'),towerShots:total('towerShots'),uncovered:total('uncovered')}])
 }

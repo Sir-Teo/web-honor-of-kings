@@ -9,7 +9,7 @@ import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
 import {rideNimbus} from '../web/wukong.js'
-import {recallThreat} from '../web/recall-hud.js'
+import {channelRisk} from '../web/recall-hud.js'
 import {interruptBarrage} from '../web/luban.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,speed=0,id=167,v=east,leapLead=0){
@@ -236,7 +236,7 @@ test('a shielded Strafe interrupts Nimbus and the next rounds catch the grounded
   assert.deepEqual(ticks(warning),[7,20,33])
   assert.equal(flash(north).label,'Clears Strafe')
   assert.deepEqual(incomingHits(g,u).map(h=>h.at),[7/30])
-  assert.equal(recallThreat(g),7/30)
+  assert.equal(channelRisk(g)?.recall,7/30)
   const expected=incomingFire(g,u).damage
   assert.ok(expected>0)
   assert.deepEqual(u.nimbus,snapshot)
@@ -266,7 +266,7 @@ test('an immune rider spends the round without landing and can fly clear of late
     const round=g.strafes[0]
     assert.deepEqual(incomingHits(g,u)?.map(h=>h.at),key==='immune'?[7/30]:undefined)
     assert.equal(incomingFire(g,u).damage,0)
-    assert.ok(!warning()&&!recallThreat(g))
+    assert.ok(!warning()&&!channelRisk(g)?.recall)
     step(4)
     assert.ok(round.seen.has(u)&&u.nimbus)
     step(30)
@@ -277,7 +277,7 @@ test('an immune rider spends the round without landing and can fly clear of late
 
 test('Nimbus clears a formerly occupied lane while Flash still checks its destination',()=>{
   const {g,u,warning,step}=crossing(50)
-  assert.ok(!warning()&&!incomingHits(g,u)&&!recallThreat(g))
+  assert.ok(!warning()&&!incomingHits(g,u)&&!channelRisk(g)?.recall)
   assert.equal(flashPiercing(g,{x:49,y:50}).label,'In Strafe')
   step(36)
   assert.ok(u.nimbus)
@@ -289,7 +289,7 @@ test('unreleased rounds can cross a flight but never prompt an early recall warn
     for(const cancel of [true,false]){
       const {g,u,a,warning,step}=crossing(y,4,.4,speed)
       assert.deepEqual(ticks(warning),at)
-      assert.ok(!incomingHits(g,u)&&!recallThreat(g))
+      assert.ok(!incomingHits(g,u)&&!channelRisk(g)?.recall)
       if(cancel)interruptBarrage(g,a)
       const actual=[]
       for(let n=4;n<=36;n++){
@@ -311,7 +311,7 @@ test('the sweep on the first tick after a fractional Nimbus deadline precedes la
     assert.ok(rideNimbus(u,g.time))
     const hit=d===4
     assert.deepEqual(ticks(warning),hit?[4,18,31]:[])
-    assert.equal(recallThreat(g),hit?4/30:undefined)
+    assert.equal(channelRisk(g)?.recall,hit?4/30:undefined)
     step()
     assert.equal(u.hp<u.max,hit)
     assert.equal(u.x===u.spawn.x,!hit)

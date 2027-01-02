@@ -11,7 +11,7 @@ import {piercingDanger,flashPiercing} from '../web/piercing-danger.js'
 import {flashLanding} from '../web/common.js'
 import {evadeProjectile} from '../web/bot-combat.js'
 import {windsThreat,shroudThreat} from '../web/defensive-skills.js'
-import {recallThreat} from '../web/recall-hud.js'
+import {channelRisk} from '../web/recall-hud.js'
 import {featherBox,volleyArrow} from '../web/garuda.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function scene(d=8,side=0,swing=0,id=167,v=east,speed=0){
@@ -309,7 +309,7 @@ test('Nimbus crosses all three hand offsets before walking, even outside the ord
     assert.ok(hit.entering&&!exit)
     assert.equal(hit.at,at/30)
     assert.equal(incomingHits(g,u)[0].at,hit.at)
-    assert.equal(recallThreat(g),hit.at)
+    assert.equal(channelRisk(g)?.recall,hit.at)
     assert.equal(flash({x:0,y:-1}).label,'Clears feather')
     assert.deepEqual(state(),before)
     step(at-7)
@@ -324,7 +324,7 @@ test('Nimbus crosses all three hand offsets before walking, even outside the ord
 
 test('leaving the feather strip on Nimbus clears the countdown but Flash can re-enter it',()=>{
   const {g,u,step,warning}=flying(50)
-  assert.ok(!warning()&&!incomingHits(g,u)&&!recallThreat(g))
+  assert.ok(!warning()&&!incomingHits(g,u)&&!channelRisk(g)?.recall)
   assert.equal(flashPiercing(g,{x:49,y:50}).label,'In feather path')
   step(12)
   assert.ok(u.nimbus&&!u.taken)
@@ -338,7 +338,7 @@ test('a shielded magical basic can break a ride through Shroud on the final land
     if(mode==='invulnerable')u.invulnerable=g.time+.18
     const at=mode==='shield'?11/30:undefined
     assert.equal(warning()?.hits[0].at,at)
-    assert.equal(recallThreat(g),at)
+    assert.equal(channelRisk(g)?.recall,at)
     assert.equal(incomingHits(g,u)?.[0].at,at)
     step(5)
     assert.equal(u.shield<5000,mode==='shield')
@@ -358,7 +358,7 @@ test('a Volley interruption can leave a grounded rider in the path of a piercing
   const expected=[10/30,14/30]
   assert.deepEqual(warning().hits.map(h=>h.at),expected)
   assert.deepEqual(incomingHits(g,u).map(h=>h.at).sort((a,b)=>a-b),expected)
-  assert.equal(recallThreat(g),expected[0])
+  assert.equal(channelRisk(g)?.recall,expected[0])
   step(4)
   assert.ok(!u.nimbus&&u.taken>0)
   const first=u.taken

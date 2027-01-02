@@ -31,8 +31,8 @@ async function check(browser,width,height){
     })))
     assert.ok(rows.length)
     for(const row of rows){
-      assert.equal(row.label,'Heal in range')
-      assert.equal(row.gain,'')
+      assert.match(row.label,/^Heal in range · \+\d+ HP$/)
+      assert.match(row.gain,/^\+\d+$/)
       assert.notEqual(row.outline,'none')
       assert.ok(row.width>0)
     }

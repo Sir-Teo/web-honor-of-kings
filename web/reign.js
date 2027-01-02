@@ -12,7 +12,7 @@ export function grantReign(u,t,dark){
   u.darkReign=dark
 }
 
-export const reignReady=(u,t)=>u.reign>t&&!(u.boltReady>t)
+const reignReady=(u,t)=>u.reign>t&&!(u.boltReady>t)
 export function reignContact(u,t){
   if(!reignReady(u,t)||u.reignQueued===u.life)return
   const at=advanceTime(t,1/tickRate)

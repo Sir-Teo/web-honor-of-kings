@@ -7,7 +7,7 @@ import {traceAmount} from './traceless.js'
 export function itemHeal(at,duration,total){
   return {at,end:advanceTime(at,duration),rate:total/duration}
 }
-export function itemHealAmount(heal,t,dt){
+function itemHealAmount(heal,t,dt){
   return heal.rate*Math.max(0,Math.min(t,heal.end)-Math.max(heal.at,t-dt))
 }
 export function tickItemHeal(g,u,heal,dt){

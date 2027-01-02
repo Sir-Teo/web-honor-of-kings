@@ -78,7 +78,3 @@ export function sunpoolGuide(g,u,v,shot,hidden,follow=false,sweep){
     !target.teleportGuards&&!(target.immune>at||target.invulnerable>at))
     return {target,at,p:point?point(target,at):target}
 }
-
-export function sunpoolPreview(g,u,v,shot,hidden){
-  return sunpoolGuide(g,u,v,shot,hidden)?.target
-}

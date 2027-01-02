@@ -9,7 +9,7 @@ export const towerDisruption=riverActions.vanguard.disrupt/1000
 export const tempestImmunity=riverActions.vanguard.immunity/1000
 export const firstWave=first/1000,waveInterval=period/1000
 export const ballistaWave=firstWave+counts[0]*waveInterval
-export const cannonWave=ballistaWave+counts[1]*waveInterval
+const cannonWave=ballistaWave+counts[1]*waveInterval
 export const openingSpeeds=stages.opening.map(rows=>rows[0].speed/1000)
 export const breachSpeeds=stages.breach.map(rows=>rows[0].speed/1000)
 // The single flying summon is separate from the replacement waves.

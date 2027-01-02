@@ -10,7 +10,7 @@ import {insideFountain,onSpeedPlatform,fasterToRecall,guardSpeed,guardDuration,s
 import {open,route} from '../web/nav.js'
 import {steerBefore,steeringPath} from '../web/ground-steering.js'
 import {enemyRanges} from '../web/tower-route.js'
-import {incomingDefense} from '../web/structures.js'
+import {defenseFlight} from '../web/structures.js'
 
 function setup(){
   const g=new Match(heroes.find(h=>h.id===109))
@@ -160,7 +160,7 @@ test('a spring reveals invaders, tracks into edge slots and records physical exe
     for(const u of g.heroes)if(u.team===team)Object.assign(u,{x:50,y:50})
     assert.equal(g.concealed(v,team),false)
     advance(g,1)
-    assert.equal(incomingDefense(g.shots,v),'Fountain shot incoming')
+    assert.equal(defenseFlight(g.shots,v)?.label,'Fountain shot incoming')
     assert.equal(g.shots[0].damage,9999)
     assert.ok(dist(g.shots[0],g.springs[team])<1)
     advance(g,30)

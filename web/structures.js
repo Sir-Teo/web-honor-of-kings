@@ -38,7 +38,6 @@ export const unsupportedDamage=.45
 export const plateWindow=defenseStats.outer.protection/1000
 // The browser counts outward from the crystal, the map counts inward.
 const tiers=[defenseStats.crystal,defenseStats.high,defenseStats.inner,defenseStats.outer]
-export const towerHealth=tier=>tiers[tier].hp
 
 export function placeDefense(g,team,site,tier=0){
   const row=tiers[tier]
@@ -229,7 +228,7 @@ export const towerHitScale=v=>v.siege?(v.vanguard?.5:.65):1
 // Minions in overlapping rings can be taking fire from more than one
 // defense. Count committed bolts through the requested tick, even if
 // the shooter has since changed focus or fallen.
-export function coverDamage(g,d,m,at,power,body=m){
+function coverDamage(g,d,m,at,power,body=m){
   if(m.immune>at||protectedAtImpact(g,m,at))return 0
   // Shadow Path protection uses the projected position. Teleport above
   // still points to the live soldier.
@@ -695,8 +694,4 @@ export function defenseFlight(shots,player,t,arrivals,g){
   if(!count)return
   const name=defenseName(kind)
   return {at,name,label:count>1?count+' shots incoming':name+' shot incoming'}
-}
-
-export function incomingDefense(shots,player){
-  return defenseFlight(shots,player)?.label
 }

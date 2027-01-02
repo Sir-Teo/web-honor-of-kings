@@ -4,7 +4,7 @@ import {Match} from '../web/game.js'
 import {heroes} from '../web/heroes.js'
 import {shape,areaLanding} from '../web/aim.js'
 import {flashLanding} from '../web/common.js'
-import {dashGuide,collisionPoint,landingWarning} from '../web/dash.js'
+import {dashGuide,landingWarning} from '../web/dash.js'
 
 const skills=[[166,0],[105,0],[117,0],[537,0],[153,2],[167,1],[538,1],[538,2]]
 function scene(id){
@@ -89,7 +89,7 @@ test('successful wall crossings and a visible Furious Advance vault avoid false 
     const slot=id===105?0:1,dashPath=dashGuide(g,u,slot,preview,true)
     if(id===105)assert.equal(dashPath.end.x,51)
     else assert.ok(dashPath.victim)
-    assert.equal(collisionPoint(u,slot,{preview,dashPath,shape:{}}),undefined)
+    assert.equal(landingWarning(u,slot,{preview,dashPath,shape:{}},true)?.point,undefined)
   }
 })
 
@@ -99,8 +99,8 @@ test('Flash and Lu Bu show the missed destination only when the landing snaps ba
     Object.assign(u,{x:slot===2?42:43,y:41,common:'flash'})
     const spec=shape(u.hero,slot,u.common)
     const preview={x:1,y:0,distance:5}
-    assert.deepEqual(collisionPoint(u,slot,{shape:spec,preview}),{x:47,y:41})
-    assert.equal(collisionPoint(u,slot,{shape:spec,preview:{...preview,x:-1}}),undefined)
+    assert.deepEqual(landingWarning(u,slot,{shape:spec,preview},true)?.point,{x:47,y:41})
+    assert.equal(landingWarning(u,slot,{shape:spec,preview:{...preview,x:-1}},true)?.point,undefined)
     const predicted=slot===2?areaLanding(u,spec,preview):flashLanding(u,preview)
     assert.ok(predicted.x<47)
     if(slot===2){

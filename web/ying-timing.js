@@ -47,7 +47,7 @@ function recast(a){
 export const spin=recast(yingActions.spin),sweep=recast(yingActions.sweep)
 export const sweepShape={kind:'sector',reach:sweep.radius,texture:'sector'+sweep.angle}
 const spinShape={kind:'self',reach:spin.radius}
-export const sweepCos=Math.cos(sweep.angle*Math.PI/360)
+const sweepCos=Math.cos(sweep.angle*Math.PI/360)
 export const sweepArea={radius:sweep.radius,cos:sweepCos}
 export const starShape={kind:'line',reach:starburn.pass.hi,offset:starburn.pass.lo,width:starburn.pass.width}
 export const cloudSplit=distance=>distance*cloudProgress(chase.finish/chase.travel)

@@ -36,7 +36,7 @@ export function stormPool(pool){
   return heroes.length?heroes:pool
 }
 
-export function stormTargets(g,u,hits){
+function stormTargets(g,u,hits){
   return stormPool(g.enemies(u,shape(u.hero,2).reach).filter(e=>
     stormEligible(e,g.time,hits)&&!g.concealed(e,u.team)))
 }

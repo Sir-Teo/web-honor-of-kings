@@ -12,7 +12,7 @@ import {landingGuide} from '../web/flash-danger.js'
 import {evadeSpell} from '../web/bot-combat.js'
 import {shroudThreat} from '../web/defensive-skills.js'
 import {rideNimbus} from '../web/wukong.js'
-import {recallThreat} from '../web/recall-hud.js'
+import {channelRisk} from '../web/recall-hud.js'
 const hero=id=>heroes.find(h=>h.id===id),east={x:1,y:0},dt=1/30
 function setup(d,side,v,id=167){
   const g=new Match(hero(id),{autoAttack:false,arcana:{}},null,heroes,null,'Standard',null,hero(110))
@@ -789,7 +789,7 @@ test('the rider sees the interception point and remaining arrows after Nimbus is
     const before={...u.nimbus.safe}
     const hits=warning()?.hits
     assert.deepEqual(ticks(hits),expected)
-    assert.equal(recallThreat(g),expected.length?expected[0]/30:undefined)
+    assert.equal(channelRisk(g)?.recall,expected.length?expected[0]/30:undefined)
     if(expected.length){
       assert.ok(hits[0].entering&&hits[0].route.y>u.y)
       assert.equal(flash({x:0,y:-1})?.label,'Clears arrows')
@@ -805,7 +805,7 @@ test('the rider sees the interception point and remaining arrows after Nimbus is
 test('a rider leaving the strip gets no stale warning, but a Flash back into it is unsafe',()=>{
   const {g,u,step,warning}=riding(false,48,50)
   assert.equal(warning(),undefined)
-  assert.equal(recallThreat(g),undefined)
+  assert.equal(channelRisk(g)?.recall,undefined)
   assert.equal(incomingHits(g,u),undefined)
   const landing={x:49,y:50}
   assert.equal(flashPiercing(g,landing).label,'In volley')
@@ -822,7 +822,7 @@ test('the last Nimbus tick resolves the arrow before landing even for a fraction
     assert.ok(rideNimbus(u,g.time))
     const expected=x===47?[33,34,36,37,39]:[]
     assert.deepEqual(ticks(warning()?.hits),expected)
-    assert.equal(recallThreat(g),x===47?1.1:undefined)
+    assert.equal(channelRisk(g)?.recall,x===47?1.1:undefined)
     assert.deepEqual(observe(g,u,step,12),expected)
     assert.equal(u.landedAt,x===48?1.1:undefined)
   }

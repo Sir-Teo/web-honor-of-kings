@@ -18,33 +18,11 @@ import {portalRecorder} from './portal-recording.js'
 
 // Record only the parts of a unit that the battlefield can display. Never
 // retain a live hero, a queued callback, an input device or a target graph.
-const shared=['life','max','stun','stunStart','frozen','prisonAt','prisonUntil','launchedUntil','launchDuration','petrifiedUntil',
-  'moving','action','busy','attackAt','swing','spawnedAt','deadUntil','interrupted','recoilAt','recoilPower',
-  'charmAt','charmEnd','captivated']
 const buffTimers=Object.values(commonSkills).map(skill=>skill.timer).filter(Boolean)
-const heroKeys=[...shared,...buffTimers,'summonAt','summonUntil','level','maxMana','resolve','shield','shieldUntil','veil','silence','silenceStart',
-  'immune','indomitable','guardUntil','weakenedUntil','weakness','intimidatedUntil','wounded','imperil','imperilItem','fearUntil','slow','recall',
-  'lightUntil','lightShield','bloodUntil','furyShield','phantom','iceUntil','iceBarrier','manaShieldUntil','manaShield',
-  'rescueUntil','rescue','rescueCapacity','rescueItem','reign','darkReign','boltReady','stormUntil','stormShield','stormBolt',
-  'recallAt','armorUntil','legacyUntil','moonUntil','moonSeenAt','skyAt','skyUntil','skySeenAt','dome','counterUntil','counterSeenAt','curtainAt','curtainUntil',
-  'daybreakUntil','sunpool','range','barrage','barrageUntil','hits','rush','hiddenUntil','detected','traceUntil','traceBreak','beam','beamStart',
-  'beamEnd','chargingAt','dianStart','ramHits','yingMoving','yingAim','willUntil','stacks','recoverUntil','charge','empowered',
-  'halberdStart','enchant','spinEnd','valiantUntil','slam','lastFight','hymn','hymnPulse','songEnd','tuneEnd','tunePulse','wardEnd',
-  'meteorUntil','meteorCount','meteorEnd','wingFinish','wingSpeed','monkeyCast','landedAt','returnedAt','shroud','whirlUntil',
-  'winds','summoning','spirit','fullSpiritAt','heavyAt','overcharge','fury','rising','soulUntil',
-  'invulnerable','dewUntil','sharedDewUntil','healPulse','levelAt','fade','burning','burningUntil',
-  'rallyFrom','rallyAt','rallyUntil','rallyPeak','rallySource',
-  'sharedAura','sharedAuraAt','mirrorRevealedAt','mirrorRevealedUntil','mirrorSource','mirrorUntil','mirrorRate','fadeSpeed','phantomUntil','capeAt','capePulse','mirrorEnd','shadowSpent','shadowRefill','icicleUntil','comboUntil','thunderHit','hammer','rageEnd','thunderShieldSource','baseGuardUntil','azure','crimson','chill','chillStacks','vanguardSlow']
-const neutralKeys=[...shared,'next','dark','departedAt','pitIndex','spellAt','returning','indomitable']
-const troopKeys=[...shared,'next','speed','siegeSlow','siegeSpeed','indomitable']
-const structureKeys=['max','shield','shieldAt','shieldLostAt','destroyedAt','plates','attackAt','life',
-  'stun','next','focusAt','chain','repairAt']
 const effects=new Set(['number','gold','contact','campSwipe','melee','defenseImpact','ring','line','arrow',
   'sector','seal','bolt','hammer','frost','flash','level','heartHit','soulFade','flameHit','bowHit','yuHit','earworm',
   'strafeLane','featherRelease','barrageEnd','formation','thunder','fist','strike','whirlwind','meteor',
   'spear','vault','bladeSweep','impact','impactBurst','frostFlight','reverberation','phantomHit','counterHit','prison','winter','healing','smite'])
-const properties=kind=>kind==='hero'?heroKeys:kind==='minion'?troopKeys:
-  kind==='tower'||kind==='base'?structureKeys:neutralKeys
 
 // Make seekable snapshots of the changing attack and cast clocks. Nested
 // pointers (in particular a projectile's owner) never enter the recording.

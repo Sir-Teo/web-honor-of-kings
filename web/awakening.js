@@ -27,7 +27,7 @@ export function awaken(u,t){
 }
 
 export const stormDamage=e=>e.max*(e.hero?strike.hero:strike.other)
-export function stormTarget(g,u,e,t,origin=u,point=e){
+function stormTarget(g,u,e,t,origin=u,point=e){
   return (e.hero||e.kind==='minion'||e.buff)&&enemyDistance(u,e,origin,boltRange,t,point)>=0&&!g.concealed(e,u.team)
 }
 

@@ -7,10 +7,6 @@ import {statsAt} from './unit-growth.js'
 import {tempestImmunity,laneFormation,laneUnit,rewardAt,ballistaWave,vanguardSpeed,openingSpeeds,breachSpeeds,shadowMarchSpeed} from './lane-data.js'
 export {firstWave,waveInterval,vanguardSpeed} from './lane-data.js'
 
-export function waveStats(type,lane,time){
-  const unit=laneUnit(type,lane,time)
-  return {...statsAt(unit,time),early:matchSecond(time)<ballistaWave&&(type==='warrior'||type==='wizard')}
-}
 // The original crossbows and ranged super rigs are still needed for replays.
 export const waveTypes=['warrior','archer','wizard','ballista','cannon','super','siege']
 export const liveWaveSkins=['warrior','wizard','ballista','cannon','super'].flatMap(type=>[type+0,type+1]).concat('vanguard','tempest')

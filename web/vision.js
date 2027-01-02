@@ -37,10 +37,6 @@ export function brushEdge(p){
 // area can reveal hidden heroes. Observers share these radii with the map.
 const heroSight=1250/movementScale,minionSight=800/movementScale,towerSight=defenseStats.outer.sight/1000
 export const radius=u=>u.hero?heroSight:u.kind==='minion'?minionSight:u.kind==='tower'?towerSight:u.range
-function within(p,q,r){
-  const x=p.x-q.x,y=p.y-q.y
-  return x*x+y*y<=r*r
-}
 
 // Fog, actors and particles use one immutable set of circles per draw.
 // Keep full precision so points on a sight boundary stay visible.

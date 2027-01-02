@@ -1,6 +1,6 @@
 import * as T from './lib/three.module.min.js'
 import {outline} from './assets/hero-outline.js'
-import {direct,key,side,sky,ground} from './hero-light.js'
+import {direct,key,side,sky,ground,vec} from './hero-light.js'
 
 // The stream is ARGB32, bottom row first. Keep the APK channel order
 // in both renderers and use views over one buffer for all eight levels.
@@ -28,7 +28,6 @@ export async function heroMatcap(){
 // The environment strength is scene data. Use the same ambient estimate
 // as the other heroes while preserving the material's 50x squared samples.
 export const environment=.55
-const vec=rgb=>'vec3('+rgb.map(n=>n.toFixed(8)).join(',')+')'
 
 export function shadeMapped(shader){
   const light=this.heroLight

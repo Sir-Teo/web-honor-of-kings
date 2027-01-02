@@ -24,14 +24,10 @@ export const channelStyle=[
 // Shots resolve before the fountain return on a tied tick. A damage
 // shield can absorb the whole hit without saving the channel. Immunity
 // and a spell block, on the other hand, can prevent contact entirely.
-function channelRisk(g){
+export function channelRisk(g){
   const p=g.player
   if(g.botPlayer||!p.recall||g.settings.shotWarnings===false)return
   return utilityThreats(g,p,recallTick(p,g.time))
-}
-
-export function recallThreat(g){
-  return channelRisk(g)?.recall
 }
 
 export function recallWarning(risk,t){

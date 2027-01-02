@@ -213,7 +213,7 @@ function projectedReturn(g,u,returns,source){
 
 // Execute can hit several reflecting heroes. Each queues a return even on
 // defeat. Resolve all of them against one copy of the caster's shield pools.
-export function finisherRisk(g,u,hits){
+function finisherRisk(g,u,hits){
   const t=g.time
   if(!hits?.some(h=>h.target.counterUntil>t)||!u.hp||g.practice?.guard.has(u)||u.teleportGuards)return
   const at=advanceTime(t,1/tickRate)
@@ -276,7 +276,7 @@ export function counterWarning(g,selected){
   return counterSummary(counterRisk(g,g.player,selected||g.attackTarget(),true))
 }
 
-export function counterSummary(risk){
+function counterSummary(risk){
   if(!risk)return
   const suffix=risk.source?' · '+risk.source:''
   if(risk.lethal)return 'Reflect · Self KO'+suffix

@@ -6,11 +6,13 @@ import {heroes} from '../web/heroes.js'
 import {beginRecording,captureFrame,finishRecording} from '../web/map-recording.js'
 import {fieldPlayback} from '../web/field-playback.js'
 import {directShot} from '../web/lane-projectiles.js'
+import {laneUnit} from '../web/lane-data.js'
+import {statsAt} from '../web/unit-growth.js'
 import {followShot} from '../web/march-preview.js'
 import {chill} from '../web/zhaojun.js'
 import {status} from '../web/health.js'
 import {clearReport} from '../web/match-ui.js'
-import {waveTypes,laneClips,laneAction,waveStats,laneAttackFraction,provokeWave,beginLaneMoves,finishLaneMoves} from '../web/waves.js'
+import {waveTypes,laneClips,laneAction,laneAttackFraction,provokeWave,beginLaneMoves,finishLaneMoves} from '../web/waves.js'
 
 test('all lane and Vanguard animations bind to their own skeletons and can be recycled',()=>{
   const asset=name=>JSON.parse(readFileSync('web/assets/'+name+'.json'))
@@ -468,7 +470,7 @@ test('ordinary and siege minions trade with separate damage multipliers before a
 })
 
 test('infantry use the two opening health pools and grow on half-minute boundaries',()=>{
-  const hp=(type,time,lane=2)=>waveStats(type,lane,time).hp
+  const hp=(type,time,lane=2)=>statsAt(laneUnit(type,lane,time),time).hp
   for(const [type,open,mid,next,normal] of [
     ['warrior',1860,1488,1927,2329],['wizard',1700,1360,1761,2128]
   ]){
@@ -489,7 +491,7 @@ test('the first ballista and cannon have distinct starting values and late growt
     ['wizard',900,3475,106],['wizard',1200,6800,120],['wizard',1260,7140,126],
     ['super',240,5240,632],['super',600,7048,729]
   ]){
-    const unit=waveStats(type,2,time)
+    const unit=statsAt(laneUnit(type,2,time),time)
     assert.deepEqual([unit.hp,unit.attack],[hp,attack])
   }
 })

@@ -11,7 +11,7 @@ import {routeLength} from './nav.js'
 import {attackEdge} from './ground-route.js'
 import {secondsLeft,advanceTime,tickRate} from './match-clock.js'
 export const golemBuffDuration=campActions.behavior.buffs.duration/1000
-export const huntRadius=12
+const huntRadius=12
 export const campHomeRadius=campActions.behavior.homeRadius/1000
 const retryDelay=campActions.behavior.retryScans/tickRate
 
