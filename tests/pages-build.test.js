@@ -446,6 +446,32 @@ test('correct bytes for '+file+' served as '+type+' cannot replace the saved lob
   assert.equal((await offline.request('app.js')).text,'new')
 })
 
+test('a rollback to a page without data-startup still verifies its script, imports and CSS',async()=>{
+  const files={'old.js':'start','manifest.json':await listed({'old.js':'start'})}
+  const {visit,request,entries,requests}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'old.js')
+  await visit()
+  await request('old.js')
+  const next={'legacy.js':'entry','shared.js':'import','legacy.css':'style','draft.js':'later'}
+  const listing=files['manifest.json']=await listed(next)
+  const legacy=files['index.html']=pageFor(listing,
+    '<link rel="stylesheet" href="legacy.css"><link rel="modulepreload" href="shared.js">'+
+    '<link rel="prefetch" href="draft.js"><script type="module" src="legacy.js"></script>')
+  Object.assign(files,next,{'shared.js':'stale'})
+  assert.equal((await visit()).text,old)
+  const restarted=worker({},entries)
+  restarted.net.online=false
+  assert.equal((await restarted.visit()).text,old)
+  assert.equal((await restarted.request('old.js')).text,'start')
+  files['shared.js']=next['shared.js']
+  assert.equal((await visit()).text,legacy)
+  assert.ok(!requests.includes('draft.js'))
+  const offline=worker({},entries)
+  offline.net.online=false
+  assert.equal((await offline.visit()).text,legacy)
+  for(const path of ['legacy.js','shared.js','legacy.css'])assert.equal((await offline.request(path)).text,next[path])
+})
+
 test('a cached script served as plain text is replaced on the next online load',async()=>{
   const files={'app.js':'start','manifest.json':await listed({'app.js':'start'})}
   const {visit,request,net,entries}=worker(files)

@@ -17,6 +17,8 @@ const updated={...files,[nextEntry]:hash(script)}
 delete updated[entry]
 const listing=JSON.stringify(updated)
 const nextHTML=html.replaceAll(entry,nextEntry).replace(hash(manifest),hash(listing))
+// Earlier Pages builds listed the manifest revision but no startup list.
+const legacyHTML=nextHTML.replace(/ data-startup="[^"]+"/,'')
 
 let phase='first'
 const types={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',
@@ -27,11 +29,12 @@ const server=createServer((req,res)=>{
   if(phase==='plain HTML'&&file==='index.html'||phase==='plain script'&&file===nextEntry)
     res.setHeader('Content-Type','text/plain')
   res.setHeader('Cache-Control','no-store')
-  if(phase==='outage'||file===nextEntry&&phase==='broken'){
+  if(phase==='outage'||file===nextEntry&&(phase==='broken'||phase==='legacy')){
     res.writeHead(503)
     return res.end('temporarily unavailable')
   }
   if(file==='index.html'){
+    if(phase==='legacy')return res.end(legacyHTML)
     if(phase==='interrupted'){
       res.write('<!doctype html><head>')
       return setTimeout(()=>res.destroy(),50)
@@ -74,7 +77,7 @@ async function run(){
     for(const page of [tab,peer])assert.equal(await page.locator('#play').count(),1,'Missing lobby during update')
     await peer.close()
     assert.equal(await stored(),html)
-    for(phase of ['interrupted','outage','plain HTML','plain script']){
+    for(phase of ['interrupted','outage','plain HTML','plain script','legacy']){
       await tab.reload()
       assert.equal(await tab.locator('#play').count(),1,'Missing lobby during '+phase)
       assert.equal(await stored(),html)
@@ -103,7 +106,7 @@ async function run(){
     await offline.goto(root)
     await offline.waitForSelector('#play')
     assert.equal(await offline.evaluate(()=>window.updatedLobby),true)
-    console.log('Concurrent update, interrupted HTML, 503 and MIME fallback, editor and offline restart OK')
+    console.log('Concurrent update, interrupted HTML, 503, MIME and legacy fallback, editor and offline restart OK')
   }finally{
     server.close()
     server.closeAllConnections()

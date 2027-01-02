@@ -63,7 +63,16 @@ async function parseManifest(response){
   if(hashes.length&&hashes.every(hash=>typeof hash==='string'&&/^[0-9a-f]{16}$/.test(hash)))return files
 }
 const revision=html=>/data-manifest="([0-9a-f]{16})"/.exec(html)?.[1]
-const startupFiles=html=>/data-startup="([^"]+)"/.exec(html)?.[1].split(' ')
+function startupFiles(html){
+  const list=/data-startup="([^"]+)"/.exec(html)?.[1]
+  if(list)return list.split(' ')
+  // A rollback can serve a build from before data-startup. Those builds
+  // emitted the same module, preload and stylesheet tags. Skip draft prefetches.
+  const entry=/<script type="module" src="([^"]+)"/.exec(html)?.[1]
+  if(!entry)return
+  const links=/<link rel="(?:stylesheet|modulepreload)" href="([^"]+)"/g
+  return [entry,...Array.from(html.matchAll(links),link=>link[1])]
+}
 async function cachedVersion(){
   const page=await saved(index)
   const html=page&&await page.clone().text().catch(()=>'')
