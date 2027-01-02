@@ -1,4 +1,3 @@
-import {typedKey} from './match-keys.js'
 import {soloRewards} from './hunting.js'
 import {azureMana,azureReduction} from './skill-cooldown.js'
 import {crimsonDamage} from './crimson.js'
@@ -9,6 +8,7 @@ import {knownCampSeconds,campName,campReward,golemBuffDuration} from './jungle.j
 import {campWalkPlan} from './camp-route.js'
 import {practiceCamp,refreshCamps} from './practice.js'
 import {canTeleport} from './common.js'
+import {typedKey} from './match-keys.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 
 const icon=c=>c.wild?'wild':'golem'
