@@ -25,6 +25,9 @@ async function run(){
           return type.startsWith('webgl')?null:get.call(this,type,...args)
         }
       })
+      if(!touch)await p.addInitScript(()=>{
+        localStorage.setItem('hok.preferences',JSON.stringify({keyboard:'azerty'}))
+      })
       await p.goto(process.argv[2]||'http://127.0.0.1:4180/')
       await press('#settings')
       await press('[aria-controls=optionsSkills]')
@@ -53,7 +56,10 @@ async function run(){
       }
       const place=async(key,n,hotkey)=>{
         const time=await p.evaluate(()=>game.time)
-        if(!touch&&hotkey)await p.keyboard.press(hotkey)
+        if(!touch&&hotkey==='2'){
+          // An unshifted French number key produces a letter on the event.
+          await p.locator('.targetPractice').dispatchEvent('keydown',{key:'é',code:'Digit2'})
+        }else if(!touch&&hotkey)await p.keyboard.press(hotkey)
         else await press('[data-formation='+key+']')
         await p.waitForFunction(([t,n])=>game.heroes.length===n&&game.time>t+.12,[time,n])
         assert.ok(await p.evaluate(()=>game.player===original))

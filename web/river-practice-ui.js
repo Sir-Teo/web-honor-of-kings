@@ -3,6 +3,7 @@ import {reignDuration} from './reign.js'
 import {awakened,awakeningDuration,stormCapacity} from './awakening.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 import {riverSites} from './assets/terrain/camps.js'
+import {typedKey} from './match-keys.js'
 import {shadowSpawn,stormSpawn} from './river-clock.js'
 import {riverWindup} from './river-attacks.js'
 import {bossQuote} from './river-income.js'
@@ -114,11 +115,12 @@ export function riverPractice(dialog,g,resume){
   choices.forEach((button,i)=>button.onclick=sites[i].onclick=()=>{pit=i;preview()})
   guide.onkeydown=e=>{
     if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+    const key=typedKey(e,g.settings)
     if(e.key==='Escape'){e.preventDefault();back();return}
     const arrow=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)
-    if(/^[1-3]$/.test(e.key)){
+    if(/^[1-3]$/.test(key)){
       e.preventDefault()
-      stage=Number(e.key)-1
+      stage=Number(key)-1
     }else if(arrow){
       e.preventDefault()
       pit=1-pit

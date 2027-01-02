@@ -9,6 +9,7 @@ import {awaitingSpawn,routeOrder} from './respawn.js'
 import {campWalkPlan} from './camp-route.js'
 import {practiceCamp,refreshCamps} from './practice.js'
 import {canTeleport} from './common.js'
+import {typedKey} from './match-keys.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 
 const icon=c=>c.wild?'wild':'golem'
@@ -268,6 +269,7 @@ export function bindCampGuide(button,g,resume,onView,controls){
     }
     guide.onkeydown=e=>{
       if(e.altKey||e.metaKey||e.ctrlKey||e.isComposing)return
+      const key=typedKey(e,g.settings)
       const i=allied.findIndex(c=>c.buff===selected.buff)
       const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-2,ArrowDown:2}[e.key]
       if(e.key==='Escape'){e.preventDefault();back();return}
@@ -289,9 +291,9 @@ export function bindCampGuide(button,g,resume,onView,controls){
       }else if(delta&&e.target===start){
         e.preventDefault()
         choose(selected.side,selected.buff,true)
-      }else if(delta||/^[1-8]$/.test(e.key)){
+      }else if(delta||/^[1-8]$/.test(key)){
         e.preventDefault()
-        const index=delta?(i+delta+allied.length)%allied.length:Number(e.key)-1
+        const index=delta?(i+delta+allied.length)%allied.length:Number(key)-1
         choose(selected.side,allied[index].buff,true)
       }
     }

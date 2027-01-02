@@ -70,7 +70,7 @@ Browser checks need Chrome and the Playwright package. If Playwright is missing,
 
 To save screenshots of follow-up skills under `.work/`, run `CAPTURE=1 node tests/skill-forms.cjs`.
 
-For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the browser executable. Use `CANVAS=1 node tests/browser.cjs` for the Canvas fallback.
+For an existing Chromium installation, set `CHROME_EXECUTABLE_PATH` to the browser executable. Use `CANVAS=1 node tests/browser.cjs` for the Canvas fallback. The same option works with `tests/history.cjs`, `tests/loadouts.cjs` and `tests/touch-layout.cjs`.
 
 **WebKit** is optional. Install it with `npx playwright install webkit`. Run `WEBKIT=1 node tests/scouting-capture.cjs` to check camera gestures, or `WEBKIT=1 node tests/combat-capture.cjs` to check attacks. Set `WEBKIT_EXECUTABLE_PATH` to use a specific installed launcher.
 
@@ -556,7 +556,7 @@ The worker reuses the saved manifest while its revision matches the entry page. 
 
 On the first visit, the worker also verifies and saves the lobby resources that loaded before activation and the icons used by How to play. When online with Data Saver off, the build also prepares the favicon and button sound and prefetches the draft. To test offline startup, run `python3 -m http.server 4280 --bind 127.0.0.1 --directory dist` and then `node tests/pages-offline.cjs` in another terminal. The browser clears its HTTP cache, goes offline and reopens the lobby and guide. Other screens and matches can still require downloads.
 
-After building, run `node tests/pages-update.cjs` to serve two revisions on a temporary local port. Two Chromium tabs open the site during a failed update. The test then interrupts an HTML download, returns a 503, restores the server and checks that the new version can start offline.
+After building, run `node tests/pages-update.cjs` to serve two revisions on a temporary local port. Two Chromium tabs open the site during a failed update. The test interrupts an HTML download, returns a 503 and serves the correct HTML and script bytes as plain text. The test also simulates a rollback to a page without `data-startup` while its main script is unavailable. The worker reads the script, module preload and stylesheet tags in that older format and keeps the working lobby through each failure. After recovery, the test checks the updated touch editor and starts the new version offline. The Node tests also cover mislabeled stylesheets and replacing unusable scripts cached by earlier workers.
 
 Before replacing a previous build, the tool loads the bundled hero selection and match modules in a fresh Node process. This catches startup errors that depend on the order of imports in the bundled scripts. If either module fails to load, the build exits with an error and keeps the previous output.
 

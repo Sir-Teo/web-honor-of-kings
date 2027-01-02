@@ -106,7 +106,9 @@ function worker(files,entries=new Map()){
       const body=files[path.split('?')[0]||'index.html']
       if(typeof body==='function')return body(options)
       if(body instanceof Response)return body.clone()
-      return body==null?new Response('',{status:404}):new Response(body,{headers:{'Content-Type':'text/plain'}})
+      const type=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':
+        !path.split('?')[0]||path.startsWith('index.html')?'text/html':'text/plain'
+      return body==null?new Response('',{status:404}):new Response(body,{headers:{'Content-Type':type}})
     }})
   async function request(path,{mode='cors',method='GET',headers={},signal}={}){
     const waits=[];let answer
@@ -379,6 +381,33 @@ test('a stalled update falls back during navigation, manifest and startup downlo
   assert.equal((await visit()).text,updated)
 })
 
+test('a cleanly truncated 200 response cannot replace a complete lobby',async()=>{
+  const listing=await listed({'app.js':'start'})
+  const files={'manifest.json':listing,'app.js':'start'}
+  const {visit,request,entries}=worker(files)
+  const page=list=>'<html>'+lobbyPage(list,'app.js')+'<body><script type="module" src="app.js"></script></body></html>'
+  const original=files['index.html']=page(listing)
+  await visit()
+  await request('app.js')
+  const next=await listed({'app.js':'update'})
+  for(const revision of [listing,next]){
+    files['manifest.json']=revision
+    files['app.js']=revision===listing?'start':'update'
+    const complete=page(revision)
+    for(const cut of [complete.indexOf('<body>'),complete.indexOf('</script>'),1,0]){
+      files['index.html']=complete.slice(0,cut)
+      assert.equal((await visit()).text,original)
+      const restarted=worker({},entries)
+      restarted.net.online=false
+      assert.equal((await restarted.visit()).text,original)
+      assert.equal((await restarted.request('app.js')).text,'start')
+    }
+  }
+  files['index.html']=page(next)
+  assert.equal((await visit()).text,page(next))
+  assert.equal((await request('app.js')).text,'update')
+})
+
 test('an interrupted HTML response after the headers reopens the saved page',async()=>{
   const files={'manifest.json':await listed({'first.js':'first'}),'first.js':'first'}
   const {visit,request,net}=worker(files)
@@ -427,6 +456,72 @@ test('concurrent lobby URLs use the working version during a broken update and r
   net.online=false
   assert.equal((await visit()).text,current)
   for(const [path,bytes] of Object.entries(next))assert.equal((await request(path)).text,bytes)
+})
+
+for(const [file,type] of [['index.html','text/plain'],['app.js','application/json'],['style.css','text/html']])
+test('correct bytes for '+file+' served as '+type+' cannot replace the saved lobby',async()=>{
+  const files={'old.js':'start','manifest.json':await listed({'old.js':'start'})}
+  const {visit,request,entries}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'old.js')
+  await visit()
+  await request('old.js')
+  const next={'app.js':'new','style.css':'styles'}
+  const listing=files['manifest.json']=await listed(next)
+  const page=lobbyPage(listing,'app.js style.css')
+  const response=(body,type)=>new Response(body,{headers:{'Content-Type':type}})
+  Object.assign(files,next,{'index.html':page})
+  const good=files[file]
+  files[file]=response(good,type)
+  assert.equal((await visit()).text,old)
+  const restarted=worker({},entries)
+  restarted.net.online=false
+  assert.equal((await restarted.visit()).text,old)
+  assert.equal((await restarted.request('old.js')).text,'start')
+  files[file]=good
+  files['app.js']=response(next['app.js'],'Application/JavaScript; charset=utf-8')
+  assert.equal((await visit()).text,page)
+  const offline=worker({},entries)
+  offline.net.online=false
+  assert.equal((await offline.visit()).text,page)
+  assert.equal((await offline.request('app.js')).text,'new')
+})
+
+test('a rollback to a page without data-startup still verifies its script, imports and CSS',async()=>{
+  const files={'old.js':'start','manifest.json':await listed({'old.js':'start'})}
+  const {visit,request,entries,requests}=worker(files)
+  const old=files['index.html']=lobbyPage(files['manifest.json'],'old.js')
+  await visit()
+  await request('old.js')
+  const next={'legacy.js':'entry','shared.js':'import','legacy.css':'style','draft.js':'later'}
+  const listing=files['manifest.json']=await listed(next)
+  const legacy=files['index.html']=pageFor(listing,
+    '<link rel="stylesheet" href="legacy.css"><link rel="modulepreload" href="shared.js">'+
+    '<link rel="prefetch" href="draft.js"><script type="module" src="legacy.js"></script>')
+  Object.assign(files,next,{'shared.js':'stale'})
+  assert.equal((await visit()).text,old)
+  const restarted=worker({},entries)
+  restarted.net.online=false
+  assert.equal((await restarted.visit()).text,old)
+  assert.equal((await restarted.request('old.js')).text,'start')
+  files['shared.js']=next['shared.js']
+  assert.equal((await visit()).text,legacy)
+  assert.ok(!requests.includes('draft.js'))
+  const offline=worker({},entries)
+  offline.net.online=false
+  assert.equal((await offline.visit()).text,legacy)
+  for(const path of ['legacy.js','shared.js','legacy.css'])assert.equal((await offline.request(path)).text,next[path])
+})
+
+test('a cached script served as plain text is replaced on the next online load',async()=>{
+  const files={'app.js':'start','manifest.json':await listed({'app.js':'start'})}
+  const {visit,request,net,entries}=worker(files)
+  await visit()
+  const hash=JSON.parse(files['manifest.json'])['app.js']
+  entries.set('https://play.test/game/app.js?v='+hash,new Response('start'))
+  const type=async()=>(await request('app.js')).response.headers.get('Content-Type')
+  assert.equal(await type(),'text/javascript')
+  net.online=false
+  assert.equal(await type(),'text/javascript')
 })
 
 test('the worker does not roll back to a lobby whose required files were evicted',async()=>{
@@ -482,9 +577,9 @@ test('a lobby cached by an older worker survives a failed upgrade and migrates o
   const files={'app.js':'start','manifest.json':listing}
   const {visit,request,net,entries,requests}=worker(files)
   const scope='https://play.test/game/'
-  entries.set(scope+'index.html',new Response(html))
+  entries.set(scope+'index.html',new Response(html,{headers:{'Content-Type':'text/html'}}))
   entries.set(scope+'manifest.json',new Response(listing))
-  entries.set(scope+'app.js?v='+JSON.parse(listing)['app.js'],new Response('start'))
+  entries.set(scope+'app.js?v='+JSON.parse(listing)['app.js'],new Response('start',{headers:{'Content-Type':'text/javascript'}}))
   net.failWrite='index.html'
   await visit()
   net.online=false

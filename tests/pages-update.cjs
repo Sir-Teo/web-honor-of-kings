@@ -17,6 +17,8 @@ const updated={...files,[nextEntry]:hash(script)}
 delete updated[entry]
 const listing=JSON.stringify(updated)
 const nextHTML=html.replaceAll(entry,nextEntry).replace(hash(manifest),hash(listing))
+// Earlier Pages builds listed the manifest revision but no startup list.
+const legacyHTML=nextHTML.replace(/ data-startup="[^"]+"/,'')
 
 let phase='first'
 const types={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',
@@ -24,12 +26,15 @@ const types={html:'text/html',js:'text/javascript',css:'text/css',json:'applicat
 const server=createServer((req,res)=>{
   const file=req.url.split('?')[0].slice(1)||'index.html'
   res.setHeader('Content-Type',types[file.split('.').pop()]||'application/octet-stream')
+  if(phase==='plain HTML'&&file==='index.html'||phase==='plain script'&&file===nextEntry)
+    res.setHeader('Content-Type','text/plain')
   res.setHeader('Cache-Control','no-store')
-  if(phase==='outage'||file===nextEntry&&phase==='broken'){
+  if(phase==='outage'||file===nextEntry&&(phase==='broken'||phase==='legacy')){
     res.writeHead(503)
     return res.end('temporarily unavailable')
   }
   if(file==='index.html'){
+    if(phase==='legacy')return res.end(legacyHTML)
     if(phase==='interrupted'){
       res.write('<!doctype html><head>')
       return setTimeout(()=>res.destroy(),50)
@@ -72,7 +77,7 @@ async function run(){
     for(const page of [tab,peer])assert.equal(await page.locator('#play').count(),1,'Missing lobby during update')
     await peer.close()
     assert.equal(await stored(),html)
-    for(phase of ['interrupted','outage']){
+    for(phase of ['interrupted','outage','plain HTML','plain script','legacy']){
       await tab.reload()
       assert.equal(await tab.locator('#play').count(),1,'Missing lobby during '+phase)
       assert.equal(await stored(),html)
@@ -81,6 +86,18 @@ async function run(){
     await tab.reload()
     assert.equal(await tab.evaluate(()=>window.updatedLobby),true)
     assert.equal(await stored(),nextHTML)
+    // Exercise the editor on the recovered build. Its shadow root needs
+    // the versioned HUD stylesheet even when the lobby already has it.
+    await tab.setViewportSize({width:844,height:390})
+    await tab.click('#settings')
+    await tab.click('.editLayout')
+    const styles=await tab.locator('.layoutPreview').evaluate(el=>[
+      document.head.querySelector('link[rel="stylesheet"]').href,
+      el.shadowRoot.querySelector('link[rel="stylesheet"]').href
+    ])
+    assert.equal(styles[1],styles[0],'Touch editor requested a different stylesheet')
+    await tab.waitForFunction(()=>document.querySelector('.layoutPreview').shadowRoot
+      .querySelector('#attack')?.clientWidth>50)
     const session=await context.newCDPSession(tab)
     await session.send('Network.clearBrowserCache')
     await tab.close()
@@ -89,7 +106,7 @@ async function run(){
     await offline.goto(root)
     await offline.waitForSelector('#play')
     assert.equal(await offline.evaluate(()=>window.updatedLobby),true)
-    console.log('Concurrent update, interrupted HTML, 503 fallback and offline restart OK')
+    console.log('Concurrent update, interrupted HTML, 503, MIME and legacy fallback, editor and offline restart OK')
   }finally{
     server.close()
     server.closeAllConnections()

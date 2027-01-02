@@ -1,3 +1,4 @@
+import {loadoutFields,mergeLoadout} from './loadout-slots.js'
 import {maxStickZone} from './stick-zone.js'
 import {infoControls} from './assets/battle-info.js'
 import {attackControls} from './assets/attack-controls.js'
@@ -88,26 +89,69 @@ try{saved=localStorage.getItem(key)}catch{}
 export const settings=profile(saved)
 let baseline=JSON.stringify(settings)
 
+// Each cast slot is independent, as is each hero layout within an orientation.
+// Save a whole layout together so paired button swaps stay intact.
+function mergeGroup(before,edited,latest){
+  const entries=new Map(Object.entries(latest??{}))
+  for(const id of Object.keys(before??{}))if(!Object.hasOwn(edited,id))entries.delete(id)
+  for(const [id,value] of Object.entries(edited))
+    if(JSON.stringify(value)!==JSON.stringify(before?.[id]))entries.set(id,value)
+  return Object.fromEntries(entries)
+}
+
+// The origin is independent, but a custom radius only applies in custom mode.
+function mergeWheel(before,edited,latest){
+  const resized=before?.mode!==edited?.mode||before?.radius!==edited?.radius
+  const wheel={...(resized?edited:latest)}
+  const origin=before?.origin===edited?.origin?latest?.origin:edited?.origin
+  if(origin==null)delete wheel.origin
+  else wheel.origin=origin
+  return wheel
+}
+
 // A background tab may have edited the profile, or storage may have been
 // unreadable at startup. Apply just this tab's changes to the latest copy.
 // Keep the running match's controls stable until the next page load.
 function mergeChanges(text){
   const before=JSON.parse(baseline),latest=profile(text)
+  const heroes=new Set()
   for(const [field,value] of Object.entries(settings)){
     const prior=before[field]
     if(JSON.stringify(value)===JSON.stringify(prior))continue
-    // Each hero or layout owns one entry. Lane preferences and lists
-    // (e.g. ordered favorites) are saved together as a single choice.
+    // Hearts toggle independently. Keep the saved order and append new
+    // choices without reviving heroes unfavorited in another tab.
+    if(field==='favorites'){
+      const favorites=new Set(latest.favorites)
+      for(const id of prior)if(!value.includes(id))favorites.delete(id)
+      for(const id of value)if(!prior.includes(id))favorites.add(id)
+      latest.favorites=[...favorites]
+      continue
+    }
+    // Lane preferences, wanted heroes and ban lists are ordered choices.
     if(field!=='prepick'&&value&&typeof value==='object'&&!Array.isArray(value)){
       const changes=new Map(Object.entries(latest[field]))
-      for(const id of Object.keys(prior))if(!Object.hasOwn(value,id))changes.delete(id)
-      for(const [id,entry] of Object.entries(value))
-        if(JSON.stringify(entry)!==JSON.stringify(prior[id]))changes.set(id,entry)
+      const loadout=field==='loadouts'||loadoutFields.includes(field)
+      for(const id of new Set([...Object.keys(prior),...Object.keys(value)])){
+        if(JSON.stringify(value[id])===JSON.stringify(prior[id]))continue
+        // Merge all of this hero's pages together after comparing the maps.
+        if(loadout&&/^[1-9]\d*$/.test(id)&&
+          (before.loadouts[id]||settings.loadouts[id]||latest.loadouts[id]))heroes.add(id)
+        else if(field==='touchLayouts'&&value[id])
+          changes.set(id,mergeGroup(prior[id],value[id],changes.get(id)))
+        else if(field==='castByHero'||field==='aimByHero'){
+          const merge=field==='castByHero'?mergeGroup:mergeWheel
+          const hero=merge(prior[id],value[id]??{},changes.get(id))
+          if(Object.keys(hero).length)changes.set(id,hero)
+          else changes.delete(id)
+        }else if(Object.hasOwn(value,id))changes.set(id,value[id])
+        else changes.delete(id)
+      }
       latest[field]=Object.fromEntries(changes)
     }else latest[field]=value
     if(field==='quickCast'&&value)latest.clickCast=false
     if(field==='clickCast'&&value)latest.quickCast=false
   }
+  for(const id of heroes)mergeLoadout(id,before,settings,latest)
   return latest
 }
 export function save(){

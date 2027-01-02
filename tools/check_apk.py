@@ -25,19 +25,29 @@ def read_metadata(data):
     return json.loads(data, object_pairs_hook=unique_fields)
 
 
-def check_derived(name, source, manifest):
-    # A derived asset can precede its source. The main loop validates every
-    # referenced record's key, package and digest, regardless of their order.
-    fields = ('atlas', 'stream', 'prefab')
-    if not any(field in source for field in fields):
-        raise ValueError(f'Invalid derived source for {name}: expected an atlas, stream or prefab')
-    for field in fields:
-        if field not in source:
-            continue
-        ref = source[field]
+def check_links(name, source, manifest, derived):
+    # A link can precede its target. The main loop validates the target's
+    # key, package and digest independently of declaration order.
+    def check(field, ref):
         target = manifest.get(ref) if isinstance(ref, str) else None
         if not isinstance(target, dict) or 'key' not in target:
             raise ValueError(f'Invalid {field} reference for {name}: {ref!r}')
+
+    if derived and source.keys().isdisjoint(('atlas', 'stream', 'prefab')):
+        raise ValueError(f'Invalid derived source for {name}: expected an atlas, stream or prefab')
+    # Keyed entries use prefab for a Unity object name. Their form and
+    # texture links still refer to other records in the manifest.
+    if derived and 'prefab' in source:
+        check('prefab', source['prefab'])
+    for field in ('atlas', 'stream', 'form', 'pixels', 'dye'):
+        if field in source:
+            check(field, source[field])
+    if 'forms' in source:
+        forms = source['forms']
+        if not isinstance(forms, list) or not forms:
+            raise ValueError(f'Invalid forms list for {name}')
+        for ref in forms:
+            check('forms', ref)
 
 
 def check_crop(name, source):
@@ -66,9 +76,11 @@ def source_index(manifest, exports=None):
             raise ValueError(f'Invalid source metadata for {name}')
         if 'rect' in source or 'rotation' in source:
             check_crop(name, source)
-        if name in manifest and source.keys().isdisjoint(('key', 'sha256', 'package')):
-            check_derived(name, source, manifest)
-            continue
+        if name in manifest:
+            derived = source.keys().isdisjoint(('key', 'sha256', 'package'))
+            check_links(name, source, manifest, derived)
+            if derived:
+                continue
         group = source.get('package', '0')
         key, digest = source.get('key'), source.get('sha256')
         if not isinstance(group, str) or not re.fullmatch('0|[1-9][0-9]*', group):
@@ -81,6 +93,26 @@ def source_index(manifest, exports=None):
             raise ValueError(f'Conflicting hashes for {entries[key][1]} and {name} in package {group}, key {key}')
         entries[key] = digest, name
     return packages
+
+
+def check_actor_clips(manifest, actors):
+    # export.py lowercases each action for the filename and reads its key
+    # from package 0. Matching a key elsewhere does not verify this assignment.
+    if not isinstance(actors, dict) or not actors:
+        raise ValueError('Expected actor assignments in tools/clips.json')
+    seen = set()
+    for actor, actions in actors.items():
+        if not actor or not isinstance(actions, dict) or not actions:
+            raise ValueError(f'Invalid actor clips for {actor!r}')
+        for action, key in actions.items():
+            name = f'{actor}-{action.lower()}.json'
+            if name in seen:
+                raise ValueError(f'Duplicate actor clip filename: {name}')
+            seen.add(name)
+            source = manifest.get(name, {})
+            if (not action or not isinstance(key, str) or
+                    source.get('key') != key or source.get('package', '0') != '0'):
+                raise ValueError(f'Expected actor clip {name} in package 0 with key {key!r} from tools/clips.json')
 
 
 def module_sources():
@@ -112,11 +144,13 @@ if __name__ == '__main__':
     options.add_argument('--apk', type=Path, default=APK, help=f'reference package (default {APK})')
     options.add_argument('--manifest-only', action='store_true', help='check source metadata without an APK')
     parser.add_argument('--include-exports', action='store_true',
-                        help='also check action and control sources in web/assets/*.js (requires Node.js)')
+                        help='also check actor clips and JavaScript action and control sources (requires Node.js)')
     args = parser.parse_args()
     try:
-        packages = source_index(read_metadata(Path('web/assets/sources.json').read_bytes()),
-                                module_sources() if args.include_exports else None)
+        manifest = read_metadata(Path('web/assets/sources.json').read_bytes())
+        packages = source_index(manifest, module_sources() if args.include_exports else None)
+        if args.include_exports:
+            check_actor_clips(manifest, read_metadata(Path('tools/clips.json').read_bytes()))
         count = sum(map(len, packages.values()))
         if args.manifest_only:
             print(f'Checked metadata for {count} unique source records. APK contents were not checked.')

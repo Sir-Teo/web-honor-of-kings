@@ -1,3 +1,4 @@
+import {matchSecond} from './match-clock.js'
 import {validBearing} from './damage-direction.js'
 import {immunityNames,recapStart,shieldNames} from './recap.js'
 import {validOrder} from './skill-order.js'
@@ -171,7 +172,7 @@ function details(h,end){
     info.buildLog=h.buildLog.map(row=>{
       check(Array.isArray(row)&&row.length===6)
       const [at,action,id,gold,used,bag]=row
-      check(Number.isInteger(at)&&at>=previous&&at<=end)
+      check(Number.isInteger(at)&&at>=previous&&at<=matchSecond(end))
       check(['buy','upgrade','swap','sell','convert'].includes(action)&&Number.isSafeInteger(gold))
       previous=at
       return {at,action,item:itemIndex(id),gold,used:slots(used),bag:slots(bag)}
@@ -287,6 +288,14 @@ function stored(){
 }
 function read(saved=stored()??lastSaved){
   if(!pending.length)return saved
+  // A damaged row must not block a newer report from another tab or
+  // evict a readable game. Retain unknown formats unchanged if space allows.
+  const hidden=[],oldest=pending.at(-1).finished
+  if(saved.length+pending.length>limit||saved.some(r=>!Number.isFinite(r?.finished)||r.finished>oldest)){
+    saved=saved.filter(entry=>{
+      try{restoreReport(entry);return true}catch{hidden.push(entry);return false}
+    })
+  }
   // Add this tab's unsaved progress, even if older reports aged out.
   // Walk backwards in finish order to rebuild only the checkpoints
   // affected by a game saved in another tab while writes were blocked.
@@ -294,16 +303,12 @@ function read(saved=stored()??lastSaved){
   for(const [id,points] of Object.entries(gains))totals[id]=(totals[id]||0)+points
   let i=0,j=0
   while(i<pending.length&&reports.length<limit){
-    let record
-    if(saved[j]?.finished>pending[i].finished){
-      record=saved[j++]
-      try{restoreReport(record)}catch{continue}
-    }else record=pending[i++]
+    const record=saved[j]?.finished>pending[i].finished?saved[j++]:pending[i++]
     reports.push({...record,totals:{...totals}})
     totals[record.player]-=earned(record.winner)
     if(!totals[record.player])delete totals[record.player]
   }
-  return reports.concat(saved.slice(j)).slice(0,limit)
+  return reports.concat(saved.slice(j),hidden).slice(0,limit)
 }
 export function recent(){
   const reports=[]
@@ -317,23 +322,29 @@ function validTotal(value){
   return Number.isSafeInteger(value)&&value>0?value:undefined
 }
 
-// Each report carries a checkpoint so the 20-report limit does not erase
-// progress. Backfill only reports newer than the last valid checkpoint.
+// Checkpoints are cumulative per hero. A damaged or missing total for
+// one hero must not discard their earlier points or count others twice.
 export function heroTotals(entries=read()){
-  const totals={}
+  const totals={},pendingIds=new Set(catalog.keys())
   for(const entry of entries){
+    const saved=entry?.totals
+    const checkpoint=saved&&typeof saved==='object'&&!Array.isArray(saved)
+    // Avoid rebuilding older reports that cannot add any more points.
+    if(!pendingIds.has(entry?.player)&&
+      (!checkpoint||!Object.keys(saved).some(id=>pendingIds.has(Number(id)))))continue
     let report
     try{report=restoreReport(entry)}catch{continue}
-    const saved=entry.totals
-    if(report.proficiency&&!Array.isArray(saved)){
-      for(const {id} of heroes){
+    if(checkpoint){
+      for(const id of pendingIds){
         const points=validTotal(saved[id])
-        if(points)totals[id]=(totals[id]||0)+points
+        if(!points)continue
+        totals[id]=(totals[id]||0)+points
+        pendingIds.delete(id)
       }
-      break
     }
     const id=report.player.hero.id
-    totals[id]=(totals[id]||0)+earned(report.winner)
+    if(pendingIds.has(id))totals[id]=(totals[id]||0)+earned(report.winner)
+    if(!pendingIds.size)break
   }
   return totals
 }

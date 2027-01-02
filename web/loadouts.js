@@ -2,13 +2,9 @@ import {validOrder} from './skill-order.js'
 import {selectedSpell} from './common.js'
 import {buildFor,items,indexOf,validBuild} from './equipment.js'
 import {pageFor} from './arcana.js'
+import {loadoutCount,activeLoadout,validSlot as valid} from './loadout-slots.js'
 
-export const loadoutCount=3
-const valid=n=>Number.isInteger(n)&&n>=0&&n<loadoutCount
-export function activeLoadout(hero,settings){
-  const n=settings.loadouts?.[hero.id]?.active
-  return valid(n)?n:0
-}
+export {loadoutCount,activeLoadout,applyLoadout} from './loadout-slots.js'
 export function spellFor(hero,settings){
   return selectedSpell(hero,settings?.spells)
 }
@@ -28,20 +24,6 @@ export function loadoutPages(hero,settings){
     if(source?.spells?.[id]!=null)page.spells[id]=spellFor(hero,source)
     return page
   })
-}
-
-export function applyLoadout(hero,settings,pages,active){
-  if(!valid(active)||pages.length!==loadoutCount)return false
-  const id=hero.id
-  for(const key of ['builds','arcana','spells','orders']){
-    const value=pages[active][key]?.[id]
-    settings[key]??={}
-    if(value==null)delete settings[key][id]
-    else settings[key][id]=Array.isArray(value)?value.slice():value
-  }
-  settings.loadouts??={}
-  settings.loadouts[id]={active,slots:pages.map((page,i)=>i===active?null:structuredClone(page))}
-  return true
 }
 
 // Match inventories use catalog indices. Saved loadouts use stable item IDs.

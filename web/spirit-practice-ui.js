@@ -1,3 +1,4 @@
+import {typedKey} from './match-keys.js'
 import {battlefieldBounds as bounds} from './battle-projection.js'
 import {canTeleport} from './common.js'
 import {practiceSpirit} from './practice.js'
@@ -65,8 +66,9 @@ export function spiritPractice(dialog,g,resume){
   start.onclick=()=>{if(practiceSpirit(g,selected))resume(true)}
   guide.onkeydown=e=>{
     if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return
+    const key=typedKey(e,g.settings)
     if(e.key==='Escape')back()
-    else if(e.key==='1'||e.key==='2')sides[Number(e.key)-1].click()
+    else if(key==='1'||key==='2')sides[Number(key)-1].click()
     else if(e.key==='ArrowLeft'||e.key==='ArrowRight')lanes[1-lane/2].click()
     else return
     e.preventDefault()

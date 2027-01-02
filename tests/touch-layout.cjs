@@ -2,7 +2,7 @@ const {launchChrome}=require('./launch-browser.cjs')
 const assert=require('node:assert/strict')
 
 async function run(){
-  const browser=await launchChrome()
+  const browser=await launchChrome({canvas:process.env.CANVAS==='1'})
   try{
     for(const [width,height] of [[844,390],[320,568],[740,320],[390,844],[1280,720]]){
       const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:width!==1280})
@@ -131,12 +131,18 @@ async function run(){
             window.game=this
             this.player.xp=opening
             this.settings.auto=false
+            // Slow touch dispatch can turn a drag into a long press.
+            // hold-skill.cjs covers the separate inspection gesture.
+            this.settings.holdSkillInfo=false
           }
           tick.call(this,dt)
         }
       })
       await tap('.confirm button')
-      await p.waitForSelector('#score b')
+      // Allow for match startup before timing the in-game controls.
+      const loading={timeout:60000}
+      await p.waitForSelector('#score b',loading)
+      await p.waitForFunction(()=>window.game?.time>0,null,loading)
       const editorFiles=await p.evaluate(()=>performance.getEntriesByType('resource')
         .map(r=>new URL(r.name).pathname).filter(path=>/\/layout-(editor|feedback|art|burst)\./.test(path)))
       assert.deepEqual(editorFiles,[],'battle loaded the touch editor')
@@ -145,7 +151,7 @@ async function run(){
       assert.equal(await p.locator('.spell.s0').evaluate(el=>getComputedStyle(el).opacity),'0.4')
       const upgrade=await center('.upgrade.s0')
       assert.ok(Math.hypot(upgrade.x-aim.x,upgrade.y-aim.y)<1.2*original)
-      await tap('.upgrade.s0')
+      await p.touchscreen.tap(upgrade.x,upgrade.y)
       await p.waitForFunction(()=>game.player.ranks[0]===2)
       if(width===844){
         const home={x:width*.37,y:height*.6}

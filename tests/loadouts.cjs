@@ -29,7 +29,8 @@ async function checkCards(browser){
 }
 
 async function run(){
-  const browser=await launch()
+  const canvas=process.env.CANVAS==='1'
+  const browser=canvas?await launch.launchChrome({canvas}):await launch()
   try{
     await checkCards(browser)
     for(const [width,height,hasTouch] of [[1280,720,false],[320,568,true],[740,320,true]]){
@@ -91,8 +92,10 @@ async function run(){
         Match.prototype.tick=function(dt){window.game=this;tick.call(this,dt)}
       })
       await press('.confirm button')
-      await p.waitForSelector('#quick')
-      await p.waitForFunction(()=>window.game)
+      // Software WebGL can take several seconds to render the first match frame.
+      const loading={timeout:60000}
+      await p.waitForSelector('#quick',loading)
+      await p.waitForFunction(()=>window.game?.time>0,null,loading)
       assert.equal(await p.evaluate(()=>game.player.common),'execute')
       assert.equal(await p.evaluate(()=>game.player.arcana[0]),10)
       assert.match(await p.getAttribute('#quick','aria-label'),/Iron Sword for 275/)

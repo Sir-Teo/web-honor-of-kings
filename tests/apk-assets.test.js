@@ -30,9 +30,25 @@ test('a source hash cannot hide another package or a flat source map',()=>{
   }
 })
 
+test('APK asset links resolve to named source records',()=>{
+  for(const [name,source] of Object.entries(manifest)){
+    function check(field,ref){
+      assert.ok(typeof ref==='string'&&manifest[ref]?.key&&manifest[ref].sha256,
+        name+' has an invalid '+field+' reference to '+ref)
+    }
+    for(const field of ['atlas','stream','form','pixels','dye'])
+      if(Object.hasOwn(source,field))check(field,source[field])
+    // Keyed entries use prefab for the Unity object name.
+    if(!source.key&&Object.hasOwn(source,'prefab'))check('prefab',source.prefab)
+    if(Object.hasOwn(source,'forms')){
+      assert.ok(Array.isArray(source.forms)&&source.forms.length,name+' has no forms')
+      for(const ref of source.forms)check('forms',ref)
+    }
+  }
+})
+
 test('exported PNGs retain their APK crop dimensions, including rotated sprites',()=>{
-  for(const [name,{atlas,stream,rect,rotation=0}] of Object.entries(manifest)){
-    for(const ref of [atlas,stream])if(ref)assert.ok(manifest[ref]?.sha256,name+' references '+ref)
+  for(const [name,{rect,rotation=0}] of Object.entries(manifest)){
     if(!rect||!name.endsWith('.png'))continue
     const [left,top,right,bottom]=rect
     const size=[right-left,bottom-top]

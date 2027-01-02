@@ -98,6 +98,41 @@ test('a failed read never replaces saved history, and recovery counts each pendi
   }finally{delete globalThis.localStorage}
 })
 
+test('unreadable reports cannot displace valid games when the history fills',async()=>{
+  const history=await import('../web/history.js?damaged-limit')
+  const first=snapshot(match(),100)
+  const saved=Array.from({length:limit-1},(_,i)=>({...first,finished:100-i}))
+  let store=JSON.stringify([null,...saved])
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    history.recordMatch(match())
+    assert.equal(history.recent().length,limit)
+    assert.equal(history.recent().at(-1).finished,saved.at(-1).finished)
+    assert.equal(JSON.parse(store).length,limit)
+  }finally{delete globalThis.localStorage}
+})
+
+test('unreadable records cannot hide another tab’s newer report during recovery',async t=>{
+  const history=await import('../web/history.js?damaged-retry')
+  const id=heroes[0].id,first={...snapshot(match(),100),totals:{[id]:400}}
+  let now=150,store=JSON.stringify([first])
+  t.mock.method(Date,'now',()=>now)
+  globalThis.localStorage={getItem:()=>store,setItem(){throw Error('full')}}
+  try{
+    history.recordMatch(match())
+    const unknown={finished:220,player:999,futureField:'preserve'}
+    const other={...first,finished:200,totals:{[id]:420}}
+    store=JSON.stringify([null,unknown,other,first])
+    now=250
+    globalThis.localStorage.setItem=(_,value)=>{store=value}
+    history.recordMatch(match())
+    const saved=history.recent()
+    assert.deepEqual(saved.map(r=>r.finished),[250,200,150,100])
+    assert.deepEqual(saved.map(r=>r.proficiency),[460,440,420,400])
+    assert.deepEqual(JSON.parse(store).at(-1),unknown)
+  }finally{delete globalThis.localStorage}
+})
+
 test('a long storage outage retains cumulative progress and newer matches from another tab',async t=>{
   const history=await import('../web/history.js?outage')
   const id=heroes[0].id
@@ -298,6 +333,50 @@ test('saved build events require known items, valid slots, actions and ordered t
     assert.throws(()=>restoreReport(data))
   }
   rows.splice(0,1,entry.with(0,1),entry)
+  assert.throws(()=>restoreReport(data))
+})
+
+test('each hero recovers from its own latest usable proficiency checkpoint',async()=>{
+  const history=await import('../web/history.js?partial-totals')
+  const id=heroes[0].id,other=heroes[1].id
+  const loss=new Match(heroes[1])
+  loss.winner=1
+  const old={...snapshot(match(),100),totals:{[id]:400,[other]:50}}
+  const newer=snapshot(loss,200)
+  const latest={...snapshot(match(),300),totals:{[id]:420,[other]:'bad'}}
+  const damaged={...old,finished:150,heroes:[],totals:{[other]:900}}
+  const expected={[id]:420,[other]:60}
+  const reports=[latest,newer,damaged,old]
+  assert.deepEqual(history.heroTotals(reports),expected)
+  delete latest.totals[other]
+  assert.deepEqual(history.heroTotals(reports),expected)
+  let store=JSON.stringify(reports)
+  globalThis.localStorage={getItem:()=>store,setItem:(_,value)=>{store=value}}
+  try{
+    history.recordMatch(match())
+    const reloaded=await import('../web/history.js?partial-reloaded')
+    assert.deepEqual(reloaded.heroTotals(),{[id]:440,[other]:60})
+    assert.deepEqual(JSON.parse(store)[0].totals,{[id]:440,[other]:60})
+  }finally{delete globalThis.localStorage}
+})
+
+test('the last displayed second survives fractional clock drift in builds and fight tracks',()=>{
+  const g=new Match(heroes[0])
+  let end=0
+  for(let i=0;i<1800;i++)end+=1/30
+  assert.ok(end<60)
+  g.time=g.player.roamClock=end
+  assert.ok(purchase(g.player,1))
+  g.hurt(g.player,g.heroes[5],100,false,true)
+  g.winner=0
+  const data=JSON.parse(JSON.stringify(snapshot(g)))
+  const restored=restoreReport(data)
+  assert.equal(restored.player.buildLog[0].at,60)
+  assert.deepEqual(restored.player.fights.damage,[60,100])
+  const player=data.heroes.find(h=>h.hero===data.player)
+  player.fights.damage[0]=61
+  assert.equal(restoreReport(data).player.fights,undefined)
+  player.buildLog[0][0]=61
   assert.throws(()=>restoreReport(data))
 })
 

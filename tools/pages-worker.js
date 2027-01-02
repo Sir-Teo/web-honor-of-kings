@@ -37,8 +37,21 @@ async function prune(previous,files){
     if(files[path]!==hash)await cache.delete(keyFor(path,hash))
   }
 }
+// The manifest only covers bytes. A browser can still reject matching
+// scripts and styles, or display the lobby as raw text. Check older copies too.
+function usable(path,response){
+  const type=(response.headers.get('Content-Type')||'').split(';',1)[0].trim().toLowerCase()
+  if(path==='index.html')return type==='text/html'
+  if(path.endsWith('.css'))return type==='text/css'
+  if(path.endsWith('.js')||path.endsWith('.mjs'))
+    return /^(?:(?:application|text)\/(?:x-)?(?:java|ecma)script|text\/(?:javascript1\.[0-5]|jscript|livescript))$/.test(type)
+  return true
+}
 async function saved(url){
-  try{return await (await caches.open(store)).match(url)}catch{}
+  try{
+    const copy=await (await caches.open(store)).match(url)
+    if(copy&&usable(url.slice(scope.length).split('?',1)[0],copy))return copy
+  }catch{}
 }
 async function parseManifest(response){
   if(!response?.ok)return
@@ -50,7 +63,16 @@ async function parseManifest(response){
   if(hashes.length&&hashes.every(hash=>typeof hash==='string'&&/^[0-9a-f]{16}$/.test(hash)))return files
 }
 const revision=html=>/data-manifest="([0-9a-f]{16})"/.exec(html)?.[1]
-const startupFiles=html=>/data-startup="([^"]+)"/.exec(html)?.[1].split(' ')
+function startupFiles(html){
+  const list=/data-startup="([^"]+)"/.exec(html)?.[1]
+  if(list)return list.split(' ')
+  // A rollback can serve a build from before data-startup. Those builds
+  // emitted the same module, preload and stylesheet tags. Skip draft prefetches.
+  const entry=/<script type="module" src="([^"]+)"/.exec(html)?.[1]
+  if(!entry)return
+  const links=/<link rel="(?:stylesheet|modulepreload)" href="([^"]+)"/g
+  return [entry,...Array.from(html.matchAll(links),link=>link[1])]
+}
 async function cachedVersion(){
   const page=await saved(index)
   const html=page&&await page.clone().text().catch(()=>'')
@@ -78,11 +100,14 @@ function refresh(page,allowRetry=true){
       // A connection can drop after a successful status but before the
       // HTML body finishes. The original response is then unreadable too.
       const html=await entry.clone().text().catch(()=>null)
-      if(html===null){
+      // A proxy can also end a 200 response cleanly after the manifest
+      // tag but before the script. The static build closes its HTML root.
+      const document=/<html\b/i.test(html)||/<html\b/i.test(old.html)
+      const expected=revision(html)
+      if(!html?.trim()||(document&&!/<\/html\s*>/i.test(html))||(expected&&!usable('index.html',entry))){
         fallback=old.page
         return old.files
       }
-      const expected=revision(html)
       const key=expected&&keyFor('manifest.json',expected)
       // An unchanged page revision already has a verified local listing.
       // HTML can still change independently of the scripts and assets.
@@ -158,6 +183,7 @@ async function navigate(url){
 }
 
 async function keep(path,hash,response){
+  if(!usable(path,response))return
   const type=response.headers.get('Content-Type')
   const bytes=await response.arrayBuffer()
   // Around a new deployment the browser can still hold an older file.
